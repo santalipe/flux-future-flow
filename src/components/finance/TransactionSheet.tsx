@@ -1,0 +1,215 @@
+import { useEffect, useState } from "react";
+import { useFinance } from "@/lib/finance/store";
+import type { TxType } from "@/lib/finance/types";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
+import { Plus } from "lucide-react";
+import { toast } from "sonner";
+
+const types: { value: TxType; label: string; color: string }[] = [
+  { value: "receita", label: "Receita", color: "bg-income-soft text-income" },
+  { value: "despesa", label: "Despesa", color: "bg-expense-soft text-expense" },
+  { value: "investimento", label: "Investir", color: "bg-accent text-investment" },
+  { value: "transferencia", label: "Transferir", color: "bg-info-soft text-info" },
+];
+
+export function TransactionSheet({
+  trigger,
+  scenarioId,
+  defaultType,
+}: {
+  trigger?: React.ReactNode;
+  scenarioId?: string;
+  defaultType?: TxType;
+}) {
+  const { addTransaction, accounts, categories } = useFinance();
+  const [open, setOpen] = useState(false);
+  const [type, setType] = useState<TxType>(defaultType ?? "despesa");
+  const [description, setDescription] = useState("");
+  const [amount, setAmount] = useState("");
+  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [accountId, setAccountId] = useState(accounts[0]?.id ?? "");
+  const [toAccountId, setToAccountId] = useState(accounts[1]?.id ?? "");
+  const [categoryId, setCategoryId] = useState<string>("");
+  const [notes, setNotes] = useState("");
+  const [recurring, setRecurring] = useState(false);
+  const [installments, setInstallments] = useState("1");
+
+  useEffect(() => {
+    if (defaultType) setType(defaultType);
+  }, [defaultType]);
+
+  useEffect(() => {
+    if (!accountId && accounts[0]) setAccountId(accounts[0].id);
+  }, [accounts, accountId]);
+
+  const relevantCats = categories.filter(
+    (c) => c.kind === (type === "receita" ? "receita" : "despesa") || c.kind === "both"
+  );
+
+  const submit = () => {
+    const value = parseFloat(amount.replace(",", "."));
+    if (!description.trim() || !value || value <= 0) {
+      toast.error("Preencha descrição e valor.");
+      return;
+    }
+    const inst = parseInt(installments, 10) || 1;
+    addTransaction({
+      type,
+      description: description.trim(),
+      amount: value,
+      date,
+      accountId,
+      toAccountId: type === "transferencia" || type === "investimento" ? toAccountId : undefined,
+      categoryId: type === "transferencia" ? undefined : categoryId || undefined,
+      notes: notes.trim() || undefined,
+      scenarioId,
+      recurrence: recurring ? "monthly" : "none",
+      installments: !recurring && inst > 1 ? inst : undefined,
+    });
+    toast.success("Lançamento adicionado");
+    setOpen(false);
+    setDescription(""); setAmount(""); setNotes(""); setRecurring(false); setInstallments("1");
+  };
+
+  return (
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger asChild>
+        {trigger ?? (
+          <button
+            aria-label="Novo lançamento"
+            className="fixed bottom-24 right-5 z-30 grid place-items-center h-14 w-14 rounded-full bg-foreground text-background shadow-card active:scale-95 transition-transform"
+          >
+            <Plus className="h-6 w-6" strokeWidth={2.5} />
+          </button>
+        )}
+      </SheetTrigger>
+      <SheetContent side="bottom" className="rounded-t-3xl max-h-[92dvh] overflow-y-auto">
+        <SheetHeader>
+          <SheetTitle className="text-xl">Novo lançamento</SheetTitle>
+        </SheetHeader>
+        <div className="mt-4 space-y-5">
+          <div className="grid grid-cols-4 gap-2">
+            {types.map((t) => (
+              <button
+                key={t.value}
+                onClick={() => setType(t.value)}
+                className={`rounded-2xl px-2 py-3 text-xs font-medium border transition-all ${
+                  type === t.value ? `${t.color} border-transparent` : "bg-muted text-muted-foreground border-transparent"
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="space-y-2">
+            <Label>Valor</Label>
+            <Input
+              type="number"
+              inputMode="decimal"
+              placeholder="0,00"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              className="text-2xl h-14 font-semibold"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label>Descrição</Label>
+            <Input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Ex.: Mercado do mês" />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-2">
+              <Label>Data</Label>
+              <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+            </div>
+            <div className="space-y-2">
+              <Label>{type === "transferencia" || type === "investimento" ? "De" : "Conta"}</Label>
+              <select
+                value={accountId}
+                onChange={(e) => setAccountId(e.target.value)}
+                className="w-full h-10 rounded-md border bg-background px-3 text-sm"
+              >
+                {accounts.map((a) => (
+                  <option key={a.id} value={a.id}>{a.name}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {(type === "transferencia" || type === "investimento") && (
+            <div className="space-y-2">
+              <Label>Para</Label>
+              <select
+                value={toAccountId}
+                onChange={(e) => setToAccountId(e.target.value)}
+                className="w-full h-10 rounded-md border bg-background px-3 text-sm"
+              >
+                {accounts.filter((a) => a.id !== accountId).map((a) => (
+                  <option key={a.id} value={a.id}>{a.name}</option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          {type !== "transferencia" && (
+            <div className="space-y-2">
+              <Label>Categoria</Label>
+              <div className="flex flex-wrap gap-2">
+                {relevantCats.map((c) => (
+                  <button
+                    key={c.id}
+                    onClick={() => setCategoryId(c.id)}
+                    className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
+                      categoryId === c.id
+                        ? "bg-foreground text-background border-transparent"
+                        : "bg-muted text-muted-foreground border-transparent"
+                    }`}
+                  >
+                    {c.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="rounded-2xl bg-muted/60 p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="text-sm font-medium">Recorrente mensal</div>
+                <div className="text-xs text-muted-foreground">Repete até dezembro</div>
+              </div>
+              <Switch checked={recurring} onCheckedChange={setRecurring} />
+            </div>
+            {!recurring && (
+              <div className="flex items-center justify-between gap-3">
+                <Label className="text-sm">Parcelas</Label>
+                <Input
+                  type="number"
+                  min={1}
+                  max={24}
+                  value={installments}
+                  onChange={(e) => setInstallments(e.target.value)}
+                  className="w-20 text-right"
+                />
+              </div>
+            )}
+          </div>
+
+          <div className="space-y-2">
+            <Label>Observação</Label>
+            <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} />
+          </div>
+
+          <Button onClick={submit} className="w-full h-12 rounded-2xl text-base">Salvar lançamento</Button>
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+}

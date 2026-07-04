@@ -1,0 +1,139 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useMemo, useState } from "react";
+import { AppShell } from "@/components/finance/AppShell";
+import { TransactionSheet } from "@/components/finance/TransactionSheet";
+import { useFinance } from "@/lib/finance/store";
+import { activeTransactions, brl } from "@/lib/finance/calc";
+import { Input } from "@/components/ui/input";
+import { Copy, Search, Trash2 } from "lucide-react";
+
+const filters = ["Todos", "Receitas", "Despesas", "Investimentos"] as const;
+
+export const Route = createFileRoute("/lancamentos")({
+  head: () => ({
+    meta: [
+      { title: "Lançamentos · Ora" },
+      { name: "description", content: "Todos os lançamentos com busca e filtros rápidos." },
+    ],
+  }),
+  component: Lancamentos,
+});
+
+function Lancamentos() {
+  const state = useFinance();
+  const [q, setQ] = useState("");
+  const [filter, setFilter] = useState<(typeof filters)[number]>("Todos");
+  const { removeTransaction, addTransaction } = state;
+
+  const list = useMemo(() => {
+    const all = activeTransactions(state).slice().sort((a, b) => b.date.localeCompare(a.date));
+    return all.filter((t) => {
+      if (filter === "Receitas" && t.type !== "receita") return false;
+      if (filter === "Despesas" && t.type !== "despesa") return false;
+      if (filter === "Investimentos" && t.type !== "investimento") return false;
+      if (q.trim() && !t.description.toLowerCase().includes(q.toLowerCase())) return false;
+      return true;
+    });
+  }, [state, q, filter]);
+
+  const grouped = useMemo(() => {
+    const map = new Map<string, typeof list>();
+    for (const t of list) {
+      const key = t.date.slice(0, 7);
+      if (!map.has(key)) map.set(key, []);
+      map.get(key)!.push(t);
+    }
+    return [...map.entries()];
+  }, [list]);
+
+  return (
+    <AppShell subtitle="Registros" title="Lançamentos">
+      <div className="relative">
+        <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="Buscar por descrição…"
+          className="pl-9 h-11 rounded-2xl bg-card"
+        />
+      </div>
+      <div className="flex gap-2 overflow-x-auto -mx-4 px-4 no-scrollbar">
+        {filters.map((f) => (
+          <button
+            key={f}
+            onClick={() => setFilter(f)}
+            className={`shrink-0 px-4 py-2 rounded-full text-xs font-medium border transition-all ${
+              filter === f ? "bg-foreground text-background border-transparent" : "bg-card text-muted-foreground"
+            }`}
+          >
+            {f}
+          </button>
+        ))}
+      </div>
+
+      {grouped.length === 0 && (
+        <div className="rounded-3xl border bg-card p-8 text-center text-sm text-muted-foreground shadow-soft">
+          Nada por aqui ainda. Toque no + para criar seu primeiro lançamento.
+        </div>
+      )}
+
+      {grouped.map(([key, items]) => {
+        const [y, m] = key.split("-").map(Number);
+        const label = new Date(y, m - 1, 1).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+        const totalIn = items.filter((t) => t.type === "receita").reduce((s, t) => s + t.amount, 0);
+        const totalOut = items.filter((t) => t.type === "despesa").reduce((s, t) => s + t.amount, 0);
+        return (
+          <section key={key} className="rounded-3xl border bg-card p-4 shadow-soft">
+            <div className="flex items-center justify-between px-1 mb-2">
+              <div className="text-sm font-semibold capitalize">{label}</div>
+              <div className="text-[11px] text-muted-foreground">
+                <span className="text-income">+{brl(totalIn)}</span> · <span className="text-expense">−{brl(totalOut)}</span>
+              </div>
+            </div>
+            <ul className="divide-y">
+              {items.map((t) => {
+                const acc = state.accounts.find((a) => a.id === t.accountId);
+                const cat = state.categories.find((c) => c.id === t.categoryId);
+                const sign = t.type === "receita" ? "+" : t.type === "despesa" ? "−" : "";
+                const tone = t.type === "receita" ? "text-income" : t.type === "despesa" ? "text-expense" : "text-foreground";
+                return (
+                  <li key={t.id} className="group flex items-center gap-3 py-3">
+                    <div className="h-9 w-9 rounded-full grid place-items-center text-xs font-semibold shrink-0" style={{ background: (cat?.color ?? "#94a3b8") + "22", color: cat?.color ?? "#64748b" }}>
+                      {(cat?.name ?? t.description).slice(0, 1)}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-sm font-medium truncate">{t.description}</div>
+                      <div className="text-xs text-muted-foreground truncate">
+                        {new Date(t.date).toLocaleDateString("pt-BR", { day: "2-digit", month: "short" })} · {acc?.name}
+                        {t.scenarioId && <span className="ml-1 text-info">· cenário</span>}
+                      </div>
+                    </div>
+                    <div className={`text-sm font-semibold tabular-nums ${tone}`}>{sign}{brl(t.amount)}</div>
+                    <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <button
+                        onClick={() => addTransaction({ ...t })}
+                        aria-label="Duplicar"
+                        className="h-8 w-8 grid place-items-center rounded-full hover:bg-muted"
+                      >
+                        <Copy className="h-3.5 w-3.5 text-muted-foreground" />
+                      </button>
+                      <button
+                        onClick={() => removeTransaction(t.id)}
+                        aria-label="Excluir"
+                        className="h-8 w-8 grid place-items-center rounded-full hover:bg-expense-soft"
+                      >
+                        <Trash2 className="h-3.5 w-3.5 text-expense" />
+                      </button>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        );
+      })}
+
+      <TransactionSheet />
+    </AppShell>
+  );
+}
