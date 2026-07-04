@@ -27,7 +27,8 @@ import {
   Tooltip,
   XAxis,
 } from "recharts";
-import { ArrowDownRight, ArrowUpRight, Bell, TrendingUp } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Bell, Pencil, TrendingUp } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -69,7 +70,15 @@ function Dashboard() {
     <AppShell subtitle="Visão geral" title={saudacao()}>
       {/* Hero saldo */}
       <div className="rounded-3xl bg-foreground text-background p-6 shadow-card">
-        <div className="text-xs uppercase tracking-wider opacity-70">Saldo atual</div>
+        <div className="flex items-center justify-between">
+          <div className="text-xs uppercase tracking-wider opacity-70">Saldo atual</div>
+          <Link
+            to="/contas"
+            className="flex items-center gap-1 text-[11px] opacity-70 hover:opacity-100"
+          >
+            <Pencil className="h-3 w-3" /> editar
+          </Link>
+        </div>
         <div className="mt-1 text-4xl font-semibold tracking-tight tabular-nums">{brl(balance)}</div>
         <div className="mt-4 flex items-center justify-between text-xs">
           <div className="opacity-70">Patrimônio · {brl(patrimonio)}</div>
