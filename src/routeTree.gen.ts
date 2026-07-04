@@ -9,10 +9,16 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as SimulacoesRouteImport } from './routes/simulacoes'
 import { Route as PlanejamentoRouteImport } from './routes/planejamento'
 import { Route as LancamentosRouteImport } from './routes/lancamentos'
 import { Route as IndexRouteImport } from './routes/index'
 
+const SimulacoesRoute = SimulacoesRouteImport.update({
+  id: '/simulacoes',
+  path: '/simulacoes',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PlanejamentoRoute = PlanejamentoRouteImport.update({
   id: '/planejamento',
   path: '/planejamento',
@@ -33,34 +39,45 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/lancamentos': typeof LancamentosRoute
   '/planejamento': typeof PlanejamentoRoute
+  '/simulacoes': typeof SimulacoesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/lancamentos': typeof LancamentosRoute
   '/planejamento': typeof PlanejamentoRoute
+  '/simulacoes': typeof SimulacoesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/lancamentos': typeof LancamentosRoute
   '/planejamento': typeof PlanejamentoRoute
+  '/simulacoes': typeof SimulacoesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/lancamentos' | '/planejamento'
+  fullPaths: '/' | '/lancamentos' | '/planejamento' | '/simulacoes'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/lancamentos' | '/planejamento'
-  id: '__root__' | '/' | '/lancamentos' | '/planejamento'
+  to: '/' | '/lancamentos' | '/planejamento' | '/simulacoes'
+  id: '__root__' | '/' | '/lancamentos' | '/planejamento' | '/simulacoes'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   LancamentosRoute: typeof LancamentosRoute
   PlanejamentoRoute: typeof PlanejamentoRoute
+  SimulacoesRoute: typeof SimulacoesRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/simulacoes': {
+      id: '/simulacoes'
+      path: '/simulacoes'
+      fullPath: '/simulacoes'
+      preLoaderRoute: typeof SimulacoesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/planejamento': {
       id: '/planejamento'
       path: '/planejamento'
@@ -89,6 +106,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   LancamentosRoute: LancamentosRoute,
   PlanejamentoRoute: PlanejamentoRoute,
+  SimulacoesRoute: SimulacoesRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
