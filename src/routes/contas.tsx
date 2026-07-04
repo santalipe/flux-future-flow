@@ -7,7 +7,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Plus, Trash2 } from "lucide-react";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 
 const kinds = [
   { value: "conta", label: "Conta" },
@@ -37,6 +37,20 @@ function Contas() {
   const [initial, setInitial] = useState("");
   const [kind, setKind] = useState<(typeof kinds)[number]["value"]>("conta");
   const [color, setColor] = useState(palette[0]);
+  const [editId, setEditId] = useState<string | null>(null);
+  const [editValue, setEditValue] = useState("");
+
+  const editing = state.accounts.find((a) => a.id === editId) ?? null;
+  const openEdit = (id: string, current: number) => {
+    setEditId(id);
+    setEditValue(String(current));
+  };
+  const saveEdit = () => {
+    if (!editId) return;
+    const v = parseFloat(editValue.replace(",", ".")) || 0;
+    state.updateAccount(editId, { initialBalance: v });
+    setEditId(null);
+  };
 
   const create = () => {
     if (!name.trim()) return;
@@ -70,7 +84,7 @@ function Contas() {
                 <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: Nubank" />
               </div>
               <div className="space-y-2">
-                <Label>Saldo inicial</Label>
+                <Label>Saldo atual</Label>
                 <Input type="number" inputMode="decimal" value={initial} onChange={(e) => setInitial(e.target.value)} placeholder="0,00" />
               </div>
               <div className="space-y-2">
@@ -134,7 +148,13 @@ function Contas() {
               <div className="mt-3 h-1.5 rounded-full bg-muted overflow-hidden">
                 <div className="h-full rounded-full" style={{ width: `${Math.min(100, Math.max(0, pct))}%`, background: account.color }} />
               </div>
-              <div className="mt-3 flex justify-end">
+              <div className="mt-3 flex justify-end gap-1">
+                <button
+                  onClick={() => openEdit(account.id, account.initialBalance)}
+                  className="h-8 px-3 grid place-items-center rounded-full text-xs font-medium bg-muted hover:bg-accent"
+                >
+                  <span className="flex items-center gap-1.5"><Pencil className="h-3 w-3" /> Editar saldo</span>
+                </button>
                 <button
                   onClick={() => state.removeAccount(account.id)}
                   className="h-8 w-8 grid place-items-center rounded-full hover:bg-expense-soft"
@@ -147,6 +167,31 @@ function Contas() {
           );
         })}
       </div>
+
+      <Sheet open={!!editId} onOpenChange={(v) => !v && setEditId(null)}>
+        <SheetContent side="bottom" className="rounded-t-3xl">
+          <SheetHeader>
+            <SheetTitle>Atualizar saldo{editing ? ` · ${editing.name}` : ""}</SheetTitle>
+          </SheetHeader>
+          <div className="mt-4 space-y-4">
+            <p className="text-xs text-muted-foreground">
+              Informe o saldo atual desta conta. A projeção passa a considerar esse valor como ponto de partida do mês corrente.
+            </p>
+            <div className="space-y-2">
+              <Label>Saldo atual</Label>
+              <Input
+                type="number"
+                inputMode="decimal"
+                value={editValue}
+                onChange={(e) => setEditValue(e.target.value)}
+                placeholder="0,00"
+                autoFocus
+              />
+            </div>
+            <Button onClick={saveEdit} className="w-full h-12 rounded-2xl">Salvar</Button>
+          </div>
+        </SheetContent>
+      </Sheet>
     </AppShell>
   );
 }
