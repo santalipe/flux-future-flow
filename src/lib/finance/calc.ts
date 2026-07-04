@@ -55,23 +55,23 @@ export function initialInvested(state: FinanceState): number {
 
 export function currentBalance(state: FinanceState): number {
   const today = todayISO();
-  const txs = activeTransactions(state).filter((t) => t.date <= today);
+  const now = new Date();
+  const startOfMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-01`;
+  const txs = activeTransactions(state).filter((t) => t.date >= startOfMonth && t.date <= today);
   let bal = initialCash(state);
   for (const t of txs) {
     if (t.type === "receita") bal += t.amount;
     else if (t.type === "despesa") bal -= t.amount;
-    // investimento moves money out of cash into investment account -> keeps patrimonio equal
     else if (t.type === "investimento") bal -= t.amount;
-    // transferencia is neutral in total cash
   }
   return bal;
 }
 
 export function currentPatrimonio(state: FinanceState): number {
-  // patrimonio = cash + invested. Investimento transactions move cash → invested, so total is preserved.
-  // We track total = initialCash + receitas - despesas across time (investimento is internal).
   const today = todayISO();
-  const txs = activeTransactions(state).filter((t) => t.date <= today);
+  const now = new Date();
+  const startOfMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-01`;
+  const txs = activeTransactions(state).filter((t) => t.date >= startOfMonth && t.date <= today);
   let p = initialCash(state);
   for (const t of txs) {
     if (t.type === "receita") p += t.amount;
@@ -83,14 +83,13 @@ export function currentPatrimonio(state: FinanceState): number {
 export function projectMonths(state: FinanceState, opts?: { fromToday?: boolean }): MonthSummary[] {
   const now = new Date();
   const year = now.getFullYear();
-  const startMonth = 0;
+  const startMonth = now.getMonth();
   const endMonth = 11;
   const txs = activeTransactions(state).filter((t) => {
     const d = new Date(t.date);
-    return d.getFullYear() === year;
+    return d.getFullYear() === year && d.getMonth() >= startMonth;
   });
   const initial = initialCash(state);
-  // Compute cash flow ignoring what already happened before Jan of this year (assume initial is Jan-1)
   const months: MonthSummary[] = [];
   let runningBalance = initial;
   let runningPatrimonio = initial;
@@ -116,7 +115,7 @@ export function projectMonths(state: FinanceState, opts?: { fromToday?: boolean 
     runningBalance = saldoFinal;
   }
   if (opts?.fromToday) {
-    return months.filter((m) => m.month >= now.getMonth());
+    return months;
   }
   return months;
 }
@@ -144,7 +143,9 @@ export function categoryBreakdown(state: FinanceState, months?: number) {
 
 export function accountBalances(state: FinanceState) {
   const today = todayISO();
-  const txs = activeTransactions(state).filter((t) => t.date <= today);
+  const now = new Date();
+  const startOfMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-01`;
+  const txs = activeTransactions(state).filter((t) => t.date >= startOfMonth && t.date <= today);
   return state.accounts.map((a) => {
     let bal = a.initialBalance;
     for (const t of txs) {
