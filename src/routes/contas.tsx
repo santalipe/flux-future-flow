@@ -39,16 +39,18 @@ function Contas() {
   const [color, setColor] = useState(palette[0]);
   const [editId, setEditId] = useState<string | null>(null);
   const [editValue, setEditValue] = useState("");
+  const [editName, setEditName] = useState("");
 
   const editing = state.accounts.find((a) => a.id === editId) ?? null;
-  const openEdit = (id: string, current: number) => {
+  const openEdit = (id: string, current: number, name: string) => {
     setEditId(id);
     setEditValue(String(current));
+    setEditName(name);
   };
   const saveEdit = () => {
     if (!editId) return;
     const v = parseFloat(editValue.replace(",", ".")) || 0;
-    state.updateAccount(editId, { initialBalance: v });
+    state.updateAccount(editId, { name: editName.trim(), initialBalance: v });
     setEditId(null);
   };
 
@@ -150,10 +152,10 @@ function Contas() {
               </div>
               <div className="mt-3 flex justify-end gap-1">
                 <button
-                  onClick={() => openEdit(account.id, account.initialBalance)}
+                  onClick={() => openEdit(account.id, account.initialBalance, account.name)}
                   className="h-8 px-3 grid place-items-center rounded-full text-xs font-medium bg-muted hover:bg-accent"
                 >
-                  <span className="flex items-center gap-1.5"><Pencil className="h-3 w-3" /> Editar saldo</span>
+                  <span className="flex items-center gap-1.5"><Pencil className="h-3 w-3" /> Editar</span>
                 </button>
                 <button
                   onClick={() => state.removeAccount(account.id)}
@@ -175,8 +177,17 @@ function Contas() {
           </SheetHeader>
           <div className="mt-4 space-y-4">
             <p className="text-xs text-muted-foreground">
-              Informe o saldo atual desta conta. A projeção passa a considerar esse valor como ponto de partida do mês corrente.
+              Atualize o nome e o saldo atual desta conta. A projeção passa a considerar esse valor como ponto de partida do mês corrente.
             </p>
+            <div className="space-y-2">
+              <Label>Nome</Label>
+              <Input
+                value={editName}
+                onChange={(e) => setEditName(e.target.value)}
+                placeholder="Ex.: Nubank"
+                autoFocus
+              />
+            </div>
             <div className="space-y-2">
               <Label>Saldo atual</Label>
               <Input
@@ -185,7 +196,6 @@ function Contas() {
                 value={editValue}
                 onChange={(e) => setEditValue(e.target.value)}
                 placeholder="0,00"
-                autoFocus
               />
             </div>
             <Button onClick={saveEdit} className="w-full h-12 rounded-2xl">Salvar</Button>
