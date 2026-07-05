@@ -29,6 +29,7 @@ import {
 } from "recharts";
 import { ArrowDownRight, ArrowUpRight, Bell, Pencil, TrendingUp } from "lucide-react";
 import { Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -42,6 +43,8 @@ export const Route = createFileRoute("/")({
 
 function Dashboard() {
   const state = useFinance();
+  const [greeting, setGreeting] = useState("Olá");
+  useEffect(() => { setGreeting(saudacao()); }, []);
   const balance = currentBalance(state);
   const patrimonio = currentPatrimonio(state);
   const months = projectMonths(state);
@@ -67,7 +70,7 @@ function Dashboard() {
   }));
 
   return (
-    <AppShell subtitle="Visão geral" title={saudacao()}>
+    <AppShell subtitle="Visão geral" title={greeting}>
       {/* Hero saldo */}
       <div className="rounded-3xl bg-foreground text-background p-6 shadow-card">
         <div className="flex items-center justify-between">
