@@ -177,8 +177,17 @@ function Contas() {
           </SheetHeader>
           <div className="mt-4 space-y-4">
             <p className="text-xs text-muted-foreground">
-              Informe o saldo atual desta conta. A projeção passa a considerar esse valor como ponto de partida do mês corrente.
+              Atualize o nome e o saldo atual desta conta. A projeção passa a considerar esse valor como ponto de partida do mês corrente.
             </p>
+            <div className="space-y-2">
+              <Label>Nome</Label>
+              <Input
+                value={editName}
+                onChange={(e) => setEditName(e.target.value)}
+                placeholder="Ex.: Nubank"
+                autoFocus
+              />
+            </div>
             <div className="space-y-2">
               <Label>Saldo atual</Label>
               <Input
@@ -187,7 +196,6 @@ function Contas() {
                 value={editValue}
                 onChange={(e) => setEditValue(e.target.value)}
                 placeholder="0,00"
-                autoFocus
               />
             </div>
             <Button onClick={saveEdit} className="w-full h-12 rounded-2xl">Salvar</Button>
