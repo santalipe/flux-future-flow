@@ -152,10 +152,10 @@ function Contas() {
               </div>
               <div className="mt-3 flex justify-end gap-1">
                 <button
-                  onClick={() => openEdit(account.id, account.initialBalance)}
+                  onClick={() => openEdit(account.id, account.initialBalance, account.name)}
                   className="h-8 px-3 grid place-items-center rounded-full text-xs font-medium bg-muted hover:bg-accent"
                 >
-                  <span className="flex items-center gap-1.5"><Pencil className="h-3 w-3" /> Editar saldo</span>
+                  <span className="flex items-center gap-1.5"><Pencil className="h-3 w-3" /> Editar</span>
                 </button>
                 <button
                   onClick={() => state.removeAccount(account.id)}
