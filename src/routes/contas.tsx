@@ -39,16 +39,18 @@ function Contas() {
   const [color, setColor] = useState(palette[0]);
   const [editId, setEditId] = useState<string | null>(null);
   const [editValue, setEditValue] = useState("");
+  const [editName, setEditName] = useState("");
 
   const editing = state.accounts.find((a) => a.id === editId) ?? null;
-  const openEdit = (id: string, current: number) => {
+  const openEdit = (id: string, current: number, name: string) => {
     setEditId(id);
     setEditValue(String(current));
+    setEditName(name);
   };
   const saveEdit = () => {
     if (!editId) return;
     const v = parseFloat(editValue.replace(",", ".")) || 0;
-    state.updateAccount(editId, { initialBalance: v });
+    state.updateAccount(editId, { name: editName.trim(), initialBalance: v });
     setEditId(null);
   };
 
