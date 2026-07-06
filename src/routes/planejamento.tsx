@@ -21,7 +21,7 @@ function Planejamento() {
   const months = projectMonths(state);
   const now = currentDateParts();
   const [open, setOpen] = useState<number | null>(now.month);
-  const max = Math.max(...months.map((m) => Math.max(m.receitas, m.despesas)));
+  const max = Math.max(...months.map((m) => Math.abs(m.saldoFinal)));
 
   return (
     <AppShell subtitle="Planejamento" title={`${now.year}`}>
