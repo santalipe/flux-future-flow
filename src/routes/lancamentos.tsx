@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { AppShell } from "@/components/finance/AppShell";
 import { TransactionSheet } from "@/components/finance/TransactionSheet";
 import { useFinance } from "@/lib/finance/store";
-import { activeTransactions, brl } from "@/lib/finance/calc";
+import { activeTransactions, brl, formatMonthYearKey, formatShortDate } from "@/lib/finance/calc";
 import { Input } from "@/components/ui/input";
 import { Copy, Search, Trash2 } from "lucide-react";
 
@@ -78,8 +78,7 @@ function Lancamentos() {
       )}
 
       {grouped.map(([key, items]) => {
-        const [y, m] = key.split("-").map(Number);
-        const label = new Date(y, m - 1, 1).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+        const label = formatMonthYearKey(key);
         const totalIn = items.filter((t) => t.type === "receita").reduce((s, t) => s + t.amount, 0);
         const totalOut = items.filter((t) => t.type === "despesa").reduce((s, t) => s + t.amount, 0);
         return (
@@ -104,7 +103,7 @@ function Lancamentos() {
                     <div className="min-w-0 flex-1">
                       <div className="text-sm font-medium truncate">{t.description}</div>
                       <div className="text-xs text-muted-foreground truncate">
-                        {new Date(t.date).toLocaleDateString("pt-BR", { day: "2-digit", month: "short" })} · {acc?.name}
+                        {formatShortDate(t.date)} · {acc?.name}
                         {t.scenarioId && <span className="ml-1 text-info">· cenário</span>}
                       </div>
                     </div>

@@ -8,8 +8,10 @@ import {
   alerts as alertList,
   brl,
   categoryBreakdown,
+  currentDateParts,
   currentBalance,
   currentPatrimonio,
+  formatShortDate,
   insights,
   monthNamesLong,
   projectMonths,
@@ -54,12 +56,12 @@ function Dashboard() {
   const upcoming = upcomingTransactions(state, 4);
   const alerts = alertList(state);
 
-  const now = new Date();
-  const monthsLeft = 11 - now.getMonth();
+  const now = currentDateParts();
+  const monthsLeft = 11 - now.month;
   const december = ins.december;
   const economy = december ? december.saldoFinal - balance : 0;
-  const futureReceitas = months.filter((m) => m.month >= now.getMonth()).reduce((s, m) => s + m.receitas, 0);
-  const futureDespesas = months.filter((m) => m.month >= now.getMonth()).reduce((s, m) => s + m.despesas, 0);
+  const futureReceitas = months.filter((m) => m.month >= now.month).reduce((s, m) => s + m.receitas, 0);
+  const futureDespesas = months.filter((m) => m.month >= now.month).reduce((s, m) => s + m.despesas, 0);
 
   const chartData = months.map((m) => ({
     name: m.label,
@@ -98,7 +100,7 @@ function Dashboard() {
         </div>
         <div className="mt-2 flex justify-between text-[11px] opacity-70">
           <span>{monthsLeft} meses até dezembro</span>
-          <span>{monthNamesLong[now.getMonth()]}</span>
+          <span>{monthNamesLong[now.month]}</span>
         </div>
       </div>
 
@@ -257,7 +259,7 @@ function Dashboard() {
                 <div className="min-w-0 flex-1">
                   <div className="text-sm font-medium truncate">{t.description}</div>
                   <div className="text-xs text-muted-foreground truncate">
-                    {new Date(t.date).toLocaleDateString("pt-BR", { day: "2-digit", month: "short" })} · {acc?.name}
+                    {formatShortDate(t.date)} · {acc?.name}
                   </div>
                 </div>
                 <div className={`text-sm font-semibold tabular-nums ${tone}`}>{sign}{brl(t.amount)}</div>

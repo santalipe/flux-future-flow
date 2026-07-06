@@ -1,5 +1,27 @@
 import type { FinanceState, Transaction } from "./types";
 
+const BUSINESS_TIME_ZONE = "America/Sao_Paulo";
+
+export function currentDateParts(date = new Date()) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: BUSINESS_TIME_ZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(date);
+  const pick = (type: string) => Number(parts.find((p) => p.type === type)?.value ?? 0);
+  return { year: pick("year"), month: pick("month") - 1, day: pick("day") };
+}
+
+export function isoDate(year: number, month: number, day: number) {
+  return `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+}
+
+function parseISODate(date: string) {
+  const [year, month, day] = date.split("-").map(Number);
+  return { year, month: month - 1, day };
+}
+
 export const brl = (n: number) =>
   n.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 
@@ -15,16 +37,24 @@ export const monthNamesLong = [
   "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro",
 ];
 
+export function formatShortDate(date: string) {
+  const { day, month } = parseISODate(date);
+  return `${String(day).padStart(2, "0")} de ${monthNames[month].toLowerCase()}.`;
+}
+
+export function formatMonthYearKey(key: string) {
+  const [year, month] = key.split("-").map(Number);
+  return `${monthNamesLong[month - 1].toLowerCase()} de ${year}`;
+}
+
 export function activeTransactions(state: FinanceState): Transaction[] {
   const enabled = new Set(state.scenarios.filter((s) => s.enabled).map((s) => s.id));
   return state.transactions.filter((t) => !t.scenarioId || enabled.has(t.scenarioId));
 }
 
 export function todayISO() {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
-    d.getDate()
-  ).padStart(2, "0")}`;
+  const today = currentDateParts();
+  return isoDate(today.year, today.month, today.day);
 }
 
 export interface MonthSummary {
@@ -55,8 +85,8 @@ export function initialInvested(state: FinanceState): number {
 
 export function currentBalance(state: FinanceState): number {
   const today = todayISO();
-  const now = new Date();
-  const startOfMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-01`;
+  const now = currentDateParts();
+  const startOfMonth = isoDate(now.year, now.month, 1);
   const txs = activeTransactions(state).filter((t) => t.date >= startOfMonth && t.date <= today);
   let bal = initialCash(state);
   for (const t of txs) {
@@ -69,8 +99,8 @@ export function currentBalance(state: FinanceState): number {
 
 export function currentPatrimonio(state: FinanceState): number {
   const today = todayISO();
-  const now = new Date();
-  const startOfMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-01`;
+  const now = currentDateParts();
+  const startOfMonth = isoDate(now.year, now.month, 1);
   const txs = activeTransactions(state).filter((t) => t.date >= startOfMonth && t.date <= today);
   let p = initialCash(state);
   for (const t of txs) {
@@ -81,20 +111,20 @@ export function currentPatrimonio(state: FinanceState): number {
 }
 
 export function projectMonths(state: FinanceState, opts?: { fromToday?: boolean }): MonthSummary[] {
-  const now = new Date();
-  const year = now.getFullYear();
-  const startMonth = now.getMonth();
+  const now = currentDateParts();
+  const year = now.year;
+  const startMonth = now.month;
   const endMonth = 11;
   const txs = activeTransactions(state).filter((t) => {
-    const d = new Date(t.date);
-    return d.getFullYear() === year && d.getMonth() >= startMonth;
+    const d = parseISODate(t.date);
+    return d.year === year && d.month >= startMonth;
   });
   const initial = initialCash(state);
   const months: MonthSummary[] = [];
   let runningBalance = initial;
   let runningPatrimonio = initial;
   for (let m = startMonth; m <= endMonth; m++) {
-    const monthTxs = txs.filter((t) => new Date(t.date).getMonth() === m);
+    const monthTxs = txs.filter((t) => parseISODate(t.date).month === m);
     let receitas = 0, despesas = 0, investimentos = 0, transferencias = 0;
     for (const t of monthTxs) {
       if (t.type === "receita") receitas += t.amount;
@@ -122,14 +152,18 @@ export function projectMonths(state: FinanceState, opts?: { fromToday?: boolean 
 
 export function categoryBreakdown(state: FinanceState, months?: number) {
   const txs = activeTransactions(state);
-  const now = new Date();
-  const cutoff = months
-    ? new Date(now.getFullYear(), now.getMonth() - months, 1)
-    : new Date(now.getFullYear(), 0, 1);
+  const now = currentDateParts();
+  let cutoffYear = now.year;
+  let cutoffMonth = months ? now.month - months : 0;
+  while (cutoffMonth < 0) {
+    cutoffMonth += 12;
+    cutoffYear -= 1;
+  }
+  const cutoff = isoDate(cutoffYear, cutoffMonth, 1);
   const map = new Map<string, number>();
   for (const t of txs) {
     if (t.type !== "despesa") continue;
-    if (new Date(t.date) < cutoff) continue;
+    if (t.date < cutoff) continue;
     map.set(t.categoryId ?? "cat-outros", (map.get(t.categoryId ?? "cat-outros") ?? 0) + t.amount);
   }
   return [...map.entries()]
@@ -143,8 +177,8 @@ export function categoryBreakdown(state: FinanceState, months?: number) {
 
 export function accountBalances(state: FinanceState) {
   const today = todayISO();
-  const now = new Date();
-  const startOfMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-01`;
+  const now = currentDateParts();
+  const startOfMonth = isoDate(now.year, now.month, 1);
   const txs = activeTransactions(state).filter((t) => t.date >= startOfMonth && t.date <= today);
   return state.accounts.map((a) => {
     let bal = a.initialBalance;
