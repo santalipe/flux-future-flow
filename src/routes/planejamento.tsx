@@ -3,7 +3,7 @@ import { useState } from "react";
 import { AppShell } from "@/components/finance/AppShell";
 import { TransactionSheet } from "@/components/finance/TransactionSheet";
 import { useFinance } from "@/lib/finance/store";
-import { brl, monthNamesLong, projectMonths } from "@/lib/finance/calc";
+import { brl, currentDateParts, formatShortDate, monthNamesLong, projectMonths } from "@/lib/finance/calc";
 import { ChevronDown, ChevronUp } from "lucide-react";
 
 export const Route = createFileRoute("/planejamento")({
@@ -19,17 +19,17 @@ export const Route = createFileRoute("/planejamento")({
 function Planejamento() {
   const state = useFinance();
   const months = projectMonths(state);
-  const now = new Date();
-  const [open, setOpen] = useState<number | null>(now.getMonth());
+  const now = currentDateParts();
+  const [open, setOpen] = useState<number | null>(now.month);
   const max = Math.max(...months.map((m) => Math.max(m.receitas, m.despesas)));
 
   return (
-    <AppShell subtitle="Planejamento" title={`${now.getFullYear()}`}>
+    <AppShell subtitle="Planejamento" title={`${now.year}`}>
       <div className="space-y-3">
         {months.map((m) => {
           const positive = m.net >= 0;
           const isOpen = open === m.month;
-          const isCurrent = m.month === now.getMonth();
+          const isCurrent = m.month === now.month;
           return (
             <div
               key={m.month}
@@ -94,7 +94,7 @@ function Planejamento() {
                           <div className="min-w-0 flex-1">
                             <div className="text-sm font-medium truncate">{t.description}</div>
                             <div className="text-xs text-muted-foreground truncate">
-                              {new Date(t.date).toLocaleDateString("pt-BR", { day: "2-digit", month: "short" })} · {acc?.name}
+                              {formatShortDate(t.date)} · {acc?.name}
                             </div>
                           </div>
                           <div className={`text-sm font-semibold tabular-nums ${tone}`}>{sign}{brl(t.amount)}</div>
