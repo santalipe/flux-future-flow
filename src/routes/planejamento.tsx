@@ -73,8 +73,6 @@ function Planejamento() {
                   <div className="grid grid-cols-2 gap-2 text-xs pb-3">
                     <Row label="Saldo inicial" value={brl(m.saldoInicial)} />
                     <Row label="Saldo final" value={brl(m.saldoFinal)} strong />
-                    <Row label="Fluxo líquido" value={brl(m.net)} />
-                    <Row label="Patrimônio" value={brl(m.patrimonio)} />
                   </div>
                   <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium mb-1">Lançamentos</div>
                   {m.transactions.length === 0 && (
