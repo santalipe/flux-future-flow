@@ -55,9 +55,11 @@ function Planejamento() {
                     </div>
                   </div>
                 </div>
-                <div className="mt-4 flex items-center gap-1.5 h-2">
-                  <div className="h-full rounded-full bg-income" style={{ width: `${(m.receitas / (max || 1)) * 60}%` }} />
-                  <div className="h-full rounded-full bg-expense" style={{ width: `${(m.despesas / (max || 1)) * 60}%` }} />
+                <div className="mt-4 h-2">
+                  <div
+                    className={`h-full rounded-full ${positive ? "bg-income" : "bg-expense"}`}
+                    style={{ width: `${(Math.abs(m.saldoFinal) / (max || 1)) * 100}%` }}
+                  />
                 </div>
                 <div className="mt-3 grid grid-cols-3 gap-2 text-xs">
                   <Cell label="Receitas futuras" value={brl(m.receitas)} tone="text-income" />
