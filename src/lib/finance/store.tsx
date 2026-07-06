@@ -15,6 +15,7 @@ import type {
   Transaction,
   TxType,
 } from "./types";
+import { currentDateParts, isoDate } from "./calc";
 
 const STORAGE_KEY = "finapp.state.v1";
 
@@ -47,11 +48,9 @@ const defaultCategories: Category[] = [
 ];
 
 function seedTransactions(): Transaction[] {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = now.getMonth();
-  const iso = (yy: number, mm: number, d: number) =>
-    `${yy}-${String(mm + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+  const now = currentDateParts();
+  const y = now.year;
+  const m = now.month;
   const txs: Transaction[] = [];
   // last month and current month history + recurrences until dec
   const salaryGroup = uid();
@@ -62,19 +61,19 @@ function seedTransactions(): Transaction[] {
     if (mm > 11) break;
     txs.push({
       id: uid(), type: "receita", description: "Salário", amount: 9500,
-      date: iso(y, mm, 5), categoryId: "cat-salario", accountId: "acc-itau", groupId: salaryGroup,
+      date: isoDate(y, mm, 5), categoryId: "cat-salario", accountId: "acc-itau", groupId: salaryGroup,
     });
     txs.push({
       id: uid(), type: "despesa", description: "Aluguel", amount: 2800,
-      date: iso(y, mm, 10), categoryId: "cat-moradia", accountId: "acc-itau", groupId: rentGroup,
+      date: isoDate(y, mm, 10), categoryId: "cat-moradia", accountId: "acc-itau", groupId: rentGroup,
     });
     txs.push({
       id: uid(), type: "despesa", description: "Mercado", amount: 1400,
-      date: iso(y, mm, 15), categoryId: "cat-mercado", accountId: "acc-nubank", groupId: marketGroup,
+      date: isoDate(y, mm, 15), categoryId: "cat-mercado", accountId: "acc-nubank", groupId: marketGroup,
     });
     txs.push({
       id: uid(), type: "investimento", description: "Aporte mensal", amount: 1500,
-      date: iso(y, mm, 20), categoryId: "cat-invest", accountId: "acc-itau", toAccountId: "acc-invest",
+      date: isoDate(y, mm, 20), categoryId: "cat-invest", accountId: "acc-itau", toAccountId: "acc-invest",
     });
   }
   return txs;
@@ -93,7 +92,7 @@ const defaultState: FinanceState = {
   transactions: seedTransactions(),
   scenarios: defaultScenarios,
   goals: [
-    { id: "g1", name: "Reserva de emergência", target: 30000, deadline: `${new Date().getFullYear()}-12-31`, color: "#22c55e" },
+    { id: "g1", name: "Reserva de emergência", target: 30000, deadline: `${currentDateParts().year}-12-31`, color: "#22c55e" },
   ],
 };
 
@@ -153,12 +152,10 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
       setState((s) => {
         const group = t.groupId || uid();
         const list: Transaction[] = [];
-        const base = new Date(t.date);
-        const y = base.getFullYear();
-        const mo = base.getMonth();
-        const day = base.getDate();
+        const [y, month, day] = t.date.split("-").map(Number);
+        const mo = month - 1;
         const iso = (yy: number, mm: number, d: number) =>
-          `${yy}-${String(mm + 1).padStart(2, "0")}-${String(Math.min(d, 28)).padStart(2, "0")}`;
+          isoDate(yy, mm, Math.min(d, 28));
         const monthsLeft = 11 - mo;
         if (t.recurrence === "monthly") {
           const count = t.recurrenceMonths ?? monthsLeft + 1;
