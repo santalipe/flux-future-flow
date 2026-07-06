@@ -60,8 +60,8 @@ function Planejamento() {
                   <div className="h-full rounded-full bg-expense" style={{ width: `${(m.despesas / (max || 1)) * 60}%` }} />
                 </div>
                 <div className="mt-3 grid grid-cols-3 gap-2 text-xs">
-                  <Cell label="Receitas" value={brl(m.receitas)} tone="text-income" />
-                  <Cell label="Despesas" value={brl(m.despesas)} tone="text-expense" />
+                  <Cell label="Receitas futuras" value={brl(m.receitas)} tone="text-income" />
+                  <Cell label="Despesas futuras" value={brl(m.despesas)} tone="text-expense" />
                   <Cell label="Investido" value={brl(m.investimentos)} tone="text-investment" />
                 </div>
                 <div className="mt-3 flex items-center justify-center text-xs text-muted-foreground">
@@ -74,7 +74,7 @@ function Planejamento() {
                     <Row label="Saldo inicial" value={brl(m.saldoInicial)} />
                     <Row label="Saldo final" value={brl(m.saldoFinal)} strong />
                   </div>
-                  <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium mb-1">Lançamentos</div>
+                  <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium mb-1">Lançamentos futuros</div>
                   {m.transactions.length === 0 && (
                     <div className="text-sm text-muted-foreground py-3">Sem lançamentos neste mês.</div>
                   )}
