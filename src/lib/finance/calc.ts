@@ -115,11 +115,21 @@ export function projectMonths(state: FinanceState, opts?: { fromToday?: boolean 
   const year = now.year;
   const startMonth = now.month;
   const endMonth = 11;
-  const txs = activeTransactions(state).filter((t) => {
+  const today = todayISO();
+  const all = activeTransactions(state);
+  // Realized (past) transactions are already reflected in the opening balance
+  const realized = all.filter((t) => t.date < today);
+  const txs = all.filter((t) => {
+    if (t.date < today) return false;
     const d = parseISODate(t.date);
     return d.year === year && d.month >= startMonth;
   });
-  const initial = initialCash(state);
+  let initial = initialCash(state);
+  for (const t of realized) {
+    if (t.type === "receita") initial += t.amount;
+    else if (t.type === "despesa") initial -= t.amount;
+    else if (t.type === "investimento") initial -= t.amount;
+  }
   const months: MonthSummary[] = [];
   let runningBalance = initial;
   let runningPatrimonio = initial;
