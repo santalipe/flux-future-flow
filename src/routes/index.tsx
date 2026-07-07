@@ -67,7 +67,7 @@ function Dashboard() {
   const chartData = months.map((m) => ({
     name: m.label,
     saldo: Math.round(m.saldoFinal),
-    patrimonio: Math.round(m.patrimonio),
+    net: Math.round(m.net),
     receitas: Math.round(m.receitas),
     despesas: Math.round(m.despesas),
   }));
