@@ -160,7 +160,12 @@ function Dashboard() {
                 contentStyle={{ borderRadius: 12, border: "1px solid var(--border)", fontSize: 12 }}
                 formatter={(v: number) => brl(v)}
               />
-              <Bar yAxisId="right" dataKey="net" fill="var(--accent)" radius={[4, 4, 0, 0]} />
+              <ReferenceLine yAxisId="right" y={0} stroke="var(--border)" strokeDasharray="3 3" />
+              <Bar yAxisId="right" dataKey="net" radius={[4, 4, 0, 0]}>
+                {chartData.map((entry, index) => (
+                  <Cell key={`cell-${index}`} fill={entry.net >= 0 ? "var(--income)" : "var(--expense)"} />
+                ))}
+              </Bar>
               <Area yAxisId="left" type="monotone" dataKey="saldo" stroke="var(--info)" strokeWidth={2} fill="url(#g1)" />
             </ComposedChart>
           </ResponsiveContainer>
