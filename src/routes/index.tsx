@@ -151,22 +151,19 @@ function Dashboard() {
                   <stop offset="0%" stopColor="var(--info)" stopOpacity={0.35} />
                   <stop offset="100%" stopColor="var(--info)" stopOpacity={0} />
                 </linearGradient>
+                <linearGradient id="g3" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="var(--info)" stopOpacity={0.25} />
+                  <stop offset="100%" stopColor="var(--info)" stopOpacity={0.05} />
+                </linearGradient>
               </defs>
               <XAxis dataKey="name" tickLine={false} axisLine={false} tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} />
-              <YAxis yAxisId="left" hide />
-              <YAxis yAxisId="right" orientation="right" hide />
               <Tooltip
                 cursor={{ stroke: "var(--border)" }}
                 contentStyle={{ borderRadius: 12, border: "1px solid var(--border)", fontSize: 12 }}
                 formatter={(v: number) => brl(v)}
               />
-              <ReferenceLine yAxisId="right" y={0} stroke="var(--border)" strokeDasharray="3 3" />
-              <Bar yAxisId="right" dataKey="net" radius={[4, 4, 0, 0]}>
-                {chartData.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={entry.net >= 0 ? "var(--income)" : "var(--expense)"} />
-                ))}
-              </Bar>
-              <Area yAxisId="left" type="monotone" dataKey="saldo" stroke="var(--info)" strokeWidth={2} fill="url(#g1)" />
+              <Bar dataKey="saldo" fill="url(#g3)" radius={[4, 4, 0, 0]} />
+              <Area type="monotone" dataKey="saldo" stroke="var(--info)" strokeWidth={2} fill="url(#g1)" />
             </ComposedChart>
           </ResponsiveContainer>
         </div>
