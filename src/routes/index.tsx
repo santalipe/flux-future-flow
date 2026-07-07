@@ -29,6 +29,7 @@ import {
   ResponsiveContainer,
   Tooltip,
   XAxis,
+  YAxis,
 } from "recharts";
 import { ArrowDownRight, ArrowUpRight, Bell, Pencil, TrendingUp } from "lucide-react";
 import { Link } from "@tanstack/react-router";
