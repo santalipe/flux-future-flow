@@ -23,11 +23,14 @@ import {
   Bar,
   BarChart,
   Cell,
+  ComposedChart,
   Pie,
   PieChart,
+  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
+  YAxis,
 } from "recharts";
 import { ArrowDownRight, ArrowUpRight, Bell, Pencil, TrendingUp } from "lucide-react";
 import { Link } from "@tanstack/react-router";
@@ -66,7 +69,6 @@ function Dashboard() {
   const chartData = months.map((m) => ({
     name: m.label,
     saldo: Math.round(m.saldoFinal),
-    patrimonio: Math.round(m.patrimonio),
     receitas: Math.round(m.receitas),
     despesas: Math.round(m.despesas),
   }));
@@ -137,7 +139,7 @@ function Dashboard() {
         <div className="flex items-center justify-between">
           <div>
             <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Evolução</div>
-            <div className="text-base font-semibold">Saldo e patrimônio</div>
+            <div className="text-base font-semibold">Saldo acumulado</div>
           </div>
         </div>
         <div className="h-44 mt-3 -mx-2">
@@ -148,10 +150,6 @@ function Dashboard() {
                   <stop offset="0%" stopColor="var(--info)" stopOpacity={0.35} />
                   <stop offset="100%" stopColor="var(--info)" stopOpacity={0} />
                 </linearGradient>
-                <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="var(--income)" stopOpacity={0.3} />
-                  <stop offset="100%" stopColor="var(--income)" stopOpacity={0} />
-                </linearGradient>
               </defs>
               <XAxis dataKey="name" tickLine={false} axisLine={false} tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} />
               <Tooltip
@@ -159,7 +157,6 @@ function Dashboard() {
                 contentStyle={{ borderRadius: 12, border: "1px solid var(--border)", fontSize: 12 }}
                 formatter={(v: number) => brl(v)}
               />
-              <Area type="monotone" dataKey="patrimonio" stroke="var(--income)" strokeWidth={2} fill="url(#g2)" />
               <Area type="monotone" dataKey="saldo" stroke="var(--info)" strokeWidth={2} fill="url(#g1)" />
             </AreaChart>
           </ResponsiveContainer>
