@@ -138,20 +138,16 @@ function Dashboard() {
         <div className="flex items-center justify-between">
           <div>
             <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Evolução</div>
-            <div className="text-base font-semibold">Saldo e patrimônio</div>
+            <div className="text-base font-semibold">Saldo acumulado e mensal</div>
           </div>
         </div>
         <div className="h-44 mt-3 -mx-2">
           <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={chartData} margin={{ top: 5, right: 8, left: 8, bottom: 0 }}>
+            <ComposedChart data={chartData} margin={{ top: 5, right: 8, left: 8, bottom: 0 }}>
               <defs>
                 <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stopColor="var(--info)" stopOpacity={0.35} />
                   <stop offset="100%" stopColor="var(--info)" stopOpacity={0} />
-                </linearGradient>
-                <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="var(--income)" stopOpacity={0.3} />
-                  <stop offset="100%" stopColor="var(--income)" stopOpacity={0} />
                 </linearGradient>
               </defs>
               <XAxis dataKey="name" tickLine={false} axisLine={false} tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} />
@@ -160,9 +156,9 @@ function Dashboard() {
                 contentStyle={{ borderRadius: 12, border: "1px solid var(--border)", fontSize: 12 }}
                 formatter={(v: number) => brl(v)}
               />
-              <Area type="monotone" dataKey="patrimonio" stroke="var(--income)" strokeWidth={2} fill="url(#g2)" />
+              <Bar dataKey="net" fill="var(--accent)" radius={[4, 4, 0, 0]} />
               <Area type="monotone" dataKey="saldo" stroke="var(--info)" strokeWidth={2} fill="url(#g1)" />
-            </AreaChart>
+            </ComposedChart>
           </ResponsiveContainer>
         </div>
       </section>
