@@ -19,10 +19,9 @@ import {
 } from "@/lib/finance/calc";
 import {
   Area,
-  AreaChart,
   Bar,
-  BarChart,
   Cell,
+  ComposedChart,
   Pie,
   PieChart,
   ResponsiveContainer,
