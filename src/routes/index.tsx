@@ -152,13 +152,15 @@ function Dashboard() {
                 </linearGradient>
               </defs>
               <XAxis dataKey="name" tickLine={false} axisLine={false} tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} />
+              <YAxis yAxisId="left" hide />
+              <YAxis yAxisId="right" orientation="right" hide />
               <Tooltip
                 cursor={{ stroke: "var(--border)" }}
                 contentStyle={{ borderRadius: 12, border: "1px solid var(--border)", fontSize: 12 }}
                 formatter={(v: number) => brl(v)}
               />
-              <Bar dataKey="net" fill="var(--accent)" radius={[4, 4, 0, 0]} />
-              <Area type="monotone" dataKey="saldo" stroke="var(--info)" strokeWidth={2} fill="url(#g1)" />
+              <Bar yAxisId="right" dataKey="net" fill="var(--accent)" radius={[4, 4, 0, 0]} />
+              <Area yAxisId="left" type="monotone" dataKey="saldo" stroke="var(--info)" strokeWidth={2} fill="url(#g1)" />
             </ComposedChart>
           </ResponsiveContainer>
         </div>
