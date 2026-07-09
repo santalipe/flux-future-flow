@@ -29,6 +29,7 @@ export interface Category {
   kind: "receita" | "despesa" | "both";
   color: string;
   icon?: string;
+  isCard?: boolean;
 }
 
 export interface Scenario {
