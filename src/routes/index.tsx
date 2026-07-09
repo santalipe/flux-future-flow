@@ -149,11 +149,6 @@ function Dashboard() {
         />
       </div>
 
-      {/* Evolução saldo */}
-      <section className="rounded-3xl border bg-card p-5 shadow-soft">
-
-      </section>
-
       {/* Faturas dos cartões — próximo mês */}
       {cardCategories.length > 0 && (
         <section className="rounded-3xl border bg-card p-5 shadow-soft">
