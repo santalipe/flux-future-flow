@@ -73,6 +73,21 @@ function Dashboard() {
     despesas: Math.round(m.despesas),
   }));
 
+  // Cartões: fatura do próximo mês por cartão
+  const cardCategories = state.categories.filter((c) => c.isCard);
+  const nextMonthIdx = now.month + 1;
+  const nextMonth = months.find((m) => m.month === nextMonthIdx);
+  const nextMonthName = nextMonthIdx <= 11 ? monthNamesLong[nextMonthIdx] : null;
+  const cardInvoices = cardCategories.map((c) => {
+    const total = nextMonth
+      ? nextMonth.transactions
+          .filter((t) => t.type === "despesa" && t.categoryId === c.id)
+          .reduce((s, t) => s + t.amount, 0)
+      : 0;
+    return { category: c, total };
+  });
+  const cardsTotal = cardInvoices.reduce((s, c) => s + c.total, 0);
+
   return (
     <AppShell subtitle="Visão geral" title={greeting}>
       {/* Hero saldo */}
@@ -133,6 +148,49 @@ function Dashboard() {
           icon={<ArrowDownRight className="h-4 w-4 text-expense" />}
         />
       </div>
+
+      {/* Evolução saldo */}
+      <section className="rounded-3xl border bg-card p-5 shadow-soft">
+
+      </section>
+
+      {/* Faturas dos cartões — próximo mês */}
+      {cardCategories.length > 0 && (
+        <section className="rounded-3xl border bg-card p-5 shadow-soft">
+          <div className="flex items-center justify-between">
+            <div>
+              <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">
+                Cartões
+              </div>
+              <div className="text-base font-semibold">
+                Faturas de {nextMonthName ? nextMonthName.toLowerCase() : "—"}
+              </div>
+            </div>
+            <div className="text-sm font-semibold tabular-nums text-expense">
+              {brl(cardsTotal)}
+            </div>
+          </div>
+          <ul className="mt-3 space-y-2">
+            {cardInvoices.map(({ category, total }) => (
+              <li key={category.id} className="flex items-center justify-between">
+                <div className="flex items-center gap-3 min-w-0">
+                  <span
+                    className="h-8 w-8 rounded-full shrink-0"
+                    style={{ background: category.color }}
+                  />
+                  <span className="text-sm font-medium truncate">{category.name}</span>
+                </div>
+                <span className="text-sm font-semibold tabular-nums">{brl(total)}</span>
+              </li>
+            ))}
+          </ul>
+          {!nextMonth && (
+            <div className="mt-3 text-xs text-muted-foreground">
+              Sem projeção de fatura para o próximo mês.
+            </div>
+          )}
+        </section>
+      )}
 
       {/* Evolução saldo */}
       <section className="rounded-3xl border bg-card p-5 shadow-soft">
