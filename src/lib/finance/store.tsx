@@ -17,7 +17,7 @@ import type {
 } from "./types";
 import { currentDateParts, isoDate } from "./calc";
 
-const STORAGE_KEY = "finapp.state.v1";
+const STORAGE_KEY = "finapp.state.v2";
 
 const uid = () =>
   typeof crypto !== "undefined" && "randomUUID" in crypto
@@ -35,14 +35,10 @@ const defaultCategories: Category[] = [
   { id: "cat-salario", name: "Salário", kind: "receita", color: "#22c55e" },
   { id: "cat-freela", name: "Freelance", kind: "receita", color: "#16a34a" },
   { id: "cat-dividendos", name: "Dividendos", kind: "receita", color: "#0ea5e9" },
-  { id: "cat-mercado", name: "Mercado", kind: "despesa", color: "#ef4444" },
-  { id: "cat-restaurante", name: "Restaurantes", kind: "despesa", color: "#f97316" },
-  { id: "cat-moradia", name: "Moradia", kind: "despesa", color: "#a855f7" },
-  { id: "cat-transporte", name: "Transporte", kind: "despesa", color: "#eab308" },
-  { id: "cat-saude", name: "Saúde", kind: "despesa", color: "#14b8a6" },
-  { id: "cat-educacao", name: "Educação", kind: "despesa", color: "#6366f1" },
-  { id: "cat-lazer", name: "Lazer", kind: "despesa", color: "#ec4899" },
-  { id: "cat-viagens", name: "Viagens", kind: "despesa", color: "#f43f5e" },
+  { id: "cat-cartao-nubank", name: "Cartão Nubank", kind: "despesa", color: "#8a05be", isCard: true },
+  { id: "cat-cartao-itau", name: "Cartão Itaú", kind: "despesa", color: "#ec7000", isCard: true },
+  { id: "cat-cartao-inter", name: "Cartão Inter", kind: "despesa", color: "#ff7a00", isCard: true },
+  { id: "cat-avista", name: "À vista", kind: "despesa", color: "#ef4444" },
   { id: "cat-invest", name: "Investimentos", kind: "despesa", color: "#5b6cff" },
   { id: "cat-outros", name: "Outros", kind: "both", color: "#94a3b8" },
 ];
@@ -54,8 +50,10 @@ function seedTransactions(): Transaction[] {
   const txs: Transaction[] = [];
   // last month and current month history + recurrences until dec
   const salaryGroup = uid();
-  const rentGroup = uid();
-  const marketGroup = uid();
+  const nubankGroup = uid();
+  const itauGroup = uid();
+  const interGroup = uid();
+  const avistaGroup = uid();
   for (let i = 0; i <= 11 - m; i++) {
     const mm = m + i;
     if (mm > 11) break;
@@ -64,12 +62,20 @@ function seedTransactions(): Transaction[] {
       date: isoDate(y, mm, 5), categoryId: "cat-salario", accountId: "acc-itau", groupId: salaryGroup,
     });
     txs.push({
-      id: uid(), type: "despesa", description: "Aluguel", amount: 2800,
-      date: isoDate(y, mm, 10), categoryId: "cat-moradia", accountId: "acc-itau", groupId: rentGroup,
+      id: uid(), type: "despesa", description: "Fatura Nubank", amount: 1800,
+      date: isoDate(y, mm, 10), categoryId: "cat-cartao-nubank", accountId: "acc-nubank", groupId: nubankGroup,
     });
     txs.push({
-      id: uid(), type: "despesa", description: "Mercado", amount: 1400,
-      date: isoDate(y, mm, 15), categoryId: "cat-mercado", accountId: "acc-nubank", groupId: marketGroup,
+      id: uid(), type: "despesa", description: "Fatura Itaú", amount: 1200,
+      date: isoDate(y, mm, 12), categoryId: "cat-cartao-itau", accountId: "acc-itau", groupId: itauGroup,
+    });
+    txs.push({
+      id: uid(), type: "despesa", description: "Fatura Inter", amount: 900,
+      date: isoDate(y, mm, 14), categoryId: "cat-cartao-inter", accountId: "acc-itau", groupId: interGroup,
+    });
+    txs.push({
+      id: uid(), type: "despesa", description: "Gastos à vista", amount: 1600,
+      date: isoDate(y, mm, 15), categoryId: "cat-avista", accountId: "acc-nubank", groupId: avistaGroup,
     });
     txs.push({
       id: uid(), type: "investimento", description: "Aporte mensal", amount: 1500,
