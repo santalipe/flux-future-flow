@@ -278,3 +278,109 @@ function MonthBlock({
     </section>
   );
 }
+
+function ManageCards({
+  cards, onRename, onDelete, onCreate,
+}: {
+  cards: Category[];
+  onRename: (id: string, name: string) => void;
+  onDelete: (id: string) => void;
+  onCreate: (name: string) => void;
+}) {
+  const [newName, setNewName] = useState("");
+  return (
+    <section className="rounded-3xl border bg-card shadow-soft overflow-hidden">
+      <header className="px-4 py-3 bg-muted/40 text-sm font-semibold">Cartões</header>
+      <ul className="divide-y">
+        {cards.map((c) => (
+          <CardRow key={c.id} card={c} onRename={onRename} onDelete={onDelete} />
+        ))}
+        {cards.length === 0 && (
+          <li className="px-4 py-3 text-xs text-muted-foreground">Nenhum cartão ainda.</li>
+        )}
+      </ul>
+      <div className="flex items-center gap-2 px-3 py-2 border-t">
+        <input
+          value={newName}
+          onChange={(e) => setNewName(e.target.value)}
+          placeholder="Novo cartão (ex.: Cartão XP)"
+          className="flex-1 min-w-0 rounded-lg border bg-background px-2 py-1.5 text-sm focus:outline-none"
+        />
+        <button
+          onClick={() => {
+            const n = newName.trim();
+            if (!n) return;
+            onCreate(n);
+            setNewName("");
+          }}
+          className="inline-flex items-center gap-1 rounded-full bg-foreground text-background px-3 py-1.5 text-xs font-medium"
+        >
+          <Plus className="h-3.5 w-3.5" /> adicionar
+        </button>
+      </div>
+    </section>
+  );
+}
+
+function CardRow({
+  card, onRename, onDelete,
+}: {
+  card: Category;
+  onRename: (id: string, name: string) => void;
+  onDelete: (id: string) => void;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [name, setName] = useState(card.name);
+
+  function commit() {
+    const n = name.trim();
+    if (n && n !== card.name) onRename(card.id, n);
+    setEditing(false);
+  }
+
+  return (
+    <li className="flex items-center gap-3 px-4 py-3">
+      <span className="h-2.5 w-2.5 rounded-full shrink-0" style={{ background: card.color }} />
+      {editing ? (
+        <input
+          autoFocus
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && commit()}
+          className="flex-1 min-w-0 rounded-lg border bg-background px-2 py-1.5 text-sm focus:outline-none"
+        />
+      ) : (
+        <div className="flex-1 min-w-0 text-sm font-medium truncate">{card.name}</div>
+      )}
+      {editing ? (
+        <>
+          <button onClick={commit} className="h-8 w-8 grid place-items-center rounded-full hover:bg-muted" aria-label="Salvar">
+            <Check className="h-4 w-4 text-income" />
+          </button>
+          <button
+            onClick={() => { setName(card.name); setEditing(false); }}
+            className="h-8 w-8 grid place-items-center rounded-full hover:bg-muted" aria-label="Cancelar"
+          >
+            <X className="h-4 w-4 text-muted-foreground" />
+          </button>
+        </>
+      ) : (
+        <>
+          <button onClick={() => setEditing(true)} className="h-8 w-8 grid place-items-center rounded-full hover:bg-muted" aria-label="Renomear">
+            <Pencil className="h-3.5 w-3.5 text-muted-foreground" />
+          </button>
+          <button
+            onClick={() => {
+              if (confirm(`Excluir "${card.name}"? Todas as faturas lançadas serão removidas.`)) {
+                onDelete(card.id);
+              }
+            }}
+            className="h-8 w-8 grid place-items-center rounded-full hover:bg-expense-soft" aria-label="Excluir"
+          >
+            <Trash2 className="h-3.5 w-3.5 text-expense" />
+          </button>
+        </>
+      )}
+    </li>
+  );
+}
