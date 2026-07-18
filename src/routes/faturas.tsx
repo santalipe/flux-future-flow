@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { Pencil, Plus, Trash2, Check, X } from "lucide-react";
+import { Pencil, Plus, Trash2, Check, X, Settings2 } from "lucide-react";
 import { AppShell } from "@/components/finance/AppShell";
 import { useFinance } from "@/lib/finance/store";
 import { brl, currentDateParts, isoDate, monthNamesLong } from "@/lib/finance/calc";
@@ -12,11 +12,16 @@ export const Route = createFileRoute("/faturas")({
 });
 
 function FaturasPage() {
-  const { categories, accounts, transactions, addTransaction, updateTransaction, removeTransaction } = useFinance();
+  const {
+    categories, accounts, transactions,
+    addTransaction, updateTransaction, removeTransaction,
+    addCategory, updateCategory, removeCategory,
+  } = useFinance();
   const cards = categories.filter((c) => c.isCard);
   const now = currentDateParts();
   const months = Array.from({ length: 12 - now.month }, (_, i) => now.month + i);
   const [activeCard, setActiveCard] = useState(cards[0]?.id ?? "");
+  const [managing, setManaging] = useState(false);
   const current = cards.find((c) => c.id === activeCard) ?? cards[0];
 
   const monthGroups = useMemo(() => {
@@ -58,9 +63,42 @@ function FaturasPage() {
 
   return (
     <AppShell title="Faturas" subtitle="Cartões · mês a mês">
+      <div className="flex items-center justify-between -mb-1">
+        <div className="text-xs text-muted-foreground">
+          {cards.length} {cards.length === 1 ? "cartão" : "cartões"}
+        </div>
+        <button
+          onClick={() => setManaging((v) => !v)}
+          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
+            managing ? "bg-foreground text-background border-foreground" : "bg-card text-foreground"
+          }`}
+        >
+          <Settings2 className="h-3.5 w-3.5" />
+          {managing ? "concluir" : "gerenciar cartões"}
+        </button>
+      </div>
+
+      {managing && (
+        <ManageCards
+          cards={cards}
+          onRename={(id, name) => updateCategory(id, { name })}
+          onDelete={(id) => {
+            removeCategory(id);
+            if (activeCard === id) {
+              const rest = cards.filter((c) => c.id !== id);
+              setActiveCard(rest[0]?.id ?? "");
+            }
+          }}
+          onCreate={(name) => {
+            const color = `#${Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, "0")}`;
+            addCategory({ name, kind: "despesa", color, isCard: true });
+          }}
+        />
+      )}
+
       {cards.length === 0 && (
         <div className="rounded-3xl border bg-card p-6 text-sm text-muted-foreground">
-          Nenhum cartão cadastrado.
+          Nenhum cartão cadastrado. Toque em “gerenciar cartões” para adicionar.
         </div>
       )}
 
