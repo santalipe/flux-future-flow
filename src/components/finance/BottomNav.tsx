@@ -1,9 +1,9 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Home, CalendarRange, Wallet, FlaskConical, Layers } from "lucide-react";
+import { Home, CreditCard, Wallet, FlaskConical, Layers } from "lucide-react";
 
 const tabs = [
   { to: "/", label: "Início", icon: Home },
-  { to: "/planejamento", label: "Plano", icon: CalendarRange },
+  { to: "/faturas", label: "Faturas", icon: CreditCard },
   { to: "/lancamentos", label: "Lançar", icon: Wallet },
   { to: "/simulacoes", label: "Simular", icon: FlaskConical },
   { to: "/contas", label: "Contas", icon: Layers },
