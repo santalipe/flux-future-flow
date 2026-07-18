@@ -127,6 +127,8 @@ interface FinanceContextValue extends FinanceState {
   updateAccount: (id: string, patch: Partial<Account>) => void;
   removeAccount: (id: string) => void;
   addCategory: (c: Omit<Category, "id">) => void;
+  updateCategory: (id: string, patch: Partial<Category>) => void;
+  removeCategory: (id: string) => void;
   addScenario: (s: Omit<Scenario, "id" | "enabled">) => string;
   toggleScenario: (id: string) => void;
   removeScenario: (id: string) => void;
@@ -201,6 +203,17 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
       setState((s) => ({ ...s, accounts: s.accounts.filter((a) => a.id !== id) })),
     addCategory: (c) =>
       setState((s) => ({ ...s, categories: [...s.categories, { ...c, id: uid() }] })),
+    updateCategory: (id, patch) =>
+      setState((s) => ({
+        ...s,
+        categories: s.categories.map((c) => (c.id === id ? { ...c, ...patch } : c)),
+      })),
+    removeCategory: (id) =>
+      setState((s) => ({
+        ...s,
+        categories: s.categories.filter((c) => c.id !== id),
+        transactions: s.transactions.filter((t) => t.categoryId !== id),
+      })),
     addScenario: (sc) => {
       const id = uid();
       setState((s) => ({ ...s, scenarios: [...s.scenarios, { ...sc, id, enabled: false }] }));
