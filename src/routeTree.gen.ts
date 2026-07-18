@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SimulacoesRouteImport } from './routes/simulacoes'
 import { Route as LancamentosRouteImport } from './routes/lancamentos'
+import { Route as FaturasRouteImport } from './routes/faturas'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as ContasRouteImport } from './routes/contas'
 import { Route as IndexRouteImport } from './routes/index'
@@ -23,6 +24,11 @@ const SimulacoesRoute = SimulacoesRouteImport.update({
 const LancamentosRoute = LancamentosRouteImport.update({
   id: '/lancamentos',
   path: '/lancamentos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FaturasRoute = FaturasRouteImport.update({
+  id: '/faturas',
+  path: '/faturas',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardRoute = DashboardRouteImport.update({
@@ -45,6 +51,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/contas': typeof ContasRoute
   '/dashboard': typeof DashboardRoute
+  '/faturas': typeof FaturasRoute
   '/lancamentos': typeof LancamentosRoute
   '/simulacoes': typeof SimulacoesRoute
 }
@@ -52,6 +59,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/contas': typeof ContasRoute
   '/dashboard': typeof DashboardRoute
+  '/faturas': typeof FaturasRoute
   '/lancamentos': typeof LancamentosRoute
   '/simulacoes': typeof SimulacoesRoute
 }
@@ -60,19 +68,33 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/contas': typeof ContasRoute
   '/dashboard': typeof DashboardRoute
+  '/faturas': typeof FaturasRoute
   '/lancamentos': typeof LancamentosRoute
   '/simulacoes': typeof SimulacoesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/contas' | '/dashboard' | '/lancamentos' | '/simulacoes'
+  fullPaths:
+    | '/'
+    | '/contas'
+    | '/dashboard'
+    | '/faturas'
+    | '/lancamentos'
+    | '/simulacoes'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/contas' | '/dashboard' | '/lancamentos' | '/simulacoes'
+  to:
+    | '/'
+    | '/contas'
+    | '/dashboard'
+    | '/faturas'
+    | '/lancamentos'
+    | '/simulacoes'
   id:
     | '__root__'
     | '/'
     | '/contas'
     | '/dashboard'
+    | '/faturas'
     | '/lancamentos'
     | '/simulacoes'
   fileRoutesById: FileRoutesById
@@ -81,6 +103,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ContasRoute: typeof ContasRoute
   DashboardRoute: typeof DashboardRoute
+  FaturasRoute: typeof FaturasRoute
   LancamentosRoute: typeof LancamentosRoute
   SimulacoesRoute: typeof SimulacoesRoute
 }
@@ -99,6 +122,13 @@ declare module '@tanstack/react-router' {
       path: '/lancamentos'
       fullPath: '/lancamentos'
       preLoaderRoute: typeof LancamentosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/faturas': {
+      id: '/faturas'
+      path: '/faturas'
+      fullPath: '/faturas'
+      preLoaderRoute: typeof FaturasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard': {
@@ -129,6 +159,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ContasRoute: ContasRoute,
   DashboardRoute: DashboardRoute,
+  FaturasRoute: FaturasRoute,
   LancamentosRoute: LancamentosRoute,
   SimulacoesRoute: SimulacoesRoute,
 }

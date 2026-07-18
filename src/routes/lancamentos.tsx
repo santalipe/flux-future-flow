@@ -5,7 +5,7 @@ import { TransactionSheet } from "@/components/finance/TransactionSheet";
 import { useFinance } from "@/lib/finance/store";
 import { activeTransactions, brl, formatMonthYearKey, formatShortDate } from "@/lib/finance/calc";
 import { Input } from "@/components/ui/input";
-import { Copy, Search, Trash2 } from "lucide-react";
+import { ChevronDown, Copy, Search, Trash2 } from "lucide-react";
 
 const filters = ["Todos", "Receitas", "Despesas", "Investimentos"] as const;
 
@@ -24,9 +24,10 @@ function Lancamentos() {
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState<(typeof filters)[number]>("Todos");
   const { removeTransaction, addTransaction } = state;
+  const [openMonths, setOpenMonths] = useState<Record<string, boolean>>({});
 
   const list = useMemo(() => {
-    const all = activeTransactions(state).slice().sort((a, b) => b.date.localeCompare(a.date));
+    const all = activeTransactions(state).slice().sort((a, b) => a.date.localeCompare(b.date));
     return all.filter((t) => {
       if (filter === "Receitas" && t.type !== "receita") return false;
       if (filter === "Despesas" && t.type !== "despesa") return false;
@@ -45,6 +46,8 @@ function Lancamentos() {
     }
     return [...map.entries()];
   }, [list]);
+
+  const isSearching = q.trim().length > 0;
 
   return (
     <AppShell subtitle="Registros" title="Lançamentos">
@@ -81,15 +84,28 @@ function Lancamentos() {
         const label = formatMonthYearKey(key);
         const totalIn = items.filter((t) => t.type === "receita").reduce((s, t) => s + t.amount, 0);
         const totalOut = items.filter((t) => t.type === "despesa").reduce((s, t) => s + t.amount, 0);
+        const open = isSearching ? true : !!openMonths[key];
         return (
-          <section key={key} className="rounded-3xl border bg-card p-4 shadow-soft">
-            <div className="flex items-center justify-between px-1 mb-2">
-              <div className="text-sm font-semibold capitalize">{label}</div>
+          <section key={key} className="rounded-3xl border bg-card shadow-soft overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setOpenMonths((p) => ({ ...p, [key]: !open }))}
+              className="w-full flex items-center justify-between gap-3 px-4 py-3 hover:bg-muted/40 transition-colors"
+              aria-expanded={open}
+            >
+              <div className="flex items-center gap-2">
+                <ChevronDown
+                  className={`h-4 w-4 text-muted-foreground transition-transform ${open ? "" : "-rotate-90"}`}
+                />
+                <span className="text-sm font-semibold capitalize">{label}</span>
+                <span className="text-[11px] text-muted-foreground">· {items.length}</span>
+              </div>
               <div className="text-[11px] text-muted-foreground">
                 <span className="text-income">+{brl(totalIn)}</span> · <span className="text-expense">−{brl(totalOut)}</span>
               </div>
-            </div>
-            <ul className="divide-y">
+            </button>
+            {open && (
+            <ul className="divide-y px-4 pb-3">
               {items.map((t) => {
                 const acc = state.accounts.find((a) => a.id === t.accountId);
                 const cat = state.categories.find((c) => c.id === t.categoryId);
@@ -128,6 +144,7 @@ function Lancamentos() {
                 );
               })}
             </ul>
+            )}
           </section>
         );
       })}
