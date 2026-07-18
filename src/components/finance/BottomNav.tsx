@@ -14,7 +14,7 @@ export function BottomNav() {
   return (
     <nav className="fixed bottom-0 inset-x-0 z-40 pb-[max(env(safe-area-inset-bottom),0px)]">
       <div className="mx-auto max-w-md px-3 pb-3">
-        <div className={`rounded-3xl bg-card/90 backdrop-blur border shadow-card grid grid-cols-${tabs.length}`}>
+        <div className="rounded-3xl bg-card/90 backdrop-blur border shadow-card grid grid-cols-5">
           {tabs.map(({ to, label, icon: Icon }) => {
             const active = to === "/" ? path === "/" : path.startsWith(to);
             return (
