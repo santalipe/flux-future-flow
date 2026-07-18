@@ -1,9 +1,9 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Home, CalendarRange, Wallet, FlaskConical, Layers } from "lucide-react";
+import { Home, CreditCard, Wallet, FlaskConical, Layers } from "lucide-react";
 
 const tabs = [
   { to: "/", label: "Início", icon: Home },
-  { to: "/planejamento", label: "Plano", icon: CalendarRange },
+  { to: "/faturas", label: "Faturas", icon: CreditCard },
   { to: "/lancamentos", label: "Lançar", icon: Wallet },
   { to: "/simulacoes", label: "Simular", icon: FlaskConical },
   { to: "/contas", label: "Contas", icon: Layers },
@@ -14,7 +14,7 @@ export function BottomNav() {
   return (
     <nav className="fixed bottom-0 inset-x-0 z-40 pb-[max(env(safe-area-inset-bottom),0px)]">
       <div className="mx-auto max-w-md px-3 pb-3">
-        <div className="rounded-3xl bg-card/90 backdrop-blur border shadow-card grid grid-cols-5">
+        <div className={`rounded-3xl bg-card/90 backdrop-blur border shadow-card grid grid-cols-${tabs.length}`}>
           {tabs.map(({ to, label, icon: Icon }) => {
             const active = to === "/" ? path === "/" : path.startsWith(to);
             return (
