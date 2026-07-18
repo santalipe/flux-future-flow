@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as SimulacoesRouteImport } from './routes/simulacoes'
 import { Route as PlanejamentoRouteImport } from './routes/planejamento'
 import { Route as LancamentosRouteImport } from './routes/lancamentos'
+import { Route as FaturasRouteImport } from './routes/faturas'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as ContasRouteImport } from './routes/contas'
 import { Route as IndexRouteImport } from './routes/index'
@@ -29,6 +30,11 @@ const PlanejamentoRoute = PlanejamentoRouteImport.update({
 const LancamentosRoute = LancamentosRouteImport.update({
   id: '/lancamentos',
   path: '/lancamentos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FaturasRoute = FaturasRouteImport.update({
+  id: '/faturas',
+  path: '/faturas',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardRoute = DashboardRouteImport.update({
@@ -51,6 +57,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/contas': typeof ContasRoute
   '/dashboard': typeof DashboardRoute
+  '/faturas': typeof FaturasRoute
   '/lancamentos': typeof LancamentosRoute
   '/planejamento': typeof PlanejamentoRoute
   '/simulacoes': typeof SimulacoesRoute
@@ -59,6 +66,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/contas': typeof ContasRoute
   '/dashboard': typeof DashboardRoute
+  '/faturas': typeof FaturasRoute
   '/lancamentos': typeof LancamentosRoute
   '/planejamento': typeof PlanejamentoRoute
   '/simulacoes': typeof SimulacoesRoute
@@ -68,6 +76,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/contas': typeof ContasRoute
   '/dashboard': typeof DashboardRoute
+  '/faturas': typeof FaturasRoute
   '/lancamentos': typeof LancamentosRoute
   '/planejamento': typeof PlanejamentoRoute
   '/simulacoes': typeof SimulacoesRoute
@@ -78,6 +87,7 @@ export interface FileRouteTypes {
     | '/'
     | '/contas'
     | '/dashboard'
+    | '/faturas'
     | '/lancamentos'
     | '/planejamento'
     | '/simulacoes'
@@ -86,6 +96,7 @@ export interface FileRouteTypes {
     | '/'
     | '/contas'
     | '/dashboard'
+    | '/faturas'
     | '/lancamentos'
     | '/planejamento'
     | '/simulacoes'
@@ -94,6 +105,7 @@ export interface FileRouteTypes {
     | '/'
     | '/contas'
     | '/dashboard'
+    | '/faturas'
     | '/lancamentos'
     | '/planejamento'
     | '/simulacoes'
@@ -103,6 +115,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ContasRoute: typeof ContasRoute
   DashboardRoute: typeof DashboardRoute
+  FaturasRoute: typeof FaturasRoute
   LancamentosRoute: typeof LancamentosRoute
   PlanejamentoRoute: typeof PlanejamentoRoute
   SimulacoesRoute: typeof SimulacoesRoute
@@ -129,6 +142,13 @@ declare module '@tanstack/react-router' {
       path: '/lancamentos'
       fullPath: '/lancamentos'
       preLoaderRoute: typeof LancamentosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/faturas': {
+      id: '/faturas'
+      path: '/faturas'
+      fullPath: '/faturas'
+      preLoaderRoute: typeof FaturasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard': {
@@ -159,6 +179,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ContasRoute: ContasRoute,
   DashboardRoute: DashboardRoute,
+  FaturasRoute: FaturasRoute,
   LancamentosRoute: LancamentosRoute,
   PlanejamentoRoute: PlanejamentoRoute,
   SimulacoesRoute: SimulacoesRoute,
@@ -166,13 +187,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

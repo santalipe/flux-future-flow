@@ -161,8 +161,16 @@ function Dashboard() {
                 Faturas de {nextMonthName ? nextMonthName.toLowerCase() : "—"}
               </div>
             </div>
-            <div className="text-sm font-semibold tabular-nums text-expense">
-              {brl(cardsTotal)}
+            <div className="flex items-center gap-3">
+              <div className="text-sm font-semibold tabular-nums text-expense">
+                {brl(cardsTotal)}
+              </div>
+              <Link
+                to="/faturas"
+                className="text-[11px] font-medium text-muted-foreground hover:text-foreground rounded-full border px-2.5 py-1"
+              >
+                ver mês a mês
+              </Link>
             </div>
           </div>
           <ul className="mt-3 space-y-2">
