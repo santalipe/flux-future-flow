@@ -5,6 +5,7 @@ import { AppShell } from "@/components/finance/AppShell";
 import { useFinance } from "@/lib/finance/store";
 import { brl, currentDateParts, isoDate, monthNamesLong } from "@/lib/finance/calc";
 import type { Transaction } from "@/lib/finance/types";
+import type { Category } from "@/lib/finance/types";
 
 export const Route = createFileRoute("/faturas")({
   head: () => ({ meta: [{ title: "Faturas · Ora" }] }),
