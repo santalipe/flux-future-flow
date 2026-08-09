@@ -12,4 +12,13 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
+  vite: {
+    build: {
+      // Vite 8/Rolldown can incorrectly remove declarations from packages with
+      // deep re-export graphs (notably charting/UI packages), leaving a bundle
+      // that builds but crashes while the production server is being imported.
+      // Keeping tree-shaking off prioritizes a reliable production boot.
+      rollupOptions: { treeshake: false },
+    },
+  },
 });
