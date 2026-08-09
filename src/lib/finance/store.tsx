@@ -191,7 +191,13 @@ function isTransaction(value: unknown): value is Transaction {
 
 function save(state: FinanceState) {
   if (typeof window === "undefined") return;
-  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (error) {
+    // Storage can be unavailable or full (notably in private browsing).
+    // Persistence failure must never take down the finance interface.
+    console.warn("Não foi possível salvar os dados financeiros localmente.", error);
+  }
 }
 
 interface FinanceContextValue extends FinanceState {
