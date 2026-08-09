@@ -107,16 +107,97 @@ function load(): FinanceState {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return defaultState;
-    const parsed = JSON.parse(raw) as FinanceState;
-    return { ...defaultState, ...parsed };
+    return normalizeState(JSON.parse(raw));
   } catch {
     return defaultState;
   }
 }
 
+function normalizeState(value: unknown): FinanceState {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return defaultState;
+  const saved = value as Partial<Record<keyof FinanceState, unknown>>;
+
+  const accounts = Array.isArray(saved.accounts)
+    ? saved.accounts.filter(isAccount)
+    : defaultState.accounts;
+  const categories = Array.isArray(saved.categories)
+    ? saved.categories.filter(isCategory)
+    : defaultState.categories;
+  const scenarios = Array.isArray(saved.scenarios)
+    ? saved.scenarios.filter(isScenario)
+    : defaultState.scenarios;
+  const goals = Array.isArray(saved.goals) ? saved.goals.filter(isGoal) : defaultState.goals;
+  const transactions = Array.isArray(saved.transactions)
+    ? saved.transactions.filter(isTransaction)
+    : defaultState.transactions;
+
+  return { accounts, categories, transactions, scenarios, goals };
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function isAccount(value: unknown): value is Account {
+  return isRecord(value)
+    && typeof value.id === "string"
+    && typeof value.name === "string"
+    && typeof value.initialBalance === "number"
+    && Number.isFinite(value.initialBalance)
+    && typeof value.color === "string";
+}
+
+function isCategory(value: unknown): value is Category {
+  return isRecord(value)
+    && typeof value.id === "string"
+    && typeof value.name === "string"
+    && (value.kind === "receita" || value.kind === "despesa" || value.kind === "both")
+    && typeof value.color === "string";
+}
+
+function isScenario(value: unknown): value is Scenario {
+  return isRecord(value)
+    && typeof value.id === "string"
+    && typeof value.name === "string"
+    && typeof value.enabled === "boolean"
+    && typeof value.color === "string";
+}
+
+function isGoal(value: unknown): value is Goal {
+  return isRecord(value)
+    && typeof value.id === "string"
+    && typeof value.name === "string"
+    && typeof value.target === "number"
+    && Number.isFinite(value.target)
+    && typeof value.deadline === "string"
+    && typeof value.color === "string";
+}
+
+function isTransaction(value: unknown): value is Transaction {
+  return isRecord(value)
+    && typeof value.id === "string"
+    && (value.type === "receita"
+      || value.type === "despesa"
+      || value.type === "transferencia"
+      || value.type === "investimento")
+    && typeof value.description === "string"
+    && typeof value.amount === "number"
+    && Number.isFinite(value.amount)
+    && value.amount >= 0
+    && typeof value.date === "string"
+    && /^\d{4}-\d{2}-\d{2}$/.test(value.date)
+    && typeof value.accountId === "string";
+}
+
 function save(state: FinanceState) {
   if (typeof window === "undefined") return;
-  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (error) {
+    // Storage can be unavailable or full (notably in private browsing).
+    // Persistence failure must never take down the finance interface.
+    console.warn("Não foi possível salvar os dados financeiros localmente.", error);
+  }
 }
 
 interface FinanceContextValue extends FinanceState {
