@@ -28,11 +28,10 @@ async function normalizeCatastrophicSsrResponse(response: Response): Promise<Res
   const body = await response.clone().text();
   if (!isH3SwallowedErrorBody(body)) return response;
 
-  const captured = consumeLastCapturedError();
-  const dbg = captured instanceof Error ? `${captured.name}: ${captured.message}\n${captured.stack}` : JSON.stringify(captured);
-  return new Response(`DEBUG\nbody=${body}\ncaptured=${dbg}`, {
+  console.error(consumeLastCapturedError() ?? new Error(`h3 swallowed SSR error: ${body}`));
+  return new Response(renderErrorPage(), {
     status: 500,
-    headers: { "content-type": "text/plain" },
+    headers: { "content-type": "text/html; charset=utf-8" },
   });
 }
 
