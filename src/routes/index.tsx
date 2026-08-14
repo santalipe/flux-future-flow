@@ -19,15 +19,16 @@ import {
   Pie,
   PieChart,
   ResponsiveContainer,
-  AreaChart,
+  ComposedChart,
   Area,
+  Bar,
+  Line,
   XAxis,
   YAxis,
   CartesianGrid,
   Tooltip,
-  ReferenceLine,
 } from "recharts";
-import { Pencil } from "lucide-react";
+import { Pencil, TrendingUp, TrendingDown } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
