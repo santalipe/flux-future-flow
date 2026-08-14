@@ -122,17 +122,24 @@ function FaturasPage() {
                   key={c.id}
                   onClick={() => setActiveCard(c.id)}
                   className={`shrink-0 flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
-                    active ? "bg-foreground text-background border-foreground" : "bg-card text-foreground"
+                    active ? "border-transparent" : "bg-card text-foreground"
                   }`}
+                  style={active ? { background: c.color, color: "#fff" } : undefined}
                 >
-                  <span className="h-2.5 w-2.5 rounded-full" style={{ background: c.color }} />
+                  <span
+                    className="h-2.5 w-2.5 rounded-full"
+                    style={{ background: active ? "rgba(255,255,255,.85)" : c.color }}
+                  />
                   {c.name.replace("Cartão ", "")}
                 </button>
               );
             })}
           </div>
 
-          <section className="rounded-3xl bg-foreground text-background p-6 shadow-card">
+          <section
+            className="rounded-3xl p-6 shadow-card"
+            style={{ background: current?.color, color: "#fff" }}
+          >
             <div className="text-xs uppercase tracking-wider opacity-70">Total do ano</div>
             <div className="mt-1 text-3xl font-semibold tabular-nums">{brl(yearTotal)}</div>
             <div className="mt-1 text-xs opacity-70">{current?.name} · {months.length} meses restantes</div>
