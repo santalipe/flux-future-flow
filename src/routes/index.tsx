@@ -22,8 +22,15 @@ import {
   Pie,
   PieChart,
   ResponsiveContainer,
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ReferenceLine,
 } from "recharts";
-import { ArrowDownRight, ArrowUpRight, Pencil, TrendingUp } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Pencil } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
