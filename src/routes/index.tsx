@@ -49,7 +49,6 @@ function Dashboard() {
   const [greeting, setGreeting] = useState("Olá");
   useEffect(() => { setGreeting(saudacao()); }, []);
   const balance = currentBalance(state);
-  const patrimonio = currentPatrimonio(state);
   const months = projectMonths(state);
   const ins = insights(state);
   const balances = accountBalances(state);
@@ -57,7 +56,6 @@ function Dashboard() {
   const upcoming = upcomingTransactions(state, 4);
 
   const now = currentDateParts();
-  const monthsLeft = 11 - now.month;
   const december = ins.december;
   const economy = december ? december.saldoFinal - balance : 0;
   const futureReceitas = months.filter((m) => m.month >= now.month).reduce((s, m) => s + m.receitas, 0);
