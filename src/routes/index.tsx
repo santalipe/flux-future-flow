@@ -10,12 +10,12 @@ import {
   currentDateParts,
   currentBalance,
   currentPatrimonio,
-  formatShortDate,
   insights,
   monthNamesLong,
   projectMonths,
   upcomingTransactions,
   brlShort,
+  formatMonthYearKey,
 } from "@/lib/finance/calc";
 import {
   Cell,

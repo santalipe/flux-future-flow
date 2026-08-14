@@ -39,11 +39,6 @@ export const monthNamesLong = [
   "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro",
 ];
 
-export function formatShortDate(date: string) {
-  const { day, month } = parseISODate(date);
-  return `${String(day).padStart(2, "0")} de ${monthNames[month].toLowerCase()}.`;
-}
-
 export function formatMonthYearKey(key: string) {
   const [year, month] = key.split("-").map(Number);
   return `${monthNamesLong[month - 1].toLowerCase()} de ${year}`;
