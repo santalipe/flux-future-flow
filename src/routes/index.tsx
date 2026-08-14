@@ -135,9 +135,9 @@ function Dashboard() {
           </ResponsiveContainer>
         </div>
 
-        <div className="mt-3 flex flex-col items-end gap-1">
-          <div className="text-[11px] uppercase tracking-wider opacity-70">Saldo final planejado</div>
-          <div className="text-2xl font-semibold tracking-tight tabular-nums">
+        <div className="mt-4 text-center">
+          <div className="text-xs uppercase tracking-wider opacity-70">Saldo final planejado</div>
+          <div className="mt-1 text-3xl font-semibold tracking-tight tabular-nums">
             {brl(months[months.length - 1]?.saldoFinal ?? balance)}
           </div>
         </div>
@@ -145,12 +145,7 @@ function Dashboard() {
 
       {/* Stats grid */}
       <div className="grid grid-cols-2 gap-3">
-        <StatCard
-          label="Saldo em dezembro"
-          value={brl(december?.saldoFinal ?? 0)}
-          tone="info"
-          hint="Projeção do plano oficial"
-        />
+
         <StatCard
           label="Economia prevista"
           value={brl(economy)}
