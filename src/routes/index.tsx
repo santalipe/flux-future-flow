@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "@/components/finance/AppShell";
-import { StatCard } from "@/components/finance/StatCard";
 import { TransactionSheet } from "@/components/finance/TransactionSheet";
 import { useFinance } from "@/lib/finance/store";
 import {
@@ -9,7 +8,6 @@ import {
   categoryBreakdown,
   currentDateParts,
   currentBalance,
-  insights,
   monthNamesLong,
   projectMonths,
   upcomingTransactions,
@@ -29,7 +27,7 @@ import {
   Tooltip,
   ReferenceLine,
 } from "recharts";
-import { ArrowDownRight, ArrowUpRight, Pencil } from "lucide-react";
+import { Pencil } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
@@ -49,16 +47,11 @@ function Dashboard() {
   useEffect(() => { setGreeting(saudacao()); }, []);
   const balance = currentBalance(state);
   const months = projectMonths(state);
-  const ins = insights(state);
   const balances = accountBalances(state);
   const cat = categoryBreakdown(state).slice(0, 5);
   const upcoming = upcomingTransactions(state, 4);
 
   const now = currentDateParts();
-  const december = ins.december;
-  const economy = december ? december.saldoFinal - balance : 0;
-  const futureReceitas = months.filter((m) => m.month >= now.month).reduce((s, m) => s + m.receitas, 0);
-  const futureDespesas = months.filter((m) => m.month >= now.month).reduce((s, m) => s + m.despesas, 0);
 
   // Cartões: fatura do próximo mês por cartão
   const cardCategories = state.categories.filter((c) => c.isCard);
