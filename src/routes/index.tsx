@@ -5,7 +5,6 @@ import { TransactionSheet } from "@/components/finance/TransactionSheet";
 import { useFinance } from "@/lib/finance/store";
 import {
   accountBalances,
-  alerts as alertList,
   brl,
   categoryBreakdown,
   currentDateParts,
@@ -24,7 +23,7 @@ import {
   PieChart,
   ResponsiveContainer,
 } from "recharts";
-import { ArrowDownRight, ArrowUpRight, Bell, Pencil, TrendingUp } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Pencil, TrendingUp } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
@@ -49,7 +48,6 @@ function Dashboard() {
   const balances = accountBalances(state);
   const cat = categoryBreakdown(state).slice(0, 5);
   const upcoming = upcomingTransactions(state, 4);
-  const alerts = alertList(state);
 
   const now = currentDateParts();
   const monthsLeft = 11 - now.month;
@@ -246,30 +244,6 @@ function Dashboard() {
               ))}
             </ul>
           </div>
-        </section>
-      )}
-
-      {/* Alertas */}
-      {alerts.length > 0 && (
-        <section className="rounded-3xl border bg-card p-5 shadow-soft space-y-2">
-          <div className="flex items-center gap-2 text-sm font-semibold">
-            <Bell className="h-4 w-4" /> Alertas
-          </div>
-          {alerts.slice(0, 3).map((a, i) => (
-            <div
-              key={i}
-              className={`rounded-2xl px-3 py-2 text-sm ${
-                a.severity === "danger"
-                  ? "bg-expense-soft text-expense"
-                  : a.severity === "warn"
-                    ? "bg-accent"
-                    : "bg-info-soft text-info"
-              }`}
-            >
-              <div className="font-medium">{a.title}</div>
-              {a.detail && <div className="text-xs opacity-80">{a.detail}</div>}
-            </div>
-          ))}
         </section>
       )}
 
