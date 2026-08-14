@@ -160,132 +160,108 @@ function FaturasPage() {
   );
 }
 
-function MonthBlock({
-  label, total, items, onAdd, onEdit, onDelete,
+function MonthsTable({
+  groups, onSet, onClear,
 }: {
-  label: string;
-  total: number;
-  items: Transaction[];
-  onAdd: (amount: number, desc: string) => void;
-  onEdit: (id: string, amount: number, desc: string) => void;
-  onDelete: (id: string) => void;
+  groups: { month: number; items: Transaction[]; total: number }[];
+  onSet: (month: number, amount: number, id?: string) => void;
+  onClear: (ids: string[]) => void;
 }) {
-  const [adding, setAdding] = useState(false);
-  const [newAmount, setNewAmount] = useState("");
-  const [newDesc, setNewDesc] = useState("");
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [editAmount, setEditAmount] = useState("");
-  const [editDesc, setEditDesc] = useState("");
-
-  function commitAdd() {
-    const v = Number(newAmount.replace(",", "."));
-    if (!Number.isNaN(v) && v > 0) onAdd(v, newDesc);
-    setNewAmount(""); setNewDesc(""); setAdding(false);
-  }
-  function startEdit(t: Transaction) {
-    setEditingId(t.id); setEditAmount(String(t.amount)); setEditDesc(t.description);
-  }
-  function commitEdit() {
-    if (!editingId) return;
-    const v = Number(editAmount.replace(",", "."));
-    if (!Number.isNaN(v) && v > 0) onEdit(editingId, v, editDesc);
-    setEditingId(null);
-  }
-
+  const total = groups.reduce((s, g) => s + g.total, 0);
   return (
-    <section className="rounded-3xl border bg-card shadow-soft overflow-hidden">
-      <header className="flex items-center justify-between px-4 py-3 bg-muted/40">
-        <div className="text-sm font-semibold capitalize">{label}</div>
-        <div className="text-sm font-semibold tabular-nums text-expense">{brl(total)}</div>
-      </header>
-
-      {items.length === 0 && !adding && (
-        <div className="px-4 py-3 text-xs text-muted-foreground">Nenhuma fatura neste mês.</div>
-      )}
-
-      {items.length > 0 && (
-        <ul className="divide-y">
-          {items.map((t) =>
-            editingId === t.id ? (
-              <li key={t.id} className="flex items-center gap-2 px-3 py-2">
-                <input
-                  value={editDesc}
-                  onChange={(e) => setEditDesc(e.target.value)}
-                  placeholder="Descrição"
-                  className="flex-1 min-w-0 rounded-lg border bg-background px-2 py-1.5 text-sm focus:outline-none"
-                />
-                <input
-                  inputMode="decimal"
-                  value={editAmount}
-                  onChange={(e) => setEditAmount(e.target.value.replace(",", "."))}
-                  placeholder="0"
-                  className="w-24 rounded-lg border bg-background px-2 py-1.5 text-right text-sm font-semibold tabular-nums focus:outline-none"
-                />
-                <button onClick={commitEdit} className="h-8 w-8 grid place-items-center rounded-full hover:bg-muted" aria-label="Salvar">
-                  <Check className="h-4 w-4 text-income" />
-                </button>
-                <button onClick={() => setEditingId(null)} className="h-8 w-8 grid place-items-center rounded-full hover:bg-muted" aria-label="Cancelar">
-                  <X className="h-4 w-4 text-muted-foreground" />
-                </button>
-              </li>
-            ) : (
-              <li key={t.id} className="flex items-center gap-3 px-4 py-3">
-                <div className="min-w-0 flex-1">
-                  <div className="text-sm font-medium truncate">{t.description}</div>
-                </div>
-                <div className="text-sm font-semibold tabular-nums text-expense">−{brl(t.amount)}</div>
-                <div className="flex items-center gap-1">
-                  <button onClick={() => startEdit(t)} className="h-8 w-8 grid place-items-center rounded-full hover:bg-muted" aria-label="Editar">
-                    <Pencil className="h-3.5 w-3.5 text-muted-foreground" />
-                  </button>
-                  <button onClick={() => onDelete(t.id)} className="h-8 w-8 grid place-items-center rounded-full hover:bg-expense-soft" aria-label="Excluir">
-                    <Trash2 className="h-3.5 w-3.5 text-expense" />
-                  </button>
-                </div>
-              </li>
-            ),
-          )}
-        </ul>
-      )}
-
-      {adding ? (
-        <div className="flex items-center gap-2 px-3 py-2 border-t">
-          <input
-            value={newDesc}
-            onChange={(e) => setNewDesc(e.target.value)}
-            placeholder="Descrição (opcional)"
-            className="flex-1 min-w-0 rounded-lg border bg-background px-2 py-1.5 text-sm focus:outline-none"
-          />
-          <input
-            autoFocus
-            inputMode="decimal"
-            value={newAmount}
-            onChange={(e) => setNewAmount(e.target.value.replace(",", "."))}
-            placeholder="0"
-            className="w-24 rounded-lg border bg-background px-2 py-1.5 text-right text-sm font-semibold tabular-nums focus:outline-none"
-          />
-          <button onClick={commitAdd} className="h-8 w-8 grid place-items-center rounded-full hover:bg-muted" aria-label="Adicionar">
-            <Check className="h-4 w-4 text-income" />
-          </button>
-          <button
-            onClick={() => { setAdding(false); setNewAmount(""); setNewDesc(""); }}
-            className="h-8 w-8 grid place-items-center rounded-full hover:bg-muted"
-            aria-label="Cancelar"
-          >
-            <X className="h-4 w-4 text-muted-foreground" />
-          </button>
-        </div>
-      ) : (
-        <button
-          onClick={() => setAdding(true)}
-          className="w-full flex items-center justify-center gap-1 px-4 py-3 text-xs font-medium text-muted-foreground hover:text-foreground border-t"
-        >
-          <Plus className="h-3.5 w-3.5" /> adicionar fatura
-        </button>
-      )}
+    <section className="rounded-2xl border bg-card shadow-soft overflow-hidden">
+      <table className="w-full text-sm">
+        <thead>
+          <tr className="bg-muted/40 text-xs uppercase tracking-wider text-muted-foreground">
+            <th className="text-left font-medium px-4 py-2.5">Mês</th>
+            <th className="text-right font-medium px-4 py-2.5">Fatura</th>
+            <th className="w-10" />
+          </tr>
+        </thead>
+        <tbody className="divide-y">
+          {groups.map((g) => (
+            <MonthRow key={g.month} group={g} onSet={onSet} onClear={onClear} />
+          ))}
+        </tbody>
+        <tfoot>
+          <tr className="border-t bg-muted/30 font-semibold">
+            <td className="px-4 py-3">Total</td>
+            <td className="px-4 py-3 text-right tabular-nums text-expense">{brl(total)}</td>
+            <td />
+          </tr>
+        </tfoot>
+      </table>
     </section>
   );
 }
+
+function MonthRow({
+  group, onSet, onClear,
+}: {
+  group: { month: number; items: Transaction[]; total: number };
+  onSet: (month: number, amount: number, id?: string) => void;
+  onClear: (ids: string[]) => void;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [value, setValue] = useState("");
+
+  function start() {
+    setValue(group.total ? String(group.total) : "");
+    setEditing(true);
+  }
+  function commit() {
+    const v = Number(value.replace(",", "."));
+    if (!Number.isNaN(v) && v > 0) {
+      onSet(group.month, v, group.items[0]?.id);
+      if (group.items.length > 1) onClear(group.items.slice(1).map((t) => t.id));
+    } else if (group.items.length) {
+      onClear(group.items.map((t) => t.id));
+    }
+    setEditing(false);
+  }
+
+  return (
+    <tr className="hover:bg-muted/20">
+      <td className="px-4 py-3 capitalize">{monthNamesLong[group.month]}</td>
+      <td className="px-4 py-2 text-right">
+        {editing ? (
+          <input
+            autoFocus
+            inputMode="decimal"
+            value={value}
+            onChange={(e) => setValue(e.target.value.replace(",", "."))}
+            onBlur={commit}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") commit();
+              if (e.key === "Escape") setEditing(false);
+            }}
+            placeholder="0,00"
+            className="w-28 rounded-lg border bg-background px-2 py-1.5 text-right text-sm font-semibold tabular-nums focus:outline-none"
+          />
+        ) : (
+          <button
+            onClick={start}
+            className={`tabular-nums font-semibold ${group.total ? "text-expense" : "text-muted-foreground font-normal"}`}
+          >
+            {group.total ? brl(group.total) : "—"}
+          </button>
+        )}
+      </td>
+      <td className="pr-3 py-2 text-right">
+        {group.total > 0 && !editing && (
+          <button
+            onClick={() => onClear(group.items.map((t) => t.id))}
+            className="h-8 w-8 grid place-items-center rounded-full hover:bg-expense-soft"
+            aria-label="Excluir"
+          >
+            <Trash2 className="h-3.5 w-3.5 text-expense" />
+          </button>
+        )}
+      </td>
+    </tr>
+  );
+}
+
 
 function ManageCards({
   cards, onRename, onChangeColor, onDelete, onCreate,
