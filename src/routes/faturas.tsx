@@ -281,10 +281,11 @@ function MonthBlock({
 }
 
 function ManageCards({
-  cards, onRename, onDelete, onCreate,
+  cards, onRename, onChangeColor, onDelete, onCreate,
 }: {
   cards: Category[];
   onRename: (id: string, name: string) => void;
+  onChangeColor: (id: string, color: string) => void;
   onDelete: (id: string) => void;
   onCreate: (name: string) => void;
 }) {
@@ -294,7 +295,7 @@ function ManageCards({
       <header className="px-4 py-3 bg-muted/40 text-sm font-semibold">Cartões</header>
       <ul className="divide-y">
         {cards.map((c) => (
-          <CardRow key={c.id} card={c} onRename={onRename} onDelete={onDelete} />
+          <CardRow key={c.id} card={c} onRename={onRename} onChangeColor={onChangeColor} onDelete={onDelete} />
         ))}
         {cards.length === 0 && (
           <li className="px-4 py-3 text-xs text-muted-foreground">Nenhum cartão ainda.</li>
