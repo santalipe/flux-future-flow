@@ -48,13 +48,13 @@ function FaturasPage() {
     return accounts.find((a) => a.name.toLowerCase().includes(key))?.id ?? accounts[0]?.id ?? "";
   }
 
-  function addInvoice(month: number, amount: number, description: string) {
+  function addInvoice(month: number, amount: number) {
     if (!current || amount <= 0) return;
     const accountId = defaultAccountId();
     if (!accountId) return;
     addTransaction({
       type: "despesa",
-      description: description.trim() || `Fatura ${current.name.replace("Cartão ", "")}`,
+      description: `Fatura ${current.name.replace("Cartão ", "")}`,
       amount,
       date: isoDate(now.year, month, 10),
       categoryId: current.id,
@@ -83,16 +83,12 @@ function FaturasPage() {
         <ManageCards
           cards={cards}
           onRename={(id, name) => {
-            const prev = categories.find((c) => c.id === id);
             updateCategory(id, { name });
             const shortNew = name.replace("Cartão ", "");
-            const shortOld = prev?.name.replace("Cartão ", "") ?? "";
-            // mantém as faturas geradas automaticamente com o nome atualizado
+            // todas as faturas do cartão passam a usar o novo nome
             transactions.forEach((t) => {
               if (t.categoryId !== id) return;
-              if (t.description === `Fatura ${shortOld}` || t.description === prev?.name) {
-                updateTransaction(t.id, { description: `Fatura ${shortNew}` });
-              }
+              updateTransaction(t.id, { description: `Fatura ${shortNew}` });
             });
           }}
           onChangeColor={(id, color) => updateCategory(id, { color })}
