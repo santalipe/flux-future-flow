@@ -377,16 +377,57 @@ function Dashboard() {
   );
 }
 
-function BalanceTooltip({ active, payload, label }: { active?: boolean; payload?: Array<{ value: number }>; label?: string }) {
-  if (active && payload && payload.length) {
-    return (
-      <div className="rounded-xl border bg-background px-3 py-2 text-xs shadow-lg">
-        <div className="font-medium text-foreground">{label}</div>
-        <div className="mt-0.5 tabular-nums font-semibold text-foreground">{brl(payload[0].value)}</div>
+function LegendDot({ color, label, dashed }: { color: string; label: string; dashed?: boolean }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 opacity-75">
+      <span
+        className="h-[3px] w-4 rounded-full"
+        style={dashed
+          ? { backgroundImage: `repeating-linear-gradient(90deg, ${color} 0 4px, transparent 4px 7px)` }
+          : { background: color }}
+      />
+      {label}
+    </span>
+  );
+}
+
+const tooltipLabels: Record<string, { name: string; color: string }> = {
+  receitas: { name: "Receitas", color: "var(--hero-income)" },
+  despesas: { name: "Despesas", color: "var(--hero-expense)" },
+  saldoMes: { name: "Saldo do mês", color: "var(--muted-foreground)" },
+  acumulado: { name: "Acumulado", color: "var(--hero-accum)" },
+};
+
+function BalanceTooltip({
+  active,
+  payload,
+  label,
+}: {
+  active?: boolean;
+  payload?: Array<{ value: number; dataKey?: string | number }>;
+  label?: string;
+}) {
+  if (!active || !payload?.length) return null;
+  return (
+    <div className="min-w-[160px] rounded-2xl border bg-background/95 px-3 py-2 text-xs shadow-lg backdrop-blur">
+      <div className="font-semibold text-foreground">{label}</div>
+      <div className="mt-1 space-y-1">
+        {payload.map((p) => {
+          const meta = tooltipLabels[String(p.dataKey)];
+          if (!meta) return null;
+          return (
+            <div key={String(p.dataKey)} className="flex items-center justify-between gap-3">
+              <span className="flex items-center gap-1.5 text-muted-foreground">
+                <span className="h-2 w-2 rounded-full" style={{ background: meta.color }} />
+                {meta.name}
+              </span>
+              <span className="tabular-nums font-medium text-foreground">{brl(p.value)}</span>
+            </div>
+          );
+        })}
       </div>
-    );
-  }
-  return null;
+    </div>
+  );
 }
 
 function saudacao() {
