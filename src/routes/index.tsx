@@ -48,7 +48,6 @@ function Dashboard() {
   const balances = accountBalances(state);
   const cat = categoryBreakdown(state).slice(0, 5);
   const upcoming = upcomingTransactions(state, 4);
-  const alerts = alertList(state);
 
   const now = currentDateParts();
   const monthsLeft = 11 - now.month;
