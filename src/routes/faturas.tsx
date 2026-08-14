@@ -56,7 +56,7 @@ function FaturasPage() {
       type: "despesa",
       description: `Fatura ${current.name.replace("Cartão ", "")}`,
       amount,
-      date: isoDate(now.year, month, 10),
+      date: isoDate(now.year, month, 1),
       categoryId: current.id,
       accountId,
     });

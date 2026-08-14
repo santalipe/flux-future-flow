@@ -59,27 +59,27 @@ function seedTransactions(): Transaction[] {
     if (mm > 11) break;
     txs.push({
       id: uid(), type: "receita", description: "Salário", amount: 9500,
-      date: isoDate(y, mm, 5), categoryId: "cat-salario", accountId: "acc-itau", groupId: salaryGroup,
+      date: isoDate(y, mm, 1), categoryId: "cat-salario", accountId: "acc-itau", groupId: salaryGroup,
     });
     txs.push({
       id: uid(), type: "despesa", description: "Fatura Nubank", amount: 1800,
-      date: isoDate(y, mm, 10), categoryId: "cat-cartao-nubank", accountId: "acc-nubank", groupId: nubankGroup,
+      date: isoDate(y, mm, 1), categoryId: "cat-cartao-nubank", accountId: "acc-nubank", groupId: nubankGroup,
     });
     txs.push({
       id: uid(), type: "despesa", description: "Fatura Itaú", amount: 1200,
-      date: isoDate(y, mm, 12), categoryId: "cat-cartao-itau", accountId: "acc-itau", groupId: itauGroup,
+      date: isoDate(y, mm, 1), categoryId: "cat-cartao-itau", accountId: "acc-itau", groupId: itauGroup,
     });
     txs.push({
       id: uid(), type: "despesa", description: "Fatura Inter", amount: 900,
-      date: isoDate(y, mm, 14), categoryId: "cat-cartao-inter", accountId: "acc-itau", groupId: interGroup,
+      date: isoDate(y, mm, 1), categoryId: "cat-cartao-inter", accountId: "acc-itau", groupId: interGroup,
     });
     txs.push({
       id: uid(), type: "despesa", description: "Gastos à vista", amount: 1600,
-      date: isoDate(y, mm, 15), categoryId: "cat-avista", accountId: "acc-nubank", groupId: avistaGroup,
+      date: isoDate(y, mm, 1), categoryId: "cat-avista", accountId: "acc-nubank", groupId: avistaGroup,
     });
     txs.push({
       id: uid(), type: "investimento", description: "Aporte mensal", amount: 1500,
-      date: isoDate(y, mm, 20), categoryId: "cat-invest", accountId: "acc-itau", toAccountId: "acc-invest",
+      date: isoDate(y, mm, 1), categoryId: "cat-invest", accountId: "acc-itau", toAccountId: "acc-invest",
     });
   }
   return txs;
@@ -250,15 +250,15 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
       setState((s) => {
         const group = t.groupId || uid();
         const list: Transaction[] = [];
-        const [y, month, day] = t.date.split("-").map(Number);
+        const [y, month] = t.date.split("-").map(Number);
         const mo = month - 1;
-        const iso = (yy: number, mm: number, d: number) =>
-          isoDate(yy, mm, Math.min(d, 28));
+        // Lançamentos são mensais: sempre normalizados para o dia 1 do mês.
+        const iso = (yy: number, mm: number) => isoDate(yy, mm, 1);
         const monthsLeft = 11 - mo;
         if (t.recurrence === "monthly") {
           const count = t.recurrenceMonths ?? monthsLeft + 1;
           for (let i = 0; i < count; i++) {
-            list.push({ ...t, id: uid(), groupId: group, date: iso(y, mo + i, day) });
+            list.push({ ...t, id: uid(), groupId: group, date: iso(y, mo + i) });
           }
         } else if (t.installments && t.installments > 1) {
           const per = +(t.amount / t.installments).toFixed(2);
@@ -266,11 +266,11 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
             list.push({
               ...t, id: uid(), groupId: group, amount: per,
               description: `${t.description} (${i + 1}/${t.installments})`,
-              date: iso(y, mo + i, day),
+              date: iso(y, mo + i),
             });
           }
         } else {
-          list.push({ ...t, id: uid() });
+          list.push({ ...t, id: uid(), date: iso(y, mo) });
         }
         return { ...s, transactions: [...s.transactions, ...list] };
       });

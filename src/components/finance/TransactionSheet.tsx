@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
-import { todayISO } from "@/lib/finance/calc";
+import { currentDateParts, isoDate, monthNamesLong } from "@/lib/finance/calc";
 
 const types: { value: TxType; label: string; color: string }[] = [
   { value: "receita", label: "Receita", color: "bg-income-soft text-income" },
@@ -32,7 +32,10 @@ export function TransactionSheet({
   const [type, setType] = useState<TxType>(defaultType ?? "despesa");
   const [description, setDescription] = useState("");
   const [amount, setAmount] = useState("");
-  const [date, setDate] = useState(() => todayISO());
+  const now = currentDateParts();
+  const [month, setMonth] = useState(now.month);
+  const date = isoDate(now.year, month, 1);
+  const monthOptions = Array.from({ length: 12 - now.month }, (_, i) => now.month + i);
   const [accountId, setAccountId] = useState(accounts[0]?.id ?? "");
   const [toAccountId, setToAccountId] = useState(accounts[1]?.id ?? "");
   const [categoryId, setCategoryId] = useState<string>("");
@@ -127,8 +130,16 @@ export function TransactionSheet({
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2">
-              <Label>Data</Label>
-              <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+              <Label>Mês</Label>
+              <select
+                value={month}
+                onChange={(e) => setMonth(Number(e.target.value))}
+                className="w-full h-10 rounded-md border bg-background px-3 text-sm capitalize"
+              >
+                {monthOptions.map((m) => (
+                  <option key={m} value={m}>{monthNamesLong[m]}</option>
+                ))}
+              </select>
             </div>
             <div className="space-y-2">
               <Label>{type === "transferencia" || type === "investimento" ? "De" : "Conta"}</Label>
