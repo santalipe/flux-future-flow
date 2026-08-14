@@ -138,7 +138,7 @@ function Dashboard() {
               />
               <YAxis
                 yAxisId="fluxo"
-                tickFormatter={(v) => brlShort(v)}
+                tickFormatter={compactBRL}
                 tick={{ fill: "var(--hero-axis)", fontSize: 9 }}
                 axisLine={false}
                 tickLine={false}
@@ -147,7 +147,7 @@ function Dashboard() {
               <YAxis
                 yAxisId="acum"
                 orientation="right"
-                tickFormatter={(v) => brlShort(v)}
+                tickFormatter={compactBRL}
                 tick={{ fill: "var(--hero-axis)", fontSize: 9 }}
                 axisLine={false}
                 tickLine={false}
@@ -375,6 +375,12 @@ function Dashboard() {
       <TransactionSheet />
     </AppShell>
   );
+}
+
+function compactBRL(v: number) {
+  const abs = Math.abs(v);
+  if (abs >= 1000) return `${v < 0 ? "-" : ""}${(abs / 1000).toFixed(abs >= 10000 ? 0 : 1)}k`;
+  return String(Math.round(v));
 }
 
 function LegendDot({ color, label, dashed }: { color: string; label: string; dashed?: boolean }) {
