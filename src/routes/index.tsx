@@ -9,7 +9,6 @@ import {
   categoryBreakdown,
   currentDateParts,
   currentBalance,
-  currentPatrimonio,
   insights,
   monthNamesLong,
   projectMonths,
@@ -22,8 +21,15 @@ import {
   Pie,
   PieChart,
   ResponsiveContainer,
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ReferenceLine,
 } from "recharts";
-import { ArrowDownRight, ArrowUpRight, Pencil, TrendingUp } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Pencil } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
@@ -42,7 +48,6 @@ function Dashboard() {
   const [greeting, setGreeting] = useState("Olá");
   useEffect(() => { setGreeting(saudacao()); }, []);
   const balance = currentBalance(state);
-  const patrimonio = currentPatrimonio(state);
   const months = projectMonths(state);
   const ins = insights(state);
   const balances = accountBalances(state);
@@ -50,7 +55,6 @@ function Dashboard() {
   const upcoming = upcomingTransactions(state, 4);
 
   const now = currentDateParts();
-  const monthsLeft = 11 - now.month;
   const december = ins.december;
   const economy = december ? december.saldoFinal - balance : 0;
   const futureReceitas = months.filter((m) => m.month >= now.month).reduce((s, m) => s + m.receitas, 0);
@@ -73,10 +77,13 @@ function Dashboard() {
 
   return (
     <AppShell subtitle="Visão geral" title={greeting}>
-      {/* Hero saldo */}
-      <div className="rounded-3xl bg-foreground text-background p-6 shadow-card">
-        <div className="flex items-center justify-between">
-          <div className="text-xs uppercase tracking-wider opacity-70">Saldo atual</div>
+      {/* Hero saldo — evolução em gráfico */}
+      <section className="rounded-3xl bg-foreground text-background p-6 shadow-card">
+        <div className="flex items-start justify-between">
+          <div>
+            <div className="text-xs uppercase tracking-wider opacity-70">Saldo atual</div>
+            <div className="mt-1 text-4xl font-semibold tracking-tight tabular-nums">{brl(balance)}</div>
+          </div>
           <Link
             to="/contas"
             className="flex items-center gap-1 text-[11px] opacity-70 hover:opacity-100"
@@ -84,25 +91,55 @@ function Dashboard() {
             <Pencil className="h-3 w-3" /> editar
           </Link>
         </div>
-        <div className="mt-1 text-4xl font-semibold tracking-tight tabular-nums">{brl(balance)}</div>
-        <div className="mt-4 flex items-center justify-between text-xs">
-          <div className="opacity-70">Patrimônio · {brl(patrimonio)}</div>
-          <div className="flex items-center gap-1 opacity-90">
-            <TrendingUp className="h-3.5 w-3.5" />
-            {economy >= 0 ? "+" : ""}{brl(economy)} até dez
-          </div>
+
+        <div className="mt-5 h-44">
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart data={months.map((m) => ({ label: m.label, saldo: m.saldoFinal }))}>
+              <defs>
+                <linearGradient id="balanceGradient" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#ffffff" stopOpacity={0.25} />
+                  <stop offset="95%" stopColor="#ffffff" stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid stroke="rgba(255,255,255,0.08)" vertical={false} />
+              <XAxis
+                dataKey="label"
+                tick={{ fill: "rgba(255,255,255,0.6)", fontSize: 10 }}
+                axisLine={false}
+                tickLine={false}
+                interval={0}
+              />
+              <YAxis
+                tickFormatter={(v) => brlShort(v)}
+                tick={{ fill: "rgba(255,255,255,0.6)", fontSize: 10 }}
+                axisLine={false}
+                tickLine={false}
+                width={44}
+              />
+              <Tooltip content={<BalanceTooltip />} cursor={{ stroke: "rgba(255,255,255,0.2)" }} />
+              <ReferenceLine
+                y={balance}
+                stroke="rgba(255,255,255,0.35)"
+                strokeDasharray="4 4"
+              />
+              <Area
+                type="monotone"
+                dataKey="saldo"
+                stroke="#ffffff"
+                strokeWidth={2.5}
+                fill="url(#balanceGradient)"
+                dot={{ r: 3, fill: "#ffffff", strokeWidth: 0 }}
+                activeDot={{ r: 5, stroke: "#ffffff", strokeWidth: 2 }}
+              />
+            </AreaChart>
+          </ResponsiveContainer>
         </div>
-        <div className="mt-5 h-2 rounded-full bg-white/10 overflow-hidden">
-          <div
-            className="h-full bg-white/70"
-            style={{ width: `${Math.round(((12 - monthsLeft) / 12) * 100)}%` }}
-          />
+
+        <div className="mt-3 flex justify-between text-[11px] opacity-70">
+          <span>Saldo inicial · {brl(months[0]?.saldoInicial ?? balance)}</span>
+          <span>Final planejado · {brl(months[months.length - 1]?.saldoFinal ?? balance)}</span>
         </div>
-        <div className="mt-2 flex justify-between text-[11px] opacity-70">
-          <span>{monthsLeft} meses até dezembro</span>
-          <span>{monthNamesLong[now.month]}</span>
-        </div>
-      </div>
+      </section>
 
       {/* Stats grid */}
       <div className="grid grid-cols-2 gap-3">
@@ -302,6 +339,18 @@ function Dashboard() {
       <TransactionSheet />
     </AppShell>
   );
+}
+
+function BalanceTooltip({ active, payload, label }: { active?: boolean; payload?: Array<{ value: number }>; label?: string }) {
+  if (active && payload && payload.length) {
+    return (
+      <div className="rounded-xl border bg-background px-3 py-2 text-xs shadow-lg">
+        <div className="font-medium text-foreground">{label}</div>
+        <div className="mt-0.5 tabular-nums font-semibold text-foreground">{brl(payload[0].value)}</div>
+      </div>
+    );
+  }
+  return null;
 }
 
 function saudacao() {
