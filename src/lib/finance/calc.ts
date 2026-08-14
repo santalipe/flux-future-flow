@@ -23,10 +23,9 @@ function parseISODate(date: string) {
 }
 
 export const brl = (n: number) =>
-  n.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
+  n.toLocaleString("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-export const brlPrecise = (n: number) =>
-  n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+export const brlPrecise = brl;
 
 export const monthNames = [
   "Jan", "Fev", "Mar", "Abr", "Mai", "Jun",
