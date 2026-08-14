@@ -249,30 +249,6 @@ function Dashboard() {
         </section>
       )}
 
-      {/* Alertas */}
-      {alerts.length > 0 && (
-        <section className="rounded-3xl border bg-card p-5 shadow-soft space-y-2">
-          <div className="flex items-center gap-2 text-sm font-semibold">
-            <Bell className="h-4 w-4" /> Alertas
-          </div>
-          {alerts.slice(0, 3).map((a, i) => (
-            <div
-              key={i}
-              className={`rounded-2xl px-3 py-2 text-sm ${
-                a.severity === "danger"
-                  ? "bg-expense-soft text-expense"
-                  : a.severity === "warn"
-                    ? "bg-accent"
-                    : "bg-info-soft text-info"
-              }`}
-            >
-              <div className="font-medium">{a.title}</div>
-              {a.detail && <div className="text-xs opacity-80">{a.detail}</div>}
-            </div>
-          ))}
-        </section>
-      )}
-
       {/* Próximos lançamentos */}
       <section className="rounded-3xl border bg-card p-5 shadow-soft">
         <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Agenda</div>
