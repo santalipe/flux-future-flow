@@ -194,24 +194,31 @@ function Dashboard() {
             <div className="text-base font-semibold">Saldo acumulado</div>
           </div>
         </div>
-        <div className="h-44 mt-3 -mx-2">
-          <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={chartData} margin={{ top: 5, right: 8, left: 8, bottom: 0 }}>
-              <defs>
-                <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="var(--info)" stopOpacity={0.35} />
-                  <stop offset="100%" stopColor="var(--info)" stopOpacity={0} />
-                </linearGradient>
-              </defs>
-              <XAxis dataKey="name" tickLine={false} axisLine={false} tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} />
-              <Tooltip
-                cursor={{ stroke: "var(--border)" }}
-                contentStyle={{ borderRadius: 12, border: "1px solid var(--border)", fontSize: 12 }}
-                formatter={(v: number) => brl(v)}
-              />
-              <Area type="monotone" dataKey="saldo" stroke="var(--info)" strokeWidth={2} fill="url(#g1)" />
-            </AreaChart>
-          </ResponsiveContainer>
+        <div className="mt-4 overflow-hidden rounded-2xl border">
+          <table className="w-full text-sm">
+            <thead className="bg-muted/50 text-xs uppercase tracking-wider text-muted-foreground">
+              <tr>
+                <th className="px-3 py-2 text-left font-medium">Mês</th>
+                <th className="px-3 py-2 text-right font-medium">Receita</th>
+                <th className="px-3 py-2 text-right font-medium">Despesa</th>
+                <th className="px-3 py-2 text-right font-medium">Saldo</th>
+                <th className="px-3 py-2 text-right font-medium">Acumulado</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y">
+              {months.map((m) => (
+                <tr key={m.month} className="hover:bg-muted/30 transition-colors">
+                  <td className="px-3 py-2.5 font-medium">{m.label}</td>
+                  <td className="px-3 py-2.5 text-right tabular-nums text-income">{brl(m.receitas)}</td>
+                  <td className="px-3 py-2.5 text-right tabular-nums text-expense">{brl(m.despesas)}</td>
+                  <td className={`px-3 py-2.5 text-right tabular-nums font-medium ${m.saldoFinal - m.saldoInicial >= 0 ? "text-income" : "text-expense"}`}>
+                    {brl(m.saldoFinal - m.saldoInicial)}
+                  </td>
+                  <td className="px-3 py-2.5 text-right tabular-nums font-semibold">{brl(m.saldoFinal)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </section>
 
