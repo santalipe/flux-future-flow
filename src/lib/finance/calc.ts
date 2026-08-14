@@ -174,9 +174,9 @@ export function accountBalances(state: FinanceState) {
 }
 
 export function upcomingTransactions(state: FinanceState, limit = 5) {
-  const today = todayISO();
+  const monthStart = currentMonthStartISO();
   return activeTransactions(state)
-    .filter((t) => t.date >= today)
+    .filter((t) => t.date >= monthStart)
     .sort((a, b) => a.date.localeCompare(b.date))
     .slice(0, limit);
 }
