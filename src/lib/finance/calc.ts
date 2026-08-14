@@ -84,30 +84,11 @@ export function initialInvested(state: FinanceState): number {
 }
 
 export function currentBalance(state: FinanceState): number {
-  const today = todayISO();
-  const now = currentDateParts();
-  const startOfMonth = isoDate(now.year, now.month, 1);
-  const txs = activeTransactions(state).filter((t) => t.date >= startOfMonth && t.date <= today);
-  let bal = initialCash(state);
-  for (const t of txs) {
-    if (t.type === "receita") bal += t.amount;
-    else if (t.type === "despesa") bal -= t.amount;
-    else if (t.type === "investimento") bal -= t.amount;
-  }
-  return bal;
+  return initialCash(state);
 }
 
 export function currentPatrimonio(state: FinanceState): number {
-  const today = todayISO();
-  const now = currentDateParts();
-  const startOfMonth = isoDate(now.year, now.month, 1);
-  const txs = activeTransactions(state).filter((t) => t.date >= startOfMonth && t.date <= today);
-  let p = initialCash(state);
-  for (const t of txs) {
-    if (t.type === "receita") p += t.amount;
-    else if (t.type === "despesa") p -= t.amount;
-  }
-  return p;
+  return initialCash(state);
 }
 
 export function projectMonths(state: FinanceState, opts?: { fromToday?: boolean }): MonthSummary[] {
