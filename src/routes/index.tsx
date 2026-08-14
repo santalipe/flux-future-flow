@@ -24,7 +24,7 @@ import {
   PieChart,
   ResponsiveContainer,
 } from "recharts";
-import { ArrowDownRight, ArrowUpRight, Bell, Pencil, TrendingUp } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Pencil, TrendingUp } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
