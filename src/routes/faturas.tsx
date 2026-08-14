@@ -82,7 +82,19 @@ function FaturasPage() {
       {managing && (
         <ManageCards
           cards={cards}
-          onRename={(id, name) => updateCategory(id, { name })}
+          onRename={(id, name) => {
+            const prev = categories.find((c) => c.id === id);
+            updateCategory(id, { name });
+            const shortNew = name.replace("Cartão ", "");
+            const shortOld = prev?.name.replace("Cartão ", "") ?? "";
+            // mantém as faturas geradas automaticamente com o nome atualizado
+            transactions.forEach((t) => {
+              if (t.categoryId !== id) return;
+              if (t.description === `Fatura ${shortOld}` || t.description === prev?.name) {
+                updateTransaction(t.id, { description: `Fatura ${shortNew}` });
+              }
+            });
+          }}
           onChangeColor={(id, color) => updateCategory(id, { color })}
           onDelete={(id) => {
             removeCategory(id);
