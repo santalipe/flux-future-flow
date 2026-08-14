@@ -325,10 +325,11 @@ function ManageCards({
 }
 
 function CardRow({
-  card, onRename, onDelete,
+  card, onRename, onChangeColor, onDelete,
 }: {
   card: Category;
   onRename: (id: string, name: string) => void;
+  onChangeColor: (id: string, color: string) => void;
   onDelete: (id: string) => void;
 }) {
   const [editing, setEditing] = useState(false);
@@ -342,7 +343,18 @@ function CardRow({
 
   return (
     <li className="flex items-center gap-3 px-4 py-3">
-      <span className="h-2.5 w-2.5 rounded-full shrink-0" style={{ background: card.color }} />
+      <label
+        className="relative h-6 w-6 rounded-full shrink-0 cursor-pointer ring-1 ring-black/10"
+        style={{ background: card.color }}
+        aria-label="Cor do cartão"
+      >
+        <input
+          type="color"
+          value={card.color}
+          onChange={(e) => onChangeColor(card.id, e.target.value)}
+          className="sr-only"
+        />
+      </label>
       {editing ? (
         <input
           autoFocus
