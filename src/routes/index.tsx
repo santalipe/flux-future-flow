@@ -5,7 +5,6 @@ import { TransactionSheet } from "@/components/finance/TransactionSheet";
 import { useFinance } from "@/lib/finance/store";
 import {
   accountBalances,
-  alerts as alertList,
   brl,
   categoryBreakdown,
   currentDateParts,
