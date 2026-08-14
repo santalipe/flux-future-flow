@@ -344,6 +344,18 @@ function Dashboard() {
   );
 }
 
+function BalanceTooltip({ active, payload, label }: { active?: boolean; payload?: Array<{ value: number }>; label?: string }) {
+  if (active && payload && payload.length) {
+    return (
+      <div className="rounded-xl border bg-background px-3 py-2 text-xs shadow-lg">
+        <div className="font-medium text-foreground">{label}</div>
+        <div className="mt-0.5 tabular-nums font-semibold text-foreground">{brl(payload[0].value)}</div>
+      </div>
+    );
+  }
+  return null;
+}
+
 function saudacao() {
   const h = new Date().getHours();
   if (h < 12) return "Bom dia";
