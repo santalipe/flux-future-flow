@@ -18,14 +18,10 @@ import {
   upcomingTransactions,
 } from "@/lib/finance/calc";
 import {
-  Area,
-  AreaChart,
   Cell,
   Pie,
   PieChart,
   ResponsiveContainer,
-  Tooltip,
-  XAxis,
 } from "recharts";
 import { ArrowDownRight, ArrowUpRight, Bell, Pencil, TrendingUp } from "lucide-react";
 import { Link } from "@tanstack/react-router";
