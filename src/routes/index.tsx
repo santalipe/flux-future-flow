@@ -222,6 +222,15 @@ function Dashboard() {
                 </tr>
               ))}
             </tbody>
+            <tfoot className="bg-muted/40 text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">
+              <tr>
+                <td className="px-2 py-2">Total</td>
+                <td className="px-1 py-2 text-right tabular-nums">{brlShort(months.reduce((s, m) => s + m.receitas, 0))}</td>
+                <td className="px-1 py-2 text-right tabular-nums">{brlShort(months.reduce((s, m) => s + m.despesas, 0))}</td>
+                <td className="px-1 py-2 text-right tabular-nums">{brlShort(months.reduce((s, m) => s + (m.saldoFinal - m.saldoInicial), 0))}</td>
+                <td className="px-2 py-2 text-right tabular-nums">{brlShort(months[months.length - 1]?.saldoFinal ?? 0)}</td>
+              </tr>
+            </tfoot>
           </table>
         </div>
       </section>
