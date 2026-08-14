@@ -9,7 +9,6 @@ import {
   categoryBreakdown,
   currentDateParts,
   currentBalance,
-  currentPatrimonio,
   insights,
   monthNamesLong,
   projectMonths,
