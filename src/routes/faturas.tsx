@@ -83,6 +83,7 @@ function FaturasPage() {
         <ManageCards
           cards={cards}
           onRename={(id, name) => updateCategory(id, { name })}
+          onChangeColor={(id, color) => updateCategory(id, { color })}
           onDelete={(id) => {
             removeCategory(id);
             if (activeCard === id) {
