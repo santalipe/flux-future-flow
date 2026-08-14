@@ -92,44 +92,53 @@ const defaultScenarios: Scenario[] = [
     description: "Recebimento único" },
 ];
 
-const defaultState: FinanceState = {
-  accounts: defaultAccounts,
-  categories: defaultCategories,
-  transactions: seedTransactions(),
-  scenarios: defaultScenarios,
-  goals: [
-    { id: "g1", name: "Reserva de emergência", target: 30000, deadline: `${currentDateParts().year}-12-31`, color: "#22c55e" },
-  ],
-};
+// Built lazily: seeding uses crypto.randomUUID()/Math.random(), which the edge
+// runtime forbids at module scope. Never turn this back into a module constant.
+let cachedDefaultState: FinanceState | undefined;
+
+function getDefaultState(): FinanceState {
+  if (!cachedDefaultState) {
+    cachedDefaultState = {
+      accounts: defaultAccounts,
+      categories: defaultCategories,
+      transactions: seedTransactions(),
+      scenarios: defaultScenarios,
+      goals: [
+        { id: "g1", name: "Reserva de emergência", target: 30000, deadline: `${currentDateParts().year}-12-31`, color: "#22c55e" },
+      ],
+    };
+  }
+  return cachedDefaultState;
+}
 
 function load(): FinanceState {
-  if (typeof window === "undefined") return defaultState;
+  if (typeof window === "undefined") return getDefaultState();
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return defaultState;
+    if (!raw) return getDefaultState();
     return normalizeState(JSON.parse(raw));
   } catch {
-    return defaultState;
+    return getDefaultState();
   }
 }
 
 function normalizeState(value: unknown): FinanceState {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return defaultState;
+  if (!value || typeof value !== "object" || Array.isArray(value)) return getDefaultState();
   const saved = value as Partial<Record<keyof FinanceState, unknown>>;
 
   const accounts = Array.isArray(saved.accounts)
     ? saved.accounts.filter(isAccount)
-    : defaultState.accounts;
+    : getDefaultState().accounts;
   const categories = Array.isArray(saved.categories)
     ? saved.categories.filter(isCategory)
-    : defaultState.categories;
+    : getDefaultState().categories;
   const scenarios = Array.isArray(saved.scenarios)
     ? saved.scenarios.filter(isScenario)
-    : defaultState.scenarios;
-  const goals = Array.isArray(saved.goals) ? saved.goals.filter(isGoal) : defaultState.goals;
+    : getDefaultState().scenarios;
+  const goals = Array.isArray(saved.goals) ? saved.goals.filter(isGoal) : getDefaultState().goals;
   const transactions = Array.isArray(saved.transactions)
     ? saved.transactions.filter(isTransaction)
-    : defaultState.transactions;
+    : getDefaultState().transactions;
 
   return { accounts, categories, transactions, scenarios, goals };
 }
@@ -222,7 +231,7 @@ interface FinanceContextValue extends FinanceState {
 const FinanceContext = createContext<FinanceContextValue | null>(null);
 
 export function FinanceProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<FinanceState>(defaultState);
+  const [state, setState] = useState<FinanceState>(getDefaultState());
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
@@ -313,7 +322,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
       })),
     addGoal: (g) => setState((s) => ({ ...s, goals: [...s.goals, { ...g, id: uid() }] })),
     removeGoal: (id) => setState((s) => ({ ...s, goals: s.goals.filter((g) => g.id !== id) })),
-    reset: () => setState(defaultState),
+    reset: () => setState(getDefaultState()),
   }), [state]);
 
   return <FinanceContext.Provider value={value}>{children}</FinanceContext.Provider>;
