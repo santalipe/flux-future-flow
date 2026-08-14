@@ -59,6 +59,12 @@ export function todayISO() {
   return isoDate(today.year, today.month, today.day);
 }
 
+/** Primeiro dia do mês atual: tudo a partir daqui é projeção. */
+export function currentMonthStartISO() {
+  const now = currentDateParts();
+  return isoDate(now.year, now.month, 1);
+}
+
 export interface MonthSummary {
   year: number;
   month: number; // 0-11
@@ -98,21 +104,14 @@ export function projectMonths(state: FinanceState, opts?: { fromToday?: boolean 
   const year = now.year;
   const startMonth = now.month;
   const endMonth = 11;
-  const today = todayISO();
   const all = activeTransactions(state);
-  // Realized (past) transactions are already reflected in the opening balance
-  const realized = all.filter((t) => t.date < today);
+  // Não consideramos a data do dia: todo lançamento do mês atual em diante é projeção.
+  // Meses já encerrados simplesmente somem (o saldo inicial é atualizado manualmente).
   const txs = all.filter((t) => {
-    if (t.date < today) return false;
     const d = parseISODate(t.date);
     return d.year === year && d.month >= startMonth;
   });
-  let initial = initialCash(state);
-  for (const t of realized) {
-    if (t.type === "receita") initial += t.amount;
-    else if (t.type === "despesa") initial -= t.amount;
-    else if (t.type === "investimento") initial -= t.amount;
-  }
+  const initial = initialCash(state);
   const months: MonthSummary[] = [];
   let runningBalance = initial;
   let runningPatrimonio = initial;
@@ -147,7 +146,7 @@ export function categoryBreakdown(state: FinanceState, months?: number) {
   const txs = activeTransactions(state);
   const now = currentDateParts();
   let cutoffYear = now.year;
-  let cutoffMonth = months ? now.month - months : 0;
+  let cutoffMonth = months ? now.month - months : now.month;
   while (cutoffMonth < 0) {
     cutoffMonth += 12;
     cutoffYear -= 1;
@@ -175,9 +174,9 @@ export function accountBalances(state: FinanceState) {
 }
 
 export function upcomingTransactions(state: FinanceState, limit = 5) {
-  const today = todayISO();
+  const monthStart = currentMonthStartISO();
   return activeTransactions(state)
-    .filter((t) => t.date >= today)
+    .filter((t) => t.date >= monthStart)
     .sort((a, b) => a.date.localeCompare(b.date))
     .slice(0, limit);
 }
