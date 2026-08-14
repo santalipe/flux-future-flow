@@ -224,21 +224,6 @@ function Dashboard() {
         </div>
       </section>
 
-      {/* Receitas x despesas */}
-      <section className="rounded-3xl border bg-card p-5 shadow-soft">
-        <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Fluxo</div>
-        <div className="text-base font-semibold">Receitas x Despesas</div>
-        <div className="h-40 mt-3 -mx-2">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={chartData} margin={{ top: 5, right: 8, left: 8, bottom: 0 }}>
-              <XAxis dataKey="name" tickLine={false} axisLine={false} tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} />
-              <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid var(--border)", fontSize: 12 }} formatter={(v: number) => brl(v)} />
-              <Bar dataKey="receitas" fill="var(--income)" radius={[6, 6, 0, 0]} />
-              <Bar dataKey="despesas" fill="var(--expense)" radius={[6, 6, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-      </section>
 
       {/* Categorias */}
       {cat.length > 0 && (
