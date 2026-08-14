@@ -27,6 +27,9 @@ export const brl = (n: number) =>
 
 export const brlPrecise = brl;
 
+export const brlShort = (n: number) =>
+  n.toLocaleString("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: 0, maximumFractionDigits: 0 });
+
 export const monthNames = [
   "Jan", "Fev", "Mar", "Abr", "Mai", "Jun",
   "Jul", "Ago", "Set", "Out", "Nov", "Dez",

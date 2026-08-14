@@ -16,6 +16,7 @@ import {
   monthNamesLong,
   projectMonths,
   upcomingTransactions,
+  brlShort,
 } from "@/lib/finance/calc";
 import {
   Cell,
@@ -187,27 +188,27 @@ function Dashboard() {
             <div className="text-base font-semibold">Saldo acumulado</div>
           </div>
         </div>
-        <div className="mt-4 overflow-hidden rounded-2xl border">
-          <table className="w-full text-sm">
-            <thead className="bg-muted/50 text-xs uppercase tracking-wider text-muted-foreground">
+        <div className="mt-4 overflow-hidden rounded-2xl">
+          <table className="w-full text-xs table-fixed">
+            <thead className="bg-muted/50 text-[10px] uppercase tracking-wider text-muted-foreground">
               <tr>
-                <th className="px-3 py-2 text-left font-medium">Mês</th>
-                <th className="px-3 py-2 text-right font-medium">Receita</th>
-                <th className="px-3 py-2 text-right font-medium">Despesa</th>
-                <th className="px-3 py-2 text-right font-medium">Saldo</th>
-                <th className="px-3 py-2 text-right font-medium">Acumulado</th>
+                <th className="px-2 py-2 text-left font-medium w-12">Mês</th>
+                <th className="px-1 py-2 text-right font-medium">Rec.</th>
+                <th className="px-1 py-2 text-right font-medium">Desp.</th>
+                <th className="px-1 py-2 text-right font-medium">Saldo</th>
+                <th className="px-2 py-2 text-right font-medium">Acum.</th>
               </tr>
             </thead>
             <tbody className="divide-y">
               {months.map((m) => (
                 <tr key={m.month} className="hover:bg-muted/30 transition-colors">
-                  <td className="px-3 py-2.5 font-medium">{m.label}</td>
-                  <td className="px-3 py-2.5 text-right tabular-nums text-income">{brl(m.receitas)}</td>
-                  <td className="px-3 py-2.5 text-right tabular-nums text-expense">{brl(m.despesas)}</td>
-                  <td className={`px-3 py-2.5 text-right tabular-nums font-medium ${m.saldoFinal - m.saldoInicial >= 0 ? "text-income" : "text-expense"}`}>
-                    {brl(m.saldoFinal - m.saldoInicial)}
+                  <td className="px-2 py-2 font-medium">{m.label}</td>
+                  <td className="px-1 py-2 text-right tabular-nums text-income">{brlShort(m.receitas)}</td>
+                  <td className="px-1 py-2 text-right tabular-nums text-expense">{brlShort(m.despesas)}</td>
+                  <td className={`px-1 py-2 text-right tabular-nums font-medium ${m.saldoFinal - m.saldoInicial >= 0 ? "text-income" : "text-expense"}`}>
+                    {brlShort(m.saldoFinal - m.saldoInicial)}
                   </td>
-                  <td className="px-3 py-2.5 text-right tabular-nums font-semibold">{brl(m.saldoFinal)}</td>
+                  <td className="px-2 py-2 text-right tabular-nums font-semibold">{brlShort(m.saldoFinal)}</td>
                 </tr>
               ))}
             </tbody>
