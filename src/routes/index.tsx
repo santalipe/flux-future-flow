@@ -135,9 +135,11 @@ function Dashboard() {
           </ResponsiveContainer>
         </div>
 
-        <div className="mt-3 flex justify-between text-[11px] opacity-70">
-          <span>Saldo inicial · {brl(months[0]?.saldoInicial ?? balance)}</span>
-          <span>Final planejado · {brl(months[months.length - 1]?.saldoFinal ?? balance)}</span>
+        <div className="mt-3 flex flex-col items-end gap-1">
+          <div className="text-[11px] uppercase tracking-wider opacity-70">Saldo final planejado</div>
+          <div className="text-2xl font-semibold tracking-tight tabular-nums">
+            {brl(months[months.length - 1]?.saldoFinal ?? balance)}
+          </div>
         </div>
       </section>
 
