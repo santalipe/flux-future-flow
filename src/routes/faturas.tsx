@@ -122,9 +122,9 @@ function FaturasPage() {
                   key={c.id}
                   onClick={() => setActiveCard(c.id)}
                   className={`shrink-0 flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
-                    active ? "text-white border-transparent" : "bg-card text-foreground"
+                    active ? "border-transparent" : "bg-card text-foreground"
                   }`}
-                  style={active ? { background: c.color } : undefined}
+                  style={active ? { background: c.color, color: "#fff" } : undefined}
                 >
                   <span
                     className="h-2.5 w-2.5 rounded-full"
@@ -137,8 +137,8 @@ function FaturasPage() {
           </div>
 
           <section
-            className="rounded-3xl text-white p-6 shadow-card"
-            style={{ background: current?.color }}
+            className="rounded-3xl p-6 shadow-card"
+            style={{ background: current?.color, color: "#fff" }}
           >
             <div className="text-xs uppercase tracking-wider opacity-70">Total do ano</div>
             <div className="mt-1 text-3xl font-semibold tabular-nums">{brl(yearTotal)}</div>
