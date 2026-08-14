@@ -268,7 +268,7 @@ function Dashboard() {
                 <div className="min-w-0 flex-1">
                   <div className="text-sm font-medium truncate">{t.description}</div>
                   <div className="text-xs text-muted-foreground truncate">
-                    {formatShortDate(t.date)} · {acc?.name}
+                    {formatMonthYearKey(t.date.slice(0, 7))} · {acc?.name}
                   </div>
                 </div>
                 <div className={`text-sm font-semibold tabular-nums ${tone}`}>{sign}{brl(t.amount)}</div>

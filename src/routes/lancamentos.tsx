@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { AppShell } from "@/components/finance/AppShell";
 import { TransactionSheet } from "@/components/finance/TransactionSheet";
 import { useFinance } from "@/lib/finance/store";
-import { activeTransactions, brl, formatMonthYearKey, formatShortDate } from "@/lib/finance/calc";
+import { activeTransactions, brl, formatMonthYearKey } from "@/lib/finance/calc";
 import { Input } from "@/components/ui/input";
 import { ChevronDown, Copy, Search, Trash2 } from "lucide-react";
 
@@ -119,7 +119,7 @@ function Lancamentos() {
                     <div className="min-w-0 flex-1">
                       <div className="text-sm font-medium truncate">{t.description}</div>
                       <div className="text-xs text-muted-foreground truncate">
-                        {formatShortDate(t.date)} · {acc?.name}
+                        {acc?.name}
                         {t.scenarioId && <span className="ml-1 text-info">· cenário</span>}
                       </div>
                     </div>
