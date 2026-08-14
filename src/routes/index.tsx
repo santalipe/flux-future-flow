@@ -57,13 +57,6 @@ function Dashboard() {
   const futureReceitas = months.filter((m) => m.month >= now.month).reduce((s, m) => s + m.receitas, 0);
   const futureDespesas = months.filter((m) => m.month >= now.month).reduce((s, m) => s + m.despesas, 0);
 
-  const chartData = months.map((m) => ({
-    name: m.label,
-    saldo: Math.round(m.saldoFinal),
-    receitas: Math.round(m.receitas),
-    despesas: Math.round(m.despesas),
-  }));
-
   // Cartões: fatura do próximo mês por cartão
   const cardCategories = state.categories.filter((c) => c.isCard);
   const nextMonthIdx = now.month + 1;
