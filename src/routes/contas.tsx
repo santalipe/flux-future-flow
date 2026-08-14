@@ -40,17 +40,24 @@ function Contas() {
   const [editId, setEditId] = useState<string | null>(null);
   const [editValue, setEditValue] = useState("");
   const [editName, setEditName] = useState("");
+  const [editColor, setEditColor] = useState(palette[0]);
+
+  const formatCents = (digits: string) => {
+    const cents = Number(digits || "0");
+    return (cents / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  };
 
   const editing = state.accounts.find((a) => a.id === editId) ?? null;
-  const openEdit = (id: string, current: number, name: string) => {
+  const openEdit = (id: string, current: number, name: string, color: string) => {
     setEditId(id);
-    setEditValue(String(current));
+    setEditValue(String(Math.round(Math.abs(current) * 100)));
     setEditName(name);
+    setEditColor(color);
   };
   const saveEdit = () => {
     if (!editId) return;
-    const v = parseFloat(editValue.replace(",", ".")) || 0;
-    state.updateAccount(editId, { name: editName.trim(), initialBalance: v });
+    const v = Number(editValue || "0") / 100;
+    state.updateAccount(editId, { name: editName.trim(), initialBalance: v, color: editColor });
     setEditId(null);
   };
 
@@ -152,7 +159,7 @@ function Contas() {
               </div>
               <div className="mt-3 flex justify-end gap-1">
                 <button
-                  onClick={() => openEdit(account.id, account.initialBalance, account.name)}
+                  onClick={() => openEdit(account.id, account.initialBalance, account.name, account.color)}
                   className="h-8 px-3 grid place-items-center rounded-full text-xs font-medium bg-muted hover:bg-accent"
                 >
                   <span className="flex items-center gap-1.5"><Pencil className="h-3 w-3" /> Editar</span>
@@ -190,13 +197,30 @@ function Contas() {
             </div>
             <div className="space-y-2">
               <Label>Saldo atual</Label>
-              <Input
-                type="number"
-                inputMode="decimal"
-                value={editValue}
-                onChange={(e) => setEditValue(e.target.value)}
-                placeholder="0,00"
-              />
+              <div className="relative">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">R$</span>
+                <Input
+                  inputMode="numeric"
+                  className="pl-9 tabular-nums"
+                  value={formatCents(editValue)}
+                  onChange={(e) => setEditValue(e.target.value.replace(/\D/g, "").slice(0, 12))}
+                  placeholder="0,00"
+                />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label>Cor</Label>
+              <div className="flex gap-2 flex-wrap">
+                {palette.map((c) => (
+                  <button
+                    key={c}
+                    onClick={() => setEditColor(c)}
+                    className={`h-8 w-8 rounded-full transition-all ${editColor === c ? "ring-2 ring-offset-2 ring-foreground" : ""}`}
+                    style={{ background: c }}
+                    aria-label={c}
+                  />
+                ))}
+              </div>
             </div>
             <Button onClick={saveEdit} className="w-full h-12 rounded-2xl">Salvar</Button>
           </div>
