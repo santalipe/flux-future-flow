@@ -142,19 +142,14 @@ function FaturasPage() {
             <div className="mt-1 text-xs opacity-70">{current?.name} · {months.length} meses restantes</div>
           </section>
 
-          <div className="space-y-3">
-            {monthGroups.map(({ month, items, total }) => (
-              <MonthBlock
-                key={month}
-                label={monthNamesLong[month]}
-                total={total}
-                items={items}
-                onAdd={(amount, desc) => addInvoice(month, amount, desc)}
-                onEdit={(id, amount, desc) => updateTransaction(id, { amount, description: desc })}
-                onDelete={(id) => removeTransaction(id)}
-              />
-            ))}
-          </div>
+          <MonthsTable
+            groups={monthGroups}
+            onSet={(month, amount, id) => {
+              if (id) updateTransaction(id, { amount });
+              else addInvoice(month, amount);
+            }}
+            onClear={(ids) => ids.forEach((id) => removeTransaction(id))}
+          />
 
           <p className="text-xs text-muted-foreground px-1">
             Cada lançamento vira uma despesa no mês correspondente e afeta a projeção do saldo.
