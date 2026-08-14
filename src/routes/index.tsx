@@ -143,28 +143,6 @@ function Dashboard() {
         </div>
       </section>
 
-      {/* Stats grid */}
-      <div className="grid grid-cols-2 gap-3">
-
-        <StatCard
-          label="Economia prevista"
-          value={brl(economy)}
-          tone={economy >= 0 ? "income" : "expense"}
-          hint={`${(ins.savingRate * 100).toFixed(0)}% de poupança`}
-        />
-        <StatCard
-          label="Receitas futuras"
-          value={brl(futureReceitas)}
-          tone="income"
-          icon={<ArrowUpRight className="h-4 w-4 text-income" />}
-        />
-        <StatCard
-          label="Despesas futuras"
-          value={brl(futureDespesas)}
-          tone="expense"
-          icon={<ArrowDownRight className="h-4 w-4 text-expense" />}
-        />
-      </div>
 
       {/* Faturas dos cartões — próximo mês */}
       {cardCategories.length > 0 && (
