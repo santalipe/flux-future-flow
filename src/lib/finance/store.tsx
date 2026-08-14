@@ -3,6 +3,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -16,6 +17,12 @@ import type {
   TxType,
 } from "./types";
 import { currentDateParts, isoDate } from "./calc";
+import {
+  fetchWorkspaceState,
+  resolveWorkspaceId,
+  saveWorkspaceState,
+  workspaceUrl,
+} from "./cloud";
 
 const STORAGE_KEY = "finapp.state.v2";
 
@@ -226,26 +233,116 @@ interface FinanceContextValue extends FinanceState {
   removeGoal: (id: string) => void;
   reset: () => void;
   makeId: () => string;
+  workspaceId: string;
+  shareUrl: string;
+  syncStatus: SyncStatus;
+  refreshFromCloud: () => void;
 }
+
+export type SyncStatus = "idle" | "loading" | "saving" | "synced" | "error";
 
 const FinanceContext = createContext<FinanceContextValue | null>(null);
 
 export function FinanceProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<FinanceState>(getDefaultState());
   const [hydrated, setHydrated] = useState(false);
+  const [workspaceId, setWorkspaceId] = useState("");
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>("loading");
+  const skipNextPush = useRef(true);
 
   useEffect(() => {
-    setState(load());
-    setHydrated(true);
+    let cancelled = false;
+    const id = resolveWorkspaceId();
+    setWorkspaceId(id);
+    const local = load();
+
+    (async () => {
+      try {
+        const remote = await fetchWorkspaceState(id);
+        if (cancelled) return;
+        if (remote && remote.state && Object.keys(remote.state as object).length > 0) {
+          skipNextPush.current = true;
+          setState(normalizeState(remote.state));
+          setSyncStatus("synced");
+        } else {
+          // Primeiro acesso deste link: publica o que existe localmente.
+          setState(local);
+          await saveWorkspaceState(id, local);
+          if (!cancelled) setSyncStatus("synced");
+        }
+      } catch (error) {
+        console.warn("Não foi possível sincronizar com a nuvem.", error);
+        if (cancelled) return;
+        skipNextPush.current = true;
+        setState(local);
+        setSyncStatus("error");
+      } finally {
+        if (!cancelled) setHydrated(true);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
     if (hydrated) save(state);
   }, [state, hydrated]);
 
+  // Salva na nuvem com debounce a cada alteração local.
+  useEffect(() => {
+    if (!hydrated || !workspaceId) return;
+    if (skipNextPush.current) {
+      skipNextPush.current = false;
+      return;
+    }
+    setSyncStatus("saving");
+    const timer = window.setTimeout(() => {
+      saveWorkspaceState(workspaceId, state)
+        .then(() => setSyncStatus("synced"))
+        .catch((error) => {
+          console.warn("Falha ao salvar na nuvem.", error);
+          setSyncStatus("error");
+        });
+    }, 700);
+    return () => window.clearTimeout(timer);
+  }, [state, hydrated, workspaceId]);
+
+  const refreshFromCloud = useMemo(
+    () => () => {
+      if (!workspaceId) return;
+      setSyncStatus("loading");
+      fetchWorkspaceState(workspaceId)
+        .then((remote) => {
+          if (remote?.state && Object.keys(remote.state as object).length > 0) {
+            skipNextPush.current = true;
+            setState(normalizeState(remote.state));
+          }
+          setSyncStatus("synced");
+        })
+        .catch(() => setSyncStatus("error"));
+    },
+    [workspaceId],
+  );
+
+  // Ao voltar para a aba, busca a versão mais recente (outro aparelho pode ter editado).
+  useEffect(() => {
+    if (!hydrated || !workspaceId) return;
+    const onVisible = () => {
+      if (document.visibilityState === "visible") refreshFromCloud();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, [hydrated, workspaceId, refreshFromCloud]);
+
   const value = useMemo<FinanceContextValue>(() => ({
     ...state,
     makeId: uid,
+    workspaceId,
+    shareUrl: workspaceId ? workspaceUrl(workspaceId) : "",
+    syncStatus,
+    refreshFromCloud,
     addTransaction: (t) => {
       setState((s) => {
         const group = t.groupId || uid();
@@ -323,7 +420,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
     addGoal: (g) => setState((s) => ({ ...s, goals: [...s.goals, { ...g, id: uid() }] })),
     removeGoal: (id) => setState((s) => ({ ...s, goals: s.goals.filter((g) => g.id !== id) })),
     reset: () => setState(getDefaultState()),
-  }), [state]);
+  }), [state, workspaceId, syncStatus, refreshFromCloud]);
 
   return <FinanceContext.Provider value={value}>{children}</FinanceContext.Provider>;
 }

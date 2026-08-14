@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { AppShell } from "@/components/finance/AppShell";
+import { SyncCard } from "@/components/finance/SyncCard";
 import { useFinance } from "@/lib/finance/store";
 import { accountBalances, brl } from "@/lib/finance/calc";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -135,6 +136,8 @@ function Contas() {
         <div className="mt-1 text-4xl font-semibold tabular-nums">{brl(total)}</div>
         <div className="mt-2 text-xs opacity-70">{balances.length} contas</div>
       </div>
+
+      <SyncCard />
 
       <div className="space-y-3">
         {balances.map(({ account, balance }) => {
