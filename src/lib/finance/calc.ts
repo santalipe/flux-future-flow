@@ -146,7 +146,7 @@ export function categoryBreakdown(state: FinanceState, months?: number) {
   const txs = activeTransactions(state);
   const now = currentDateParts();
   let cutoffYear = now.year;
-  let cutoffMonth = months ? now.month - months : 0;
+  let cutoffMonth = months ? now.month - months : now.month;
   while (cutoffMonth < 0) {
     cutoffMonth += 12;
     cutoffYear -= 1;
