@@ -121,21 +121,21 @@ function Lancamentos() {
                 const sign = t.type === "receita" ? "+" : t.type === "despesa" ? "−" : "";
                 const tone = t.type === "receita" ? "text-income" : t.type === "despesa" ? "text-expense" : "text-foreground";
                 return (
-                  <li key={t.id} className="group flex items-center gap-3 py-3 px-4">
-                    <div className="h-9 w-9 rounded-full grid place-items-center text-xs font-semibold shrink-0" style={{ background: (cat?.color ?? "#94a3b8") + "22", color: cat?.color ?? "#64748b" }}>
+                  <li key={t.id} className="group grid grid-cols-[36px_1fr_auto_auto] items-center gap-3 py-3 px-4">
+                    <div className="h-9 w-9 rounded-full grid place-items-center text-xs font-semibold" style={{ background: (cat?.color ?? "#94a3b8") + "22", color: cat?.color ?? "#64748b" }}>
                       {(cat?.name ?? t.description).slice(0, 1)}
                     </div>
-                    <div className="min-w-0 flex-1 overflow-hidden">
+                    <div className="min-w-0 overflow-hidden">
                       <div className="text-sm font-medium truncate whitespace-nowrap">{t.description}</div>
                       <div className="text-xs text-muted-foreground truncate whitespace-nowrap">
                         {acc?.name}
                         {t.scenarioId && <span className="ml-1 text-info">· cenário</span>}
                       </div>
                     </div>
-                    <div className={`text-sm font-semibold tabular-nums text-right shrink-0 min-w-[92px] ${tone}`}>
+                    <div className={`text-sm font-semibold tabular-nums text-right whitespace-nowrap ${tone}`}>
                       {sign}{brl(t.amount)}
                     </div>
-                    <div className="flex items-center gap-1 shrink-0 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                    <div className="flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
                       <button
                         onClick={() => { const { id: _id, groupId: _g, ...copy } = t; addTransaction(copy); }}
                         aria-label="Duplicar"
