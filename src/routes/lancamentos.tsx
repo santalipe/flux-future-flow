@@ -83,7 +83,7 @@ function Lancamentos() {
       )}
 
       {grouped.map(([key, items]) => {
-        const label = formatMonthYearKey(key);
+        const label = formatMonthKey(key);
         const totalIn = items.filter((t) => t.type === "receita").reduce((s, t) => s + t.amount, 0);
         const totalOut = items.filter((t) => t.type === "despesa").reduce((s, t) => s + t.amount, 0);
         const open = isSearching ? true : !!openMonths[key];
