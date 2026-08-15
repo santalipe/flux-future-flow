@@ -126,7 +126,7 @@ function Lancamentos() {
                     <div className={`text-sm font-semibold tabular-nums ${tone}`}>{sign}{brl(t.amount)}</div>
                     <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                       <button
-                        onClick={() => addTransaction({ ...t })}
+                        onClick={() => { const { id: _id, groupId: _g, ...copy } = t; addTransaction(copy); }}
                         aria-label="Duplicar"
                         className="h-8 w-8 grid place-items-center rounded-full hover:bg-muted"
                       >
