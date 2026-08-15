@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { BottomNav } from "./BottomNav";
+import { useRouterState } from "@tanstack/react-router";
 import { useAutoTheme } from "@/lib/use-auto-theme";
 import { Moon, Sun, SunMoon } from "lucide-react";
 
@@ -15,6 +16,7 @@ export function AppShell({
   children: ReactNode;
 }) {
   const { mode, isDark, cycle } = useAutoTheme();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
   return (
     <div className="min-h-dvh bg-background">
       <div className="mx-auto max-w-md">
@@ -35,7 +37,7 @@ export function AppShell({
               onClick={cycle}
               aria-label={mode === "auto" ? "Tema automático (18h–6h escuro)" : isDark ? "Tema escuro" : "Tema claro"}
               title={mode === "auto" ? "Automático · escuro das 18h às 6h" : isDark ? "Escuro fixo" : "Claro fixo"}
-              className="flex h-9 w-9 items-center justify-center rounded-full border bg-card text-muted-foreground transition-colors hover:text-foreground"
+              className="press flex h-9 w-9 items-center justify-center rounded-full border bg-card text-muted-foreground hover:text-foreground"
             >
               {mode === "auto" ? (
                 <SunMoon className="h-4 w-4" />
@@ -48,7 +50,9 @@ export function AppShell({
             {action}
           </div>
         </header>
-        <main className="px-4 pb-32 pt-2 space-y-4">{children}</main>
+        <main key={pathname} className="page-enter px-4 pb-32 pt-2 space-y-4">
+          {children}
+        </main>
       </div>
       <BottomNav />
     </div>
