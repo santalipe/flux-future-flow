@@ -29,7 +29,7 @@ import {
   Tooltip,
 } from "recharts";
 import { Pencil, TrendingUp, TrendingDown } from "lucide-react";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 
 export const Route = createFileRoute("/")({
@@ -46,6 +46,7 @@ export const Route = createFileRoute("/")({
 
 function Dashboard() {
   const state = useFinance();
+  const navigate = useNavigate();
   const [greeting, setGreeting] = useState("Olá");
   useEffect(() => { setGreeting(saudacao()); }, []);
   const balance = currentBalance(state);
@@ -79,14 +80,6 @@ function Dashboard() {
   const finalBalance = months[months.length - 1]?.saldoFinal ?? balance;
   const delta = finalBalance - balance;
   const deltaPct = balance !== 0 ? (delta / Math.abs(balance)) * 100 : 0;
-  const totals = useMemo(() => months.reduce(
-    (acc, m) => ({
-      receitas: acc.receitas + m.receitas,
-      despesas: acc.despesas + m.despesas,
-      saldo: acc.saldo + (m.saldoFinal - m.saldoInicial),
-    }),
-    { receitas: 0, despesas: 0, saldo: 0 },
-  ), [months]);
   const chartData = useMemo(() => months.map((m) => ({
     label: m.label,
     receitas: m.receitas,
@@ -98,7 +91,11 @@ function Dashboard() {
   return (
     <AppShell subtitle="Visão geral" title={greeting}>
       {/* Hero saldo — evolução em gráfico */}
-      <section className="relative overflow-hidden rounded-3xl bg-hero text-hero-foreground p-6 shadow-card">
+      <Link
+        to="/evolucao"
+        aria-label="Ver evolução do saldo mês a mês"
+        className="press relative block overflow-hidden rounded-3xl bg-hero text-hero-foreground p-6 shadow-card"
+      >
         {/* brilho decorativo */}
         <div
           aria-hidden
@@ -118,12 +115,17 @@ function Dashboard() {
               </span>
             </div>
           </div>
-          <Link
-            to="/contas"
-            className="flex items-center gap-1 rounded-full border border-current/20 px-2.5 py-1 text-[11px] opacity-70 transition-opacity hover:opacity-100"
+          <button
+            type="button"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              void navigate({ to: "/contas" });
+            }}
+            className="press flex items-center gap-1 rounded-full border border-current/20 px-2.5 py-1 text-[11px] opacity-70 hover:opacity-100"
           >
             <Pencil className="h-3 w-3" /> editar
-          </Link>
+          </button>
         </div>
 
         <div className="relative mt-5 h-56 -mx-2">
@@ -208,14 +210,17 @@ function Dashboard() {
             {brl(finalBalance)}
           </div>
         </div>
-      </section>
+        <div className="relative mt-3 text-center text-[10px] uppercase tracking-[0.18em] opacity-50">
+          toque para ver mês a mês
+        </div>
+      </Link>
 
 
       {/* Faturas dos cartões — próximo mês */}
       {cardCategories.length > 0 && (
         <Link
           to="/faturas"
-          className="block rounded-3xl border bg-card p-5 shadow-soft transition-colors hover:bg-muted/30"
+          className="press block rounded-3xl border bg-card p-5 shadow-soft hover:bg-muted/30"
         >
           <div className="flex items-center justify-between">
             <div>
@@ -252,56 +257,6 @@ function Dashboard() {
         </Link>
       )}
 
-      {/* Evolução saldo */}
-      <section className="rounded-3xl border bg-card p-4 shadow-soft">
-        <div className="flex items-center justify-between">
-          <div>
-            <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Evolução</div>
-            <div className="text-base font-semibold">Saldo acumulado</div>
-          </div>
-          <div className="text-right">
-            <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Dez.</div>
-            <div className="text-sm font-semibold tabular-nums">{brlShort(months[months.length - 1]?.saldoFinal ?? 0)}</div>
-          </div>
-        </div>
-        <div className="mt-3">
-          <table className="w-full table-fixed text-[10.5px] leading-none">
-            <thead className="text-[9px] uppercase text-muted-foreground">
-              <tr>
-                <th className="w-[14%] pb-1.5 text-left font-medium">Mês</th>
-                <th className="w-[20%] pb-1.5 text-right font-medium">Rec.</th>
-                <th className="w-[20%] pb-1.5 text-right font-medium">Desp.</th>
-                <th className="w-[21%] pb-1.5 text-right font-medium">Saldo</th>
-                <th className="w-[25%] pb-1.5 text-right font-medium">Acum.</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border/40">
-              {months.map((m) => (
-                <tr key={m.month} className="transition-colors hover:bg-muted/25">
-                  <td className="py-1.5 font-medium text-muted-foreground">{m.label}</td>
-                  <td className="py-1.5 text-right tabular-nums text-income">{brlShort(m.receitas)}</td>
-                  <td className="py-1.5 text-right tabular-nums text-expense">{brlShort(m.despesas)}</td>
-                  <td className={`py-1.5 text-right tabular-nums ${m.saldoFinal - m.saldoInicial >= 0 ? "text-income" : "text-expense"}`}>
-                    {brlShort(m.saldoFinal - m.saldoInicial)}
-                  </td>
-                  <td className="py-1.5 text-right font-semibold tabular-nums">{brlShort(m.saldoFinal)}</td>
-                </tr>
-              ))}
-            </tbody>
-            <tfoot className="text-[10px] font-semibold uppercase">
-              <tr>
-                <td className="border-t pt-1.5 text-muted-foreground">Tot.</td>
-                <td className="border-t pt-1.5 text-right tabular-nums text-income">{brlShort(totals.receitas)}</td>
-                <td className="border-t pt-1.5 text-right tabular-nums text-expense">{brlShort(totals.despesas)}</td>
-                <td className="border-t pt-1.5 text-right tabular-nums">{brlShort(totals.saldo)}</td>
-                <td className="border-t pt-1.5 text-right tabular-nums">{brlShort(months[months.length - 1]?.saldoFinal ?? 0)}</td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>
-      </section>
-
-
       {/* Categorias */}
       {cat.length > 0 && (
         <section className="rounded-3xl border bg-card p-5 shadow-soft">
@@ -337,7 +292,7 @@ function Dashboard() {
       {/* Próximos lançamentos */}
       <Link
         to="/lancamentos"
-        className="block rounded-3xl border bg-card p-5 shadow-soft transition-colors hover:bg-muted/30"
+        className="press block rounded-3xl border bg-card p-5 shadow-soft hover:bg-muted/30"
       >
         <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Agenda</div>
         <div className="text-base font-semibold mb-2">Próximos lançamentos</div>
@@ -371,7 +326,7 @@ function Dashboard() {
       {/* Contas */}
       <Link
         to="/contas"
-        className="block rounded-3xl border bg-card p-5 shadow-soft transition-colors hover:bg-muted/30"
+        className="press block rounded-3xl border bg-card p-5 shadow-soft hover:bg-muted/30"
       >
         <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Contas</div>
         <div className="text-base font-semibold mb-2">Maiores saldos</div>
