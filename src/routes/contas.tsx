@@ -131,7 +131,7 @@ function Contas() {
         </Sheet>
       }
     >
-      <div className="rounded-3xl bg-foreground text-background p-6 shadow-card">
+      <div className="rounded-3xl bg-hero text-hero-foreground p-6 shadow-card">
         <div className="text-xs uppercase tracking-wider opacity-70">Patrimônio total</div>
         <div className="mt-1 text-4xl font-semibold tabular-nums">{brl(total)}</div>
         <div className="mt-2 text-xs opacity-70">{balances.length} contas</div>

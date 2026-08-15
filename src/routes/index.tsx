@@ -83,7 +83,7 @@ function Dashboard() {
   return (
     <AppShell subtitle="Visão geral" title={greeting}>
       {/* Hero saldo — evolução em gráfico */}
-      <section className="relative overflow-hidden rounded-3xl bg-foreground text-background p-6 shadow-card">
+      <section className="relative overflow-hidden rounded-3xl bg-hero text-hero-foreground p-6 shadow-card">
         {/* brilho decorativo */}
         <div
           aria-hidden
@@ -255,36 +255,36 @@ function Dashboard() {
           </div>
         </div>
         <div className="mt-3 overflow-hidden rounded-2xl">
-          <table className="w-full table-fixed text-[11px] leading-none">
-            <thead className="text-[9px] uppercase tracking-wider text-muted-foreground">
+          <table className="w-full table-fixed text-[10.5px] leading-none">
+            <thead className="text-[9px] uppercase text-muted-foreground">
               <tr>
-                <th className="w-10 pb-1.5 pl-1 text-left font-medium">Mês</th>
-                <th className="pb-1.5 pr-1 text-right font-medium">Rec.</th>
-                <th className="pb-1.5 pr-1 text-right font-medium">Desp.</th>
-                <th className="pb-1.5 pr-1 text-right font-medium">Saldo</th>
-                <th className="pb-1.5 pr-1 text-right font-medium">Acum.</th>
+                <th className="w-[14%] pb-1.5 text-left font-medium">Mês</th>
+                <th className="w-[20%] pb-1.5 text-right font-medium">Rec.</th>
+                <th className="w-[20%] pb-1.5 text-right font-medium">Desp.</th>
+                <th className="w-[21%] pb-1.5 text-right font-medium">Saldo</th>
+                <th className="w-[25%] pb-1.5 text-right font-medium">Acum.</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border/40">
               {months.map((m) => (
                 <tr key={m.month} className="transition-colors hover:bg-muted/25">
-                  <td className="py-1.5 pl-1 font-medium text-muted-foreground">{m.label}</td>
-                  <td className="py-1.5 pr-1 text-right tabular-nums text-income">{brlShort(m.receitas)}</td>
-                  <td className="py-1.5 pr-1 text-right tabular-nums text-expense">{brlShort(m.despesas)}</td>
-                  <td className={`py-1.5 pr-1 text-right tabular-nums ${m.saldoFinal - m.saldoInicial >= 0 ? "text-income" : "text-expense"}`}>
+                  <td className="py-1.5 font-medium text-muted-foreground">{m.label}</td>
+                  <td className="py-1.5 text-right tabular-nums text-income">{brlShort(m.receitas)}</td>
+                  <td className="py-1.5 text-right tabular-nums text-expense">{brlShort(m.despesas)}</td>
+                  <td className={`py-1.5 text-right tabular-nums ${m.saldoFinal - m.saldoInicial >= 0 ? "text-income" : "text-expense"}`}>
                     {brlShort(m.saldoFinal - m.saldoInicial)}
                   </td>
-                  <td className="py-1.5 pr-1 text-right font-semibold tabular-nums">{brlShort(m.saldoFinal)}</td>
+                  <td className="py-1.5 text-right font-semibold tabular-nums">{brlShort(m.saldoFinal)}</td>
                 </tr>
               ))}
             </tbody>
-            <tfoot className="text-[10px] font-semibold uppercase tracking-wider">
+            <tfoot className="text-[10px] font-semibold uppercase">
               <tr>
-                <td className="border-t pt-1.5 pl-1 text-muted-foreground">Tot.</td>
-                <td className="border-t pt-1.5 pr-1 text-right tabular-nums text-income">{brlShort(months.reduce((s, m) => s + m.receitas, 0))}</td>
-                <td className="border-t pt-1.5 pr-1 text-right tabular-nums text-expense">{brlShort(months.reduce((s, m) => s + m.despesas, 0))}</td>
-                <td className="border-t pt-1.5 pr-1 text-right tabular-nums">{brlShort(months.reduce((s, m) => s + (m.saldoFinal - m.saldoInicial), 0))}</td>
-                <td className="border-t pt-1.5 pr-1 text-right tabular-nums">{brlShort(months[months.length - 1]?.saldoFinal ?? 0)}</td>
+                <td className="border-t pt-1.5 text-muted-foreground">Tot.</td>
+                <td className="border-t pt-1.5 text-right tabular-nums text-income">{brlShort(months.reduce((s, m) => s + m.receitas, 0))}</td>
+                <td className="border-t pt-1.5 text-right tabular-nums text-expense">{brlShort(months.reduce((s, m) => s + m.despesas, 0))}</td>
+                <td className="border-t pt-1.5 text-right tabular-nums">{brlShort(months.reduce((s, m) => s + (m.saldoFinal - m.saldoInicial), 0))}</td>
+                <td className="border-t pt-1.5 text-right tabular-nums">{brlShort(months[months.length - 1]?.saldoFinal ?? 0)}</td>
               </tr>
             </tfoot>
           </table>
