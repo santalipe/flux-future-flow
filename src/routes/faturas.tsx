@@ -77,7 +77,7 @@ function FaturasPage() {
 
   return (
     <AppShell title="Faturas" subtitle="Cartões · mês a mês">
-      <div className="text-xs text-muted-foreground -mb-1">
+      <div className="text-xs text-muted-foreground mb-2">
         {cards.length} {cards.length === 1 ? "cartão" : "cartões"}
       </div>
 
