@@ -225,7 +225,9 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
   stateRef.current = state;
 
   const applyRemote = useCallback((remote: unknown) => {
-    setState(normalizeState(remote));
+    const next = normalizeState(remote);
+    setState(next);
+    saveLocal(next);
     dirtyRef.current = false;
   }, []);
 
