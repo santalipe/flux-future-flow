@@ -3,24 +3,33 @@ import { useMemo, useState } from "react";
 import { Pencil, Plus, Trash2, Check, X, Settings2 } from "lucide-react";
 import { AppShell } from "@/components/finance/AppShell";
 import { useFinance } from "@/lib/finance/store";
-import { brl, currentDateParts, isoDate, monthNamesLong } from "@/lib/finance/calc";
-import type { Transaction } from "@/lib/finance/types";
-import type { Category } from "@/lib/finance/types";
+import { brl, currentDateParts, isoDate, monthNamesLong, monthOfISO, yearOfISO } from "@/lib/finance/calc";
+import type { Category, Transaction } from "@/lib/finance/types";
 
 export const Route = createFileRoute("/faturas")({
-  head: () => ({ meta: [{ title: "Faturas · Ora" }] }),
+  head: () => ({
+    meta: [
+      { title: "Faturas · Ora" },
+      { name: "description", content: "Lance a fatura de cada cartão mês a mês e veja o impacto na projeção." },
+      { property: "og:title", content: "Faturas · Ora" },
+      { property: "og:description", content: "Lance a fatura de cada cartão mês a mês e veja o impacto na projeção." },
+    ],
+  }),
   component: FaturasPage,
 });
 
 function FaturasPage() {
   const {
     categories, accounts, transactions,
-    addTransaction, updateTransaction, removeTransaction,
+    addTransaction, updateTransaction, updateTransactionsByCategory, removeTransactions,
     addCategory, updateCategory, removeCategory,
   } = useFinance();
-  const cards = categories.filter((c) => c.isCard);
-  const now = currentDateParts();
-  const months = Array.from({ length: 12 - now.month }, (_, i) => now.month + i);
+  const cards = useMemo(() => categories.filter((c) => c.isCard), [categories]);
+  const { year, month: firstMonth } = useMemo(() => currentDateParts(), []);
+  const months = useMemo(
+    () => Array.from({ length: 12 - firstMonth }, (_, i) => firstMonth + i),
+    [firstMonth],
+  );
   const [activeCard, setActiveCard] = useState(cards[0]?.id ?? "");
   const [managing, setManaging] = useState(false);
   const current = cards.find((c) => c.id === activeCard) ?? cards[0];
@@ -29,16 +38,17 @@ function FaturasPage() {
     if (!current) return [] as { month: number; items: Transaction[]; total: number }[];
     return months.map((m) => {
       const items = transactions
-        .filter((t) => {
-          if (t.categoryId !== current.id || t.type !== "despesa") return false;
-          if (t.scenarioId) return false;
-          const [y, mm] = t.date.split("-").map(Number);
-          return y === now.year && mm - 1 === m;
-        })
+        .filter((t) =>
+          t.categoryId === current.id
+          && t.type === "despesa"
+          && !t.scenarioId
+          && yearOfISO(t.date) === year
+          && monthOfISO(t.date) === m,
+        )
         .sort((a, b) => a.date.localeCompare(b.date));
       return { month: m, items, total: items.reduce((s, t) => s + t.amount, 0) };
     });
-  }, [months, transactions, current, now.year]);
+  }, [months, transactions, current, year]);
 
   const yearTotal = monthGroups.reduce((s, m) => s + m.total, 0);
 
@@ -56,7 +66,7 @@ function FaturasPage() {
       type: "despesa",
       description: `Fatura ${current.name.replace("Cartão ", "")}`,
       amount,
-      date: isoDate(now.year, month, 1),
+      date: isoDate(year, month, 1),
       categoryId: current.id,
       accountId,
     });
@@ -84,11 +94,9 @@ function FaturasPage() {
           cards={cards}
           onRename={(id, name) => {
             updateCategory(id, { name });
-            const shortNew = name.replace("Cartão ", "");
             // todas as faturas do cartão passam a usar o novo nome
-            transactions.forEach((t) => {
-              if (t.categoryId !== id) return;
-              updateTransaction(t.id, { description: `Fatura ${shortNew}` });
+            updateTransactionsByCategory(id, {
+              description: `Fatura ${name.replace("Cartão ", "")}`,
             });
           }}
           onChangeColor={(id, color) => updateCategory(id, { color })}
@@ -151,7 +159,7 @@ function FaturasPage() {
               if (id) updateTransaction(id, { amount });
               else addInvoice(month, amount);
             }}
-            onClear={(ids) => ids.forEach((id) => removeTransaction(id))}
+            onClear={removeTransactions}
           />
 
           <p className="text-xs text-muted-foreground px-1">

@@ -40,18 +40,9 @@ export interface Scenario {
   description?: string;
 }
 
-export interface Goal {
-  id: string;
-  name: string;
-  target: number;
-  deadline: string; // yyyy-mm-dd
-  color: string;
-}
-
 export interface FinanceState {
   accounts: Account[];
   categories: Category[];
   transactions: Transaction[];
   scenarios: Scenario[];
-  goals: Goal[];
 }
