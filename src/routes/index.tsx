@@ -369,7 +369,10 @@ function Dashboard() {
       </Link>
 
       {/* Contas */}
-      <section className="rounded-3xl border bg-card p-5 shadow-soft">
+      <Link
+        to="/contas"
+        className="block rounded-3xl border bg-card p-5 shadow-soft transition-colors hover:bg-muted/30"
+      >
         <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Contas</div>
         <div className="text-base font-semibold mb-2">Maiores saldos</div>
         <ul className="space-y-2">
@@ -387,7 +390,7 @@ function Dashboard() {
               </li>
             ))}
         </ul>
-      </section>
+      </Link>
 
       <TransactionSheet />
     </AppShell>
