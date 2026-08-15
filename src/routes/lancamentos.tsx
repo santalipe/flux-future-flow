@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { AppShell } from "@/components/finance/AppShell";
 import { TransactionSheet } from "@/components/finance/TransactionSheet";
 import { useFinance } from "@/lib/finance/store";
-import { activeTransactions, brl, formatMonthYearKey } from "@/lib/finance/calc";
+import { activeTransactions, brl, formatMonthKey } from "@/lib/finance/calc";
 import { Input } from "@/components/ui/input";
 import { ChevronDown, Copy, Search, Trash2 } from "lucide-react";
 
@@ -83,7 +83,7 @@ function Lancamentos() {
       )}
 
       {grouped.map(([key, items]) => {
-        const label = formatMonthYearKey(key);
+        const label = formatMonthKey(key);
         const totalIn = items.filter((t) => t.type === "receita").reduce((s, t) => s + t.amount, 0);
         const totalOut = items.filter((t) => t.type === "despesa").reduce((s, t) => s + t.amount, 0);
         const open = isSearching ? true : !!openMonths[key];
