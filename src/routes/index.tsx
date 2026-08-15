@@ -292,7 +292,7 @@ function Dashboard() {
       {/* Próximos lançamentos */}
       <Link
         to="/lancamentos"
-        className="block rounded-3xl border bg-card p-5 shadow-soft transition-colors hover:bg-muted/30"
+        className="press block rounded-3xl border bg-card p-5 shadow-soft hover:bg-muted/30"
       >
         <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Agenda</div>
         <div className="text-base font-semibold mb-2">Próximos lançamentos</div>
@@ -326,7 +326,7 @@ function Dashboard() {
       {/* Contas */}
       <Link
         to="/contas"
-        className="block rounded-3xl border bg-card p-5 shadow-soft transition-colors hover:bg-muted/30"
+        className="press block rounded-3xl border bg-card p-5 shadow-soft hover:bg-muted/30"
       >
         <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Contas</div>
         <div className="text-base font-semibold mb-2">Maiores saldos</div>
