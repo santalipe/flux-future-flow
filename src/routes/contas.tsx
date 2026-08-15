@@ -3,7 +3,7 @@ import { useState } from "react";
 import { AppShell } from "@/components/finance/AppShell";
 import { SyncCard } from "@/components/finance/SyncCard";
 import { useFinance } from "@/lib/finance/store";
-import { accountBalances, brl } from "@/lib/finance/calc";
+import { accountBalances, brl, centsToNumber, maskCents, numberToCents, onlyDigits } from "@/lib/finance/calc";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -45,21 +45,16 @@ function Contas() {
   const [editName, setEditName] = useState("");
   const [editColor, setEditColor] = useState(palette[0]);
 
-  const formatCents = (digits: string) => {
-    const cents = Number(digits || "0");
-    return (cents / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  };
-
   const editing = state.accounts.find((a) => a.id === editId) ?? null;
   const openEdit = (id: string, current: number, name: string, color: string) => {
     setEditId(id);
-    setEditValue(String(Math.round(Math.abs(current) * 100)));
+    setEditValue(numberToCents(current));
     setEditName(name);
     setEditColor(color);
   };
   const saveEdit = () => {
     if (!editId) return;
-    const v = Number(editValue || "0") / 100;
+    const v = centsToNumber(editValue);
     state.updateAccount(editId, { name: editName.trim(), initialBalance: v, color: editColor });
     setEditId(null);
   };
@@ -68,7 +63,7 @@ function Contas() {
     if (!name.trim()) return;
     state.addAccount({
       name: name.trim(),
-      initialBalance: parseFloat(initial.replace(",", ".")) || 0,
+      initialBalance: centsToNumber(initial),
       color,
       kind,
     });
@@ -97,7 +92,16 @@ function Contas() {
               </div>
               <div className="space-y-2">
                 <Label>Saldo atual</Label>
-                <Input type="number" inputMode="decimal" value={initial} onChange={(e) => setInitial(e.target.value)} placeholder="0,00" />
+                <div className="relative">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">R$</span>
+                  <Input
+                    inputMode="numeric"
+                    className="pl-9 tabular-nums"
+                    value={initial ? maskCents(initial) : ""}
+                    onChange={(e) => setInitial(onlyDigits(e.target.value))}
+                    placeholder="0,00"
+                  />
+                </div>
               </div>
               <div className="space-y-2">
                 <Label>Tipo</Label>
@@ -139,13 +143,23 @@ function Contas() {
         <div className="mt-2 text-xs opacity-70">{balances.length} contas</div>
       </div>
 
-      <SyncCard />
-
       <div className="space-y-3">
         {balances.map(({ account, balance }) => {
           const pct = total > 0 ? (balance / total) * 100 : 0;
           return (
-            <div key={account.id} className="rounded-3xl border bg-card p-5 shadow-soft">
+            <div
+              key={account.id}
+              role="button"
+              tabIndex={0}
+              onClick={() => openEdit(account.id, account.initialBalance, account.name, account.color)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  openEdit(account.id, account.initialBalance, account.name, account.color);
+                }
+              }}
+              className="press cursor-pointer rounded-3xl border bg-card p-5 shadow-soft hover:bg-muted/20"
+            >
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
                   <span className="h-11 w-11 rounded-2xl shrink-0" style={{ background: account.color }} />
@@ -162,15 +176,12 @@ function Contas() {
               <div className="mt-3 h-1.5 rounded-full bg-muted overflow-hidden">
                 <div className="h-full rounded-full" style={{ width: `${Math.min(100, Math.max(0, pct))}%`, background: account.color }} />
               </div>
-              <div className="mt-3 flex justify-end gap-1">
+              <div className="mt-3 flex items-center justify-end gap-2">
+                <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                  <Pencil className="h-3 w-3" /> toque para editar
+                </span>
                 <button
-                  onClick={() => openEdit(account.id, account.initialBalance, account.name, account.color)}
-                  className="h-8 px-3 grid place-items-center rounded-full text-xs font-medium bg-muted hover:bg-accent"
-                >
-                  <span className="flex items-center gap-1.5"><Pencil className="h-3 w-3" /> Editar</span>
-                </button>
-                <button
-                  onClick={() => state.removeAccount(account.id)}
+                  onClick={(e) => { e.stopPropagation(); state.removeAccount(account.id); }}
                   className="h-8 w-8 grid place-items-center rounded-full hover:bg-expense-soft"
                   aria-label="Excluir"
                 >
@@ -197,7 +208,6 @@ function Contas() {
                 value={editName}
                 onChange={(e) => setEditName(e.target.value)}
                 placeholder="Ex.: Nubank"
-                autoFocus
               />
             </div>
             <div className="space-y-2">
@@ -205,10 +215,12 @@ function Contas() {
               <div className="relative">
                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">R$</span>
                 <Input
+                  autoFocus
+                  onFocus={(e) => e.currentTarget.select()}
                   inputMode="numeric"
                   className="pl-9 tabular-nums"
-                  value={formatCents(editValue)}
-                  onChange={(e) => setEditValue(e.target.value.replace(/\D/g, "").slice(0, 12))}
+                  value={maskCents(editValue)}
+                  onChange={(e) => setEditValue(onlyDigits(e.target.value))}
                   placeholder="0,00"
                 />
               </div>
@@ -231,6 +243,8 @@ function Contas() {
           </div>
         </SheetContent>
       </Sheet>
+
+      <SyncCard />
     </AppShell>
   );
 }
