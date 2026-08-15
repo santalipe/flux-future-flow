@@ -29,7 +29,7 @@ import {
   Tooltip,
 } from "recharts";
 import { Pencil, TrendingUp, TrendingDown } from "lucide-react";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 
 export const Route = createFileRoute("/")({
@@ -46,6 +46,7 @@ export const Route = createFileRoute("/")({
 
 function Dashboard() {
   const state = useFinance();
+  const navigate = useNavigate();
   const [greeting, setGreeting] = useState("Olá");
   useEffect(() => { setGreeting(saudacao()); }, []);
   const balance = currentBalance(state);
@@ -79,14 +80,6 @@ function Dashboard() {
   const finalBalance = months[months.length - 1]?.saldoFinal ?? balance;
   const delta = finalBalance - balance;
   const deltaPct = balance !== 0 ? (delta / Math.abs(balance)) * 100 : 0;
-  const totals = useMemo(() => months.reduce(
-    (acc, m) => ({
-      receitas: acc.receitas + m.receitas,
-      despesas: acc.despesas + m.despesas,
-      saldo: acc.saldo + (m.saldoFinal - m.saldoInicial),
-    }),
-    { receitas: 0, despesas: 0, saldo: 0 },
-  ), [months]);
   const chartData = useMemo(() => months.map((m) => ({
     label: m.label,
     receitas: m.receitas,
@@ -98,7 +91,11 @@ function Dashboard() {
   return (
     <AppShell subtitle="Visão geral" title={greeting}>
       {/* Hero saldo — evolução em gráfico */}
-      <section className="relative overflow-hidden rounded-3xl bg-hero text-hero-foreground p-6 shadow-card">
+      <Link
+        to="/evolucao"
+        aria-label="Ver evolução do saldo mês a mês"
+        className="press relative block overflow-hidden rounded-3xl bg-hero text-hero-foreground p-6 shadow-card"
+      >
         {/* brilho decorativo */}
         <div
           aria-hidden
@@ -118,12 +115,17 @@ function Dashboard() {
               </span>
             </div>
           </div>
-          <Link
-            to="/contas"
-            className="flex items-center gap-1 rounded-full border border-current/20 px-2.5 py-1 text-[11px] opacity-70 transition-opacity hover:opacity-100"
+          <button
+            type="button"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              void navigate({ to: "/contas" });
+            }}
+            className="press flex items-center gap-1 rounded-full border border-current/20 px-2.5 py-1 text-[11px] opacity-70 hover:opacity-100"
           >
             <Pencil className="h-3 w-3" /> editar
-          </Link>
+          </button>
         </div>
 
         <div className="relative mt-5 h-56 -mx-2">
