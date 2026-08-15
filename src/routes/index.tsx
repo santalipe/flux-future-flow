@@ -210,14 +210,17 @@ function Dashboard() {
             {brl(finalBalance)}
           </div>
         </div>
-      </section>
+        <div className="relative mt-3 text-center text-[10px] uppercase tracking-[0.18em] opacity-50">
+          toque para ver mês a mês
+        </div>
+      </Link>
 
 
       {/* Faturas dos cartões — próximo mês */}
       {cardCategories.length > 0 && (
         <Link
           to="/faturas"
-          className="block rounded-3xl border bg-card p-5 shadow-soft transition-colors hover:bg-muted/30"
+          className="press block rounded-3xl border bg-card p-5 shadow-soft hover:bg-muted/30"
         >
           <div className="flex items-center justify-between">
             <div>
@@ -253,56 +256,6 @@ function Dashboard() {
           )}
         </Link>
       )}
-
-      {/* Evolução saldo */}
-      <section className="rounded-3xl border bg-card p-4 shadow-soft">
-        <div className="flex items-center justify-between">
-          <div>
-            <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Evolução</div>
-            <div className="text-base font-semibold">Saldo acumulado</div>
-          </div>
-          <div className="text-right">
-            <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Dez.</div>
-            <div className="text-sm font-semibold tabular-nums">{brlShort(months[months.length - 1]?.saldoFinal ?? 0)}</div>
-          </div>
-        </div>
-        <div className="mt-3">
-          <table className="w-full table-fixed text-[10.5px] leading-none">
-            <thead className="text-[9px] uppercase text-muted-foreground">
-              <tr>
-                <th className="w-[14%] pb-1.5 text-left font-medium">Mês</th>
-                <th className="w-[20%] pb-1.5 text-right font-medium">Rec.</th>
-                <th className="w-[20%] pb-1.5 text-right font-medium">Desp.</th>
-                <th className="w-[21%] pb-1.5 text-right font-medium">Saldo</th>
-                <th className="w-[25%] pb-1.5 text-right font-medium">Acum.</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border/40">
-              {months.map((m) => (
-                <tr key={m.month} className="transition-colors hover:bg-muted/25">
-                  <td className="py-1.5 font-medium text-muted-foreground">{m.label}</td>
-                  <td className="py-1.5 text-right tabular-nums text-income">{brlShort(m.receitas)}</td>
-                  <td className="py-1.5 text-right tabular-nums text-expense">{brlShort(m.despesas)}</td>
-                  <td className={`py-1.5 text-right tabular-nums ${m.saldoFinal - m.saldoInicial >= 0 ? "text-income" : "text-expense"}`}>
-                    {brlShort(m.saldoFinal - m.saldoInicial)}
-                  </td>
-                  <td className="py-1.5 text-right font-semibold tabular-nums">{brlShort(m.saldoFinal)}</td>
-                </tr>
-              ))}
-            </tbody>
-            <tfoot className="text-[10px] font-semibold uppercase">
-              <tr>
-                <td className="border-t pt-1.5 text-muted-foreground">Tot.</td>
-                <td className="border-t pt-1.5 text-right tabular-nums text-income">{brlShort(totals.receitas)}</td>
-                <td className="border-t pt-1.5 text-right tabular-nums text-expense">{brlShort(totals.despesas)}</td>
-                <td className="border-t pt-1.5 text-right tabular-nums">{brlShort(totals.saldo)}</td>
-                <td className="border-t pt-1.5 text-right tabular-nums">{brlShort(months[months.length - 1]?.saldoFinal ?? 0)}</td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>
-      </section>
-
 
       {/* Categorias */}
       {cat.length > 0 && (
