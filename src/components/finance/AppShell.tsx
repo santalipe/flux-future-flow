@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
-import { Link, useRouterState } from "@tanstack/react-router";
+import { Link, useRouterState, useRouter } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { useAutoTheme } from "@/lib/use-auto-theme";
-import { Home, Moon, Sun, SunMoon } from "lucide-react";
+import { Home, Lock, Moon, Sun, SunMoon } from "lucide-react";
+import { lockSite } from "@/lib/gate.functions";
 
 export function AppShell({
   title,
@@ -17,6 +19,12 @@ export function AppShell({
   const { mode, isDark, cycle } = useAutoTheme();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isHome = pathname === "/";
+  const router = useRouter();
+  const lock = useServerFn(lockSite);
+  async function handleLock() {
+    await lock({});
+    await router.navigate({ to: "/unlock", replace: true });
+  }
   return (
     <div className="min-h-dvh bg-background">
       <div className="mx-auto max-w-md">
@@ -47,6 +55,17 @@ export function AppShell({
                 <Sun className="h-4 w-4" />
               )}
             </button>
+            {isHome && (
+              <button
+                type="button"
+                onClick={handleLock}
+                aria-label="Bloquear o app"
+                title="Bloquear (pedir PIN)"
+                className="press flex h-9 w-9 items-center justify-center rounded-full border bg-card text-muted-foreground hover:text-foreground"
+              >
+                <Lock className="h-4 w-4" />
+              </button>
+            )}
             {action}
           </div>
         </header>
