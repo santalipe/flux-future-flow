@@ -65,6 +65,14 @@ export function formatMonthYearKey(key: string) {
   return `${name.toLowerCase()} de ${year}`;
 }
 
+/** "2026-08" -> "agosto" */
+export function formatMonthKey(key: string) {
+  const month = Number(key.slice(5, 7)) - 1;
+  const name = monthNamesLong[month];
+  if (!name) return key;
+  return name.toLowerCase();
+}
+
 export function activeTransactions(state: FinanceState): Transaction[] {
   const enabled = new Set(state.scenarios.filter((s) => s.enabled).map((s) => s.id));
   return state.transactions.filter((t) => !t.scenarioId || enabled.has(t.scenarioId));
