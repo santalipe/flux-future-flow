@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { AppShell } from "@/components/finance/AppShell";
 import { TransactionSheet } from "@/components/finance/TransactionSheet";
 import { useFinance } from "@/lib/finance/store";
@@ -29,20 +29,27 @@ function Simulacoes() {
   const state = useFinance();
   const { scenarios, toggleScenario, addScenario, removeScenario } = state;
 
-  // Baseline vs current projection
-  const withScenarios = projectMonths(state);
-  const baselineState = { ...state, scenarios: state.scenarios.map((s) => ({ ...s, enabled: false })) };
-  const baseline = projectMonths(baselineState);
+  // Projeção com cenários vs. plano oficial
+  const withScenarios = useMemo(() => projectMonths(state), [state]);
+  const baseline = useMemo(
+    () => projectMonths({
+      accounts: state.accounts,
+      categories: state.categories,
+      transactions: state.transactions,
+      scenarios: [],
+    }),
+    [state.accounts, state.categories, state.transactions],
+  );
 
   const dec = withScenarios[withScenarios.length - 1];
   const decBase = baseline[baseline.length - 1];
   const diff = (dec?.saldoFinal ?? 0) - (decBase?.saldoFinal ?? 0);
 
-  const chartData = withScenarios.map((m, i) => ({
+  const chartData = useMemo(() => withScenarios.map((m, i) => ({
     name: m.label,
     Cenário: Math.round(m.saldoFinal),
     Oficial: Math.round(baseline[i]?.saldoFinal ?? 0),
-  }));
+  })), [withScenarios, baseline]);
 
   const [name, setName] = useState("");
   const [open, setOpen] = useState(false);
