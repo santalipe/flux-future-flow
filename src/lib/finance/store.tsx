@@ -1,5 +1,6 @@
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -11,10 +12,8 @@ import type {
   Account,
   Category,
   FinanceState,
-  Goal,
   Scenario,
   Transaction,
-  TxType,
 } from "./types";
 import { currentDateParts, isoDate } from "./calc";
 import {
@@ -25,11 +24,12 @@ import {
 } from "./cloud";
 
 const STORAGE_KEY = "finapp.state.v2";
+const SAVE_DEBOUNCE_MS = 700;
 
 const uid = () =>
   typeof crypto !== "undefined" && "randomUUID" in crypto
     ? crypto.randomUUID()
-    : Math.random().toString(36).slice(2);
+    : `id-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 
 const defaultAccounts: Account[] = [
   { id: "acc-nubank", name: "Nubank", initialBalance: 4200, color: "#8a05be", kind: "conta" },
@@ -50,57 +50,40 @@ const defaultCategories: Category[] = [
   { id: "cat-outros", name: "Outros", kind: "both", color: "#94a3b8" },
 ];
 
+const defaultScenarios: Scenario[] = [
+  {
+    id: "sc-carro", name: "Comprar carro em setembro", enabled: false, color: "#5b6cff",
+    description: "Entrada + parcelas de financiamento",
+  },
+  {
+    id: "sc-bonus", name: "Bônus em novembro", enabled: false, color: "#22c55e",
+    description: "Recebimento único",
+  },
+];
+
+const seedPlan: Array<Omit<Transaction, "id" | "date" | "groupId">> = [
+  { type: "receita", description: "Salário", amount: 9500, categoryId: "cat-salario", accountId: "acc-itau" },
+  { type: "despesa", description: "Fatura Nubank", amount: 1800, categoryId: "cat-cartao-nubank", accountId: "acc-nubank" },
+  { type: "despesa", description: "Fatura Itaú", amount: 1200, categoryId: "cat-cartao-itau", accountId: "acc-itau" },
+  { type: "despesa", description: "Fatura Inter", amount: 900, categoryId: "cat-cartao-inter", accountId: "acc-itau" },
+  { type: "despesa", description: "Gastos à vista", amount: 1600, categoryId: "cat-avista", accountId: "acc-nubank" },
+  { type: "investimento", description: "Aporte mensal", amount: 1500, categoryId: "cat-invest", accountId: "acc-itau", toAccountId: "acc-invest" },
+];
+
 function seedTransactions(): Transaction[] {
-  const now = currentDateParts();
-  const y = now.year;
-  const m = now.month;
+  const { year, month } = currentDateParts();
+  const groups = seedPlan.map(() => uid());
   const txs: Transaction[] = [];
-  // last month and current month history + recurrences until dec
-  const salaryGroup = uid();
-  const nubankGroup = uid();
-  const itauGroup = uid();
-  const interGroup = uid();
-  const avistaGroup = uid();
-  for (let i = 0; i <= 11 - m; i++) {
-    const mm = m + i;
-    if (mm > 11) break;
-    txs.push({
-      id: uid(), type: "receita", description: "Salário", amount: 9500,
-      date: isoDate(y, mm, 1), categoryId: "cat-salario", accountId: "acc-itau", groupId: salaryGroup,
-    });
-    txs.push({
-      id: uid(), type: "despesa", description: "Fatura Nubank", amount: 1800,
-      date: isoDate(y, mm, 1), categoryId: "cat-cartao-nubank", accountId: "acc-nubank", groupId: nubankGroup,
-    });
-    txs.push({
-      id: uid(), type: "despesa", description: "Fatura Itaú", amount: 1200,
-      date: isoDate(y, mm, 1), categoryId: "cat-cartao-itau", accountId: "acc-itau", groupId: itauGroup,
-    });
-    txs.push({
-      id: uid(), type: "despesa", description: "Fatura Inter", amount: 900,
-      date: isoDate(y, mm, 1), categoryId: "cat-cartao-inter", accountId: "acc-itau", groupId: interGroup,
-    });
-    txs.push({
-      id: uid(), type: "despesa", description: "Gastos à vista", amount: 1600,
-      date: isoDate(y, mm, 1), categoryId: "cat-avista", accountId: "acc-nubank", groupId: avistaGroup,
-    });
-    txs.push({
-      id: uid(), type: "investimento", description: "Aporte mensal", amount: 1500,
-      date: isoDate(y, mm, 1), categoryId: "cat-invest", accountId: "acc-itau", toAccountId: "acc-invest",
+  for (let m = month; m <= 11; m++) {
+    seedPlan.forEach((tpl, i) => {
+      txs.push({ ...tpl, id: uid(), groupId: groups[i], date: isoDate(year, m, 1) });
     });
   }
   return txs;
 }
 
-const defaultScenarios: Scenario[] = [
-  { id: "sc-carro", name: "Comprar carro em setembro", enabled: false, color: "#5b6cff",
-    description: "Entrada + parcelas de financiamento" },
-  { id: "sc-bonus", name: "Bônus em novembro", enabled: false, color: "#22c55e",
-    description: "Recebimento único" },
-];
-
-// Built lazily: seeding uses crypto.randomUUID()/Math.random(), which the edge
-// runtime forbids at module scope. Never turn this back into a module constant.
+// Construído sob demanda: a semeadura usa crypto.randomUUID()/Math.random(),
+// proibidos no escopo de módulo no runtime de borda. Nunca vire uma constante.
 let cachedDefaultState: FinanceState | undefined;
 
 function getDefaultState(): FinanceState {
@@ -110,44 +93,9 @@ function getDefaultState(): FinanceState {
       categories: defaultCategories,
       transactions: seedTransactions(),
       scenarios: defaultScenarios,
-      goals: [
-        { id: "g1", name: "Reserva de emergência", target: 30000, deadline: `${currentDateParts().year}-12-31`, color: "#22c55e" },
-      ],
     };
   }
   return cachedDefaultState;
-}
-
-function load(): FinanceState {
-  if (typeof window === "undefined") return getDefaultState();
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return getDefaultState();
-    return normalizeState(JSON.parse(raw));
-  } catch {
-    return getDefaultState();
-  }
-}
-
-function normalizeState(value: unknown): FinanceState {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return getDefaultState();
-  const saved = value as Partial<Record<keyof FinanceState, unknown>>;
-
-  const accounts = Array.isArray(saved.accounts)
-    ? saved.accounts.filter(isAccount)
-    : getDefaultState().accounts;
-  const categories = Array.isArray(saved.categories)
-    ? saved.categories.filter(isCategory)
-    : getDefaultState().categories;
-  const scenarios = Array.isArray(saved.scenarios)
-    ? saved.scenarios.filter(isScenario)
-    : getDefaultState().scenarios;
-  const goals = Array.isArray(saved.goals) ? saved.goals.filter(isGoal) : getDefaultState().goals;
-  const transactions = Array.isArray(saved.transactions)
-    ? saved.transactions.filter(isTransaction)
-    : getDefaultState().transactions;
-
-  return { accounts, categories, transactions, scenarios, goals };
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -179,16 +127,6 @@ function isScenario(value: unknown): value is Scenario {
     && typeof value.color === "string";
 }
 
-function isGoal(value: unknown): value is Goal {
-  return isRecord(value)
-    && typeof value.id === "string"
-    && typeof value.name === "string"
-    && typeof value.target === "number"
-    && Number.isFinite(value.target)
-    && typeof value.deadline === "string"
-    && typeof value.color === "string";
-}
-
 function isTransaction(value: unknown): value is Transaction {
   return isRecord(value)
     && typeof value.id === "string"
@@ -205,126 +143,166 @@ function isTransaction(value: unknown): value is Transaction {
     && typeof value.accountId === "string";
 }
 
-function save(state: FinanceState) {
-  if (typeof window === "undefined") return;
+function normalizeState(value: unknown): FinanceState {
+  const fallback = getDefaultState();
+  if (!isRecord(value)) return fallback;
+  const pick = <T,>(raw: unknown, guard: (v: unknown) => v is T, def: T[]): T[] =>
+    Array.isArray(raw) ? raw.filter(guard) : def;
+  return {
+    accounts: pick(value.accounts, isAccount, fallback.accounts),
+    categories: pick(value.categories, isCategory, fallback.categories),
+    scenarios: pick(value.scenarios, isScenario, fallback.scenarios),
+    transactions: pick(value.transactions, isTransaction, fallback.transactions),
+  };
+}
+
+function loadLocal(): FinanceState {
+  if (typeof window === "undefined") return getDefaultState();
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch (error) {
-    // Storage can be unavailable or full (notably in private browsing).
-    // Persistence failure must never take down the finance interface.
-    console.warn("Não foi possível salvar os dados financeiros localmente.", error);
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    return raw ? normalizeState(JSON.parse(raw)) : getDefaultState();
+  } catch {
+    return getDefaultState();
   }
 }
 
-interface FinanceContextValue extends FinanceState {
-  addTransaction: (t: Omit<Transaction, "id"> & { recurrence?: "none" | "monthly"; recurrenceMonths?: number; installments?: number }) => void;
+function saveLocal(state: FinanceState) {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // Armazenamento indisponível (navegação privada, cota cheia).
+    // Falha de persistência local nunca deve derrubar a interface.
+  }
+}
+
+/** Um lançamento nunca passa de dezembro do ano corrente. */
+const clampMonth = (month: number) => Math.min(11, Math.max(0, month));
+
+export type SyncStatus = "loading" | "saving" | "synced" | "error";
+
+export interface NewTransactionInput extends Omit<Transaction, "id"> {
+  recurrence?: "none" | "monthly";
+  recurrenceMonths?: number;
+  installments?: number;
+}
+
+interface FinanceActions {
+  addTransaction: (t: NewTransactionInput) => void;
   updateTransaction: (id: string, patch: Partial<Transaction>) => void;
+  updateTransactionsByCategory: (categoryId: string, patch: Partial<Transaction>) => void;
   removeTransaction: (id: string) => void;
+  removeTransactions: (ids: string[]) => void;
   addAccount: (a: Omit<Account, "id">) => void;
   updateAccount: (id: string, patch: Partial<Account>) => void;
   removeAccount: (id: string) => void;
   addCategory: (c: Omit<Category, "id">) => void;
   updateCategory: (id: string, patch: Partial<Category>) => void;
   removeCategory: (id: string) => void;
-  addScenario: (s: Omit<Scenario, "id" | "enabled">) => string;
+  addScenario: (s: Omit<Scenario, "id" | "enabled">) => void;
   toggleScenario: (id: string) => void;
   removeScenario: (id: string) => void;
-  addGoal: (g: Omit<Goal, "id">) => void;
-  removeGoal: (id: string) => void;
   reset: () => void;
-  makeId: () => string;
+}
+
+interface FinanceContextValue extends FinanceState, FinanceActions {
   workspaceId: string;
   shareUrl: string;
   syncStatus: SyncStatus;
   refreshFromCloud: () => void;
 }
 
-export type SyncStatus = "idle" | "loading" | "saving" | "synced" | "error";
-
 const FinanceContext = createContext<FinanceContextValue | null>(null);
 
 export function FinanceProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<FinanceState>(getDefaultState());
+  const [state, setState] = useState<FinanceState>(getDefaultState);
   const [hydrated, setHydrated] = useState(false);
   const [workspaceId, setWorkspaceId] = useState("");
   const [syncStatus, setSyncStatus] = useState<SyncStatus>("loading");
-  const skipNextPush = useRef(true);
+  // Enquanto houver alteração local pendente, não sobrescrevemos com a nuvem.
+  const dirtyRef = useRef(false);
+  const stateRef = useRef(state);
+  stateRef.current = state;
 
+  const applyRemote = useCallback((remote: unknown) => {
+    setState(normalizeState(remote));
+    dirtyRef.current = false;
+  }, []);
+
+  // Carrega: nuvem primeiro, caindo para o cache local.
   useEffect(() => {
     let cancelled = false;
     const id = resolveWorkspaceId();
     setWorkspaceId(id);
-    const local = load();
+    const local = loadLocal();
 
     (async () => {
       try {
         const remote = await fetchWorkspaceState(id);
         if (cancelled) return;
-        if (remote && remote.state && Object.keys(remote.state as object).length > 0) {
-          skipNextPush.current = true;
-          setState(normalizeState(remote.state));
-          setSyncStatus("synced");
+        if (remote?.state && Object.keys(remote.state as object).length > 0) {
+          applyRemote(remote.state);
         } else {
           // Primeiro acesso deste link: publica o que existe localmente.
-          setState(local);
+          applyRemote(local);
           await saveWorkspaceState(id, local);
-          if (!cancelled) setSyncStatus("synced");
         }
-      } catch (error) {
-        console.warn("Não foi possível sincronizar com a nuvem.", error);
+        if (!cancelled) setSyncStatus("synced");
+      } catch {
         if (cancelled) return;
-        skipNextPush.current = true;
-        setState(local);
+        applyRemote(local);
         setSyncStatus("error");
       } finally {
         if (!cancelled) setHydrated(true);
       }
     })();
 
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+    return () => { cancelled = true; };
+  }, [applyRemote]);
 
+  // Persiste local + nuvem com debounce a cada alteração.
   useEffect(() => {
-    if (hydrated) save(state);
-  }, [state, hydrated]);
-
-  // Salva na nuvem com debounce a cada alteração local.
-  useEffect(() => {
-    if (!hydrated || !workspaceId) return;
-    if (skipNextPush.current) {
-      skipNextPush.current = false;
-      return;
-    }
+    if (!hydrated || !workspaceId || !dirtyRef.current) return;
     setSyncStatus("saving");
+    const snapshot = state;
     const timer = window.setTimeout(() => {
-      saveWorkspaceState(workspaceId, state)
-        .then(() => setSyncStatus("synced"))
-        .catch((error) => {
-          console.warn("Falha ao salvar na nuvem.", error);
-          setSyncStatus("error");
-        });
-    }, 700);
+      saveLocal(snapshot);
+      saveWorkspaceState(workspaceId, snapshot)
+        .then(() => {
+          if (stateRef.current === snapshot) {
+            dirtyRef.current = false;
+            setSyncStatus("synced");
+          }
+        })
+        .catch(() => setSyncStatus("error"));
+    }, SAVE_DEBOUNCE_MS);
     return () => window.clearTimeout(timer);
   }, [state, hydrated, workspaceId]);
 
-  const refreshFromCloud = useMemo(
-    () => () => {
-      if (!workspaceId) return;
-      setSyncStatus("loading");
-      fetchWorkspaceState(workspaceId)
-        .then((remote) => {
-          if (remote?.state && Object.keys(remote.state as object).length > 0) {
-            skipNextPush.current = true;
-            setState(normalizeState(remote.state));
-          }
-          setSyncStatus("synced");
-        })
-        .catch(() => setSyncStatus("error"));
-    },
-    [workspaceId],
-  );
+  // Garante o cache local mesmo se a aba fechar antes do debounce.
+  useEffect(() => {
+    if (!hydrated) return;
+    const flush = () => { if (dirtyRef.current) saveLocal(stateRef.current); };
+    window.addEventListener("pagehide", flush);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      flush();
+    };
+  }, [hydrated]);
+
+  const refreshFromCloud = useCallback(() => {
+    if (!workspaceId || dirtyRef.current) return;
+    setSyncStatus("loading");
+    fetchWorkspaceState(workspaceId)
+      .then((remote) => {
+        if (dirtyRef.current) return;
+        if (remote?.state && Object.keys(remote.state as object).length > 0) {
+          applyRemote(remote.state);
+        }
+        setSyncStatus("synced");
+      })
+      .catch(() => setSyncStatus("error"));
+  }, [workspaceId, applyRemote]);
 
   // Ao voltar para a aba, busca a versão mais recente (outro aparelho pode ter editado).
   useEffect(() => {
@@ -336,99 +314,115 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
     return () => document.removeEventListener("visibilitychange", onVisible);
   }, [hydrated, workspaceId, refreshFromCloud]);
 
+  // Ações estáveis: só usam atualizações funcionais, nunca o estado atual.
+  const actions = useMemo<FinanceActions>(() => {
+    const mutate = (fn: (s: FinanceState) => FinanceState) => {
+      dirtyRef.current = true;
+      setState(fn);
+    };
+    return {
+      addTransaction: ({ recurrence, recurrenceMonths, installments, ...t }) => {
+        const amount = Number(t.amount);
+        if (!Number.isFinite(amount) || amount <= 0) return;
+        const year = Number(t.date.slice(0, 4));
+        const month = clampMonth(Number(t.date.slice(5, 7)) - 1);
+        const group = t.groupId || uid();
+        const list: Transaction[] = [];
+
+        if (recurrence === "monthly") {
+          const count = Math.min(recurrenceMonths ?? 12 - month, 12 - month);
+          for (let i = 0; i < Math.max(1, count); i++) {
+            list.push({ ...t, amount, id: uid(), groupId: group, date: isoDate(year, month + i, 1) });
+          }
+        } else if (installments && installments > 1) {
+          const count = Math.min(installments, 12 - month);
+          const per = Math.round((amount / installments) * 100) / 100;
+          for (let i = 0; i < count; i++) {
+            list.push({
+              ...t,
+              id: uid(),
+              groupId: group,
+              amount: per,
+              description: `${t.description} (${i + 1}/${installments})`,
+              date: isoDate(year, month + i, 1),
+            });
+          }
+        } else {
+          list.push({ ...t, amount, id: uid(), date: isoDate(year, month, 1) });
+        }
+        mutate((s) => ({ ...s, transactions: [...s.transactions, ...list] }));
+      },
+      updateTransaction: (id, patch) =>
+        mutate((s) => ({
+          ...s,
+          transactions: s.transactions.map((t) => (t.id === id ? { ...t, ...patch } : t)),
+        })),
+      updateTransactionsByCategory: (categoryId, patch) =>
+        mutate((s) => ({
+          ...s,
+          transactions: s.transactions.map((t) =>
+            t.categoryId === categoryId ? { ...t, ...patch } : t,
+          ),
+        })),
+      removeTransaction: (id) =>
+        mutate((s) => ({ ...s, transactions: s.transactions.filter((t) => t.id !== id) })),
+      removeTransactions: (ids) => {
+        if (ids.length === 0) return;
+        const set = new Set(ids);
+        mutate((s) => ({ ...s, transactions: s.transactions.filter((t) => !set.has(t.id)) }));
+      },
+      addAccount: (a) => mutate((s) => ({ ...s, accounts: [...s.accounts, { ...a, id: uid() }] })),
+      updateAccount: (id, patch) =>
+        mutate((s) => ({
+          ...s,
+          accounts: s.accounts.map((a) => (a.id === id ? { ...a, ...patch } : a)),
+        })),
+      removeAccount: (id) =>
+        mutate((s) => ({ ...s, accounts: s.accounts.filter((a) => a.id !== id) })),
+      addCategory: (c) =>
+        mutate((s) => ({ ...s, categories: [...s.categories, { ...c, id: uid() }] })),
+      updateCategory: (id, patch) =>
+        mutate((s) => ({
+          ...s,
+          categories: s.categories.map((c) => (c.id === id ? { ...c, ...patch } : c)),
+        })),
+      removeCategory: (id) =>
+        mutate((s) => ({
+          ...s,
+          categories: s.categories.filter((c) => c.id !== id),
+          transactions: s.transactions.filter((t) => t.categoryId !== id),
+        })),
+      addScenario: (sc) =>
+        mutate((s) => ({ ...s, scenarios: [...s.scenarios, { ...sc, id: uid(), enabled: false }] })),
+      toggleScenario: (id) =>
+        mutate((s) => ({
+          ...s,
+          scenarios: s.scenarios.map((x) => (x.id === id ? { ...x, enabled: !x.enabled } : x)),
+        })),
+      removeScenario: (id) =>
+        mutate((s) => ({
+          ...s,
+          scenarios: s.scenarios.filter((x) => x.id !== id),
+          transactions: s.transactions.filter((t) => t.scenarioId !== id),
+        })),
+      reset: () => mutate(() => getDefaultState()),
+    };
+  }, []);
+
   const value = useMemo<FinanceContextValue>(() => ({
     ...state,
-    makeId: uid,
+    ...actions,
     workspaceId,
     shareUrl: workspaceId ? workspaceUrl(workspaceId) : "",
     syncStatus,
     refreshFromCloud,
-    addTransaction: (t) => {
-      setState((s) => {
-        const group = t.groupId || uid();
-        const list: Transaction[] = [];
-        const [y, month] = t.date.split("-").map(Number);
-        const mo = month - 1;
-        // Lançamentos são mensais: sempre normalizados para o dia 1 do mês.
-        const iso = (yy: number, mm: number) => isoDate(yy, mm, 1);
-        const monthsLeft = 11 - mo;
-        if (t.recurrence === "monthly") {
-          const count = t.recurrenceMonths ?? monthsLeft + 1;
-          for (let i = 0; i < count; i++) {
-            list.push({ ...t, id: uid(), groupId: group, date: iso(y, mo + i) });
-          }
-        } else if (t.installments && t.installments > 1) {
-          const per = +(t.amount / t.installments).toFixed(2);
-          for (let i = 0; i < t.installments; i++) {
-            list.push({
-              ...t, id: uid(), groupId: group, amount: per,
-              description: `${t.description} (${i + 1}/${t.installments})`,
-              date: iso(y, mo + i),
-            });
-          }
-        } else {
-          list.push({ ...t, id: uid(), date: iso(y, mo) });
-        }
-        return { ...s, transactions: [...s.transactions, ...list] };
-      });
-    },
-    updateTransaction: (id, patch) =>
-      setState((s) => ({
-        ...s,
-        transactions: s.transactions.map((t) => (t.id === id ? { ...t, ...patch } : t)),
-      })),
-    removeTransaction: (id) =>
-      setState((s) => ({ ...s, transactions: s.transactions.filter((t) => t.id !== id) })),
-    addAccount: (a) =>
-      setState((s) => ({ ...s, accounts: [...s.accounts, { ...a, id: uid() }] })),
-    updateAccount: (id, patch) =>
-      setState((s) => ({
-        ...s,
-        accounts: s.accounts.map((a) => (a.id === id ? { ...a, ...patch } : a)),
-      })),
-    removeAccount: (id) =>
-      setState((s) => ({ ...s, accounts: s.accounts.filter((a) => a.id !== id) })),
-    addCategory: (c) =>
-      setState((s) => ({ ...s, categories: [...s.categories, { ...c, id: uid() }] })),
-    updateCategory: (id, patch) =>
-      setState((s) => ({
-        ...s,
-        categories: s.categories.map((c) => (c.id === id ? { ...c, ...patch } : c)),
-      })),
-    removeCategory: (id) =>
-      setState((s) => ({
-        ...s,
-        categories: s.categories.filter((c) => c.id !== id),
-        transactions: s.transactions.filter((t) => t.categoryId !== id),
-      })),
-    addScenario: (sc) => {
-      const id = uid();
-      setState((s) => ({ ...s, scenarios: [...s.scenarios, { ...sc, id, enabled: false }] }));
-      return id;
-    },
-    toggleScenario: (id) =>
-      setState((s) => ({
-        ...s,
-        scenarios: s.scenarios.map((x) => (x.id === id ? { ...x, enabled: !x.enabled } : x)),
-      })),
-    removeScenario: (id) =>
-      setState((s) => ({
-        ...s,
-        scenarios: s.scenarios.filter((x) => x.id !== id),
-        transactions: s.transactions.filter((t) => t.scenarioId !== id),
-      })),
-    addGoal: (g) => setState((s) => ({ ...s, goals: [...s.goals, { ...g, id: uid() }] })),
-    removeGoal: (id) => setState((s) => ({ ...s, goals: s.goals.filter((g) => g.id !== id) })),
-    reset: () => setState(getDefaultState()),
-  }), [state, workspaceId, syncStatus, refreshFromCloud]);
+  }), [state, actions, workspaceId, syncStatus, refreshFromCloud]);
 
   return <FinanceContext.Provider value={value}>{children}</FinanceContext.Provider>;
 }
 
 export function useFinance() {
   const ctx = useContext(FinanceContext);
-  if (!ctx) throw new Error("useFinance must be used within FinanceProvider");
+  if (!ctx) throw new Error("useFinance deve ser usado dentro de FinanceProvider");
   return ctx;
 }
-
-export type { TxType };
