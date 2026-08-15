@@ -152,12 +152,29 @@ export function projectMonths(state: FinanceState): MonthSummary[] {
   return months;
 }
 
-/** Despesas futuras por categoria (mês atual em diante). */
-export function categoryBreakdown(state: FinanceState) {
+/** Máscara de moeda em tempo real: dígitos -> "1.234,56" */
+export const onlyDigits = (s: string) => s.replace(/\D/g, "").slice(0, 12);
+export const maskCents = (digits: string) =>
+  (Number(digits || "0") / 100).toLocaleString("pt-BR", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+export const centsToNumber = (digits: string) => Number(digits || "0") / 100;
+export const numberToCents = (n: number) => String(Math.round(Math.abs(safe(n)) * 100));
+
+/**
+ * Despesas por categoria. Sem `month`, considera do mês atual em diante;
+ * com `month` (0-11), apenas aquele mês do ano corrente.
+ */
+export function categoryBreakdown(state: FinanceState, month?: number | null) {
   const cutoff = currentMonthStartISO();
+  const year = currentDateParts().year;
   const map = new Map<string, number>();
   for (const t of activeTransactions(state)) {
-    if (t.type !== "despesa" || t.date < cutoff) continue;
+    if (t.type !== "despesa") continue;
+    if (typeof month === "number") {
+      if (yearOfISO(t.date) !== year || monthOfISO(t.date) !== month) continue;
+    } else if (t.date < cutoff) continue;
     const key = t.categoryId ?? "cat-outros";
     map.set(key, (map.get(key) ?? 0) + safe(t.amount));
   }
