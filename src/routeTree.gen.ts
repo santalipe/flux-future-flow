@@ -9,7 +9,6 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as SimulacoesRouteImport } from './routes/simulacoes'
 import { Route as LancamentosRouteImport } from './routes/lancamentos'
 import { Route as FaturasRouteImport } from './routes/faturas'
 import { Route as EvolucaoRouteImport } from './routes/evolucao'
@@ -17,11 +16,6 @@ import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as ContasRouteImport } from './routes/contas'
 import { Route as IndexRouteImport } from './routes/index'
 
-const SimulacoesRoute = SimulacoesRouteImport.update({
-  id: '/simulacoes',
-  path: '/simulacoes',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const LancamentosRoute = LancamentosRouteImport.update({
   id: '/lancamentos',
   path: '/lancamentos',
@@ -60,7 +54,6 @@ export interface FileRoutesByFullPath {
   '/evolucao': typeof EvolucaoRoute
   '/faturas': typeof FaturasRoute
   '/lancamentos': typeof LancamentosRoute
-  '/simulacoes': typeof SimulacoesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -69,7 +62,6 @@ export interface FileRoutesByTo {
   '/evolucao': typeof EvolucaoRoute
   '/faturas': typeof FaturasRoute
   '/lancamentos': typeof LancamentosRoute
-  '/simulacoes': typeof SimulacoesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -79,7 +71,6 @@ export interface FileRoutesById {
   '/evolucao': typeof EvolucaoRoute
   '/faturas': typeof FaturasRoute
   '/lancamentos': typeof LancamentosRoute
-  '/simulacoes': typeof SimulacoesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -90,16 +81,8 @@ export interface FileRouteTypes {
     | '/evolucao'
     | '/faturas'
     | '/lancamentos'
-    | '/simulacoes'
   fileRoutesByTo: FileRoutesByTo
-  to:
-    | '/'
-    | '/contas'
-    | '/dashboard'
-    | '/evolucao'
-    | '/faturas'
-    | '/lancamentos'
-    | '/simulacoes'
+  to: '/' | '/contas' | '/dashboard' | '/evolucao' | '/faturas' | '/lancamentos'
   id:
     | '__root__'
     | '/'
@@ -108,7 +91,6 @@ export interface FileRouteTypes {
     | '/evolucao'
     | '/faturas'
     | '/lancamentos'
-    | '/simulacoes'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -118,18 +100,10 @@ export interface RootRouteChildren {
   EvolucaoRoute: typeof EvolucaoRoute
   FaturasRoute: typeof FaturasRoute
   LancamentosRoute: typeof LancamentosRoute
-  SimulacoesRoute: typeof SimulacoesRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/simulacoes': {
-      id: '/simulacoes'
-      path: '/simulacoes'
-      fullPath: '/simulacoes'
-      preLoaderRoute: typeof SimulacoesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/lancamentos': {
       id: '/lancamentos'
       path: '/lancamentos'
@@ -182,7 +156,6 @@ const rootRouteChildren: RootRouteChildren = {
   EvolucaoRoute: EvolucaoRoute,
   FaturasRoute: FaturasRoute,
   LancamentosRoute: LancamentosRoute,
-  SimulacoesRoute: SimulacoesRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

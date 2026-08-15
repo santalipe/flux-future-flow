@@ -1,7 +1,7 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useMemo } from "react";
-import { ArrowLeft } from "lucide-react";
 import { AppShell } from "@/components/finance/AppShell";
+import { ScenariosPanel } from "@/components/finance/ScenariosPanel";
 import { useFinance } from "@/lib/finance/store";
 import { brl, brlShort, projectMonths } from "@/lib/finance/calc";
 
@@ -41,19 +41,7 @@ function EvolucaoPage() {
   const final = months[months.length - 1]?.saldoFinal ?? 0;
 
   return (
-    <AppShell
-      subtitle="Projeção"
-      title="Evolução do saldo"
-      action={
-        <Link
-          to="/"
-          aria-label="Voltar"
-          className="flex h-9 w-9 items-center justify-center rounded-full border bg-card text-muted-foreground transition-all hover:text-foreground press"
-        >
-          <ArrowLeft className="h-4 w-4" />
-        </Link>
-      }
-    >
+    <AppShell subtitle="Projeção" title="Evolução do saldo">
       <section className="rounded-3xl bg-hero text-hero-foreground p-5 shadow-card">
         <div className="text-[10px] uppercase tracking-[0.18em] opacity-60">Saldo final planejado</div>
         <div className="mt-1 text-3xl font-semibold tracking-tight tabular-nums">{brl(final)}</div>
@@ -96,6 +84,8 @@ function EvolucaoPage() {
           </tfoot>
         </table>
       </section>
+
+      <ScenariosPanel />
     </AppShell>
   );
 }
