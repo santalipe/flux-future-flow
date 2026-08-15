@@ -256,13 +256,13 @@ function Dashboard() {
         </div>
         <div className="mt-3 overflow-hidden rounded-2xl">
           <table className="w-full table-fixed text-[10.5px] leading-none">
-            <thead className="text-[9px] uppercase tracking-wider text-muted-foreground">
+            <thead className="text-[9px] uppercase text-muted-foreground">
               <tr>
-                <th className="w-[13%] pb-1.5 text-left font-medium">Mês</th>
-                <th className="w-[21%] pb-1.5 text-right font-medium">Rec.</th>
-                <th className="w-[21%] pb-1.5 text-right font-medium">Desp.</th>
+                <th className="w-[14%] pb-1.5 text-left font-medium">Mês</th>
+                <th className="w-[20%] pb-1.5 text-right font-medium">Rec.</th>
+                <th className="w-[20%] pb-1.5 text-right font-medium">Desp.</th>
                 <th className="w-[21%] pb-1.5 text-right font-medium">Saldo</th>
-                <th className="w-[24%] pb-1.5 text-right font-medium">Acum.</th>
+                <th className="w-[25%] pb-1.5 text-right font-medium">Acum.</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border/40">
@@ -278,7 +278,7 @@ function Dashboard() {
                 </tr>
               ))}
             </tbody>
-            <tfoot className="text-[10px] font-semibold uppercase tracking-wider">
+            <tfoot className="text-[10px] font-semibold uppercase">
               <tr>
                 <td className="border-t pt-1.5 text-muted-foreground">Tot.</td>
                 <td className="border-t pt-1.5 text-right tabular-nums text-income">{brlShort(months.reduce((s, m) => s + m.receitas, 0))}</td>
