@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import { BottomNav } from "./BottomNav";
+import { useAutoTheme } from "@/lib/use-auto-theme";
+import { Moon, Sun, SunMoon } from "lucide-react";
 
 export function AppShell({
   title,
@@ -12,6 +14,7 @@ export function AppShell({
   action?: ReactNode;
   children: ReactNode;
 }) {
+  const { mode, isDark, cycle } = useAutoTheme();
   return (
     <div className="min-h-dvh bg-background">
       <div className="mx-auto max-w-md">
@@ -26,7 +29,24 @@ export function AppShell({
               {title}
             </h1>
           </div>
-          {action}
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={cycle}
+              aria-label={mode === "auto" ? "Tema automático (18h–6h escuro)" : isDark ? "Tema escuro" : "Tema claro"}
+              title={mode === "auto" ? "Automático · escuro das 18h às 6h" : isDark ? "Escuro fixo" : "Claro fixo"}
+              className="flex h-9 w-9 items-center justify-center rounded-full border bg-card text-muted-foreground transition-colors hover:text-foreground"
+            >
+              {mode === "auto" ? (
+                <SunMoon className="h-4 w-4" />
+              ) : isDark ? (
+                <Moon className="h-4 w-4" />
+              ) : (
+                <Sun className="h-4 w-4" />
+              )}
+            </button>
+            {action}
+          </div>
         </header>
         <main className="px-4 pb-32 pt-2 space-y-4">{children}</main>
       </div>
