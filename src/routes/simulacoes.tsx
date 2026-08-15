@@ -81,7 +81,7 @@ function Simulacoes() {
         </Sheet>
       }
     >
-      <div className="rounded-3xl bg-foreground text-background p-6 shadow-card">
+      <div className="rounded-3xl bg-hero text-hero-foreground p-6 shadow-card">
         <div className="flex items-center gap-2 text-xs uppercase tracking-wider opacity-70">
           <Sparkles className="h-3.5 w-3.5" /> Impacto em dezembro
         </div>

@@ -83,7 +83,7 @@ function Dashboard() {
   return (
     <AppShell subtitle="Visão geral" title={greeting}>
       {/* Hero saldo — evolução em gráfico */}
-      <section className="relative overflow-hidden rounded-3xl bg-foreground text-background p-6 shadow-card">
+      <section className="relative overflow-hidden rounded-3xl bg-hero text-hero-foreground p-6 shadow-card">
         {/* brilho decorativo */}
         <div
           aria-hidden
