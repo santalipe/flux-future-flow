@@ -2,13 +2,15 @@ import type { FinanceState, Transaction } from "./types";
 
 const BUSINESS_TIME_ZONE = "America/Sao_Paulo";
 
+const dateFormatter = new Intl.DateTimeFormat("en-US", {
+  timeZone: BUSINESS_TIME_ZONE,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
 export function currentDateParts(date = new Date()) {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: BUSINESS_TIME_ZONE,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(date);
+  const parts = dateFormatter.formatToParts(date);
   const pick = (type: string) => Number(parts.find((p) => p.type === type)?.value ?? 0);
   return { year: pick("year"), month: pick("month") - 1, day: pick("day") };
 }
@@ -17,18 +19,33 @@ export function isoDate(year: number, month: number, day: number) {
   return `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
 
-function parseISODate(date: string) {
-  const [year, month, day] = date.split("-").map(Number);
-  return { year, month: month - 1, day };
+/** Mês (0-11) de uma data ISO, sem criar objetos Date. */
+export function monthOfISO(date: string) {
+  return Number(date.slice(5, 7)) - 1;
 }
 
-export const brl = (n: number) =>
-  n.toLocaleString("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: 2, maximumFractionDigits: 2 });
+export function yearOfISO(date: string) {
+  return Number(date.slice(0, 4));
+}
 
-export const brlPrecise = brl;
+const brlFull = new Intl.NumberFormat("pt-BR", {
+  style: "currency",
+  currency: "BRL",
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
 
-export const brlShort = (n: number) =>
-  n.toLocaleString("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: 0, maximumFractionDigits: 0 });
+const brlRounded = new Intl.NumberFormat("pt-BR", {
+  style: "currency",
+  currency: "BRL",
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 0,
+});
+
+const safe = (n: number) => (Number.isFinite(n) ? n : 0);
+
+export const brl = (n: number) => brlFull.format(safe(n));
+export const brlShort = (n: number) => brlRounded.format(safe(n) === 0 ? 0 : safe(n));
 
 export const monthNames = [
   "Jan", "Fev", "Mar", "Abr", "Mai", "Jun",
@@ -39,19 +56,18 @@ export const monthNamesLong = [
   "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro",
 ];
 
+/** "2026-08" -> "agosto de 2026" */
 export function formatMonthYearKey(key: string) {
-  const [year, month] = key.split("-").map(Number);
-  return `${monthNamesLong[month - 1].toLowerCase()} de ${year}`;
+  const year = Number(key.slice(0, 4));
+  const month = Number(key.slice(5, 7)) - 1;
+  const name = monthNamesLong[month];
+  if (!name || !Number.isFinite(year)) return key;
+  return `${name.toLowerCase()} de ${year}`;
 }
 
 export function activeTransactions(state: FinanceState): Transaction[] {
   const enabled = new Set(state.scenarios.filter((s) => s.enabled).map((s) => s.id));
   return state.transactions.filter((t) => !t.scenarioId || enabled.has(t.scenarioId));
-}
-
-export function todayISO() {
-  const today = currentDateParts();
-  return isoDate(today.year, today.month, today.day);
 }
 
 /** Primeiro dia do mês atual: tudo a partir daqui é projeção. */
@@ -68,104 +84,83 @@ export interface MonthSummary {
   receitas: number;
   despesas: number;
   investimentos: number;
-  transferencias: number;
   saldoFinal: number;
-  patrimonio: number;
   transactions: Transaction[];
   net: number; // receitas - despesas
 }
 
-export function initialCash(state: FinanceState): number {
-  // sum of "cash" accounts initial balances (exclude type investimento? we'll include everything as liquid)
-  return state.accounts.reduce((s, a) => s + a.initialBalance, 0);
-}
-
-export function initialInvested(state: FinanceState): number {
-  return state.accounts
-    .filter((a) => a.kind === "investimento")
-    .reduce((s, a) => s + a.initialBalance, 0);
-}
-
+/** Saldo de partida: soma dos saldos informados manualmente. */
 export function currentBalance(state: FinanceState): number {
-  return initialCash(state);
+  return state.accounts.reduce((s, a) => s + safe(a.initialBalance), 0);
 }
 
-export function currentPatrimonio(state: FinanceState): number {
-  return initialCash(state);
-}
-
-export function projectMonths(state: FinanceState, opts?: { fromToday?: boolean }): MonthSummary[] {
+/**
+ * Projeção do mês atual até dezembro. O dia do lançamento é irrelevante:
+ * todo lançamento do mês corrente em diante conta como projeção, e meses
+ * encerrados simplesmente saem da linha do tempo (o saldo é atualizado à mão).
+ */
+export function projectMonths(state: FinanceState): MonthSummary[] {
   const now = currentDateParts();
-  const year = now.year;
+  const { year } = now;
   const startMonth = now.month;
-  const endMonth = 11;
-  const all = activeTransactions(state);
-  // Não consideramos a data do dia: todo lançamento do mês atual em diante é projeção.
-  // Meses já encerrados simplesmente somem (o saldo inicial é atualizado manualmente).
-  const txs = all.filter((t) => {
-    const d = parseISODate(t.date);
-    return d.year === year && d.month >= startMonth;
-  });
-  const initial = initialCash(state);
+  const buckets: Transaction[][] = Array.from({ length: 12 }, () => []);
+
+  for (const t of activeTransactions(state)) {
+    if (yearOfISO(t.date) !== year) continue;
+    const month = monthOfISO(t.date);
+    if (month < startMonth || month > 11) continue;
+    buckets[month].push(t);
+  }
+
   const months: MonthSummary[] = [];
-  let runningBalance = initial;
-  let runningPatrimonio = initial;
-  for (let m = startMonth; m <= endMonth; m++) {
-    const monthTxs = txs.filter((t) => parseISODate(t.date).month === m);
-    let receitas = 0, despesas = 0, investimentos = 0, transferencias = 0;
+  let runningBalance = currentBalance(state);
+
+  for (let m = startMonth; m <= 11; m++) {
+    const monthTxs = buckets[m].sort((a, b) => a.description.localeCompare(b.description));
+    let receitas = 0, despesas = 0, investimentos = 0;
     for (const t of monthTxs) {
-      if (t.type === "receita") receitas += t.amount;
-      else if (t.type === "despesa") despesas += t.amount;
-      else if (t.type === "investimento") investimentos += t.amount;
-      else if (t.type === "transferencia") transferencias += t.amount;
+      const amount = safe(t.amount);
+      if (t.type === "receita") receitas += amount;
+      else if (t.type === "despesa") despesas += amount;
+      else if (t.type === "investimento") investimentos += amount;
     }
     const saldoInicial = runningBalance;
     const saldoFinal = saldoInicial + receitas - despesas - investimentos;
-    runningPatrimonio += receitas - despesas;
     months.push({
-      year, month: m, label: monthNames[m],
-      saldoInicial, receitas, despesas, investimentos, transferencias,
-      saldoFinal, patrimonio: runningPatrimonio,
-      transactions: monthTxs.sort((a, b) => a.date.localeCompare(b.date)),
+      year,
+      month: m,
+      label: monthNames[m],
+      saldoInicial,
+      receitas,
+      despesas,
+      investimentos,
+      saldoFinal,
+      transactions: monthTxs,
       net: receitas - despesas,
     });
     runningBalance = saldoFinal;
   }
-  if (opts?.fromToday) {
-    return months;
-  }
+
   return months;
 }
 
-export function categoryBreakdown(state: FinanceState, months?: number) {
-  const txs = activeTransactions(state);
-  const now = currentDateParts();
-  let cutoffYear = now.year;
-  let cutoffMonth = months ? now.month - months : now.month;
-  while (cutoffMonth < 0) {
-    cutoffMonth += 12;
-    cutoffYear -= 1;
-  }
-  const cutoff = isoDate(cutoffYear, cutoffMonth, 1);
+/** Despesas futuras por categoria (mês atual em diante). */
+export function categoryBreakdown(state: FinanceState) {
+  const cutoff = currentMonthStartISO();
   const map = new Map<string, number>();
-  for (const t of txs) {
-    if (t.type !== "despesa") continue;
-    if (t.date < cutoff) continue;
-    map.set(t.categoryId ?? "cat-outros", (map.get(t.categoryId ?? "cat-outros") ?? 0) + t.amount);
+  for (const t of activeTransactions(state)) {
+    if (t.type !== "despesa" || t.date < cutoff) continue;
+    const key = t.categoryId ?? "cat-outros";
+    map.set(key, (map.get(key) ?? 0) + safe(t.amount));
   }
   return [...map.entries()]
-    .map(([id, value]) => ({
-      id,
-      value,
-      category: state.categories.find((c) => c.id === id),
-    }))
+    .map(([id, value]) => ({ id, value, category: state.categories.find((c) => c.id === id) }))
     .sort((a, b) => b.value - a.value);
 }
 
+/** Movimentações realizadas já estão no saldo informado: o saldo é o valor editável. */
 export function accountBalances(state: FinanceState) {
-  // Movimentações realizadas já estão contempladas no saldo informado pelo usuário,
-  // portanto o saldo atual de cada conta é exatamente o valor editável.
-  return state.accounts.map((a) => ({ account: a, balance: a.initialBalance }));
+  return state.accounts.map((a) => ({ account: a, balance: safe(a.initialBalance) }));
 }
 
 export function upcomingTransactions(state: FinanceState, limit = 5) {
@@ -174,41 +169,4 @@ export function upcomingTransactions(state: FinanceState, limit = 5) {
     .filter((t) => t.date >= monthStart)
     .sort((a, b) => a.date.localeCompare(b.date))
     .slice(0, limit);
-}
-
-export function insights(state: FinanceState) {
-  const months = projectMonths(state);
-  const cat = categoryBreakdown(state);
-  const totalReceitas = months.reduce((s, m) => s + m.receitas, 0);
-  const totalDespesas = months.reduce((s, m) => s + m.despesas, 0);
-  const avgReceitas = totalReceitas / months.length;
-  const avgDespesas = totalDespesas / months.length;
-  const saving = totalReceitas > 0 ? (totalReceitas - totalDespesas) / totalReceitas : 0;
-  const worst = [...months].sort((a, b) => a.saldoFinal - b.saldoFinal)[0];
-  const best = [...months].sort((a, b) => b.net - a.net)[0];
-  const december = months[months.length - 1];
-  return {
-    totalReceitas, totalDespesas, avgReceitas, avgDespesas,
-    savingRate: saving,
-    worstMonth: worst,
-    bestMonth: best,
-    december,
-    topCategory: cat[0],
-    minBalance: worst?.saldoFinal ?? 0,
-  };
-}
-
-export function alerts(state: FinanceState) {
-  const months = projectMonths(state);
-  const list: { severity: "warn" | "info" | "danger"; title: string; detail?: string }[] = [];
-  for (const m of months) {
-    if (m.saldoFinal < 0)
-      list.push({ severity: "danger", title: `${monthNamesLong[m.month]}: saldo negativo`, detail: brl(m.saldoFinal) });
-  }
-  const ins = insights(state);
-  if (ins.savingRate < 0.1 && ins.totalReceitas > 0)
-    list.push({ severity: "warn", title: "Taxa de poupança baixa", detail: `${(ins.savingRate * 100).toFixed(0)}% da renda` });
-  if (ins.topCategory && ins.topCategory.value > ins.totalReceitas * 0.4)
-    list.push({ severity: "warn", title: `Gasto alto em ${ins.topCategory.category?.name}`, detail: brl(ins.topCategory.value) });
-  return list;
 }
