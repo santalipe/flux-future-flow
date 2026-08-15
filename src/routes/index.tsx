@@ -213,7 +213,10 @@ function Dashboard() {
 
       {/* Faturas dos cartões — próximo mês */}
       {cardCategories.length > 0 && (
-        <section className="rounded-3xl border bg-card p-5 shadow-soft">
+        <Link
+          to="/faturas"
+          className="block rounded-3xl border bg-card p-5 shadow-soft transition-colors hover:bg-muted/30"
+        >
           <div className="flex items-center justify-between">
             <div>
               <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">
@@ -223,16 +226,8 @@ function Dashboard() {
                 Faturas de {nextMonthName ? nextMonthName.toLowerCase() : "—"}
               </div>
             </div>
-            <div className="flex items-center gap-3">
-              <div className="text-sm font-semibold tabular-nums text-expense">
-                {brl(cardsTotal)}
-              </div>
-              <Link
-                to="/faturas"
-                className="text-[11px] font-medium text-muted-foreground hover:text-foreground rounded-full border px-2.5 py-1"
-              >
-                ver mês a mês
-              </Link>
+            <div className="text-sm font-semibold tabular-nums text-expense">
+              {brl(cardsTotal)}
             </div>
           </div>
           <ul className="mt-3 space-y-2">
@@ -254,7 +249,7 @@ function Dashboard() {
               Sem projeção de fatura para o próximo mês.
             </div>
           )}
-        </section>
+        </Link>
       )}
 
       {/* Evolução saldo */}
