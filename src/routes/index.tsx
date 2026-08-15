@@ -19,15 +19,16 @@ import {
   Pie,
   PieChart,
   ResponsiveContainer,
-  AreaChart,
+  ComposedChart,
   Area,
+  Bar,
+  Line,
   XAxis,
   YAxis,
   CartesianGrid,
   Tooltip,
-  ReferenceLine,
 } from "recharts";
-import { Pencil } from "lucide-react";
+import { Pencil, TrendingUp, TrendingDown } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
@@ -68,70 +69,128 @@ function Dashboard() {
   });
   const cardsTotal = cardInvoices.reduce((s, c) => s + c.total, 0);
 
+  const finalBalance = months[months.length - 1]?.saldoFinal ?? balance;
+  const delta = finalBalance - balance;
+  const deltaPct = balance !== 0 ? (delta / Math.abs(balance)) * 100 : 0;
+  const chartData = months.map((m) => ({
+    label: m.label,
+    receitas: m.receitas,
+    despesas: m.despesas,
+    saldoMes: m.saldoFinal - m.saldoInicial,
+    acumulado: m.saldoFinal,
+  }));
+
   return (
     <AppShell subtitle="Visão geral" title={greeting}>
       {/* Hero saldo — evolução em gráfico */}
-      <section className="rounded-3xl bg-foreground text-background p-6 shadow-card">
-        <div className="flex items-start justify-between">
+      <section className="relative overflow-hidden rounded-3xl bg-foreground text-background p-6 shadow-card">
+        {/* brilho decorativo */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -top-24 -right-16 h-56 w-56 rounded-full opacity-20 blur-3xl"
+          style={{ background: "var(--hero-accum)" }}
+        />
+
+        <div className="relative flex items-start justify-between">
           <div>
-            <div className="text-xs uppercase tracking-wider opacity-70">Saldo atual</div>
+            <div className="text-[10px] uppercase tracking-[0.18em] opacity-60">Saldo atual</div>
             <div className="mt-1 text-4xl font-semibold tracking-tight tabular-nums">{brl(balance)}</div>
+            <div className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-current/20 bg-background/10 px-2.5 py-1 text-[11px] font-medium tabular-nums">
+              {delta >= 0 ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
+              {delta >= 0 ? "+" : "−"}{brlShort(Math.abs(delta))}
+              <span className="opacity-60">
+                ({delta >= 0 ? "+" : "−"}{Math.abs(deltaPct).toFixed(0)}%) até dez.
+              </span>
+            </div>
           </div>
           <Link
             to="/contas"
-            className="flex items-center gap-1 text-[11px] opacity-70 hover:opacity-100"
+            className="flex items-center gap-1 rounded-full border border-current/20 px-2.5 py-1 text-[11px] opacity-70 transition-opacity hover:opacity-100"
           >
             <Pencil className="h-3 w-3" /> editar
           </Link>
         </div>
 
-        <div className="mt-5 h-44">
+        <div className="relative mt-5 h-56 -mx-2">
           <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={months.map((m) => ({ label: m.label, saldo: m.saldoFinal }))}>
+            <ComposedChart data={chartData} margin={{ top: 6, right: 4, bottom: 0, left: 0 }}>
               <defs>
-                <linearGradient id="balanceGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#ffffff" stopOpacity={0.25} />
-                  <stop offset="95%" stopColor="#ffffff" stopOpacity={0} />
+                <linearGradient id="heroAccum" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="var(--hero-accum)" stopOpacity={0.38} />
+                  <stop offset="100%" stopColor="var(--hero-accum)" stopOpacity={0} />
+                </linearGradient>
+                <linearGradient id="heroIncome" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="var(--hero-income)" stopOpacity={0.95} />
+                  <stop offset="100%" stopColor="var(--hero-income)" stopOpacity={0.35} />
+                </linearGradient>
+                <linearGradient id="heroExpense" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="var(--hero-expense)" stopOpacity={0.95} />
+                  <stop offset="100%" stopColor="var(--hero-expense)" stopOpacity={0.35} />
                 </linearGradient>
               </defs>
-              <CartesianGrid stroke="rgba(255,255,255,0.08)" vertical={false} />
+              <CartesianGrid stroke="var(--hero-grid)" vertical={false} />
               <XAxis
                 dataKey="label"
-                tick={{ fill: "rgba(255,255,255,0.6)", fontSize: 10 }}
+                tick={{ fill: "var(--hero-axis)", fontSize: 10 }}
                 axisLine={false}
                 tickLine={false}
                 interval={0}
               />
               <YAxis
-                tickFormatter={(v) => brlShort(v)}
-                tick={{ fill: "rgba(255,255,255,0.6)", fontSize: 10 }}
+                yAxisId="fluxo"
+                tickFormatter={compactBRL}
+                tick={{ fill: "var(--hero-axis)", fontSize: 9 }}
                 axisLine={false}
                 tickLine={false}
-                width={44}
+                width={42}
               />
-              <Tooltip content={<BalanceTooltip />} cursor={{ stroke: "rgba(255,255,255,0.2)" }} />
-              <ReferenceLine
-                y={balance}
-                stroke="rgba(255,255,255,0.35)"
-                strokeDasharray="4 4"
+              <YAxis
+                yAxisId="acum"
+                orientation="right"
+                tickFormatter={compactBRL}
+                tick={{ fill: "var(--hero-axis)", fontSize: 9 }}
+                axisLine={false}
+                tickLine={false}
+                width={42}
               />
+              <Tooltip content={<BalanceTooltip />} cursor={{ fill: "var(--hero-grid)" }} />
               <Area
+                yAxisId="acum"
                 type="monotone"
-                dataKey="saldo"
-                stroke="#ffffff"
+                dataKey="acumulado"
+                stroke="var(--hero-accum)"
                 strokeWidth={2.5}
-                fill="url(#balanceGradient)"
-                dot={{ r: 3, fill: "#ffffff", strokeWidth: 0 }}
-                activeDot={{ r: 5, stroke: "#ffffff", strokeWidth: 2 }}
+                fill="url(#heroAccum)"
+                dot={false}
+                activeDot={{ r: 4, stroke: "var(--hero-line)", strokeWidth: 2 }}
               />
-            </AreaChart>
+              <Bar yAxisId="fluxo" dataKey="receitas" fill="url(#heroIncome)" radius={[4, 4, 0, 0]} barSize={9} />
+              <Bar yAxisId="fluxo" dataKey="despesas" fill="url(#heroExpense)" radius={[4, 4, 0, 0]} barSize={9} />
+              <Line
+                yAxisId="fluxo"
+                type="monotone"
+                dataKey="saldoMes"
+                stroke="var(--hero-line)"
+                strokeWidth={2}
+                strokeDasharray="4 3"
+                dot={{ r: 2.5, fill: "var(--hero-line)", strokeWidth: 0 }}
+                activeDot={{ r: 4.5, fill: "var(--hero-line)", strokeWidth: 0 }}
+              />
+            </ComposedChart>
           </ResponsiveContainer>
         </div>
 
-        <div className="mt-4 text-center">
-          <div className="text-xs uppercase tracking-wider opacity-70">Saldo final planejado</div>
+        <div className="relative mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[10px]">
+          <LegendDot color="var(--hero-income)" label="Receitas" />
+          <LegendDot color="var(--hero-expense)" label="Despesas" />
+          <LegendDot color="var(--hero-line)" label="Saldo do mês" dashed />
+          <LegendDot color="var(--hero-accum)" label="Saldo acumulado" />
+        </div>
+
+        <div className="relative mt-4 border-t border-current/15 pt-4 text-center">
+          <div className="text-[10px] uppercase tracking-[0.18em] opacity-60">Saldo final planejado</div>
           <div className="mt-1 text-3xl font-semibold tracking-tight tabular-nums">
-            {brl(months[months.length - 1]?.saldoFinal ?? balance)}
+            {brl(finalBalance)}
           </div>
         </div>
       </section>
@@ -318,16 +377,63 @@ function Dashboard() {
   );
 }
 
-function BalanceTooltip({ active, payload, label }: { active?: boolean; payload?: Array<{ value: number }>; label?: string }) {
-  if (active && payload && payload.length) {
-    return (
-      <div className="rounded-xl border bg-background px-3 py-2 text-xs shadow-lg">
-        <div className="font-medium text-foreground">{label}</div>
-        <div className="mt-0.5 tabular-nums font-semibold text-foreground">{brl(payload[0].value)}</div>
+function compactBRL(v: number) {
+  const abs = Math.abs(v);
+  if (abs >= 1000) return `${v < 0 ? "-" : ""}${(abs / 1000).toFixed(abs >= 10000 ? 0 : 1)}k`;
+  return String(Math.round(v));
+}
+
+function LegendDot({ color, label, dashed }: { color: string; label: string; dashed?: boolean }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 opacity-75">
+      <span
+        className="h-[3px] w-4 rounded-full"
+        style={dashed
+          ? { backgroundImage: `repeating-linear-gradient(90deg, ${color} 0 4px, transparent 4px 7px)` }
+          : { background: color }}
+      />
+      {label}
+    </span>
+  );
+}
+
+const tooltipLabels: Record<string, { name: string; color: string }> = {
+  receitas: { name: "Receitas", color: "var(--hero-income)" },
+  despesas: { name: "Despesas", color: "var(--hero-expense)" },
+  saldoMes: { name: "Saldo do mês", color: "var(--muted-foreground)" },
+  acumulado: { name: "Acumulado", color: "var(--hero-accum)" },
+};
+
+function BalanceTooltip({
+  active,
+  payload,
+  label,
+}: {
+  active?: boolean;
+  payload?: Array<{ value: number; dataKey?: string | number }>;
+  label?: string;
+}) {
+  if (!active || !payload?.length) return null;
+  return (
+    <div className="min-w-[160px] rounded-2xl border bg-background/95 px-3 py-2 text-xs shadow-lg backdrop-blur">
+      <div className="font-semibold text-foreground">{label}</div>
+      <div className="mt-1 space-y-1">
+        {payload.map((p) => {
+          const meta = tooltipLabels[String(p.dataKey)];
+          if (!meta) return null;
+          return (
+            <div key={String(p.dataKey)} className="flex items-center justify-between gap-3">
+              <span className="flex items-center gap-1.5 text-muted-foreground">
+                <span className="h-2 w-2 rounded-full" style={{ background: meta.color }} />
+                {meta.name}
+              </span>
+              <span className="tabular-nums font-medium text-foreground">{brl(p.value)}</span>
+            </div>
+          );
+        })}
       </div>
-    );
-  }
-  return null;
+    </div>
+  );
 }
 
 function saudacao() {
