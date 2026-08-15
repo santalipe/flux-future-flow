@@ -7,7 +7,7 @@ import { activeTransactions, brl, formatMonthKey } from "@/lib/finance/calc";
 import { Input } from "@/components/ui/input";
 import { ChevronDown, Copy, Search, Trash2 } from "lucide-react";
 
-const filters = ["Todos", "Receitas", "Despesas", "Investimentos"] as const;
+const filters = ["Todos", "Receitas", "Despesas", "Faturas", "Investimentos"] as const;
 
 export const Route = createFileRoute("/lancamentos")({
   head: () => ({
@@ -29,10 +29,13 @@ function Lancamentos() {
   const [openMonths, setOpenMonths] = useState<Record<string, boolean>>({});
 
   const list = useMemo(() => {
+    const cardIds = new Set(state.categories.filter((c) => c.isCard).map((c) => c.id));
     const all = activeTransactions(state).slice().sort((a, b) => a.date.localeCompare(b.date));
     return all.filter((t) => {
+      const isInvoice = !!t.categoryId && cardIds.has(t.categoryId) && t.type === "despesa";
       if (filter === "Receitas" && t.type !== "receita") return false;
-      if (filter === "Despesas" && t.type !== "despesa") return false;
+      if (filter === "Despesas" && (t.type !== "despesa" || isInvoice)) return false;
+      if (filter === "Faturas" && !isInvoice) return false;
       if (filter === "Investimentos" && t.type !== "investimento") return false;
       if (q.trim() && !t.description.toLowerCase().includes(q.toLowerCase())) return false;
       return true;
@@ -86,6 +89,8 @@ function Lancamentos() {
         const label = formatMonthKey(key);
         const totalIn = items.filter((t) => t.type === "receita").reduce((s, t) => s + t.amount, 0);
         const totalOut = items.filter((t) => t.type === "despesa").reduce((s, t) => s + t.amount, 0);
+        const showIn = filter === "Todos" || filter === "Receitas";
+        const showOut = filter === "Todos" || filter === "Despesas" || filter === "Faturas";
         const open = isSearching ? true : !!openMonths[key];
         return (
           <section key={key} className="rounded-3xl border bg-card shadow-soft overflow-hidden">
@@ -103,7 +108,9 @@ function Lancamentos() {
                 <span className="text-[11px] text-muted-foreground">· {items.length}</span>
               </div>
               <div className="text-[11px] text-muted-foreground">
-                <span className="text-income">+{brl(totalIn)}</span> · <span className="text-expense">−{brl(totalOut)}</span>
+                {showIn && <span className="text-income">+{brl(totalIn)}</span>}
+                {showIn && showOut && " · "}
+                {showOut && <span className="text-expense">−{brl(totalOut)}</span>}
               </div>
             </button>
             {open && (

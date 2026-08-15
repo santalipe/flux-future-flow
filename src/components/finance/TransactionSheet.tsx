@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
-import { currentDateParts, isoDate, monthNamesLong } from "@/lib/finance/calc";
+import { centsToNumber, currentDateParts, isoDate, maskCents, monthNamesLong, onlyDigits } from "@/lib/finance/calc";
 
 const types: { value: TxType; label: string; color: string }[] = [
   { value: "receita", label: "Receita", color: "bg-income-soft text-income" },
@@ -56,7 +56,7 @@ export function TransactionSheet({
   );
 
   const submit = () => {
-    const value = parseFloat(amount.replace(",", "."));
+    const value = centsToNumber(amount);
     if (!description.trim() || !value || value <= 0) {
       toast.error("Preencha descrição e valor.");
       return;
@@ -113,14 +113,16 @@ export function TransactionSheet({
 
           <div className="space-y-2">
             <Label>Valor</Label>
-            <Input
-              type="number"
-              inputMode="decimal"
-              placeholder="0,00"
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              className="text-2xl h-14 font-semibold"
-            />
+            <div className="relative">
+              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-base text-muted-foreground">R$</span>
+              <Input
+                inputMode="numeric"
+                placeholder="0,00"
+                value={amount ? maskCents(amount) : ""}
+                onChange={(e) => setAmount(onlyDigits(e.target.value))}
+                className="text-2xl h-14 font-semibold pl-12 tabular-nums"
+              />
+            </div>
           </div>
 
           <div className="space-y-2">

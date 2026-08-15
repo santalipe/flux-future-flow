@@ -1,43 +1,29 @@
-import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { AppShell } from "@/components/finance/AppShell";
-import { TransactionSheet } from "@/components/finance/TransactionSheet";
+import { FlaskConical, Plus, Sparkles, Trash2 } from "lucide-react";
+import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis } from "recharts";
+import { TransactionSheet } from "./TransactionSheet";
 import { useFinance } from "@/lib/finance/store";
 import { brl, projectMonths } from "@/lib/finance/calc";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { FlaskConical, Plus, Sparkles, Trash2 } from "lucide-react";
-import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis } from "recharts";
-
-export const Route = createFileRoute("/simulacoes")({
-  head: () => ({
-    meta: [
-      { title: "Simulações · Ora" },
-      { name: "description", content: "Crie cenários e veja o impacto no seu patrimônio sem alterar o plano oficial." },
-      { property: "og:title", content: "Simulações · Ora" },
-      { property: "og:description", content: "Crie cenários e veja o impacto no seu patrimônio sem alterar o plano oficial." },
-    ],
-  }),
-  component: Simulacoes,
-});
 
 const paletteColors = ["#5b6cff", "#22c55e", "#f97316", "#ec4899", "#14b8a6", "#a855f7"];
 
-function Simulacoes() {
+export function ScenariosPanel() {
   const state = useFinance();
   const { scenarios, toggleScenario, addScenario, removeScenario } = state;
 
-  // Projeção com cenários vs. plano oficial
   const withScenarios = useMemo(() => projectMonths(state), [state]);
   const baseline = useMemo(
-    () => projectMonths({
-      accounts: state.accounts,
-      categories: state.categories,
-      transactions: state.transactions,
-      scenarios: [],
-    }),
+    () =>
+      projectMonths({
+        accounts: state.accounts,
+        categories: state.categories,
+        transactions: state.transactions,
+        scenarios: [],
+      }),
     [state.accounts, state.categories, state.transactions],
   );
 
@@ -45,33 +31,36 @@ function Simulacoes() {
   const decBase = baseline[baseline.length - 1];
   const diff = (dec?.saldoFinal ?? 0) - (decBase?.saldoFinal ?? 0);
 
-  const chartData = useMemo(() => withScenarios.map((m, i) => ({
-    name: m.label,
-    Cenário: Math.round(m.saldoFinal),
-    Oficial: Math.round(baseline[i]?.saldoFinal ?? 0),
-  })), [withScenarios, baseline]);
+  const chartData = useMemo(
+    () =>
+      withScenarios.map((m, i) => ({
+        name: m.label,
+        Cenário: Math.round(m.saldoFinal),
+        Oficial: Math.round(baseline[i]?.saldoFinal ?? 0),
+      })),
+    [withScenarios, baseline],
+  );
 
   const [name, setName] = useState("");
   const [open, setOpen] = useState(false);
 
   const create = () => {
     if (!name.trim()) return;
-    addScenario({
-      name: name.trim(),
-      color: paletteColors[scenarios.length % paletteColors.length],
-    });
+    addScenario({ name: name.trim(), color: paletteColors[scenarios.length % paletteColors.length] });
     setName("");
     setOpen(false);
   };
 
   return (
-    <AppShell
-      subtitle="Laboratório"
-      title="Simulações"
-      action={
+    <div className="space-y-4">
+      <div className="flex items-center justify-between px-1">
+        <div>
+          <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Laboratório</div>
+          <div className="text-base font-semibold">Simulações</div>
+        </div>
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
-            <button className="h-10 w-10 rounded-full bg-foreground text-background grid place-items-center shadow-soft">
+            <button className="press h-10 w-10 rounded-full bg-foreground text-background grid place-items-center shadow-soft" aria-label="Novo cenário">
               <Plus className="h-5 w-5" />
             </button>
           </SheetTrigger>
@@ -82,14 +71,14 @@ function Simulacoes() {
             <div className="mt-4 space-y-3">
               <Input placeholder="Ex.: Comprar carro em setembro" value={name} onChange={(e) => setName(e.target.value)} />
               <p className="text-xs text-muted-foreground">
-                Depois de criar, use o + para adicionar receitas ou despesas dentro do cenário. Ative com o switch para ver o impacto.
+                Depois de criar, use o + do cenário para adicionar receitas ou despesas. Ative com o switch para ver o impacto.
               </p>
               <Button onClick={create} className="w-full h-12 rounded-2xl">Criar cenário</Button>
             </div>
           </SheetContent>
         </Sheet>
-      }
-    >
+      </div>
+
       <div className="rounded-3xl bg-hero text-hero-foreground p-6 shadow-card">
         <div className="flex items-center gap-2 text-xs uppercase tracking-wider opacity-70">
           <Sparkles className="h-3.5 w-3.5" /> Impacto em dezembro
@@ -105,14 +94,17 @@ function Simulacoes() {
             <AreaChart data={chartData} margin={{ top: 5, right: 8, left: 8, bottom: 0 }}>
               <defs>
                 <linearGradient id="sc" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#ffffff" stopOpacity={0.4} />
-                  <stop offset="100%" stopColor="#ffffff" stopOpacity={0} />
+                  <stop offset="0%" stopColor="var(--hero-accum)" stopOpacity={0.4} />
+                  <stop offset="100%" stopColor="var(--hero-accum)" stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <XAxis dataKey="name" tickLine={false} axisLine={false} tick={{ fontSize: 10, fill: "rgba(255,255,255,0.6)" }} />
-              <Tooltip contentStyle={{ borderRadius: 12, background: "#0b0b0f", border: "none", fontSize: 12 }} formatter={(v: number) => brl(v)} />
-              <Area type="monotone" dataKey="Oficial" stroke="rgba(255,255,255,0.35)" strokeDasharray="4 4" fill="transparent" />
-              <Area type="monotone" dataKey="Cenário" stroke="#ffffff" strokeWidth={2} fill="url(#sc)" />
+              <XAxis dataKey="name" tickLine={false} axisLine={false} tick={{ fontSize: 10, fill: "var(--hero-axis)" }} />
+              <Tooltip
+                contentStyle={{ borderRadius: 12, background: "var(--card)", color: "var(--foreground)", border: "none", fontSize: 12 }}
+                formatter={(v: number) => brl(v)}
+              />
+              <Area type="monotone" dataKey="Oficial" stroke="var(--hero-axis)" strokeDasharray="4 4" fill="transparent" />
+              <Area type="monotone" dataKey="Cenário" stroke="var(--hero-accum)" strokeWidth={2} fill="url(#sc)" />
             </AreaChart>
           </ResponsiveContainer>
         </div>
@@ -167,6 +159,6 @@ function Simulacoes() {
           );
         })}
       </div>
-    </AppShell>
+    </div>
   );
 }

@@ -1,8 +1,7 @@
 import type { ReactNode } from "react";
-import { BottomNav } from "./BottomNav";
-import { useRouterState } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { useAutoTheme } from "@/lib/use-auto-theme";
-import { Moon, Sun, SunMoon } from "lucide-react";
+import { Home, Moon, Sun, SunMoon } from "lucide-react";
 
 export function AppShell({
   title,
@@ -17,6 +16,7 @@ export function AppShell({
 }) {
   const { mode, isDark, cycle } = useAutoTheme();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const isHome = pathname === "/";
   return (
     <div className="min-h-dvh bg-background">
       <div className="mx-auto max-w-md">
@@ -50,11 +50,19 @@ export function AppShell({
             {action}
           </div>
         </header>
-        <main key={pathname} className="page-enter px-4 pb-32 pt-2 space-y-4">
+        <main key={pathname} className="page-enter px-4 pb-28 pt-2 space-y-4">
           {children}
         </main>
       </div>
-      <BottomNav />
+      {!isHome && (
+        <Link
+          to="/"
+          aria-label="Voltar para a tela inicial"
+          className="press fixed bottom-[max(env(safe-area-inset-bottom),20px)] right-5 z-40 grid h-14 w-14 place-items-center rounded-full border bg-card/90 text-foreground shadow-card backdrop-blur"
+        >
+          <Home className="h-5 w-5" strokeWidth={2.2} />
+        </Link>
+      )}
     </div>
   );
 }

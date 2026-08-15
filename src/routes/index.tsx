@@ -52,7 +52,17 @@ function Dashboard() {
   const balance = currentBalance(state);
   const months = useMemo(() => projectMonths(state), [state]);
   const balances = useMemo(() => accountBalances(state), [state]);
-  const cat = useMemo(() => categoryBreakdown(state).slice(0, 5), [state]);
+  const now = useMemo(() => currentDateParts(), []);
+  const [catMonth, setCatMonth] = useState<number | "all">(now.month);
+  const cat = useMemo(
+    () => categoryBreakdown(state, catMonth === "all" ? null : catMonth).slice(0, 5),
+    [state, catMonth],
+  );
+  const catTotal = useMemo(() => cat.reduce((s, c) => s + c.value, 0), [cat]);
+  const catMonthOptions = useMemo(
+    () => Array.from({ length: 12 - now.month }, (_, i) => now.month + i),
+    [now.month],
+  );
   const upcoming = useMemo(() => upcomingTransactions(state, 4), [state]);
 
   // Cartões: fatura do próximo mês por cartão
@@ -258,10 +268,45 @@ function Dashboard() {
       )}
 
       {/* Categorias */}
-      {cat.length > 0 && (
-        <section className="rounded-3xl border bg-card p-5 shadow-soft">
-          <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Gastos</div>
-          <div className="text-base font-semibold">Por categoria</div>
+      <section className="rounded-3xl border bg-card p-5 shadow-soft">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Gastos</div>
+            <div className="text-base font-semibold">Por categoria</div>
+          </div>
+          <div className="text-right">
+            <div className="text-sm font-semibold tabular-nums text-expense">{brl(catTotal)}</div>
+            <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
+              {catMonth === "all" ? "todos os meses" : monthNamesLong[catMonth].toLowerCase()}
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-3 flex gap-2 overflow-x-auto -mx-5 px-5 no-scrollbar">
+          {catMonthOptions.map((m) => (
+            <button
+              key={m}
+              onClick={() => setCatMonth(m)}
+              className={`shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-medium capitalize transition-all ${
+                catMonth === m ? "bg-foreground text-background border-transparent" : "bg-muted/50 text-muted-foreground"
+              }`}
+            >
+              {monthNamesLong[m].slice(0, 3).toLowerCase()}
+            </button>
+          ))}
+          <button
+            onClick={() => setCatMonth("all")}
+            className={`shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-medium transition-all ${
+              catMonth === "all" ? "bg-foreground text-background border-transparent" : "bg-muted/50 text-muted-foreground"
+            }`}
+          >
+            todos
+          </button>
+        </div>
+
+        {cat.length === 0 ? (
+          <div className="mt-4 text-sm text-muted-foreground">Sem despesas neste período.</div>
+        ) : (
           <div className="mt-3 flex items-center gap-4">
             <div className="h-28 w-28 shrink-0">
               <ResponsiveContainer width="100%" height="100%">
@@ -286,8 +331,8 @@ function Dashboard() {
               ))}
             </ul>
           </div>
-        </section>
-      )}
+        )}
+      </section>
 
       {/* Próximos lançamentos */}
       <Link
