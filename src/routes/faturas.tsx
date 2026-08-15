@@ -7,7 +7,14 @@ import { brl, currentDateParts, isoDate, monthNamesLong, monthOfISO, yearOfISO }
 import type { Category, Transaction } from "@/lib/finance/types";
 
 export const Route = createFileRoute("/faturas")({
-  head: () => ({ meta: [{ title: "Faturas · Ora" }] }),
+  head: () => ({
+    meta: [
+      { title: "Faturas · Ora" },
+      { name: "description", content: "Lance a fatura de cada cartão mês a mês e veja o impacto na projeção." },
+      { property: "og:title", content: "Faturas · Ora" },
+      { property: "og:description", content: "Lance a fatura de cada cartão mês a mês e veja o impacto na projeção." },
+    ],
+  }),
   component: FaturasPage,
 });
 

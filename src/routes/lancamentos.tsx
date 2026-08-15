@@ -14,6 +14,8 @@ export const Route = createFileRoute("/lancamentos")({
     meta: [
       { title: "Lançamentos · Ora" },
       { name: "description", content: "Todos os lançamentos com busca e filtros rápidos." },
+      { property: "og:title", content: "Lançamentos · Ora" },
+      { property: "og:description", content: "Todos os lançamentos com busca e filtros rápidos." },
     ],
   }),
   component: Lancamentos,

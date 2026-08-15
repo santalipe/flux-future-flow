@@ -30,13 +30,15 @@ import {
 } from "recharts";
 import { Pencil, TrendingUp, TrendingDown } from "lucide-react";
 import { Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Início · Ora" },
-      { name: "description", content: "Sua visão geral: saldo, patrimônio e projeção até dezembro." },
+      { name: "description", content: "Sua visão geral: saldo atual, faturas dos cartões e projeção do saldo até dezembro." },
+      { property: "og:title", content: "Início · Ora" },
+      { property: "og:description", content: "Saldo atual, faturas dos cartões e projeção do saldo até dezembro." },
     ],
   }),
   component: Dashboard,
@@ -47,38 +49,51 @@ function Dashboard() {
   const [greeting, setGreeting] = useState("Olá");
   useEffect(() => { setGreeting(saudacao()); }, []);
   const balance = currentBalance(state);
-  const months = projectMonths(state);
-  const balances = accountBalances(state);
-  const cat = categoryBreakdown(state).slice(0, 5);
-  const upcoming = upcomingTransactions(state, 4);
-
-  const now = currentDateParts();
+  const months = useMemo(() => projectMonths(state), [state]);
+  const balances = useMemo(() => accountBalances(state), [state]);
+  const cat = useMemo(() => categoryBreakdown(state).slice(0, 5), [state]);
+  const upcoming = useMemo(() => upcomingTransactions(state, 4), [state]);
 
   // Cartões: fatura do próximo mês por cartão
-  const cardCategories = state.categories.filter((c) => c.isCard);
-  const nextMonthIdx = now.month + 1;
-  const nextMonth = months.find((m) => m.month === nextMonthIdx);
-  const nextMonthName = nextMonthIdx <= 11 ? monthNamesLong[nextMonthIdx] : null;
-  const cardInvoices = cardCategories.map((c) => {
-    const total = nextMonth
-      ? nextMonth.transactions
-          .filter((t) => t.type === "despesa" && t.categoryId === c.id)
-          .reduce((s, t) => s + t.amount, 0)
-      : 0;
-    return { category: c, total };
-  });
-  const cardsTotal = cardInvoices.reduce((s, c) => s + c.total, 0);
+  const { cardCategories, cardInvoices, cardsTotal, nextMonth, nextMonthName } = useMemo(() => {
+    const cards = state.categories.filter((c) => c.isCard);
+    const idx = currentDateParts().month + 1;
+    const target = months.find((m) => m.month === idx);
+    const invoices = cards.map((c) => ({
+      category: c,
+      total: target
+        ? target.transactions
+            .filter((t) => t.type === "despesa" && t.categoryId === c.id)
+            .reduce((s, t) => s + t.amount, 0)
+        : 0,
+    }));
+    return {
+      cardCategories: cards,
+      cardInvoices: invoices,
+      cardsTotal: invoices.reduce((s, c) => s + c.total, 0),
+      nextMonth: target,
+      nextMonthName: idx <= 11 ? monthNamesLong[idx] : null,
+    };
+  }, [state.categories, months]);
 
   const finalBalance = months[months.length - 1]?.saldoFinal ?? balance;
   const delta = finalBalance - balance;
   const deltaPct = balance !== 0 ? (delta / Math.abs(balance)) * 100 : 0;
-  const chartData = months.map((m) => ({
+  const totals = useMemo(() => months.reduce(
+    (acc, m) => ({
+      receitas: acc.receitas + m.receitas,
+      despesas: acc.despesas + m.despesas,
+      saldo: acc.saldo + (m.saldoFinal - m.saldoInicial),
+    }),
+    { receitas: 0, despesas: 0, saldo: 0 },
+  ), [months]);
+  const chartData = useMemo(() => months.map((m) => ({
     label: m.label,
     receitas: m.receitas,
     despesas: m.despesas,
     saldoMes: m.saldoFinal - m.saldoInicial,
     acumulado: m.saldoFinal,
-  }));
+  })), [months]);
 
   return (
     <AppShell subtitle="Visão geral" title={greeting}>
@@ -281,9 +296,9 @@ function Dashboard() {
             <tfoot className="text-[10px] font-semibold uppercase">
               <tr>
                 <td className="border-t pt-1.5 text-muted-foreground">Tot.</td>
-                <td className="border-t pt-1.5 text-right tabular-nums text-income">{brlShort(months.reduce((s, m) => s + m.receitas, 0))}</td>
-                <td className="border-t pt-1.5 text-right tabular-nums text-expense">{brlShort(months.reduce((s, m) => s + m.despesas, 0))}</td>
-                <td className="border-t pt-1.5 text-right tabular-nums">{brlShort(months.reduce((s, m) => s + (m.saldoFinal - m.saldoInicial), 0))}</td>
+                <td className="border-t pt-1.5 text-right tabular-nums text-income">{brlShort(totals.receitas)}</td>
+                <td className="border-t pt-1.5 text-right tabular-nums text-expense">{brlShort(totals.despesas)}</td>
+                <td className="border-t pt-1.5 text-right tabular-nums">{brlShort(totals.saldo)}</td>
                 <td className="border-t pt-1.5 text-right tabular-nums">{brlShort(months[months.length - 1]?.saldoFinal ?? 0)}</td>
               </tr>
             </tfoot>

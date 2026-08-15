@@ -24,6 +24,8 @@ export const Route = createFileRoute("/contas")({
     meta: [
       { title: "Contas · Ora" },
       { name: "description", content: "Suas contas, cartões e investimentos com saldo atualizado." },
+      { property: "og:title", content: "Contas · Ora" },
+      { property: "og:description", content: "Suas contas, cartões e investimentos com saldo atualizado." },
     ],
   }),
   component: Contas,

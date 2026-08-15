@@ -16,6 +16,8 @@ export const Route = createFileRoute("/simulacoes")({
     meta: [
       { title: "Simulações · Ora" },
       { name: "description", content: "Crie cenários e veja o impacto no seu patrimônio sem alterar o plano oficial." },
+      { property: "og:title", content: "Simulações · Ora" },
+      { property: "og:description", content: "Crie cenários e veja o impacto no seu patrimônio sem alterar o plano oficial." },
     ],
   }),
   component: Simulacoes,
