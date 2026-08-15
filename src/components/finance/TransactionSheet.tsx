@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useFinance } from "@/lib/finance/store";
-import type { TxType } from "@/lib/finance/types";
+import type { Transaction, TxType } from "@/lib/finance/types";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -22,20 +22,30 @@ export function TransactionSheet({
   trigger,
   scenarioId,
   defaultType,
+  edit,
+  open: openProp,
+  onOpenChange,
 }: {
   trigger?: React.ReactNode;
   scenarioId?: string;
   defaultType?: TxType;
+  edit?: Transaction;
+  open?: boolean;
+  onOpenChange?: (v: boolean) => void;
 }) {
-  const { addTransaction, accounts, categories } = useFinance();
-  const [open, setOpen] = useState(false);
+  const { addTransaction, updateTransaction, accounts, categories } = useFinance();
+  const [openState, setOpenState] = useState(false);
+  const open = openProp ?? openState;
+  const setOpen = (v: boolean) => { onOpenChange ? onOpenChange(v) : setOpenState(v); };
   const [type, setType] = useState<TxType>(defaultType ?? "despesa");
   const [description, setDescription] = useState("");
   const [amount, setAmount] = useState("");
   const now = currentDateParts();
   const [month, setMonth] = useState(now.month);
-  const date = isoDate(now.year, month, 1);
-  const monthOptions = Array.from({ length: 12 - now.month }, (_, i) => now.month + i);
+  const editYear = edit ? Number(edit.date.slice(0, 4)) : now.year;
+  const date = isoDate(editYear, month, 1);
+  const baseMonth = edit ? Math.min(Number(edit.date.slice(5, 7)) - 1, now.month) : now.month;
+  const monthOptions = Array.from({ length: 12 - baseMonth }, (_, i) => baseMonth + i);
   const [accountId, setAccountId] = useState(accounts[0]?.id ?? "");
   const [toAccountId, setToAccountId] = useState(accounts[1]?.id ?? "");
   const [categoryId, setCategoryId] = useState<string>("");
@@ -46,6 +56,20 @@ export function TransactionSheet({
   useEffect(() => {
     if (defaultType) setType(defaultType);
   }, [defaultType]);
+
+  useEffect(() => {
+    if (!open || !edit) return;
+    setType(edit.type);
+    setDescription(edit.description);
+    setAmount(String(Math.round(edit.amount * 100)));
+    setMonth(Number(edit.date.slice(5, 7)) - 1);
+    setAccountId(edit.accountId);
+    if (edit.toAccountId) setToAccountId(edit.toAccountId);
+    setCategoryId(edit.categoryId ?? "");
+    setNotes(edit.notes ?? "");
+    setRecurring(false);
+    setInstallments("1");
+  }, [open, edit]);
 
   useEffect(() => {
     if (!accountId && accounts[0]) setAccountId(accounts[0].id);
@@ -62,6 +86,21 @@ export function TransactionSheet({
       return;
     }
     const inst = parseInt(installments, 10) || 1;
+    if (edit) {
+      updateTransaction(edit.id, {
+        type,
+        description: description.trim(),
+        amount: value,
+        date,
+        accountId,
+        toAccountId: type === "transferencia" || type === "investimento" ? toAccountId : undefined,
+        categoryId: type === "transferencia" ? undefined : categoryId || undefined,
+        notes: notes.trim() || undefined,
+      });
+      toast.success("Lançamento atualizado");
+      setOpen(false);
+      return;
+    }
     addTransaction({
       type,
       description: description.trim(),
@@ -83,18 +122,18 @@ export function TransactionSheet({
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        {trigger ?? (
+        {trigger ?? (edit ? <span className="hidden" /> : (
           <button
             aria-label="Novo lançamento"
             className="fixed bottom-24 right-5 z-30 grid place-items-center h-14 w-14 rounded-full bg-foreground text-background shadow-card active:scale-95 transition-transform"
           >
             <Plus className="h-6 w-6" strokeWidth={2.5} />
           </button>
-        )}
+        ))}
       </SheetTrigger>
       <SheetContent side="bottom" className="rounded-t-3xl max-h-[92dvh] overflow-y-auto">
         <SheetHeader>
-          <SheetTitle className="text-xl">Novo lançamento</SheetTitle>
+          <SheetTitle className="text-xl">{edit ? "Editar lançamento" : "Novo lançamento"}</SheetTitle>
         </SheetHeader>
         <div className="mt-4 space-y-5">
           <div className="grid grid-cols-4 gap-2">
@@ -193,6 +232,7 @@ export function TransactionSheet({
             </div>
           )}
 
+          {!edit && (
           <div className="rounded-2xl bg-muted/60 p-4 space-y-3">
             <div className="flex items-center justify-between">
               <div>
@@ -215,13 +255,16 @@ export function TransactionSheet({
               </div>
             )}
           </div>
+          )}
 
           <div className="space-y-2">
             <Label>Observação</Label>
             <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} />
           </div>
 
-          <Button onClick={submit} className="w-full h-12 rounded-2xl text-base">Salvar lançamento</Button>
+          <Button onClick={submit} className="w-full h-12 rounded-2xl text-base">
+            {edit ? "Salvar alterações" : "Salvar lançamento"}
+          </Button>
         </div>
       </SheetContent>
     </Sheet>

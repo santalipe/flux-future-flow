@@ -5,7 +5,8 @@ import { TransactionSheet } from "@/components/finance/TransactionSheet";
 import { useFinance } from "@/lib/finance/store";
 import { activeTransactions, brl, formatMonthKey } from "@/lib/finance/calc";
 import { Input } from "@/components/ui/input";
-import { ChevronDown, Copy, Search, Trash2 } from "lucide-react";
+import { ChevronDown, Copy, Pencil, Search, Trash2 } from "lucide-react";
+import type { Transaction } from "@/lib/finance/types";
 
 const filters = ["Todos", "Receitas", "Despesas", "Faturas", "Investimentos"] as const;
 
@@ -27,6 +28,7 @@ function Lancamentos() {
   const [filter, setFilter] = useState<(typeof filters)[number]>("Todos");
   const { removeTransaction, addTransaction } = state;
   const [openMonths, setOpenMonths] = useState<Record<string, boolean>>({});
+  const [editing, setEditing] = useState<Transaction | null>(null);
 
   const list = useMemo(() => {
     const cardIds = new Set(state.categories.filter((c) => c.isCard).map((c) => c.id));
@@ -137,6 +139,13 @@ function Lancamentos() {
                     </div>
                     <div className="flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
                       <button
+                        onClick={() => setEditing(t)}
+                        aria-label="Editar"
+                        className="h-8 w-8 grid place-items-center rounded-full hover:bg-muted"
+                      >
+                        <Pencil className="h-3.5 w-3.5 text-muted-foreground" />
+                      </button>
+                      <button
                         onClick={() => { const { id: _id, groupId: _g, ...copy } = t; addTransaction(copy); }}
                         aria-label="Duplicar"
                         className="h-8 w-8 grid place-items-center rounded-full hover:bg-muted"
@@ -161,6 +170,13 @@ function Lancamentos() {
       })}
 
       <TransactionSheet />
+      {editing && (
+        <TransactionSheet
+          edit={editing}
+          open
+          onOpenChange={(v) => { if (!v) setEditing(null); }}
+        />
+      )}
     </AppShell>
   );
 }
