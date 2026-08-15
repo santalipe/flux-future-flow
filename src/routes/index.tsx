@@ -269,7 +269,7 @@ function Dashboard() {
             <div className="text-sm font-semibold tabular-nums">{brlShort(months[months.length - 1]?.saldoFinal ?? 0)}</div>
           </div>
         </div>
-        <div className="mt-3 overflow-hidden rounded-2xl">
+        <div className="mt-3">
           <table className="w-full table-fixed text-[10.5px] leading-none">
             <thead className="text-[9px] uppercase text-muted-foreground">
               <tr>
