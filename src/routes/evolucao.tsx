@@ -47,39 +47,40 @@ function EvolucaoPage() {
         <div className="mt-1 text-3xl font-semibold tracking-tight tabular-nums">{brl(final)}</div>
       </section>
 
-      <section className="rounded-3xl border bg-card p-4 shadow-soft">
-        <table className="w-full table-fixed text-[10.5px] leading-none">
-          <thead className="text-[9px] uppercase text-muted-foreground">
+      <section className="rounded-3xl border bg-card p-5 shadow-soft overflow-hidden">
+        <table className="w-full table-fixed text-[11px] leading-tight">
+          <thead className="text-[10px] uppercase tracking-wide text-muted-foreground">
             <tr>
-              <th className="w-[14%] pb-1.5 text-left font-medium">Mês</th>
-              <th className="w-[20%] pb-1.5 text-right font-medium">Rec.</th>
-              <th className="w-[20%] pb-1.5 text-right font-medium">Desp.</th>
-              <th className="w-[21%] pb-1.5 text-right font-medium">Saldo</th>
-              <th className="w-[25%] pb-1.5 text-right font-medium">Acum.</th>
+              <th className="w-[15%] pb-2.5 pt-0.5 text-left font-semibold">Mês</th>
+              <th className="w-[20%] pb-2.5 pt-0.5 text-right font-semibold">Rec.</th>
+              <th className="w-[20%] pb-2.5 pt-0.5 text-right font-semibold">Desp.</th>
+              <th className="w-[22%] pb-2.5 pt-0.5 text-right font-semibold">Saldo</th>
+              <th className="w-[23%] pb-2.5 pt-0.5 text-right font-semibold">Acum.</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-border/40">
-            {months.map((m) => (
-              <tr key={m.month} className="transition-colors hover:bg-muted/25">
-                <td className="py-1.5 font-medium text-muted-foreground">{m.label}</td>
-                <td className="py-1.5 text-right tabular-nums text-income">{brlShort(m.receitas)}</td>
-                <td className="py-1.5 text-right tabular-nums text-expense">{brlShort(m.despesas)}</td>
-                <td
-                  className={`py-1.5 text-right tabular-nums ${m.saldoFinal - m.saldoInicial >= 0 ? "text-income" : "text-expense"}`}
-                >
-                  {brlShort(m.saldoFinal - m.saldoInicial)}
-                </td>
-                <td className="py-1.5 text-right font-semibold tabular-nums">{brlShort(m.saldoFinal)}</td>
-              </tr>
-            ))}
+          <tbody className="divide-y divide-border/50">
+            {months.map((m) => {
+              const monthly = m.saldoFinal - m.saldoInicial;
+              return (
+                <tr key={m.month} className="transition-colors hover:bg-muted/30">
+                  <td className="py-2.5 font-medium text-muted-foreground">{m.label}</td>
+                  <td className="py-2.5 text-right tabular-nums text-income">{brlShort(m.receitas)}</td>
+                  <td className="py-2.5 text-right tabular-nums text-expense">{brlShort(m.despesas)}</td>
+                  <td className={`py-2.5 text-right tabular-nums ${monthly >= 0 ? "text-income" : "text-expense"}`}>
+                    {brlShort(monthly)}
+                  </td>
+                  <td className="py-2.5 text-right font-semibold tabular-nums">{brlShort(m.saldoFinal)}</td>
+                </tr>
+              );
+            })}
           </tbody>
-          <tfoot className="text-[10px] font-semibold uppercase">
+          <tfoot className="text-[10px] font-bold uppercase tracking-wide">
             <tr>
-              <td className="border-t pt-1.5 text-muted-foreground">Tot.</td>
-              <td className="border-t pt-1.5 text-right tabular-nums text-income">{brlShort(totals.receitas)}</td>
-              <td className="border-t pt-1.5 text-right tabular-nums text-expense">{brlShort(totals.despesas)}</td>
-              <td className="border-t pt-1.5 text-right tabular-nums">{brlShort(totals.saldo)}</td>
-              <td className="border-t pt-1.5 text-right tabular-nums">{brlShort(final)}</td>
+              <td className="border-t border-border/70 pt-2.5 text-muted-foreground">Total</td>
+              <td className="border-t border-border/70 pt-2.5 text-right tabular-nums text-income">{brlShort(totals.receitas)}</td>
+              <td className="border-t border-border/70 pt-2.5 text-right tabular-nums text-expense">{brlShort(totals.despesas)}</td>
+              <td className="border-t border-border/70 pt-2.5 text-right tabular-nums">{brlShort(totals.saldo)}</td>
+              <td className="border-t border-border/70 pt-2.5 text-right tabular-nums">{brlShort(final)}</td>
             </tr>
           </tfoot>
         </table>
