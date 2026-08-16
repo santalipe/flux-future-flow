@@ -216,7 +216,7 @@ function Dashboard() {
           <div className="text-right">
             <div className="text-[10px] uppercase tracking-[0.16em] opacity-60 whitespace-nowrap leading-none">Saldo final</div>
             <div className="mt-1.5 text-2xl font-semibold tracking-tight tabular-nums">{brlShort(finalBalance)}</div>
-            <div className="mt-1.5 inline-flex items-center justify-end gap-1 rounded-full border border-current/20 bg-background/10 px-2 py-0.5 text-[10px] font-medium tabular-nums">
+            <div className="mt-1.5 inline-flex items-center justify-end gap-1 rounded-full border border-current/20 bg-foreground/5 px-2 py-0.5 text-[10px] font-medium tabular-nums">
               <span className="opacity-80">{delta >= 0 ? "+" : "−"}{Math.abs(deltaPct).toFixed(0)}% até dez.</span>
             </div>
           </div>
