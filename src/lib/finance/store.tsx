@@ -10,6 +10,7 @@ import {
 } from "react";
 import type {
   Account,
+  CardEntry,
   Category,
   FinanceState,
   Scenario,
@@ -93,6 +94,7 @@ function getDefaultState(): FinanceState {
       categories: defaultCategories,
       transactions: seedTransactions(),
       scenarios: defaultScenarios,
+      cardEntries: [],
     };
   }
   return cachedDefaultState;
@@ -127,6 +129,18 @@ function isScenario(value: unknown): value is Scenario {
     && typeof value.color === "string";
 }
 
+function isCardEntry(value: unknown): value is CardEntry {
+  return isRecord(value)
+    && typeof value.id === "string"
+    && typeof value.cardId === "string"
+    && typeof value.month === "string"
+    && /^\d{4}-\d{2}$/.test(value.month)
+    && typeof value.description === "string"
+    && typeof value.amount === "number"
+    && Number.isFinite(value.amount)
+    && (value.status === "usado" || value.status === "previsto");
+}
+
 function isTransaction(value: unknown): value is Transaction {
   return isRecord(value)
     && typeof value.id === "string"
@@ -153,6 +167,7 @@ function normalizeState(value: unknown): FinanceState {
     categories: pick(value.categories, isCategory, fallback.categories),
     scenarios: pick(value.scenarios, isScenario, fallback.scenarios),
     transactions: pick(value.transactions, isTransaction, fallback.transactions),
+    cardEntries: Array.isArray(value.cardEntries) ? value.cardEntries.filter(isCardEntry) : [],
   };
 }
 
@@ -202,6 +217,9 @@ interface FinanceActions {
   addScenario: (s: Omit<Scenario, "id" | "enabled">) => void;
   toggleScenario: (id: string) => void;
   removeScenario: (id: string) => void;
+  addCardEntry: (e: Omit<CardEntry, "id">) => void;
+  updateCardEntry: (id: string, patch: Partial<CardEntry>) => void;
+  removeCardEntry: (id: string) => void;
   reset: () => void;
 }
 
@@ -393,6 +411,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
           ...s,
           categories: s.categories.filter((c) => c.id !== id),
           transactions: s.transactions.filter((t) => t.categoryId !== id),
+          cardEntries: s.cardEntries.filter((e) => e.cardId !== id),
         })),
       addScenario: (sc) =>
         mutate((s) => ({ ...s, scenarios: [...s.scenarios, { ...sc, id: uid(), enabled: false }] })),
@@ -407,6 +426,21 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
           scenarios: s.scenarios.filter((x) => x.id !== id),
           transactions: s.transactions.filter((t) => t.scenarioId !== id),
         })),
+      addCardEntry: (e) => {
+        const amount = Number(e.amount);
+        if (!Number.isFinite(amount) || amount <= 0) return;
+        mutate((s) => ({
+          ...s,
+          cardEntries: [...s.cardEntries, { ...e, amount, id: uid() }],
+        }));
+      },
+      updateCardEntry: (id, patch) =>
+        mutate((s) => ({
+          ...s,
+          cardEntries: s.cardEntries.map((e) => (e.id === id ? { ...e, ...patch } : e)),
+        })),
+      removeCardEntry: (id) =>
+        mutate((s) => ({ ...s, cardEntries: s.cardEntries.filter((e) => e.id !== id) })),
       reset: () => mutate(() => getDefaultState()),
     };
   }, []);

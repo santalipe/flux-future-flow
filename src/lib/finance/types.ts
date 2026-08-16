@@ -40,9 +40,20 @@ export interface Scenario {
   description?: string;
 }
 
+/** Acompanhamento de fatura: gasto já usado ou previsto num cartão/mês. */
+export interface CardEntry {
+  id: string;
+  cardId: string; // Category.id com isCard
+  month: string; // "YYYY-MM"
+  description: string;
+  amount: number;
+  status: "usado" | "previsto";
+}
+
 export interface FinanceState {
   accounts: Account[];
   categories: Category[];
   transactions: Transaction[];
   scenarios: Scenario[];
+  cardEntries: CardEntry[];
 }

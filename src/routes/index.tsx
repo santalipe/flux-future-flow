@@ -20,6 +20,7 @@ import {
   PieChart,
   ResponsiveContainer,
   ComposedChart,
+  BarChart,
   Area,
   Bar,
   Line,
@@ -28,6 +29,7 @@ import {
   CartesianGrid,
   Tooltip,
 } from "recharts";
+import { cardSummary, currentMonthKey } from "@/lib/finance/cards";
 import { Pencil, TrendingUp, TrendingDown } from "lucide-react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
@@ -64,6 +66,10 @@ function Dashboard() {
     [now.month],
   );
   const upcoming = useMemo(() => upcomingTransactions(state, 4), [state]);
+
+  // Simulação das faturas do mês corrente (soma de todos os cartões)
+  const simMonth = useMemo(() => currentMonthKey(), []);
+  const cardSim = useMemo(() => cardSummary(state, simMonth, "all"), [state, simMonth]);
 
   // Cartões: fatura do próximo mês por cartão
   const { cardCategories, cardInvoices, cardsTotal, nextMonth, nextMonthName } = useMemo(() => {
@@ -263,6 +269,78 @@ function Dashboard() {
               Sem projeção de fatura para o próximo mês.
             </div>
           )}
+        </Link>
+      )}
+
+      {/* Simulação das faturas — mês corrente, todos os cartões */}
+      {cardCategories.length > 0 && (
+        <Link
+          to="/cartoes"
+          aria-label="Abrir simulação das faturas dos cartões"
+          className="press block rounded-3xl border bg-card p-5 shadow-soft hover:bg-muted/30"
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">
+                Simulação
+              </div>
+              <div className="text-base font-semibold">
+                Faturas de {monthNamesLong[now.month].toLowerCase()}
+              </div>
+            </div>
+            <div className="text-right">
+              <div className="text-sm font-semibold tabular-nums">{brl(cardSim.simulated)}</div>
+              <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                de {brl(cardSim.planned)}
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-3 -mx-2 h-28">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
+                layout="vertical"
+                data={[
+                  { name: "Definido", definido: cardSim.planned },
+                  { name: "Simulado", usado: cardSim.used, previsto: cardSim.forecast },
+                ]}
+                margin={{ top: 4, right: 12, bottom: 0, left: 4 }}
+                barSize={18}
+              >
+                <CartesianGrid horizontal={false} stroke="var(--border)" />
+                <XAxis
+                  type="number"
+                  tickFormatter={compactBRL}
+                  tick={{ fill: "var(--muted-foreground)", fontSize: 9 }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <YAxis
+                  type="category"
+                  dataKey="name"
+                  tick={{ fill: "var(--muted-foreground)", fontSize: 10 }}
+                  axisLine={false}
+                  tickLine={false}
+                  width={62}
+                />
+                <Bar dataKey="definido" fill="var(--muted-foreground)" radius={[0, 6, 6, 0]} />
+                <Bar dataKey="usado" stackId="sim" fill="var(--expense)" />
+                <Bar dataKey="previsto" stackId="sim" fill="var(--expense)" fillOpacity={0.35} radius={[0, 6, 6, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] text-muted-foreground">
+            <LegendDot color="var(--expense)" label={`Já usado ${brlShort(cardSim.used)}`} />
+            <LegendDot color="var(--expense)" label={`Previsto ${brlShort(cardSim.forecast)}`} dashed />
+            <LegendDot color="var(--muted-foreground)" label={`Fatura ${brlShort(cardSim.planned)}`} />
+          </div>
+
+          <div className={`mt-3 text-sm font-semibold tabular-nums ${cardSim.remaining < 0 ? "text-expense" : "text-income"}`}>
+            {cardSim.remaining < 0
+              ? `${brl(Math.abs(cardSim.remaining))} acima do previsto`
+              : `${brl(cardSim.remaining)} ainda cabem na fatura`}
+          </div>
         </Link>
       )}
 

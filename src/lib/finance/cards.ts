@@ -1,0 +1,79 @@
+import type { CardEntry, Category, FinanceState } from "./types";
+import { currentDateParts } from "./calc";
+
+export const monthKey = (year: number, month: number) =>
+  `${year}-${String(month + 1).padStart(2, "0")}`;
+
+export const currentMonthKey = () => {
+  const { year, month } = currentDateParts();
+  return monthKey(year, month);
+};
+
+/** Meses do ano corrente a partir do mês atual. */
+export function cardMonthOptions() {
+  const { year, month } = currentDateParts();
+  return Array.from({ length: 12 - month }, (_, i) => ({
+    key: monthKey(year, month + i),
+    month: month + i,
+    year,
+  }));
+}
+
+export interface CardSummary {
+  card: Category | null;
+  /** Valor da fatura lançado na aba Faturas. */
+  planned: number;
+  used: number;
+  forecast: number;
+  /** used + forecast */
+  simulated: number;
+  /** planned - simulated (positivo = folga) */
+  remaining: number;
+  usedPct: number;
+  simulatedPct: number;
+  entries: CardEntry[];
+}
+
+export function cardCategories(state: FinanceState): Category[] {
+  return state.categories.filter((c) => c.isCard);
+}
+
+/** Fatura lançada (despesas oficiais) de um cartão no mês. */
+export function plannedInvoice(state: FinanceState, cardId: string, month: string): number {
+  return state.transactions
+    .filter((t) =>
+      t.type === "despesa"
+      && !t.scenarioId
+      && t.categoryId === cardId
+      && t.date.slice(0, 7) === month)
+    .reduce((s, t) => s + t.amount, 0);
+}
+
+export function cardSummary(
+  state: FinanceState,
+  month: string,
+  cardId: string | "all",
+): CardSummary {
+  const cards = cardCategories(state);
+  const ids = cardId === "all" ? cards.map((c) => c.id) : [cardId];
+  const idSet = new Set(ids);
+  const planned = ids.reduce((s, id) => s + plannedInvoice(state, id, month), 0);
+  const entries = state.cardEntries
+    .filter((e) => e.month === month && idSet.has(e.cardId))
+    .sort((a, b) => b.amount - a.amount);
+  const used = entries.filter((e) => e.status === "usado").reduce((s, e) => s + e.amount, 0);
+  const forecast = entries.filter((e) => e.status === "previsto").reduce((s, e) => s + e.amount, 0);
+  const simulated = used + forecast;
+  const base = planned > 0 ? planned : simulated;
+  return {
+    card: cardId === "all" ? null : (cards.find((c) => c.id === cardId) ?? null),
+    planned,
+    used,
+    forecast,
+    simulated,
+    remaining: planned - simulated,
+    usedPct: base > 0 ? (used / base) * 100 : 0,
+    simulatedPct: base > 0 ? (simulated / base) * 100 : 0,
+    entries,
+  };
+}

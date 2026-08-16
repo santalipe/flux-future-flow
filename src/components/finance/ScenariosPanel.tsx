@@ -23,6 +23,7 @@ export function ScenariosPanel() {
         categories: state.categories,
         transactions: state.transactions,
         scenarios: [],
+        cardEntries: [],
       }),
     [state.accounts, state.categories, state.transactions],
   );
