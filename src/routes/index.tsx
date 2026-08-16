@@ -546,3 +546,15 @@ function saudacao() {
   if (h < 18) return "Boa tarde";
   return "Boa noite";
 }
+
+function LegendDot({ color, label, dashed }: { color: string; label: string; dashed?: boolean }) {
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      <span
+        className="h-2 w-2 rounded-full"
+        style={dashed ? { border: `1.5px solid ${color}` } : { background: color }}
+      />
+      {label}
+    </span>
+  );
+}
