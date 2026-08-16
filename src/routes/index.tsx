@@ -268,7 +268,11 @@ function Dashboard() {
       )}
 
       {/* Categorias */}
-      <section className="rounded-3xl border bg-card p-5 shadow-soft">
+      <Link
+        to="/categorias"
+        aria-label="Ver detalhamento por categoria"
+        className="press block rounded-3xl border bg-card p-5 shadow-soft hover:bg-muted/30"
+      >
         <div className="flex items-start justify-between gap-3">
           <div>
             <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Gastos</div>
@@ -286,7 +290,7 @@ function Dashboard() {
           {catMonthOptions.map((m) => (
             <button
               key={m}
-              onClick={() => setCatMonth(m)}
+              onClick={(e) => { e.preventDefault(); e.stopPropagation(); setCatMonth(m); }}
               className={`shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-medium capitalize transition-all ${
                 catMonth === m ? "bg-foreground text-background border-transparent" : "bg-muted/50 text-muted-foreground"
               }`}
@@ -295,7 +299,7 @@ function Dashboard() {
             </button>
           ))}
           <button
-            onClick={() => setCatMonth("all")}
+            onClick={(e) => { e.preventDefault(); e.stopPropagation(); setCatMonth("all"); }}
             className={`shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-medium transition-all ${
               catMonth === "all" ? "bg-foreground text-background border-transparent" : "bg-muted/50 text-muted-foreground"
             }`}
@@ -332,7 +336,10 @@ function Dashboard() {
             </ul>
           </div>
         )}
-      </section>
+        <div className="mt-4 text-center text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+          toque para detalhar
+        </div>
+      </Link>
 
       {/* Próximos lançamentos */}
       <Link
