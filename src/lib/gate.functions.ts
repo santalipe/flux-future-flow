@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { useSession } from "@tanstack/react-start/server";
+import { useSession, getRequest } from "@tanstack/react-start/server";
 import { createHash, timingSafeEqual } from "node:crypto";
 
 type GateSession = { unlocked?: boolean };
@@ -20,7 +20,26 @@ function pinMatches(input: string, expected: string): boolean {
   return timingSafeEqual(a, b);
 }
 
+// A preview do Lovable roda dentro de um iframe, onde o cookie de sessão é
+// bloqueado pelo navegador. Nesses ambientes o PIN é dispensado.
+function isPreviewEnv(): boolean {
+  try {
+    const host = new URL(getRequest().url).hostname;
+    return (
+      host === "localhost" ||
+      host === "127.0.0.1" ||
+      host.endsWith(".localhost") ||
+      host.includes("id-preview--") ||
+      host.includes("-dev.lovable.app") ||
+      host.includes("lovableproject.com")
+    );
+  } catch {
+    return false;
+  }
+}
+
 export const getGateStatus = createServerFn({ method: "GET" }).handler(async () => {
+  if (isPreviewEnv()) return { unlocked: true };
   const session = await useSession<GateSession>(sessionConfig());
   return { unlocked: session.data.unlocked === true };
 });
