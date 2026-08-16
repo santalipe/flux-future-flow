@@ -217,6 +217,9 @@ interface FinanceActions {
   addScenario: (s: Omit<Scenario, "id" | "enabled">) => void;
   toggleScenario: (id: string) => void;
   removeScenario: (id: string) => void;
+  addCardEntry: (e: Omit<CardEntry, "id">) => void;
+  updateCardEntry: (id: string, patch: Partial<CardEntry>) => void;
+  removeCardEntry: (id: string) => void;
   reset: () => void;
 }
 
