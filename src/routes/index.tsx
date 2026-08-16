@@ -222,9 +222,6 @@ function Dashboard() {
           </div>
         </div>
 
-        <div className="relative mt-4 text-center text-[10px] uppercase tracking-[0.18em] opacity-50">
-          toque para ver mês a mês
-        </div>
       </Link>
 
 
