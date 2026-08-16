@@ -425,6 +425,21 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
           scenarios: s.scenarios.filter((x) => x.id !== id),
           transactions: s.transactions.filter((t) => t.scenarioId !== id),
         })),
+      addCardEntry: (e) => {
+        const amount = Number(e.amount);
+        if (!Number.isFinite(amount) || amount <= 0) return;
+        mutate((s) => ({
+          ...s,
+          cardEntries: [...s.cardEntries, { ...e, amount, id: uid() }],
+        }));
+      },
+      updateCardEntry: (id, patch) =>
+        mutate((s) => ({
+          ...s,
+          cardEntries: s.cardEntries.map((e) => (e.id === id ? { ...e, ...patch } : e)),
+        })),
+      removeCardEntry: (id) =>
+        mutate((s) => ({ ...s, cardEntries: s.cardEntries.filter((e) => e.id !== id) })),
       reset: () => mutate(() => getDefaultState()),
     };
   }, []);
