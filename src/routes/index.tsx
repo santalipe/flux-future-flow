@@ -113,18 +113,8 @@ function Dashboard() {
           style={{ background: "var(--hero-accum)" }}
         />
 
-        <div className="relative flex items-start justify-between">
-          <div>
-            <div className="text-[10px] uppercase tracking-[0.18em] opacity-60">Saldo atual</div>
-            <div className="mt-1 text-4xl font-semibold tracking-tight tabular-nums">{brl(balance)}</div>
-            <div className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-current/20 bg-background/10 px-2.5 py-1 text-[11px] font-medium tabular-nums">
-              {delta >= 0 ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
-              {delta >= 0 ? "+" : "−"}{brlShort(Math.abs(delta))}
-              <span className="opacity-60">
-                ({delta >= 0 ? "+" : "−"}{Math.abs(deltaPct).toFixed(0)}%) até dez.
-              </span>
-            </div>
-          </div>
+        <div className="relative flex items-center justify-between">
+          <div className="text-[10px] uppercase tracking-[0.18em] opacity-60">Projeção do saldo</div>
           <button
             type="button"
             onClick={(e) => {
@@ -138,7 +128,7 @@ function Dashboard() {
           </button>
         </div>
 
-        <div className="relative mt-5 h-56 -mx-2">
+        <div className="relative -mx-2 mt-4 h-60">
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart data={chartData} margin={{ top: 6, right: 4, bottom: 0, left: 0 }}>
               <defs>
@@ -214,13 +204,25 @@ function Dashboard() {
           <LegendDot color="var(--hero-accum)" label="Saldo acumulado" />
         </div>
 
-        <div className="relative mt-4 border-t border-current/15 pt-4 text-center">
-          <div className="text-[10px] uppercase tracking-[0.18em] opacity-60">Saldo final planejado</div>
-          <div className="mt-1 text-3xl font-semibold tracking-tight tabular-nums">
-            {brl(finalBalance)}
+        <div className="relative mt-5 grid grid-cols-2 items-end gap-3 border-t border-current/15 pt-5">
+          <div>
+            <div className="text-[10px] uppercase tracking-[0.16em] opacity-60 whitespace-nowrap leading-none">Saldo inicial</div>
+            <div className="mt-1.5 text-2xl font-semibold tracking-tight tabular-nums">{brl(balance)}</div>
+            <div className="mt-1.5 inline-flex items-center gap-1 rounded-full border border-current/20 bg-background/10 px-2 py-0.5 text-[10px] font-medium tabular-nums">
+              {delta >= 0 ? <TrendingUp className="h-2.5 w-2.5" /> : <TrendingDown className="h-2.5 w-2.5" />}
+              {delta >= 0 ? "+" : "−"}{brlShort(Math.abs(delta))}
+            </div>
+          </div>
+          <div className="text-right">
+            <div className="text-[10px] uppercase tracking-[0.16em] opacity-60 whitespace-nowrap leading-none">Saldo final</div>
+            <div className="mt-1.5 text-2xl font-semibold tracking-tight tabular-nums">{brl(finalBalance)}</div>
+            <div className="mt-1.5 inline-flex items-center justify-end gap-1 rounded-full border border-current/20 bg-background/10 px-2 py-0.5 text-[10px] font-medium tabular-nums">
+              <span className="opacity-80">{delta >= 0 ? "+" : "−"}{Math.abs(deltaPct).toFixed(0)}% até dez.</span>
+            </div>
           </div>
         </div>
-        <div className="relative mt-3 text-center text-[10px] uppercase tracking-[0.18em] opacity-50">
+
+        <div className="relative mt-4 text-center text-[10px] uppercase tracking-[0.18em] opacity-50">
           toque para ver mês a mês
         </div>
       </Link>
