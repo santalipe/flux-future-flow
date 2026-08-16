@@ -411,6 +411,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
           ...s,
           categories: s.categories.filter((c) => c.id !== id),
           transactions: s.transactions.filter((t) => t.categoryId !== id),
+          cardEntries: s.cardEntries.filter((e) => e.cardId !== id),
         })),
       addScenario: (sc) =>
         mutate((s) => ({ ...s, scenarios: [...s.scenarios, { ...sc, id: uid(), enabled: false }] })),
