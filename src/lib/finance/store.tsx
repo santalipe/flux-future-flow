@@ -10,6 +10,7 @@ import {
 } from "react";
 import type {
   Account,
+  CardEntry,
   Category,
   FinanceState,
   Scenario,
@@ -93,6 +94,7 @@ function getDefaultState(): FinanceState {
       categories: defaultCategories,
       transactions: seedTransactions(),
       scenarios: defaultScenarios,
+      cardEntries: [],
     };
   }
   return cachedDefaultState;
@@ -127,6 +129,18 @@ function isScenario(value: unknown): value is Scenario {
     && typeof value.color === "string";
 }
 
+function isCardEntry(value: unknown): value is CardEntry {
+  return isRecord(value)
+    && typeof value.id === "string"
+    && typeof value.cardId === "string"
+    && typeof value.month === "string"
+    && /^\d{4}-\d{2}$/.test(value.month)
+    && typeof value.description === "string"
+    && typeof value.amount === "number"
+    && Number.isFinite(value.amount)
+    && (value.status === "usado" || value.status === "previsto");
+}
+
 function isTransaction(value: unknown): value is Transaction {
   return isRecord(value)
     && typeof value.id === "string"
@@ -153,6 +167,7 @@ function normalizeState(value: unknown): FinanceState {
     categories: pick(value.categories, isCategory, fallback.categories),
     scenarios: pick(value.scenarios, isScenario, fallback.scenarios),
     transactions: pick(value.transactions, isTransaction, fallback.transactions),
+    cardEntries: Array.isArray(value.cardEntries) ? value.cardEntries.filter(isCardEntry) : [],
   };
 }
 
