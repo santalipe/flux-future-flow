@@ -208,7 +208,7 @@ function Dashboard() {
           <div>
             <div className="text-[10px] uppercase tracking-[0.16em] opacity-60 whitespace-nowrap leading-none">Saldo inicial</div>
             <div className="mt-1.5 text-2xl font-semibold tracking-tight tabular-nums">{brlShort(balance)}</div>
-            <div className="mt-1.5 inline-flex items-center gap-1 rounded-full border border-current/20 bg-background/10 px-2 py-0.5 text-[10px] font-medium tabular-nums">
+            <div className="mt-1.5 inline-flex items-center gap-1 rounded-full border border-current/20 bg-foreground/5 px-2 py-0.5 text-[10px] font-medium tabular-nums">
               {delta >= 0 ? <TrendingUp className="h-2.5 w-2.5" /> : <TrendingDown className="h-2.5 w-2.5" />}
               {delta >= 0 ? "+" : "−"}{brlShort(Math.abs(delta))}
             </div>
