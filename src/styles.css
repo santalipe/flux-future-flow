@@ -97,15 +97,15 @@
   --income-soft: oklch(0.95 0.05 155);
   --expense: oklch(0.62 0.2 25);
   --expense-soft: oklch(0.96 0.04 25);
-  /* Cores de gráfico sobre a superfície escura do hero */
-  --hero-bg: oklch(0.2 0.02 260);
-  --hero-fg: oklch(0.99 0.003 95);
-  --hero-line: oklch(0.99 0 0);
-  --hero-grid: oklch(1 0 0 / 9%);
-  --hero-axis: oklch(1 0 0 / 55%);
-  --hero-income: oklch(0.82 0.16 158);
-  --hero-expense: oklch(0.72 0.17 22);
-  --hero-accum: oklch(0.85 0.11 240);
+  /* Cores do hero no tema claro: superfície clara com gráficos legíveis */
+  --hero-bg: oklch(0.97 0.005 260);
+  --hero-fg: oklch(0.22 0.02 260);
+  --hero-line: oklch(0.35 0.03 260);
+  --hero-grid: oklch(0.22 0.02 260 / 8%);
+  --hero-axis: oklch(0.35 0.03 260 / 55%);
+  --hero-income: oklch(0.55 0.14 155);
+  --hero-expense: oklch(0.55 0.18 22);
+  --hero-accum: oklch(0.55 0.12 240);
   --info: oklch(0.6 0.14 240);
   --info-soft: oklch(0.95 0.04 240);
   --investment: oklch(0.55 0.14 285);
