@@ -1,0 +1,323 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useMemo, useState } from "react";
+import { Cell, Pie, PieChart, ResponsiveContainer } from "recharts";
+import { Check, CreditCard, Pencil, Plus, Settings2, Trash2, X } from "lucide-react";
+import { AppShell } from "@/components/finance/AppShell";
+import { useFinance } from "@/lib/finance/store";
+import { activeTransactions, brl, categoryBreakdown, currentDateParts, monthNamesLong, monthOfISO, yearOfISO } from "@/lib/finance/calc";
+import type { Category } from "@/lib/finance/types";
+
+export const Route = createFileRoute("/categorias")({
+  head: () => ({
+    meta: [
+      { title: "Categorias · Ora" },
+      { name: "description", content: "Detalhamento dos gastos por categoria, com criação e edição de categorias e cartões." },
+      { property: "og:title", content: "Categorias · Ora" },
+      { property: "og:description", content: "Detalhamento dos gastos por categoria, com criação e edição de categorias e cartões." },
+    ],
+  }),
+  component: CategoriasPage,
+});
+
+const palette = ["#22c55e", "#0ea5e9", "#5b6cff", "#ef4444", "#f59e0b", "#a855f7", "#14b8a6", "#94a3b8"];
+
+function CategoriasPage() {
+  const state = useFinance();
+  const { addCategory, updateCategory, removeCategory } = state;
+  const now = useMemo(() => currentDateParts(), []);
+  const [month, setMonth] = useState<number | "all">(now.month);
+  const [managing, setManaging] = useState(false);
+
+  const monthOptions = useMemo(
+    () => Array.from({ length: 12 - now.month }, (_, i) => now.month + i),
+    [now.month],
+  );
+
+  const breakdown = useMemo(
+    () => categoryBreakdown(state, month === "all" ? null : month),
+    [state, month],
+  );
+  const total = breakdown.reduce((s, c) => s + c.value, 0);
+
+  // Detalhe: lançamentos que compõem cada categoria no período selecionado
+  const items = useMemo(() => {
+    const map = new Map<string, { description: string; amount: number; monthIdx: number }[]>();
+    for (const t of activeTransactions(state)) {
+      if (t.type !== "despesa") continue;
+      if (yearOfISO(t.date) !== now.year) continue;
+      const m = monthOfISO(t.date);
+      if (month === "all" ? m < now.month : m !== month) continue;
+      const key = t.categoryId ?? "cat-outros";
+      if (!map.has(key)) map.set(key, []);
+      map.get(key)!.push({ description: t.description, amount: t.amount, monthIdx: m });
+    }
+    return map;
+  }, [state, month, now.month, now.year]);
+
+  const [open, setOpen] = useState<string | null>(null);
+
+  return (
+    <AppShell title="Categorias" subtitle="Gastos detalhados">
+      <div className="flex gap-2 overflow-x-auto -mx-4 px-4 no-scrollbar">
+        {monthOptions.map((m) => (
+          <button
+            key={m}
+            onClick={() => setMonth(m)}
+            className={`press shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-medium capitalize transition-all ${
+              month === m ? "bg-foreground text-background border-transparent" : "bg-card text-muted-foreground"
+            }`}
+          >
+            {monthNamesLong[m].slice(0, 3).toLowerCase()}
+          </button>
+        ))}
+        <button
+          onClick={() => setMonth("all")}
+          className={`press shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-medium transition-all ${
+            month === "all" ? "bg-foreground text-background border-transparent" : "bg-card text-muted-foreground"
+          }`}
+        >
+          todos
+        </button>
+      </div>
+
+      <section className="rounded-3xl border bg-card p-5 shadow-soft">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Total de gastos</div>
+            <div className="text-2xl font-semibold tabular-nums text-expense">{brl(total)}</div>
+          </div>
+          <div className="text-[10px] uppercase tracking-wider text-muted-foreground text-right">
+            {month === "all" ? "todos os meses" : monthNamesLong[month].toLowerCase()}
+          </div>
+        </div>
+
+        {breakdown.length === 0 ? (
+          <div className="mt-4 text-sm text-muted-foreground">Sem despesas neste período.</div>
+        ) : (
+          <>
+            <div className="mt-4 h-40">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie data={breakdown} dataKey="value" innerRadius={44} outerRadius={70} paddingAngle={2} stroke="none">
+                    {breakdown.map((c, i) => (
+                      <Cell key={i} fill={c.category?.color ?? "#94a3b8"} />
+                    ))}
+                  </Pie>
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+
+            <ul className="mt-3 divide-y">
+              {breakdown.map((c) => {
+                const cat = c.category;
+                const pct = total > 0 ? (c.value / total) * 100 : 0;
+                const detail = items.get(c.id) ?? [];
+                const expanded = open === c.id;
+                return (
+                  <li key={c.id}>
+                    <button
+                      type="button"
+                      onClick={() => setOpen(expanded ? null : c.id)}
+                      className="w-full py-3 text-left"
+                      aria-expanded={expanded}
+                    >
+                      <div className="flex items-center gap-3">
+                        <span className="h-2.5 w-2.5 rounded-full shrink-0" style={{ background: cat?.color ?? "#94a3b8" }} />
+                        <span className="text-sm font-medium truncate flex-1 min-w-0">
+                          {cat?.name ?? "Outros"}
+                          {cat?.isCard && <CreditCard className="inline ml-1.5 h-3 w-3 text-muted-foreground align-[-1px]" />}
+                        </span>
+                        <span className="text-sm font-semibold tabular-nums whitespace-nowrap">{brl(c.value)}</span>
+                        <span className="w-10 text-right text-[11px] tabular-nums text-muted-foreground">{pct.toFixed(0)}%</span>
+                      </div>
+                      <div className="mt-2 ml-5 h-1.5 rounded-full bg-muted overflow-hidden">
+                        <span className="block h-full rounded-full" style={{ width: `${pct}%`, background: cat?.color ?? "#94a3b8" }} />
+                      </div>
+                    </button>
+                    {expanded && (
+                      <div className="pb-3 pl-5 pr-1">
+                        {cat?.isCard && (
+                          <div className="mb-2 flex items-center justify-between gap-2 rounded-xl bg-muted/40 px-3 py-2 text-[11px] text-muted-foreground">
+                            <span>Valor definido pelas faturas do cartão.</span>
+                            <Link to="/faturas" className="press font-medium text-foreground underline">editar faturas</Link>
+                          </div>
+                        )}
+                        <ul className="space-y-1.5">
+                          {detail.length === 0 && (
+                            <li className="text-xs text-muted-foreground">Sem lançamentos.</li>
+                          )}
+                          {detail.map((d, i) => (
+                            <li key={i} className="flex items-center gap-2 text-xs">
+                              <span className="truncate flex-1 min-w-0">{d.description}</span>
+                              <span className="text-muted-foreground capitalize whitespace-nowrap">
+                                {monthNamesLong[d.monthIdx].slice(0, 3).toLowerCase()}
+                              </span>
+                              <span className="tabular-nums font-medium whitespace-nowrap">{brl(d.amount)}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </>
+        )}
+      </section>
+
+      <div className="pt-1">
+        <button
+          onClick={() => setManaging((v) => !v)}
+          className={`press inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
+            managing ? "bg-foreground text-background border-foreground" : "bg-card text-foreground"
+          }`}
+        >
+          <Settings2 className="h-3.5 w-3.5" />
+          {managing ? "concluir" : "gerenciar categorias"}
+        </button>
+      </div>
+
+      {managing && (
+        <ManageCategories
+          categories={state.categories}
+          onUpdate={updateCategory}
+          onDelete={removeCategory}
+          onCreate={addCategory}
+        />
+      )}
+    </AppShell>
+  );
+}
+
+function ManageCategories({
+  categories, onUpdate, onDelete, onCreate,
+}: {
+  categories: Category[];
+  onUpdate: (id: string, patch: Partial<Category>) => void;
+  onDelete: (id: string) => void;
+  onCreate: (c: Omit<Category, "id">) => void;
+}) {
+  const [name, setName] = useState("");
+  const [kind, setKind] = useState<Category["kind"]>("despesa");
+  const [isCard, setIsCard] = useState(false);
+
+  return (
+    <section className="rounded-3xl border bg-card shadow-soft overflow-hidden">
+      <header className="px-4 py-3 bg-muted/40 text-sm font-semibold">Categorias</header>
+      <ul className="divide-y">
+        {categories.map((c) => (
+          <CategoryRow key={c.id} category={c} onUpdate={onUpdate} onDelete={onDelete} />
+        ))}
+      </ul>
+      <div className="border-t p-3 space-y-2">
+        <input
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="Nova categoria (ex.: Mercado)"
+          className="w-full rounded-lg border bg-background px-2 py-1.5 text-sm focus:outline-none"
+        />
+        <div className="flex items-center gap-2">
+          <select
+            value={kind}
+            onChange={(e) => setKind(e.target.value as Category["kind"])}
+            className="h-9 rounded-lg border bg-background px-2 text-xs"
+          >
+            <option value="despesa">Despesa</option>
+            <option value="receita">Receita</option>
+            <option value="both">Ambos</option>
+          </select>
+          <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <input
+              type="checkbox"
+              checked={isCard}
+              onChange={(e) => { setIsCard(e.target.checked); if (e.target.checked) setKind("despesa"); }}
+            />
+            cartão de crédito
+          </label>
+          <button
+            onClick={() => {
+              const n = name.trim();
+              if (!n) return;
+              const color = palette[categories.length % palette.length];
+              onCreate({ name: n, kind: isCard ? "despesa" : kind, color, isCard: isCard || undefined });
+              setName(""); setIsCard(false);
+            }}
+            className="press ml-auto inline-flex items-center gap-1 rounded-full bg-foreground text-background px-3 py-1.5 text-xs font-medium"
+          >
+            <Plus className="h-3.5 w-3.5" /> criar
+          </button>
+        </div>
+        <p className="text-[11px] text-muted-foreground">
+          Categorias de cartão têm o valor calculado pelas faturas lançadas em Faturas.
+        </p>
+      </div>
+    </section>
+  );
+}
+
+function CategoryRow({
+  category, onUpdate, onDelete,
+}: {
+  category: Category;
+  onUpdate: (id: string, patch: Partial<Category>) => void;
+  onDelete: (id: string) => void;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [name, setName] = useState(category.name);
+
+  function commit() {
+    const n = name.trim();
+    if (n && n !== category.name) onUpdate(category.id, { name: n });
+    setEditing(false);
+  }
+
+  return (
+    <li className="flex items-center gap-3 px-4 py-3">
+      <label className="relative h-6 w-6 rounded-full shrink-0 cursor-pointer ring-1 ring-black/10" style={{ background: category.color }} aria-label="Cor da categoria">
+        <input type="color" value={category.color} onChange={(e) => onUpdate(category.id, { color: e.target.value })} className="sr-only" />
+      </label>
+      {editing ? (
+        <input
+          autoFocus
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && commit()}
+          className="flex-1 min-w-0 rounded-lg border bg-background px-2 py-1.5 text-sm focus:outline-none"
+        />
+      ) : (
+        <div className="flex-1 min-w-0">
+          <div className="text-sm font-medium truncate">{category.name}</div>
+          <div className="text-[11px] text-muted-foreground">
+            {category.isCard ? "cartão · valor pelas faturas" : category.kind === "both" ? "receita e despesa" : category.kind}
+          </div>
+        </div>
+      )}
+      {editing ? (
+        <>
+          <button onClick={commit} className="h-8 w-8 grid place-items-center rounded-full hover:bg-muted" aria-label="Salvar">
+            <Check className="h-4 w-4 text-income" />
+          </button>
+          <button onClick={() => { setName(category.name); setEditing(false); }} className="h-8 w-8 grid place-items-center rounded-full hover:bg-muted" aria-label="Cancelar">
+            <X className="h-4 w-4 text-muted-foreground" />
+          </button>
+        </>
+      ) : (
+        <>
+          <button onClick={() => setEditing(true)} className="h-8 w-8 grid place-items-center rounded-full hover:bg-muted" aria-label="Renomear">
+            <Pencil className="h-3.5 w-3.5 text-muted-foreground" />
+          </button>
+          <button
+            onClick={() => {
+              if (confirm(`Excluir "${category.name}"? Os lançamentos dessa categoria serão removidos.`)) onDelete(category.id);
+            }}
+            className="h-8 w-8 grid place-items-center rounded-full hover:bg-expense-soft"
+            aria-label="Excluir"
+          >
+            <Trash2 className="h-3.5 w-3.5 text-expense" />
+          </button>
+        </>
+      )}
+    </li>
+  );
+}
