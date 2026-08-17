@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { Check, Clock, Plus, Trash2 } from "lucide-react";
+import { Check, Clock, Trash2 } from "lucide-react";
 import { AppShell } from "@/components/finance/AppShell";
 import { useFinance } from "@/lib/finance/store";
 import {
@@ -9,6 +9,7 @@ import {
 import {
   cardCategories, cardMonthOptions, cardSummary, nextMonthKey, plannedInvoice,
 } from "@/lib/finance/cards";
+import { CardEntryForm } from "@/components/finance/CardEntryForm";
 import type { CardEntry } from "@/lib/finance/types";
 
 export const Route = createFileRoute("/cartoes")({
@@ -155,11 +156,17 @@ function CartoesPage() {
             </section>
           )}
 
-          <AddEntry
-            cards={cards.map((c) => ({ id: c.id, name: c.name }))}
-            defaultCardId={activeFilter === "all" ? cards[0]!.id : activeFilter}
-            onAdd={(e) => addCardEntry({ ...e, month })}
-          />
+          <section className="rounded-3xl border bg-card p-5 shadow-soft space-y-3">
+            <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">
+              Novo lançamento
+            </div>
+            <CardEntryForm
+              cards={cards.map((c) => ({ id: c.id, name: c.name }))}
+              defaultCardId={activeFilter === "all" ? cards[0]!.id : activeFilter}
+              month={month}
+              onAdd={(entries) => entries.forEach(addCardEntry)}
+            />
+          </section>
 
           <EntriesList
             entries={summary.entries}
@@ -306,82 +313,6 @@ function Stat({
         <div className={`mt-0.5 text-sm font-semibold tabular-nums ${tone ?? ""}`}>{brl(value)}</div>
       )}
     </div>
-  );
-}
-
-function AddEntry({
-  cards, defaultCardId, onAdd,
-}: {
-  cards: { id: string; name: string }[];
-  defaultCardId: string;
-  onAdd: (e: Omit<CardEntry, "id" | "month">) => void;
-}) {
-  const [description, setDescription] = useState("");
-  const [digits, setDigits] = useState("");
-  const [status, setStatus] = useState<CardEntry["status"]>("usado");
-  const [cardId, setCardId] = useState(defaultCardId);
-  const effectiveCard = cards.some((c) => c.id === cardId) ? cardId : defaultCardId;
-  const amount = centsToNumber(digits);
-
-  return (
-    <section className="rounded-3xl border bg-card p-5 shadow-soft space-y-3">
-      <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">
-        Novo lançamento
-      </div>
-      <input
-        value={description}
-        onChange={(e) => setDescription(e.target.value)}
-        placeholder="Ex.: mercado, farmácia, assinatura"
-        className="w-full rounded-2xl border bg-background px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-ring"
-      />
-      <div className="flex gap-2">
-        <input
-          inputMode="numeric"
-          value={digits ? maskCents(digits) : ""}
-          onChange={(e) => setDigits(onlyDigits(e.target.value))}
-          placeholder="R$ 0,00"
-          className="flex-1 rounded-2xl border bg-background px-4 py-2.5 text-sm tabular-nums outline-none focus:ring-2 focus:ring-ring"
-        />
-        <select
-          value={effectiveCard}
-          onChange={(e) => setCardId(e.target.value)}
-          className="rounded-2xl border bg-background px-3 py-2.5 text-sm outline-none"
-        >
-          {cards.map((c) => (
-            <option key={c.id} value={c.id}>{c.name.replace("Cartão ", "")}</option>
-          ))}
-        </select>
-      </div>
-      <div className="flex gap-2">
-        {(["usado", "previsto"] as const).map((s) => (
-          <button
-            key={s}
-            onClick={() => setStatus(s)}
-            className={`press flex-1 rounded-full border px-3 py-2 text-xs font-medium capitalize transition-colors ${
-              status === s ? "bg-foreground text-background border-transparent" : "bg-muted/40 text-muted-foreground"
-            }`}
-          >
-            {s === "usado" ? "já gastei" : "ainda vou gastar"}
-          </button>
-        ))}
-      </div>
-      <button
-        disabled={amount <= 0}
-        onClick={() => {
-          onAdd({
-            cardId: effectiveCard,
-            description: description.trim() || (status === "usado" ? "Gasto" : "Previsto"),
-            amount,
-            status,
-          });
-          setDescription("");
-          setDigits("");
-        }}
-        className="press flex w-full items-center justify-center gap-1.5 rounded-full bg-foreground px-4 py-2.5 text-sm font-medium text-background disabled:opacity-40"
-      >
-        <Plus className="h-4 w-4" /> adicionar
-      </button>
-    </section>
   );
 }
 
