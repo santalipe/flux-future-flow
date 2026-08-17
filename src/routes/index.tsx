@@ -29,7 +29,7 @@ import {
   CartesianGrid,
   Tooltip,
 } from "recharts";
-import { cardSummary, currentMonthKey } from "@/lib/finance/cards";
+import { cardSummary, nextMonthKey } from "@/lib/finance/cards";
 import { Pencil, TrendingUp, TrendingDown } from "lucide-react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
@@ -67,8 +67,8 @@ function Dashboard() {
   );
   const upcoming = useMemo(() => upcomingTransactions(state, 4), [state]);
 
-  // Simulação das faturas do mês corrente (soma de todos os cartões)
-  const simMonth = useMemo(() => currentMonthKey(), []);
+  // Simulação da fatura do mês atual, que é paga no mês seguinte (soma dos cartões)
+  const simMonth = useMemo(() => nextMonthKey(), []);
   const cardSim = useMemo(() => cardSummary(state, simMonth, "all"), [state, simMonth]);
 
   // Cartões: fatura do próximo mês por cartão
@@ -285,7 +285,7 @@ function Dashboard() {
                 Simulação
               </div>
               <div className="text-base font-semibold">
-                Faturas de {monthNamesLong[now.month].toLowerCase()}
+                Faturas de {monthNamesLong[Number(simMonth.slice(5, 7)) - 1]?.toLowerCase() ?? "—"}
               </div>
             </div>
             <div className="text-right">
