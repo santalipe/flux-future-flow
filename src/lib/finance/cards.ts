@@ -9,6 +9,12 @@ export const currentMonthKey = () => {
   return monthKey(year, month);
 };
 
+/** Fatura do mês atual é paga no mês seguinte. */
+export const nextMonthKey = () => {
+  const { year, month } = currentDateParts();
+  return month === 11 ? monthKey(year + 1, 0) : monthKey(year, month + 1);
+};
+
 /** Meses do ano corrente a partir do mês atual. */
 export function cardMonthOptions() {
   const { year, month } = currentDateParts();

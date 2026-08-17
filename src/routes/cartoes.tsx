@@ -7,7 +7,7 @@ import {
   brl, centsToNumber, maskCents, monthNamesLong, numberToCents, onlyDigits,
 } from "@/lib/finance/calc";
 import {
-  cardCategories, cardMonthOptions, cardSummary, currentMonthKey, plannedInvoice,
+  cardCategories, cardMonthOptions, cardSummary, nextMonthKey, plannedInvoice,
 } from "@/lib/finance/cards";
 import type { CardEntry } from "@/lib/finance/types";
 
@@ -30,7 +30,11 @@ function CartoesPage() {
   const { addCardEntry, updateCardEntry, removeCardEntry } = state;
   const cards = useMemo(() => cardCategories(state), [state]);
   const months = useMemo(() => cardMonthOptions(), []);
-  const [month, setMonth] = useState(currentMonthKey);
+  const [month, setMonth] = useState(() => {
+    const next = nextMonthKey();
+    const opts = cardMonthOptions();
+    return opts.some((m) => m.key === next) ? next : (opts[0]?.key ?? next);
+  });
   const [filter, setFilter] = useState<string>("all");
 
   const activeFilter = filter !== "all" && !cards.some((c) => c.id === filter) ? "all" : filter;
