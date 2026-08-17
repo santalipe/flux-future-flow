@@ -102,7 +102,30 @@ function CartoesPage() {
         </div>
       ) : (
         <>
-          <ProgressCard summary={summary} accent={accent} />
+          <ProgressCard
+            summary={summary}
+            accent={accent}
+            onSetUsed={activeFilter === "all" ? undefined : (value) => {
+              const used = summary.entries.filter((e) => e.status === "usado");
+              const manual = used.find((e) => e.description === MANUAL_USED_LABEL);
+              const others = used
+                .filter((e) => e.id !== manual?.id)
+                .reduce((s, e) => s + e.amount, 0);
+              const delta = Math.max(0, value - others);
+              if (manual) {
+                if (delta <= 0) removeCardEntry(manual.id);
+                else updateCardEntry(manual.id, { amount: delta });
+              } else if (delta > 0) {
+                addCardEntry({
+                  cardId: activeFilter,
+                  month,
+                  description: MANUAL_USED_LABEL,
+                  amount: delta,
+                  status: "usado",
+                });
+              }
+            }}
+          />
 
           {activeFilter === "all" && (
             <section className="rounded-3xl border bg-card p-5 shadow-soft">
@@ -187,11 +210,14 @@ function Bar({
   );
 }
 
+const MANUAL_USED_LABEL = "Valor atual da fatura";
+
 function ProgressCard({
-  summary, accent,
+  summary, accent, onSetUsed,
 }: {
   summary: ReturnType<typeof cardSummary>;
   accent: string;
+  onSetUsed?: (value: number) => void;
 }) {
   const over = summary.remaining < 0;
   return (
@@ -219,7 +245,7 @@ function ProgressCard({
       <Bar summary={summary} color={accent} />
 
       <div className="mt-4 grid grid-cols-3 gap-2 text-center">
-        <Stat label="Já usado" value={summary.used} />
+        <Stat label="Já usado" value={summary.used} onSave={onSetUsed} />
         <Stat label="Previsto" value={summary.forecast} />
         <Stat
           label={over ? "Estourou" : "Ainda cabe"}
@@ -231,11 +257,54 @@ function ProgressCard({
   );
 }
 
-function Stat({ label, value, tone }: { label: string; value: number; tone?: string }) {
+function Stat({
+  label, value, tone, onSave,
+}: {
+  label: string;
+  value: number;
+  tone?: string;
+  onSave?: (value: number) => void;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [digits, setDigits] = useState("");
+
+  const start = () => {
+    setDigits(value > 0 ? numberToCents(value) : "");
+    setEditing(true);
+  };
+  const commit = () => {
+    onSave?.(centsToNumber(digits));
+    setEditing(false);
+  };
+
   return (
     <div className="rounded-2xl bg-muted/40 px-2 py-2.5">
       <div className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</div>
-      <div className={`mt-0.5 text-sm font-semibold tabular-nums ${tone ?? ""}`}>{brl(value)}</div>
+      {onSave && editing ? (
+        <input
+          autoFocus
+          inputMode="numeric"
+          value={digits ? maskCents(digits) : ""}
+          placeholder="R$ 0,00"
+          onChange={(e) => setDigits(onlyDigits(e.target.value))}
+          onBlur={commit}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") commit();
+            if (e.key === "Escape") setEditing(false);
+          }}
+          className="mt-0.5 w-full rounded-lg bg-background px-1 py-0.5 text-center text-sm font-semibold tabular-nums outline-none ring-2 ring-ring"
+        />
+      ) : onSave ? (
+        <button
+          type="button"
+          onClick={start}
+          className="press mt-0.5 w-full text-sm font-semibold tabular-nums underline decoration-dotted decoration-muted-foreground/50 underline-offset-4"
+        >
+          {brl(value)}
+        </button>
+      ) : (
+        <div className={`mt-0.5 text-sm font-semibold tabular-nums ${tone ?? ""}`}>{brl(value)}</div>
+      )}
     </div>
   );
 }
