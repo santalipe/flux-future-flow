@@ -83,3 +83,10 @@ export function cardSummary(
     entries,
   };
 }
+
+/** Avança uma chave "YYYY-MM" em n meses. */
+export function addMonthsKey(key: string, n: number): string {
+  const year = Number(key.slice(0, 4));
+  const month = Number(key.slice(5, 7)) - 1 + n;
+  return monthKey(year + Math.floor(month / 12), ((month % 12) + 12) % 12);
+}
