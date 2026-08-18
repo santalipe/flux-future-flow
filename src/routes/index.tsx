@@ -2,7 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "@/components/finance/AppShell";
 import { useFinance } from "@/lib/finance/store";
 import {
-  accountBalances,
   brl,
   categoryBreakdown,
   currentDateParts,
@@ -52,7 +51,6 @@ function Dashboard() {
   useEffect(() => { setGreeting(saudacao()); }, []);
   const balance = currentBalance(state);
   const months = useMemo(() => projectMonths(state), [state]);
-  const balances = useMemo(() => accountBalances(state), [state]);
   const now = useMemo(() => currentDateParts(), []);
   const [catMonth, setCatMonth] = useState<number | "all">(now.month);
   const cat = useMemo(
@@ -229,48 +227,6 @@ function Dashboard() {
 
       </Link>
 
-
-      {/* Faturas dos cartões — próximo mês */}
-      {cardCategories.length > 0 && (
-        <Link
-          to="/faturas"
-          className="press block rounded-3xl border bg-card p-5 shadow-soft hover:bg-muted/30"
-        >
-          <div className="flex items-center justify-between">
-            <div>
-              <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">
-                Cartões
-              </div>
-              <div className="text-base font-semibold">
-                Faturas de {nextMonthName ? nextMonthName.toLowerCase() : "—"}
-              </div>
-            </div>
-            <div className="text-sm font-semibold tabular-nums text-expense">
-              {brl(cardsTotal)}
-            </div>
-          </div>
-          <ul className="mt-3 space-y-2">
-            {cardInvoices.map(({ category, total }) => (
-              <li key={category.id} className="flex items-center justify-between">
-                <div className="flex items-center gap-3 min-w-0">
-                  <span
-                    className="h-8 w-8 rounded-full shrink-0"
-                    style={{ background: category.color }}
-                  />
-                  <span className="text-sm font-medium truncate">{category.name}</span>
-                </div>
-                <span className="text-sm font-semibold tabular-nums">{brl(total)}</span>
-              </li>
-            ))}
-          </ul>
-          {!nextMonth && (
-            <div className="mt-3 text-xs text-muted-foreground">
-              Sem projeção de fatura para o próximo mês.
-            </div>
-          )}
-        </Link>
-      )}
-
       {/* Simulação das faturas — mês corrente, todos os cartões */}
       {cardCategories.length > 0 && (
         <Link
@@ -344,6 +300,80 @@ function Dashboard() {
         </Link>
       )}
 
+      {/* Próximos lançamentos */}
+      <Link
+        to="/lancamentos"
+        className="press block rounded-3xl border bg-card p-5 shadow-soft hover:bg-muted/30"
+      >
+        <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Agenda</div>
+        <div className="text-base font-semibold mb-2">Próximos lançamentos</div>
+        <ul className="divide-y">
+          {upcoming.length === 0 && (
+            <li className="text-sm text-muted-foreground py-3">Sem lançamentos futuros.</li>
+          )}
+          {upcoming.map((t) => {
+            const acc = state.accounts.find((a) => a.id === t.accountId);
+            const cat = state.categories.find((c) => c.id === t.categoryId);
+            const sign = t.type === "receita" ? "+" : t.type === "despesa" ? "−" : "";
+            const tone = t.type === "receita" ? "text-income" : t.type === "despesa" ? "text-expense" : "text-foreground";
+            return (
+              <li key={t.id} className="flex items-center gap-3 py-3">
+                <div className="h-9 w-9 rounded-full grid place-items-center text-xs font-semibold" style={{ background: (cat?.color ?? "#94a3b8") + "22", color: cat?.color ?? "#64748b" }}>
+                  {(cat?.name ?? t.description).slice(0, 1)}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="text-sm font-medium truncate">{t.description}</div>
+                  <div className="text-xs text-muted-foreground truncate">
+                    {formatMonthYearKey(t.date.slice(0, 7))} · {acc?.name}
+                  </div>
+                </div>
+                <div className={`text-sm font-semibold tabular-nums ${tone}`}>{sign}{brl(t.amount)}</div>
+              </li>
+            );
+          })}
+        </ul>
+      </Link>
+
+      {/* Faturas dos cartões — próximo mês */}
+      {cardCategories.length > 0 && (
+        <Link
+          to="/faturas"
+          className="press block rounded-3xl border bg-card p-5 shadow-soft hover:bg-muted/30"
+        >
+          <div className="flex items-center justify-between">
+            <div>
+              <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">
+                Cartões
+              </div>
+              <div className="text-base font-semibold">
+                Faturas de {nextMonthName ? nextMonthName.toLowerCase() : "—"}
+              </div>
+            </div>
+            <div className="text-sm font-semibold tabular-nums text-expense">
+              {brl(cardsTotal)}
+            </div>
+          </div>
+          <ul className="mt-3 space-y-2">
+            {cardInvoices.map(({ category, total }) => (
+              <li key={category.id} className="flex items-center justify-between">
+                <div className="flex items-center gap-3 min-w-0">
+                  <span
+                    className="h-8 w-8 rounded-full shrink-0"
+                    style={{ background: category.color }}
+                  />
+                  <span className="text-sm font-medium truncate">{category.name}</span>
+                </div>
+                <span className="text-sm font-semibold tabular-nums">{brl(total)}</span>
+              </li>
+            ))}
+          </ul>
+          {!nextMonth && (
+            <div className="mt-3 text-xs text-muted-foreground">
+              Sem projeção de fatura para o próximo mês.
+            </div>
+          )}
+        </Link>
+      )}
 
       {/* Categorias */}
       <Link
@@ -417,64 +447,6 @@ function Dashboard() {
         <div className="mt-4 text-center text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
           toque para detalhar
         </div>
-      </Link>
-
-      {/* Próximos lançamentos */}
-      <Link
-        to="/lancamentos"
-        className="press block rounded-3xl border bg-card p-5 shadow-soft hover:bg-muted/30"
-      >
-        <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Agenda</div>
-        <div className="text-base font-semibold mb-2">Próximos lançamentos</div>
-        <ul className="divide-y">
-          {upcoming.length === 0 && (
-            <li className="text-sm text-muted-foreground py-3">Sem lançamentos futuros.</li>
-          )}
-          {upcoming.map((t) => {
-            const acc = state.accounts.find((a) => a.id === t.accountId);
-            const cat = state.categories.find((c) => c.id === t.categoryId);
-            const sign = t.type === "receita" ? "+" : t.type === "despesa" ? "−" : "";
-            const tone = t.type === "receita" ? "text-income" : t.type === "despesa" ? "text-expense" : "text-foreground";
-            return (
-              <li key={t.id} className="flex items-center gap-3 py-3">
-                <div className="h-9 w-9 rounded-full grid place-items-center text-xs font-semibold" style={{ background: (cat?.color ?? "#94a3b8") + "22", color: cat?.color ?? "#64748b" }}>
-                  {(cat?.name ?? t.description).slice(0, 1)}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="text-sm font-medium truncate">{t.description}</div>
-                  <div className="text-xs text-muted-foreground truncate">
-                    {formatMonthYearKey(t.date.slice(0, 7))} · {acc?.name}
-                  </div>
-                </div>
-                <div className={`text-sm font-semibold tabular-nums ${tone}`}>{sign}{brl(t.amount)}</div>
-              </li>
-            );
-          })}
-        </ul>
-      </Link>
-
-      {/* Contas */}
-      <Link
-        to="/contas"
-        className="press block rounded-3xl border bg-card p-5 shadow-soft hover:bg-muted/30"
-      >
-        <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Contas</div>
-        <div className="text-base font-semibold mb-2">Maiores saldos</div>
-        <ul className="space-y-2">
-          {balances
-            .slice()
-            .sort((a, b) => b.balance - a.balance)
-            .slice(0, 4)
-            .map(({ account, balance }) => (
-              <li key={account.id} className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <span className="h-8 w-8 rounded-full" style={{ background: account.color }} />
-                  <span className="text-sm font-medium">{account.name}</span>
-                </div>
-                <span className="text-sm font-semibold tabular-nums">{brl(balance)}</span>
-              </li>
-            ))}
-        </ul>
       </Link>
 
     </AppShell>
