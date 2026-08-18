@@ -9,7 +9,6 @@ import {
 import {
   cardCategories, cardMonthOptions, cardSummary, nextMonthKey, plannedInvoice,
 } from "@/lib/finance/cards";
-import { CardEntryForm } from "@/components/finance/CardEntryForm";
 import type { CardEntry } from "@/lib/finance/types";
 
 export const Route = createFileRoute("/cartoes")({
@@ -155,18 +154,6 @@ function CartoesPage() {
               </ul>
             </section>
           )}
-
-          <section className="rounded-3xl border bg-card p-5 shadow-soft space-y-3">
-            <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">
-              Novo lançamento
-            </div>
-            <CardEntryForm
-              cards={cards.map((c) => ({ id: c.id, name: c.name }))}
-              defaultCardId={activeFilter === "all" ? cards[0]!.id : activeFilter}
-              month={month}
-              onAdd={(entries) => entries.forEach(addCardEntry)}
-            />
-          </section>
 
           <EntriesList
             entries={summary.entries}
