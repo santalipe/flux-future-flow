@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "@/components/finance/AppShell";
-import { TransactionSheet } from "@/components/finance/TransactionSheet";
 import { useFinance } from "@/lib/finance/store";
 import {
   accountBalances,
@@ -30,9 +29,7 @@ import {
   Tooltip,
 } from "recharts";
 import { cardSummary, nextMonthKey } from "@/lib/finance/cards";
-import { Pencil, TrendingUp, TrendingDown, Plus } from "lucide-react";
-import { CardEntryForm } from "@/components/finance/CardEntryForm";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Pencil, TrendingUp, TrendingDown } from "lucide-react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 
@@ -67,7 +64,6 @@ function Dashboard() {
     () => Array.from({ length: 12 - now.month }, (_, i) => now.month + i),
     [now.month],
   );
-  const [cardEntryOpen, setCardEntryOpen] = useState(false);
   const upcoming = useMemo(() => upcomingTransactions(state, 4), [state]);
 
   // Simulação da fatura do mês atual, que é paga no mês seguinte (soma dos cartões)
@@ -280,7 +276,7 @@ function Dashboard() {
         <Link
           to="/cartoes"
           aria-label="Abrir simulação das faturas dos cartões"
-          className="press relative block rounded-3xl border bg-card p-5 pb-14 shadow-soft hover:bg-muted/30"
+          className="press relative block rounded-3xl border bg-card p-5 shadow-soft hover:bg-muted/30"
         >
           <div className="flex items-start justify-between gap-3">
             <div>
@@ -345,36 +341,9 @@ function Dashboard() {
               : `${brl(cardSim.remaining)} ainda cabem na fatura`}
           </div>
 
-          <button
-            type="button"
-            aria-label="Lançar item na fatura"
-            onClick={(e) => { e.preventDefault(); e.stopPropagation(); setCardEntryOpen(true); }}
-            className="press absolute bottom-4 right-4 grid h-12 w-12 place-items-center rounded-full bg-foreground text-background shadow-card"
-          >
-            <Plus className="h-5 w-5" />
-          </button>
         </Link>
       )}
 
-      <Dialog open={cardEntryOpen} onOpenChange={setCardEntryOpen}>
-        <DialogContent className="max-w-md rounded-3xl">
-          <DialogHeader>
-            <DialogTitle>
-              Lançar na fatura de{" "}
-              {monthNamesLong[Number(simMonth.slice(5, 7)) - 1]?.toLowerCase() ?? ""}
-            </DialogTitle>
-          </DialogHeader>
-          {cardCategories.length > 0 && (
-            <CardEntryForm
-              cards={cardCategories.map((c) => ({ id: c.id, name: c.name }))}
-              defaultCardId={cardCategories[0]!.id}
-              month={simMonth}
-              onAdd={(entries) => entries.forEach(state.addCardEntry)}
-              onDone={() => setCardEntryOpen(false)}
-            />
-          )}
-        </DialogContent>
-      </Dialog>
 
       {/* Categorias */}
       <Link
@@ -508,7 +477,6 @@ function Dashboard() {
         </ul>
       </Link>
 
-      <TransactionSheet />
     </AppShell>
   );
 }

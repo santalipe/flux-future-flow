@@ -9,7 +9,6 @@ import {
 import {
   cardCategories, cardMonthOptions, cardSummary, nextMonthKey, plannedInvoice,
 } from "@/lib/finance/cards";
-import { CardEntryForm } from "@/components/finance/CardEntryForm";
 import type { CardEntry } from "@/lib/finance/types";
 
 export const Route = createFileRoute("/cartoes")({
