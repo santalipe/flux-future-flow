@@ -156,18 +156,6 @@ function CartoesPage() {
             </section>
           )}
 
-          <section className="rounded-3xl border bg-card p-5 shadow-soft space-y-3">
-            <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">
-              Novo lançamento
-            </div>
-            <CardEntryForm
-              cards={cards.map((c) => ({ id: c.id, name: c.name }))}
-              defaultCardId={activeFilter === "all" ? cards[0]!.id : activeFilter}
-              month={month}
-              onAdd={(entries) => entries.forEach(addCardEntry)}
-            />
-          </section>
-
           <EntriesList
             entries={summary.entries}
             cardName={(id) => cards.find((c) => c.id === id)?.name.replace("Cartão ", "") ?? ""}
