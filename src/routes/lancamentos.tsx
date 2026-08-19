@@ -4,7 +4,7 @@ import { AppShell } from "@/components/finance/AppShell";
 import { TransactionSheet } from "@/components/finance/TransactionSheet";
 import { SwipeRow } from "@/components/finance/SwipeRow";
 import { useFinance } from "@/lib/finance/store";
-import { activeTransactions, brl, formatMonthKey } from "@/lib/finance/calc";
+import { activeTransactions, brl, brlShort, monthNames } from "@/lib/finance/calc";
 import { Input } from "@/components/ui/input";
 import { ChevronDown, Copy, Pencil, Search, Trash2 } from "lucide-react";
 import type { Transaction } from "@/lib/finance/types";
@@ -52,8 +52,29 @@ function Lancamentos() {
       if (!map.has(key)) map.set(key, []);
       map.get(key)!.push(t);
     }
-    return [...map.entries()];
+    const rank = (t: Transaction) => (t.type === "receita" ? 0 : t.type === "despesa" ? 1 : 2);
+    let acc = 0;
+    return [...map.entries()]
+      .sort((a, b) => a[0].localeCompare(b[0]))
+      .map(([key, items]) => {
+        const sorted = items
+          .slice()
+          .sort((a, b) => rank(a) - rank(b) || b.amount - a.amount);
+        const totalIn = sorted.filter((t) => t.type === "receita").reduce((s, t) => s + t.amount, 0);
+        const totalOut = sorted.filter((t) => t.type === "despesa").reduce((s, t) => s + t.amount, 0);
+        acc += totalIn - totalOut;
+        return { key, items: sorted, totalIn, totalOut, net: totalIn - totalOut, acc };
+      });
   }, [list]);
+
+  const totals = useMemo(
+    () =>
+      grouped.reduce(
+        (s, g) => ({ in: s.in + g.totalIn, out: s.out + g.totalOut }),
+        { in: 0, out: 0 },
+      ),
+    [grouped],
+  );
 
   const isSearching = q.trim().length > 0;
 
@@ -88,12 +109,11 @@ function Lancamentos() {
         </div>
       )}
 
-      {grouped.map(([key, items]) => {
-        const label = formatMonthKey(key);
-        const totalIn = items.filter((t) => t.type === "receita").reduce((s, t) => s + t.amount, 0);
-        const totalOut = items.filter((t) => t.type === "despesa").reduce((s, t) => s + t.amount, 0);
+      {grouped.map(({ key, items, totalIn, totalOut, net, acc }) => {
+        const label = monthNames[Number(key.slice(5, 7)) - 1] ?? key;
         const showIn = filter === "Todos" || filter === "Receitas";
         const showOut = filter === "Todos" || filter === "Despesas" || filter === "Faturas";
+        const showBalance = filter === "Todos";
         const open = isSearching ? true : !!openMonths[key];
         return (
           <section key={key} className="rounded-3xl border bg-card shadow-soft overflow-hidden">
@@ -103,17 +123,24 @@ function Lancamentos() {
               className="w-full flex items-center justify-between gap-3 px-4 py-3 hover:bg-muted/40 transition-colors"
               aria-expanded={open}
             >
-              <div className="flex items-center gap-2 min-w-0">
+              <div className="flex items-center gap-1.5 min-w-0">
                 <ChevronDown
                   className={`h-4 w-4 text-muted-foreground transition-transform shrink-0 ${open ? "" : "-rotate-90"}`}
                 />
-                <span className="text-sm font-semibold capitalize truncate whitespace-nowrap">{label}</span>
-                <span className="text-[11px] text-muted-foreground shrink-0">· {items.length}</span>
+                <span className="text-sm font-semibold truncate whitespace-nowrap">{label}</span>
+                <span className="text-[10px] text-muted-foreground shrink-0">· {items.length}</span>
               </div>
-              <div className="text-[11px] text-muted-foreground whitespace-nowrap shrink-0">
-                {showIn && <span className="text-income">+{brl(totalIn)}</span>}
-                {showIn && showOut && " · "}
-                {showOut && <span className="text-expense">−{brl(totalOut)}</span>}
+              <div className="text-[10px] text-muted-foreground whitespace-nowrap shrink-0 tabular-nums flex items-center gap-1.5">
+                {showIn && <span className="text-income">+{brlShort(totalIn)}</span>}
+                {showOut && <span className="text-expense">−{brlShort(totalOut)}</span>}
+                {showBalance && (
+                  <>
+                    <span className={net >= 0 ? "text-income font-semibold" : "text-expense font-semibold"}>
+                      {brlShort(net)}
+                    </span>
+                    <span className="text-foreground font-semibold">{brlShort(acc)}</span>
+                  </>
+                )}
               </div>
             </button>
             {open && (
@@ -175,6 +202,23 @@ function Lancamentos() {
           </section>
         );
       })}
+
+      {grouped.length > 0 && (
+        <div className="flex items-center justify-between gap-3 px-5 py-3 text-[11px] tabular-nums">
+          <span className="font-semibold uppercase tracking-wide text-muted-foreground">Total</span>
+          <div className="flex items-center gap-1.5 whitespace-nowrap">
+            {(filter === "Todos" || filter === "Receitas") && (
+              <span className="text-income">+{brlShort(totals.in)}</span>
+            )}
+            {(filter === "Todos" || filter === "Despesas" || filter === "Faturas") && (
+              <span className="text-expense">−{brlShort(totals.out)}</span>
+            )}
+            {filter === "Todos" && (
+              <span className="font-semibold text-foreground">{brl(totals.in - totals.out)}</span>
+            )}
+          </div>
+        </div>
+      )}
 
       <TransactionSheet />
       {editing && (
