@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
-import { Plus } from "lucide-react";
+
 import { toast } from "sonner";
 import { centsToNumber, currentDateParts, isoDate, maskCents, monthNamesLong, onlyDigits } from "@/lib/finance/calc";
 
@@ -121,16 +121,7 @@ export function TransactionSheet({
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger asChild>
-        {trigger ?? (edit ? <span className="hidden" /> : (
-          <button
-            aria-label="Novo lançamento"
-            className="fixed bottom-24 right-5 z-30 grid place-items-center h-14 w-14 rounded-full bg-foreground text-background shadow-card active:scale-95 transition-transform"
-          >
-            <Plus className="h-6 w-6" strokeWidth={2.5} />
-          </button>
-        ))}
-      </SheetTrigger>
+      {trigger && <SheetTrigger asChild>{trigger}</SheetTrigger>}
       <SheetContent side="bottom" className="rounded-t-3xl max-h-[92dvh] overflow-y-auto">
         <SheetHeader>
           <SheetTitle className="text-xl">{edit ? "Editar lançamento" : "Novo lançamento"}</SheetTitle>
