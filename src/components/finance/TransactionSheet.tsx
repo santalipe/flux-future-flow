@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
-import { Plus } from "lucide-react";
+
 import { toast } from "sonner";
 import { centsToNumber, currentDateParts, isoDate, maskCents, monthNamesLong, onlyDigits } from "@/lib/finance/calc";
 
