@@ -213,9 +213,9 @@ function Lancamentos() {
             {(filter === "Todos" || filter === "Despesas" || filter === "Faturas") && (
               <span className="text-expense">−{brlShort(totals.out)}</span>
             )}
-            {filter === "Todos" && (
-              <span className="font-semibold text-foreground">{brl(totals.in - totals.out)}</span>
-            )}
+            <span className={`font-semibold ${totals.in - totals.out >= 0 ? "text-income" : "text-expense"}`}>
+              ={brlShort(totals.in - totals.out)}
+            </span>
           </div>
         </div>
       )}
