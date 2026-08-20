@@ -85,7 +85,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   head: () => ({
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      {
+        name: "viewport",
+        content:
+          "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover",
+      },
       { title: "Ora — Planejamento Financeiro" },
       { name: "description", content: "Planeje seu fluxo de caixa e a evolução do seu patrimônio até o fim do ano. Simule decisões antes de tomá-las." },
       { property: "og:title", content: "Ora — Planejamento Financeiro" },
