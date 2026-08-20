@@ -504,6 +504,13 @@ function BalanceTooltip({
   );
 }
 
+function progressColor(pct: number): string {
+  if (pct > 100) return "var(--destructive)";
+  if (pct >= 85) return "var(--expense)";
+  if (pct >= 50) return "oklch(0.72 0.16 85)";
+  return "var(--income)";
+}
+
 function saudacao() {
   const h = new Date().getHours();
   if (h < 12) return "Bom dia";
