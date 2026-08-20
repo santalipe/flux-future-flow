@@ -152,27 +152,3 @@ export function QuickAddFab({ isHome }: { isHome: boolean }) {
     </>
   );
 }
-
-function _UnusedChooserItem({
-  icon, label, hint, tone, onClick,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  hint: string;
-  tone: string;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="press flex w-full items-center gap-3 rounded-2xl border bg-card px-4 py-3 text-left hover:bg-muted/40"
-    >
-      <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full bg-muted/60 ${tone}`}>{icon}</span>
-      <span className="min-w-0">
-        <span className="block text-sm font-medium">{label}</span>
-        <span className="block text-xs text-muted-foreground">{hint}</span>
-      </span>
-    </button>
-  );
-}
