@@ -244,82 +244,50 @@ function Dashboard() {
               </div>
             </div>
             <div className="text-right">
-              <div className="text-sm font-semibold tabular-nums">{brlShort(cardSim.simulated)}</div>
               <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                de {brlShort(cardSim.planned)}
+                Planejado
               </div>
+              <div className="text-xl font-bold tabular-nums">{brlShort(cardSim.planned)}</div>
             </div>
           </div>
 
+          {/* Barra de progresso única com cor dinâmica */}
           <div className="mt-5">
-            {/* Labels above bar */}
-            <div className="flex justify-between items-end mb-3">
-              <div className="flex flex-col">
-                <span className="text-[10px] font-bold text-expense uppercase tracking-widest mb-0.5">
-                  Efetuado
-                </span>
-                <span className="text-xl font-bold tabular-nums">{brlShort(cardSim.used)}</span>
-              </div>
-              <div className="flex flex-col text-right">
-                <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-0.5">
-                  Simulado
-                </span>
-                <span className="text-xl font-bold tabular-nums">{brlShort(cardSim.simulated)}</span>
-              </div>
-            </div>
-
-            {/* Single progress bar */}
             <div className="relative h-5 w-full bg-muted rounded-full overflow-hidden">
-              {/* Simulated projection (lighter) */}
               <div
-                className="absolute top-0 left-0 h-full bg-expense/15 rounded-full"
-                style={{ width: `${Math.min(cardSim.simulatedPct, 100)}%` }}
+                className="absolute top-0 left-0 h-full rounded-full shadow-sm transition-all duration-700 ease-out"
+                style={{
+                  width: `${Math.min(cardSim.simulatedPct, 100)}%`,
+                  background: progressColor(cardSim.simulatedPct),
+                }}
               />
-              {/* Used (solid) */}
-              <div
-                className="absolute top-0 left-0 h-full bg-expense rounded-full shadow-sm"
-                style={{ width: `${Math.min(cardSim.usedPct, 100)}%` }}
-              />
-            </div>
-
-            {/* Markers */}
-            <div className="relative w-full mt-1.5 h-6">
-              {cardSim.used > 0 && (
-                <div
-                  className="absolute top-0 flex flex-col items-center -translate-x-1/2"
-                  style={{ left: `${Math.min(cardSim.usedPct, 100)}%` }}
-                >
-                  <div className="h-2 w-0.5 bg-expense" />
-                  <span className="text-[10px] font-medium text-expense mt-0.5">Atual</span>
-                </div>
-              )}
-              {cardSim.simulated > 0 && (
-                <div
-                  className="absolute top-0 flex flex-col items-center -translate-x-1/2"
-                  style={{ left: `${Math.min(cardSim.simulatedPct, 100)}%` }}
-                >
-                  <div className="h-2 w-0.5 bg-muted-foreground" />
-                  <span className="text-[10px] font-medium text-muted-foreground mt-0.5">Previsto</span>
-                </div>
-              )}
             </div>
           </div>
 
-          <div className="mt-2 flex items-center justify-between rounded-2xl bg-muted/50 p-3">
-            <div className="flex items-center gap-2">
-              <div className="h-2 w-2 rounded-full bg-expense" />
-              <span className="text-xs font-semibold text-muted-foreground">Já usado</span>
+          {/* Equação usado + previsto = simulado | saldo */}
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-y-2 text-sm">
+            <div className="flex items-center gap-3">
+              <span className="inline-flex items-baseline gap-1.5">
+                <span className="font-bold tabular-nums">{brlShort(cardSim.used)}</span>
+                <span className="text-[10px] uppercase tracking-wider text-muted-foreground">usado</span>
+              </span>
+              <span className="text-muted-foreground">+</span>
+              <span className="inline-flex items-baseline gap-1.5">
+                <span className="font-bold tabular-nums">{brlShort(cardSim.forecast)}</span>
+                <span className="text-[10px] uppercase tracking-wider text-muted-foreground">previsto</span>
+              </span>
+              <span className="text-muted-foreground">=</span>
+              <span className="inline-flex items-baseline gap-1.5">
+                <span className="font-bold tabular-nums">{brlShort(cardSim.simulated)}</span>
+                <span className="text-[10px] uppercase tracking-wider text-muted-foreground">simulado</span>
+              </span>
             </div>
-            <div className="flex items-center gap-2">
-              <div className="h-2 w-2 rounded-full bg-expense/30" />
-              <span className="text-xs font-semibold text-muted-foreground">Previsto</span>
-            </div>
-          </div>
-
-          <div className={`mt-3 text-sm font-semibold tabular-nums ${cardSim.remaining < 0 ? "text-expense" : "text-income"}`}>
-            {cardSim.remaining < 0
-              ? `${brlShort(Math.abs(cardSim.remaining))} acima do previsto`
-              : `${brlShort(cardSim.remaining)} ainda cabem na fatura`}
+            <span className={`inline-flex items-baseline gap-1.5 font-semibold tabular-nums ${cardSim.remaining < 0 ? "text-expense" : "text-income"}`}>
+              <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">
+                {cardSim.remaining < 0 ? "acima" : "saldo"}
+              </span>
+              {brlShort(Math.abs(cardSim.remaining))}
+            </span>
           </div>
         </Link>
       )}
