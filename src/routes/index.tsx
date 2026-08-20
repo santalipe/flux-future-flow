@@ -244,59 +244,83 @@ function Dashboard() {
               </div>
             </div>
             <div className="text-right">
-              <div className="text-sm font-semibold tabular-nums">{brl(cardSim.simulated)}</div>
+              <div className="text-sm font-semibold tabular-nums">{brlShort(cardSim.simulated)}</div>
               <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                de {brl(cardSim.planned)}
+                de {brlShort(cardSim.planned)}
               </div>
             </div>
           </div>
 
-          <div className="mt-3 -mx-2 h-28">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                layout="vertical"
-                data={[
-                  { name: "Definido", definido: cardSim.planned },
-                  { name: "Simulado", usado: cardSim.used, previsto: cardSim.forecast },
-                ]}
-                margin={{ top: 4, right: 12, bottom: 0, left: 4 }}
-                barSize={18}
-              >
-                <CartesianGrid horizontal={false} stroke="var(--border)" />
-                <XAxis
-                  type="number"
-                  tickFormatter={compactBRL}
-                  tick={{ fill: "var(--muted-foreground)", fontSize: 9 }}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <YAxis
-                  type="category"
-                  dataKey="name"
-                  tick={{ fill: "var(--muted-foreground)", fontSize: 10 }}
-                  axisLine={false}
-                  tickLine={false}
-                  width={62}
-                />
-                <Bar dataKey="definido" fill="var(--muted-foreground)" radius={[0, 6, 6, 0]} />
-                <Bar dataKey="usado" stackId="sim" fill="var(--expense)" />
-                <Bar dataKey="previsto" stackId="sim" fill="var(--expense)" fillOpacity={0.35} radius={[0, 6, 6, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
+          <div className="mt-5">
+            {/* Labels above bar */}
+            <div className="flex justify-between items-end mb-3">
+              <div className="flex flex-col">
+                <span className="text-[10px] font-bold text-expense uppercase tracking-widest mb-0.5">
+                  Efetuado
+                </span>
+                <span className="text-xl font-bold tabular-nums">{brlShort(cardSim.used)}</span>
+              </div>
+              <div className="flex flex-col text-right">
+                <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-0.5">
+                  Simulado
+                </span>
+                <span className="text-xl font-bold tabular-nums">{brlShort(cardSim.simulated)}</span>
+              </div>
+            </div>
+
+            {/* Single progress bar */}
+            <div className="relative h-5 w-full bg-muted rounded-full overflow-hidden">
+              {/* Simulated projection (lighter) */}
+              <div
+                className="absolute top-0 left-0 h-full bg-expense/15 rounded-full"
+                style={{ width: `${Math.min(cardSim.simulatedPct, 100)}%` }}
+              />
+              {/* Used (solid) */}
+              <div
+                className="absolute top-0 left-0 h-full bg-expense rounded-full shadow-sm"
+                style={{ width: `${Math.min(cardSim.usedPct, 100)}%` }}
+              />
+            </div>
+
+            {/* Markers */}
+            <div className="relative w-full mt-1.5 h-6">
+              {cardSim.used > 0 && (
+                <div
+                  className="absolute top-0 flex flex-col items-center -translate-x-1/2"
+                  style={{ left: `${Math.min(cardSim.usedPct, 100)}%` }}
+                >
+                  <div className="h-2 w-0.5 bg-expense" />
+                  <span className="text-[10px] font-medium text-expense mt-0.5">Atual</span>
+                </div>
+              )}
+              {cardSim.simulated > 0 && (
+                <div
+                  className="absolute top-0 flex flex-col items-center -translate-x-1/2"
+                  style={{ left: `${Math.min(cardSim.simulatedPct, 100)}%` }}
+                >
+                  <div className="h-2 w-0.5 bg-muted-foreground" />
+                  <span className="text-[10px] font-medium text-muted-foreground mt-0.5">Previsto</span>
+                </div>
+              )}
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] text-muted-foreground">
-            <LegendDot color="var(--expense)" label={`Já usado ${brlShort(cardSim.used)}`} />
-            <LegendDot color="var(--expense)" label={`Previsto ${brlShort(cardSim.forecast)}`} dashed />
-            <LegendDot color="var(--muted-foreground)" label={`Fatura ${brlShort(cardSim.planned)}`} />
+          <div className="mt-2 flex items-center justify-between rounded-2xl bg-muted/50 p-3">
+            <div className="flex items-center gap-2">
+              <div className="h-2 w-2 rounded-full bg-expense" />
+              <span className="text-xs font-semibold text-muted-foreground">Já usado</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="h-2 w-2 rounded-full bg-expense/30" />
+              <span className="text-xs font-semibold text-muted-foreground">Previsto</span>
+            </div>
           </div>
 
           <div className={`mt-3 text-sm font-semibold tabular-nums ${cardSim.remaining < 0 ? "text-expense" : "text-income"}`}>
             {cardSim.remaining < 0
-              ? `${brl(Math.abs(cardSim.remaining))} acima do previsto`
-              : `${brl(cardSim.remaining)} ainda cabem na fatura`}
+              ? `${brlShort(Math.abs(cardSim.remaining))} acima do previsto`
+              : `${brlShort(cardSim.remaining)} ainda cabem na fatura`}
           </div>
-
         </Link>
       )}
 
