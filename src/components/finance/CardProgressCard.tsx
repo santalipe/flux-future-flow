@@ -50,7 +50,7 @@ export function CardProgressCard({ summary, accent, onSetUsed, className = "" }:
   );
 }
 
-function Bar({
+export function CardProgressBar({
   summary, color,
 }: {
   summary: { usedPct: number; simulatedPct: number };
