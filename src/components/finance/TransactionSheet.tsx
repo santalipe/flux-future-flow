@@ -42,10 +42,14 @@ export function TransactionSheet({
   const [amount, setAmount] = useState("");
   const now = currentDateParts();
   const [month, setMonth] = useState(now.month);
+  const [day, setDay] = useState(now.day);
   const editYear = edit ? Number(edit.date.slice(0, 4)) : now.year;
-  const date = isoDate(editYear, month, 1);
+  const maxDay = daysInMonth(editYear, month);
+  const safeDay = Math.min(Math.max(day, 1), maxDay);
+  const date = isoDate(editYear, month, safeDay);
   const baseMonth = edit ? Math.min(Number(edit.date.slice(5, 7)) - 1, now.month) : now.month;
   const monthOptions = Array.from({ length: 12 - baseMonth }, (_, i) => baseMonth + i);
+
   const [accountId, setAccountId] = useState(accounts[0]?.id ?? "");
   const [toAccountId, setToAccountId] = useState(accounts[1]?.id ?? "");
   const [categoryId, setCategoryId] = useState<string>("");
