@@ -141,7 +141,7 @@ function CartoesPage() {
                           {card.name.replace("Cartão ", "")}
                         </span>
                         <span className="text-xs tabular-nums text-muted-foreground whitespace-nowrap">
-                          {brl(s.simulated)} <span className="opacity-60">/ {brl(s.planned)}</span>
+                          {brlShort(s.simulated)} <span className="opacity-60">/ {brlShort(s.planned)}</span>
                         </span>
                       </div>
                       <CardProgressBar summary={s} color={card.color} />
@@ -167,7 +167,7 @@ function CartoesPage() {
             Esta simulação é só acompanhamento: não altera a projeção do saldo. A fatura prevista vem
             do valor lançado na aba Faturas
             {activeFilter !== "all" && summary.card
-              ? ` (${brl(plannedInvoice(state, summary.card.id, month))} neste mês)`
+              ? ` (${brlShort(plannedInvoice(state, summary.card.id, month))} neste mês)`
               : ""}.
           </p>
         </>
