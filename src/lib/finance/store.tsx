@@ -16,7 +16,7 @@ import type {
   Scenario,
   Transaction,
 } from "./types";
-import { currentDateParts, isoDate } from "./calc";
+import { currentDateParts, daysInMonth, isoDate } from "./calc";
 import {
   fetchWorkspaceState,
   resolveWorkspaceId,
@@ -210,7 +210,7 @@ interface FinanceActions {
     patch: Partial<Transaction>,
     scope: "one" | "future" | "all",
   ) => void;
-  makeTransactionRecurring: (id: string) => void;
+  makeTransactionRecurring: (id: string, months?: number) => void;
   updateTransactionsByCategory: (categoryId: string, patch: Partial<Transaction>) => void;
   removeTransaction: (id: string) => void;
   removeTransactions: (ids: string[]) => void;
@@ -353,13 +353,15 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
         if (!Number.isFinite(amount) || amount <= 0) return;
         const year = Number(t.date.slice(0, 4));
         const month = clampMonth(Number(t.date.slice(5, 7)) - 1);
+        const day = Number(t.date.slice(8, 10)) || 1;
+        const at = (m: number) => isoDate(year, m, Math.min(day, daysInMonth(year, m)));
         const group = t.groupId || uid();
         const list: Transaction[] = [];
 
         if (recurrence === "monthly") {
           const count = Math.min(recurrenceMonths ?? 12 - month, 12 - month);
           for (let i = 0; i < Math.max(1, count); i++) {
-            list.push({ ...t, amount, id: uid(), groupId: group, date: isoDate(year, month + i, 1) });
+            list.push({ ...t, amount, id: uid(), groupId: group, date: at(month + i) });
           }
         } else if (installments && installments > 1) {
           const count = Math.min(installments, 12 - month);
@@ -371,11 +373,12 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
               groupId: group,
               amount: per,
               description: `${t.description} (${i + 1}/${installments})`,
-              date: isoDate(year, month + i, 1),
+              date: at(month + i),
             });
+
           }
         } else {
-          list.push({ ...t, amount, id: uid(), date: isoDate(year, month, 1) });
+          list.push({ ...t, amount, id: uid(), date: at(month) });
         }
         mutate((s) => ({ ...s, transactions: [...s.transactions, ...list] }));
       },
@@ -409,7 +412,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
             }),
           };
         }),
-      makeTransactionRecurring: (id) =>
+      makeTransactionRecurring: (id, months) =>
         mutate((s) => {
           const base = s.transactions.find((t) => t.id === id);
           if (!base) return s;
@@ -420,12 +423,15 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
           const taken = new Set(
             s.transactions.filter((t) => t.groupId === group).map((t) => t.date.slice(0, 7)),
           );
+          // `months` conta o mês base; sem valor, repete até dezembro.
+          const total = Math.max(1, Math.min(months ?? 12 - month, 12 - month));
           const extra: Transaction[] = [];
-          for (let m = month + 1; m <= 11; m++) {
+          for (let m = month + 1; m < month + total; m++) {
             const iso = isoDate(year, m, 1).slice(0, 8) + day;
             if (taken.has(iso.slice(0, 7))) continue;
             extra.push({ ...base, id: uid(), groupId: group, date: iso });
           }
+
           return {
             ...s,
             transactions: [
