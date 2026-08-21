@@ -248,6 +248,7 @@ function Dashboard() {
         >
           <CardProgressCard
             summary={cardSim}
+            monthLabel={monthNamesLong[Number(simMonth.slice(5, 7)) - 1]?.slice(0, 3).toLowerCase()}
             accent={cardSim.card?.color ?? "var(--foreground)"}
             className="hover:bg-muted/30"
           />
