@@ -28,6 +28,7 @@ import {
   Tooltip,
 } from "recharts";
 import { cardSummary, nextMonthKey } from "@/lib/finance/cards";
+import { CardProgressCard } from "@/components/finance/CardProgressCard";
 import { Pencil, TrendingUp, TrendingDown } from "lucide-react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
