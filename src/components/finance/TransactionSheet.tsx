@@ -373,11 +373,28 @@ export function TransactionSheet({
               <div>
                 <div className="text-sm font-medium">Recorrente mensal</div>
                 <div className="text-xs text-muted-foreground">
-                  {edit ? "Replica este lançamento até dezembro" : "Repete até dezembro"}
+                  {recMonths === "all"
+                    ? `Repete até dezembro (${maxRec}x)`
+                    : `Repete por ${recMonths} meses`}
                 </div>
               </div>
               <Switch checked={recurring} onCheckedChange={setRecurring} />
             </div>
+            {recurring && (
+              <div className="flex items-center justify-between gap-3">
+                <Label className="text-sm">Quantidade de meses</Label>
+                <select
+                  value={recMonths}
+                  onChange={(e) => setRecMonths(e.target.value)}
+                  className="h-10 rounded-md border bg-background px-3 text-sm tabular-nums"
+                >
+                  <option value="all">Até dezembro</option>
+                  {Array.from({ length: maxRec }, (_, i) => i + 1).map((n) => (
+                    <option key={n} value={String(n)}>{n}x</option>
+                  ))}
+                </select>
+              </div>
+            )}
             {!edit && !recurring && (
               <div className="flex items-center justify-between gap-3">
                 <Label className="text-sm">Parcelas</Label>
@@ -392,6 +409,7 @@ export function TransactionSheet({
               </div>
             )}
           </div>
+
 
 
           <div className="space-y-2">
