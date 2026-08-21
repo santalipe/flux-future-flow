@@ -8,8 +8,6 @@ import { cardCategories, nextMonthKey } from "@/lib/finance/cards";
 import { monthNamesLong } from "@/lib/finance/calc";
 import type { TxType } from "@/lib/finance/types";
 
-const LONG_PRESS_MS = 420;
-
 export function QuickAddFab() {
   const state = useFinance();
   const cards = useMemo(() => cardCategories(state), [state]);
