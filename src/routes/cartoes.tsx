@@ -107,6 +107,7 @@ function CartoesPage() {
           <CardProgressCard
             summary={summary}
             accent={accent}
+            shortValues={false}
             onSetUsed={activeFilter === "all" ? undefined : (value) => {
               const used = summary.entries.filter((e) => e.status === "usado");
               const manual = used.find((e) => e.description === MANUAL_USED_LABEL);
