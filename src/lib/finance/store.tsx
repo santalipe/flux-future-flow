@@ -457,8 +457,12 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
         })),
       removeAccount: (id) =>
         mutate((s) => ({ ...s, accounts: s.accounts.filter((a) => a.id !== id) })),
-      addCategory: (c) =>
-        mutate((s) => ({ ...s, categories: [...s.categories, { ...c, id: uid() }] })),
+      addCategory: (c) => {
+        const id = uid();
+        mutate((s) => ({ ...s, categories: [...s.categories, { ...c, id }] }));
+        return id;
+      },
+
       updateCategory: (id, patch) =>
         mutate((s) => ({
           ...s,
