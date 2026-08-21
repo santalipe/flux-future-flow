@@ -126,10 +126,10 @@ function Stat({
           onClick={start}
           className="press mt-0.5 w-full text-sm font-semibold tabular-nums underline decoration-dotted decoration-muted-foreground/50 underline-offset-4"
         >
-          {brlShort(value)}
+          {fmt(value, short ?? true)}
         </button>
       ) : (
-        <div className={`mt-0.5 text-sm font-semibold tabular-nums ${tone ?? ""}`}>{brlShort(value)}</div>
+        <div className={`mt-0.5 text-sm font-semibold tabular-nums ${tone ?? ""}`}>{fmt(value, short ?? true)}</div>
       )}
     </div>
   );
