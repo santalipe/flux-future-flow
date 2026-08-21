@@ -5,7 +5,7 @@ import { usePersistedState } from "@/lib/use-persisted-state";
 import { AppShell } from "@/components/finance/AppShell";
 import { CardProgressBar, CardProgressCard, MANUAL_USED_LABEL } from "@/components/finance/CardProgressCard";
 import { useFinance } from "@/lib/finance/store";
-import { brlShort, centsToNumber, maskCents, monthNamesLong, numberToCents, onlyDigits } from "@/lib/finance/calc";
+import { brl, centsToNumber, maskCents, monthNamesLong, numberToCents, onlyDigits } from "@/lib/finance/calc";
 import { cardCategories, cardMonthOptions, cardSummary, nextMonthKey, plannedInvoice } from "@/lib/finance/cards";
 import type { CardEntry } from "@/lib/finance/types";
 
@@ -107,6 +107,7 @@ function CartoesPage() {
           <CardProgressCard
             summary={summary}
             accent={accent}
+            shortValues={false}
             onSetUsed={activeFilter === "all" ? undefined : (value) => {
               const used = summary.entries.filter((e) => e.status === "usado");
               const manual = used.find((e) => e.description === MANUAL_USED_LABEL);
@@ -146,7 +147,7 @@ function CartoesPage() {
                           {card.name.replace("Cartão ", "")}
                         </span>
                         <span className="text-xs tabular-nums text-muted-foreground whitespace-nowrap">
-                          {brlShort(s.simulated)} <span className="opacity-60">/ {brlShort(s.planned)}</span>
+                          {brl(s.simulated)} <span className="opacity-60">/ {brl(s.planned)}</span>
                         </span>
                       </div>
                       <CardProgressBar summary={s} color={card.color} />
@@ -172,7 +173,7 @@ function CartoesPage() {
             Esta simulação é só acompanhamento: não altera a projeção do saldo. A fatura prevista vem
             do valor lançado na aba Faturas
             {activeFilter !== "all" && summary.card
-              ? ` (${brlShort(plannedInvoice(state, summary.card.id, month))} neste mês)`
+              ? ` (${brl(plannedInvoice(state, summary.card.id, month))} neste mês)`
               : ""}.
           </p>
         </>

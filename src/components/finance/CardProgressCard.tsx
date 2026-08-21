@@ -2,6 +2,10 @@ import { useState } from "react";
 import type { CardSummary } from "@/lib/finance/cards";
 import { brl, brlShort, centsToNumber, maskCents, numberToCents, onlyDigits } from "@/lib/finance/calc";
 
+function fmt(n: number, short: boolean) {
+  return short ? brlShort(n) : brl(n);
+}
+
 export const MANUAL_USED_LABEL = "Valor atual da fatura";
 
 interface CardProgressCardProps {
@@ -10,9 +14,10 @@ interface CardProgressCardProps {
   onSetUsed?: (value: number) => void;
   monthLabel?: string;
   className?: string;
+  shortValues?: boolean;
 }
 
-export function CardProgressCard({ summary, accent, onSetUsed, monthLabel, className = "" }: CardProgressCardProps) {
+export function CardProgressCard({ summary, accent, onSetUsed, monthLabel, className = "", shortValues = true }: CardProgressCardProps) {
   const over = summary.remaining < 0;
   return (
     <section className={`rounded-3xl border bg-card p-5 shadow-card ${className}`}>
@@ -22,7 +27,7 @@ export function CardProgressCard({ summary, accent, onSetUsed, monthLabel, class
             Fatura prevista{monthLabel ? ` · ${monthLabel}` : ""}
           </div>
           <div className="mt-0.5 text-3xl font-semibold tabular-nums tracking-tight">
-            {brlShort(summary.planned)}
+            {fmt(summary.planned, shortValues)}
           </div>
         </div>
         <div className="text-right">
@@ -31,7 +36,7 @@ export function CardProgressCard({ summary, accent, onSetUsed, monthLabel, class
             className="text-lg font-semibold tabular-nums"
             style={{ color: over ? "var(--expense)" : accent }}
           >
-            {brlShort(summary.simulated)}
+            {fmt(summary.simulated, shortValues)}
           </div>
         </div>
       </div>
@@ -39,12 +44,13 @@ export function CardProgressCard({ summary, accent, onSetUsed, monthLabel, class
       <CardProgressBar summary={summary} color={accent} />
 
       <div className="mt-4 grid grid-cols-3 gap-2 text-center">
-        <Stat label="Já usado" value={summary.used} onSave={onSetUsed} />
-        <Stat label="Previsto" value={summary.forecast} />
+        <Stat label="Já usado" value={summary.used} onSave={onSetUsed} short={shortValues} />
+        <Stat label="Previsto" value={summary.forecast} short={shortValues} />
         <Stat
           label={over ? "Estourou" : "Ainda cabe"}
           value={Math.abs(summary.remaining)}
           tone={over ? "text-expense" : "text-income"}
+          short={shortValues}
         />
       </div>
     </section>
@@ -77,12 +83,13 @@ export function CardProgressBar({
 }
 
 function Stat({
-  label, value, tone, onSave,
+  label, value, tone, onSave, short,
 }: {
   label: string;
   value: number;
   tone?: string;
   onSave?: (value: number) => void;
+  short?: boolean;
 }) {
   const [editing, setEditing] = useState(false);
   const [digits, setDigits] = useState("");
@@ -119,10 +126,10 @@ function Stat({
           onClick={start}
           className="press mt-0.5 w-full text-sm font-semibold tabular-nums underline decoration-dotted decoration-muted-foreground/50 underline-offset-4"
         >
-          {brlShort(value)}
+          {fmt(value, short ?? true)}
         </button>
       ) : (
-        <div className={`mt-0.5 text-sm font-semibold tabular-nums ${tone ?? ""}`}>{brlShort(value)}</div>
+        <div className={`mt-0.5 text-sm font-semibold tabular-nums ${tone ?? ""}`}>{fmt(value, short ?? true)}</div>
       )}
     </div>
   );
