@@ -173,7 +173,7 @@ function CartoesPage() {
             Esta simulação é só acompanhamento: não altera a projeção do saldo. A fatura prevista vem
             do valor lançado na aba Faturas
             {activeFilter !== "all" && summary.card
-              ? ` (${brlShort(plannedInvoice(state, summary.card.id, month))} neste mês)`
+              ? ` (${brl(plannedInvoice(state, summary.card.id, month))} neste mês)`
               : ""}.
           </p>
         </>
