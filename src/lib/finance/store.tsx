@@ -377,6 +377,56 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
           ...s,
           transactions: s.transactions.map((t) => (t.id === id ? { ...t, ...patch } : t)),
         })),
+      updateTransactionScope: (id, patch, scope) =>
+        mutate((s) => {
+          const base = s.transactions.find((t) => t.id === id);
+          if (!base) return s;
+          if (scope === "one" || !base.groupId) {
+            return {
+              ...s,
+              transactions: s.transactions.map((t) => (t.id === id ? { ...t, ...patch } : t)),
+            };
+          }
+          const inGroup = (t: Transaction) =>
+            t.groupId === base.groupId && (scope === "all" || t.date >= base.date);
+          return {
+            ...s,
+            transactions: s.transactions.map((t) => {
+              if (t.id === id) return { ...t, ...patch };
+              if (!inGroup(t)) return t;
+              // Mantém a data original de cada ocorrência: só o dia acompanha a edição.
+              const { date, ...rest } = patch;
+              const next = { ...t, ...rest };
+              if (date) next.date = `${t.date.slice(0, 8)}${date.slice(8, 10)}`;
+              return next;
+            }),
+          };
+        }),
+      makeTransactionRecurring: (id) =>
+        mutate((s) => {
+          const base = s.transactions.find((t) => t.id === id);
+          if (!base) return s;
+          const year = Number(base.date.slice(0, 4));
+          const month = clampMonth(Number(base.date.slice(5, 7)) - 1);
+          const day = base.date.slice(8, 10);
+          const group = base.groupId || uid();
+          const taken = new Set(
+            s.transactions.filter((t) => t.groupId === group).map((t) => t.date.slice(0, 7)),
+          );
+          const extra: Transaction[] = [];
+          for (let m = month + 1; m <= 11; m++) {
+            const iso = isoDate(year, m, 1).slice(0, 8) + day;
+            if (taken.has(iso.slice(0, 7))) continue;
+            extra.push({ ...base, id: uid(), groupId: group, date: iso });
+          }
+          return {
+            ...s,
+            transactions: [
+              ...s.transactions.map((t) => (t.id === id ? { ...t, groupId: group } : t)),
+              ...extra,
+            ],
+          };
+        }),
       updateTransactionsByCategory: (categoryId, patch) =>
         mutate((s) => ({
           ...s,
@@ -384,6 +434,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
             t.categoryId === categoryId ? { ...t, ...patch } : t,
           ),
         })),
+
       removeTransaction: (id) =>
         mutate((s) => ({ ...s, transactions: s.transactions.filter((t) => t.id !== id) })),
       removeTransactions: (ids) => {
