@@ -21,7 +21,7 @@ export function CardProgressCard({ summary, accent, onSetUsed, className = "" }:
             Fatura prevista
           </div>
           <div className="mt-0.5 text-3xl font-semibold tabular-nums tracking-tight">
-            {brl(summary.planned)}
+            {brlShort(summary.planned)}
           </div>
         </div>
         <div className="text-right">
@@ -30,7 +30,7 @@ export function CardProgressCard({ summary, accent, onSetUsed, className = "" }:
             className="text-lg font-semibold tabular-nums"
             style={{ color: over ? "var(--expense)" : accent }}
           >
-            {brl(summary.simulated)}
+            {brlShort(summary.simulated)}
           </div>
         </div>
       </div>
