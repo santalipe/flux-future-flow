@@ -28,6 +28,7 @@ import {
   Tooltip,
 } from "recharts";
 import { cardSummary, nextMonthKey } from "@/lib/finance/cards";
+import { CardProgressCard } from "@/components/finance/CardProgressCard";
 import { Pencil, TrendingUp, TrendingDown } from "lucide-react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
@@ -232,63 +233,13 @@ function Dashboard() {
         <Link
           to="/cartoes"
           aria-label="Abrir simulação das faturas dos cartões"
-          className="press relative block rounded-3xl border bg-card p-5 shadow-soft hover:bg-muted/30"
+          className="press relative block"
         >
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">
-                Simulação
-              </div>
-              <div className="text-base font-semibold">
-                Faturas de {monthNamesLong[Number(simMonth.slice(5, 7)) - 1]?.toLowerCase() ?? "—"}
-              </div>
-            </div>
-            <div className="text-right">
-              <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                Planejado
-              </div>
-              <div className="text-xl font-bold tabular-nums">{brlShort(cardSim.planned)}</div>
-            </div>
-          </div>
-
-          {/* Barra de progresso única com cor dinâmica */}
-          <div className="mt-5">
-            <div className="relative h-5 w-full bg-muted rounded-full overflow-hidden">
-              <div
-                className="absolute top-0 left-0 h-full rounded-full shadow-sm transition-all duration-700 ease-out"
-                style={{
-                  width: `${Math.min(cardSim.simulatedPct, 100)}%`,
-                  background: progressColor(cardSim.simulatedPct),
-                }}
-              />
-            </div>
-          </div>
-
-          {/* Equação usado + previsto = simulado | saldo */}
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-y-2 text-sm">
-            <div className="flex items-center gap-3">
-              <span className="inline-flex items-baseline gap-1.5">
-                <span className="font-bold tabular-nums">{brlShort(cardSim.used)}</span>
-                <span className="text-[10px] uppercase tracking-wider text-muted-foreground">usado</span>
-              </span>
-              <span className="text-muted-foreground">+</span>
-              <span className="inline-flex items-baseline gap-1.5">
-                <span className="font-bold tabular-nums">{brlShort(cardSim.forecast)}</span>
-                <span className="text-[10px] uppercase tracking-wider text-muted-foreground">previsto</span>
-              </span>
-              <span className="text-muted-foreground">=</span>
-              <span className="inline-flex items-baseline gap-1.5">
-                <span className="font-bold tabular-nums">{brlShort(cardSim.simulated)}</span>
-                <span className="text-[10px] uppercase tracking-wider text-muted-foreground">simulado</span>
-              </span>
-            </div>
-            <span className={`inline-flex items-baseline gap-1.5 font-semibold tabular-nums ${cardSim.remaining < 0 ? "text-expense" : "text-income"}`}>
-              <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">
-                {cardSim.remaining < 0 ? "acima" : "saldo"}
-              </span>
-              {brlShort(Math.abs(cardSim.remaining))}
-            </span>
-          </div>
+          <CardProgressCard
+            summary={cardSim}
+            accent={cardSim.card?.color ?? "var(--foreground)"}
+            className="hover:bg-muted/30"
+          />
         </Link>
       )}
 
@@ -502,13 +453,6 @@ function BalanceTooltip({
       </div>
     </div>
   );
-}
-
-function progressColor(pct: number): string {
-  if (pct > 100) return "var(--destructive)";
-  if (pct >= 85) return "var(--expense)";
-  if (pct >= 50) return "oklch(0.72 0.16 85)";
-  return "var(--income)";
 }
 
 function saudacao() {

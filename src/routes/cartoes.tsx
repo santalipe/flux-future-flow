@@ -2,13 +2,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { Check, Clock, Trash2 } from "lucide-react";
 import { AppShell } from "@/components/finance/AppShell";
+import { CardProgressBar, CardProgressCard, MANUAL_USED_LABEL } from "@/components/finance/CardProgressCard";
 import { useFinance } from "@/lib/finance/store";
-import {
-  brl, centsToNumber, maskCents, monthNamesLong, numberToCents, onlyDigits,
-} from "@/lib/finance/calc";
-import {
-  cardCategories, cardMonthOptions, cardSummary, nextMonthKey, plannedInvoice,
-} from "@/lib/finance/cards";
+import { brl, centsToNumber, maskCents, monthNamesLong, numberToCents, onlyDigits } from "@/lib/finance/calc";
+import { cardCategories, cardMonthOptions, cardSummary, nextMonthKey, plannedInvoice } from "@/lib/finance/cards";
 import type { CardEntry } from "@/lib/finance/types";
 
 export const Route = createFileRoute("/cartoes")({
@@ -102,7 +99,7 @@ function CartoesPage() {
         </div>
       ) : (
         <>
-          <ProgressCard
+          <CardProgressCard
             summary={summary}
             accent={accent}
             onSetUsed={activeFilter === "all" ? undefined : (value) => {
@@ -147,7 +144,7 @@ function CartoesPage() {
                           {brl(s.simulated)} <span className="opacity-60">/ {brl(s.planned)}</span>
                         </span>
                       </div>
-                      <Bar summary={s} color={card.color} />
+                      <CardProgressBar summary={s} color={card.color} />
                     </button>
                   </li>
                 ))}
@@ -179,129 +176,6 @@ function CartoesPage() {
   );
 }
 
-function Bar({
-  summary, color,
-}: {
-  summary: { usedPct: number; simulatedPct: number };
-  color: string;
-}) {
-  const used = Math.min(100, summary.usedPct);
-  const forecast = Math.min(100 - used, Math.max(0, summary.simulatedPct - summary.usedPct));
-  const over = summary.simulatedPct > 100;
-  return (
-    <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-muted">
-      <div className="flex h-full">
-        <div style={{ width: `${used}%`, background: over ? "var(--expense)" : color }} />
-        <div
-          style={{
-            width: `${forecast}%`,
-            backgroundImage: `repeating-linear-gradient(135deg, ${color} 0 4px, transparent 4px 8px)`,
-            opacity: 0.75,
-          }}
-        />
-      </div>
-    </div>
-  );
-}
-
-const MANUAL_USED_LABEL = "Valor atual da fatura";
-
-function ProgressCard({
-  summary, accent, onSetUsed,
-}: {
-  summary: ReturnType<typeof cardSummary>;
-  accent: string;
-  onSetUsed?: (value: number) => void;
-}) {
-  const over = summary.remaining < 0;
-  return (
-    <section className="rounded-3xl border bg-card p-5 shadow-card">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">
-            Fatura prevista
-          </div>
-          <div className="mt-0.5 text-3xl font-semibold tabular-nums tracking-tight">
-            {brl(summary.planned)}
-          </div>
-        </div>
-        <div className="text-right">
-          <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Simulado</div>
-          <div
-            className="text-lg font-semibold tabular-nums"
-            style={{ color: over ? "var(--expense)" : accent }}
-          >
-            {brl(summary.simulated)}
-          </div>
-        </div>
-      </div>
-
-      <Bar summary={summary} color={accent} />
-
-      <div className="mt-4 grid grid-cols-3 gap-2 text-center">
-        <Stat label="Já usado" value={summary.used} onSave={onSetUsed} />
-        <Stat label="Previsto" value={summary.forecast} />
-        <Stat
-          label={over ? "Estourou" : "Ainda cabe"}
-          value={Math.abs(summary.remaining)}
-          tone={over ? "text-expense" : "text-income"}
-        />
-      </div>
-    </section>
-  );
-}
-
-function Stat({
-  label, value, tone, onSave,
-}: {
-  label: string;
-  value: number;
-  tone?: string;
-  onSave?: (value: number) => void;
-}) {
-  const [editing, setEditing] = useState(false);
-  const [digits, setDigits] = useState("");
-
-  const start = () => {
-    setDigits(value > 0 ? numberToCents(value) : "");
-    setEditing(true);
-  };
-  const commit = () => {
-    onSave?.(centsToNumber(digits));
-    setEditing(false);
-  };
-
-  return (
-    <div className="rounded-2xl bg-muted/40 px-2 py-2.5">
-      <div className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</div>
-      {onSave && editing ? (
-        <input
-          autoFocus
-          inputMode="numeric"
-          value={digits ? maskCents(digits) : ""}
-          placeholder="R$ 0,00"
-          onChange={(e) => setDigits(onlyDigits(e.target.value))}
-          onBlur={commit}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") commit();
-            if (e.key === "Escape") setEditing(false);
-          }}
-          className="mt-0.5 w-full rounded-lg bg-background px-1 py-0.5 text-center text-sm font-semibold tabular-nums outline-none ring-2 ring-ring"
-        />
-      ) : onSave ? (
-        <button
-          type="button"
-          onClick={start}
-          className="press mt-0.5 w-full text-sm font-semibold tabular-nums underline decoration-dotted decoration-muted-foreground/50 underline-offset-4"
-        >
-          {brl(value)}
-        </button>
-      ) : (
-        <div className={`mt-0.5 text-sm font-semibold tabular-nums ${tone ?? ""}`}>{brl(value)}</div>
-      )}
-    </div>
-  );
-}
 
 function EntriesList({
   entries, showCard, cardName, cardColor, onToggle, onAmount, onRemove,
