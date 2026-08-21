@@ -33,7 +33,16 @@ export function TransactionSheet({
   open?: boolean;
   onOpenChange?: (v: boolean) => void;
 }) {
-  const { addTransaction, updateTransaction, accounts, categories } = useFinance();
+  const {
+    addTransaction,
+    updateTransactionScope,
+    makeTransactionRecurring,
+    addCategory,
+    updateCategory,
+    accounts,
+    categories,
+    transactions,
+  } = useFinance();
   const [openState, setOpenState] = useState(false);
   const open = openProp ?? openState;
   const setOpen = (v: boolean) => { onOpenChange ? onOpenChange(v) : setOpenState(v); };
@@ -56,6 +65,16 @@ export function TransactionSheet({
   const [notes, setNotes] = useState("");
   const [recurring, setRecurring] = useState(false);
   const [installments, setInstallments] = useState("1");
+  const [scope, setScope] = useState<"one" | "future" | "all">("future");
+  const [catFormOpen, setCatFormOpen] = useState(false);
+  const [catName, setCatName] = useState("");
+  const [catEditId, setCatEditId] = useState<string | null>(null);
+
+  const groupCount = edit?.groupId
+    ? transactions.filter((t) => t.groupId === edit.groupId).length
+    : 0;
+  const hasGroup = groupCount > 1;
+
 
   useEffect(() => {
     if (defaultType) setType(defaultType);
