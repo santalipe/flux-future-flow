@@ -4,9 +4,11 @@ import { AppShell } from "@/components/finance/AppShell";
 import { TransactionSheet } from "@/components/finance/TransactionSheet";
 import { SwipeRow } from "@/components/finance/SwipeRow";
 import { useFinance } from "@/lib/finance/store";
-import { activeTransactions, brl, brlShort, monthNames } from "@/lib/finance/calc";
+import { activeTransactions, brl, brlShort, currentMonthStartISO, monthNames } from "@/lib/finance/calc";
 import { Input } from "@/components/ui/input";
-import { ChevronDown, Pencil, Search, Trash2 } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
+import { Check, ChevronDown, Pencil, Search, Trash2, Undo2 } from "lucide-react";
+import { usePersistedState } from "@/lib/use-persisted-state";
 import type { Transaction } from "@/lib/finance/types";
 
 const filters = ["Todos", "Receitas", "Despesas", "Faturas", "Investimentos"] as const;
@@ -27,9 +29,13 @@ function Lancamentos() {
   const state = useFinance();
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState<(typeof filters)[number]>("Todos");
-  const { removeTransaction } = state;
+  const { removeTransaction, toggleTransactionDone } = state;
+  const [showDone, setShowDone] = usePersistedState("ora.showDone", true);
+  const [showPast, setShowPast] = usePersistedState("ora.showPast", false);
   const [openMonths, setOpenMonths] = useState<Record<string, boolean>>({});
   const [editing, setEditing] = useState<Transaction | null>(null);
+
+  const monthStart = currentMonthStartISO();
 
   const list = useMemo(() => {
     const cardIds = new Set(state.categories.filter((c) => c.isCard).map((c) => c.id));
@@ -40,10 +46,12 @@ function Lancamentos() {
       if (filter === "Despesas" && (t.type !== "despesa" || isInvoice)) return false;
       if (filter === "Faturas" && !isInvoice) return false;
       if (filter === "Investimentos" && t.type !== "investimento") return false;
+      if (!showDone && t.done) return false;
+      if (!showPast && t.date < monthStart) return false;
       if (q.trim() && !t.description.toLowerCase().includes(q.toLowerCase())) return false;
       return true;
     });
-  }, [state, q, filter]);
+  }, [state, q, filter, showDone, showPast, monthStart]);
 
   const grouped = useMemo(() => {
     const map = new Map<string, typeof list>();
@@ -60,8 +68,9 @@ function Lancamentos() {
         const sorted = items
           .slice()
           .sort((a, b) => rank(a) - rank(b) || b.amount - a.amount);
-        const totalIn = sorted.filter((t) => t.type === "receita").reduce((s, t) => s + t.amount, 0);
-        const totalOut = sorted.filter((t) => t.type === "despesa").reduce((s, t) => s + t.amount, 0);
+        const pending = sorted.filter((t) => !t.done);
+        const totalIn = pending.filter((t) => t.type === "receita").reduce((s, t) => s + t.amount, 0);
+        const totalOut = pending.filter((t) => t.type === "despesa").reduce((s, t) => s + t.amount, 0);
         acc += totalIn - totalOut;
         return { key, items: sorted, totalIn, totalOut, net: totalIn - totalOut, acc };
       });
@@ -101,6 +110,17 @@ function Lancamentos() {
             {f}
           </button>
         ))}
+      </div>
+
+      <div className="flex items-center justify-between gap-3 rounded-2xl border bg-card px-4 py-2.5 shadow-soft">
+        <label className="flex items-center gap-2 text-[11px] font-medium text-muted-foreground">
+          <Switch checked={showDone} onCheckedChange={setShowDone} aria-label="Exibir concluídas" />
+          Concluídas
+        </label>
+        <label className="flex items-center gap-2 text-[11px] font-medium text-muted-foreground">
+          <Switch checked={showPast} onCheckedChange={setShowPast} aria-label="Exibir meses passados" />
+          Histórico
+        </label>
       </div>
 
       {grouped.length === 0 && (
@@ -153,8 +173,19 @@ function Lancamentos() {
                 return (
                   <SwipeRow
                     key={t.id}
+                    done={!!t.done}
+                    onSwipeRight={() => toggleTransactionDone(t.id)}
                     actions={
                       <>
+                        <button
+                          onClick={() => toggleTransactionDone(t.id)}
+                          aria-label={t.done ? "Reabrir" : "Concluir"}
+                          className="h-9 w-9 grid place-items-center rounded-full bg-income-soft"
+                        >
+                          {t.done
+                            ? <Undo2 className="h-4 w-4 text-income" />
+                            : <Check className="h-4 w-4 text-income" />}
+                        </button>
                         <button
                           onClick={() => setEditing(t)}
                           aria-label="Editar"
@@ -173,18 +204,30 @@ function Lancamentos() {
                       </>
                     }
                   >
-                    <div className="grid grid-cols-[28px_1fr_auto] items-center gap-2.5 py-3 pl-3 pr-4">
-                      <div className="h-7 w-7 rounded-full grid place-items-center text-[11px] font-semibold" style={{ background: (cat?.color ?? "#94a3b8") + "22", color: cat?.color ?? "#64748b" }}>
-                        {(cat?.name ?? t.description).slice(0, 1)}
+                    <div className={`grid grid-cols-[28px_1fr_auto] items-center gap-2.5 py-3 pl-3 pr-4 transition-opacity ${t.done ? "opacity-55" : ""}`}>
+                      <div
+                        className="h-7 w-7 rounded-full grid place-items-center text-[11px] font-semibold"
+                        style={
+                          t.done
+                            ? undefined
+                            : { background: (cat?.color ?? "#94a3b8") + "22", color: cat?.color ?? "#64748b" }
+                        }
+                      >
+                        {t.done
+                          ? <span className="h-7 w-7 rounded-full grid place-items-center bg-income-soft"><Check className="h-3.5 w-3.5 text-income" /></span>
+                          : (cat?.name ?? t.description).slice(0, 1)}
                       </div>
                       <div className="min-w-0 overflow-hidden">
-                        <div className="text-sm font-medium truncate whitespace-nowrap">{t.description}</div>
+                        <div className={`text-sm font-medium truncate whitespace-nowrap ${t.done ? "line-through decoration-[1.5px] decoration-muted-foreground/70" : ""}`}>
+                          {t.description}
+                        </div>
                         <div className="text-[11px] text-muted-foreground truncate whitespace-nowrap">
                           {acc?.name}
+                          {t.done && <span className="ml-1 text-income">· concluído</span>}
                           {t.scenarioId && <span className="ml-1 text-info">· cenário</span>}
                         </div>
                       </div>
-                      <div className={`text-sm font-semibold tabular-nums text-right whitespace-nowrap ${tone}`}>
+                      <div className={`text-sm font-semibold tabular-nums text-right whitespace-nowrap ${t.done ? "text-muted-foreground line-through decoration-[1.5px]" : tone}`}>
                         {sign}{brl(t.amount)}
                       </div>
                     </div>

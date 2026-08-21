@@ -211,6 +211,7 @@ interface FinanceActions {
     scope: "one" | "future" | "all",
   ) => void;
   makeTransactionRecurring: (id: string, months?: number) => void;
+  toggleTransactionDone: (id: string) => void;
   updateTransactionsByCategory: (categoryId: string, patch: Partial<Transaction>) => void;
   removeTransaction: (id: string) => void;
   removeTransactions: (ids: string[]) => void;
@@ -440,6 +441,17 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
             ],
           };
         }),
+      toggleTransactionDone: (id) =>
+        mutate((s) => ({
+          ...s,
+          transactions: s.transactions.map((t) =>
+            t.id === id
+              ? t.done
+                ? { ...t, done: false, doneAt: undefined }
+                : { ...t, done: true, doneAt: new Date().toISOString().slice(0, 10) }
+              : t,
+          ),
+        })),
       updateTransactionsByCategory: (categoryId, patch) =>
         mutate((s) => ({
           ...s,

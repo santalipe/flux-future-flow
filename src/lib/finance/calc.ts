@@ -78,6 +78,14 @@ export function activeTransactions(state: FinanceState): Transaction[] {
   return state.transactions.filter((t) => !t.scenarioId || enabled.has(t.scenarioId));
 }
 
+/**
+ * Lançamentos que ainda contam para a projeção: ativos e não concluídos.
+ * Concluídos permanecem no histórico, mas já estão abatidos do saldo.
+ */
+export function pendingTransactions(state: FinanceState): Transaction[] {
+  return activeTransactions(state).filter((t) => !t.done);
+}
+
 /** Primeiro dia do mês atual: tudo a partir daqui é projeção. */
 export function currentMonthStartISO() {
   const now = currentDateParts();
@@ -113,7 +121,7 @@ export function projectMonths(state: FinanceState): MonthSummary[] {
   const startMonth = now.month;
   const buckets: Transaction[][] = Array.from({ length: 12 }, () => []);
 
-  for (const t of activeTransactions(state)) {
+  for (const t of pendingTransactions(state)) {
     if (yearOfISO(t.date) !== year) continue;
     const month = monthOfISO(t.date);
     if (month < startMonth || month > 11) continue;
@@ -190,7 +198,7 @@ export function accountBalances(state: FinanceState) {
 
 export function upcomingTransactions(state: FinanceState, limit = 5) {
   const monthStart = currentMonthStartISO();
-  return activeTransactions(state)
+  return pendingTransactions(state)
     .filter((t) => t.date >= monthStart)
     .sort((a, b) => a.date.localeCompare(b.date))
     .slice(0, limit);
@@ -217,7 +225,7 @@ export function agendaTransactions(state: FinanceState, limit = 5) {
   const { year, month, rolled } = agendaMonth();
   const from = rolled ? isoDate(year, month, 1) : isoDate(now.year, now.month, now.day);
   const to = isoDate(year, month, 31);
-  return activeTransactions(state)
+  return pendingTransactions(state)
     .filter((t) => t.type !== "transferencia" && t.date >= from && t.date <= to)
     .sort((a, b) => a.date.localeCompare(b.date))
     .slice(0, limit);

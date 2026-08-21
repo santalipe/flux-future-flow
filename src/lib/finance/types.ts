@@ -13,6 +13,8 @@ export interface Transaction {
   tags?: string[];
   groupId?: string; // for recurrences / installments
   scenarioId?: string; // null = official
+  done?: boolean; // concluído: já abatido do saldo, fora da projeção
+  doneAt?: string; // ISO da conclusão
 }
 
 export interface Account {
