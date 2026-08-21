@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 
 import { toast } from "sonner";
-import { centsToNumber, currentDateParts, isoDate, maskCents, monthNamesLong, onlyDigits } from "@/lib/finance/calc";
+import { centsToNumber, currentDateParts, dayOfISO, daysInMonth, isoDate, maskCents, monthNamesLong, onlyDigits } from "@/lib/finance/calc";
 
 const types: { value: TxType; label: string; color: string }[] = [
   { value: "receita", label: "Receita", color: "bg-income-soft text-income" },
@@ -67,6 +67,7 @@ export function TransactionSheet({
     setDescription(edit.description);
     setAmount(String(Math.round(edit.amount * 100)));
     setMonth(Number(edit.date.slice(5, 7)) - 1);
+    setDay(dayOfISO(edit.date));
     setAccountId(edit.accountId);
     if (edit.toAccountId) setToAccountId(edit.toAccountId);
     setCategoryId(edit.categoryId ?? "");
@@ -164,7 +165,19 @@ export function TransactionSheet({
             <Input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Ex.: Mercado do mês" />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-3 gap-3">
+            <div className="space-y-2">
+              <Label>Dia</Label>
+              <select
+                value={safeDay}
+                onChange={(e) => setDay(Number(e.target.value))}
+                className="w-full h-10 rounded-md border bg-background px-3 text-sm tabular-nums"
+              >
+                {Array.from({ length: maxDay }, (_, i) => i + 1).map((d) => (
+                  <option key={d} value={d}>{d}</option>
+                ))}
+              </select>
+            </div>
             <div className="space-y-2">
               <Label>Mês</Label>
               <select
