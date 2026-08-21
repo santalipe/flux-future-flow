@@ -147,7 +147,7 @@ function CartoesPage() {
                           {card.name.replace("Cartão ", "")}
                         </span>
                         <span className="text-xs tabular-nums text-muted-foreground whitespace-nowrap">
-                          {brlShort(s.simulated)} <span className="opacity-60">/ {brlShort(s.planned)}</span>
+                          {brl(s.simulated)} <span className="opacity-60">/ {brl(s.planned)}</span>
                         </span>
                       </div>
                       <CardProgressBar summary={s} color={card.color} />
