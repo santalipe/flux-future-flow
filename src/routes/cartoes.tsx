@@ -144,7 +144,7 @@ function CartoesPage() {
                           {brl(s.simulated)} <span className="opacity-60">/ {brl(s.planned)}</span>
                         </span>
                       </div>
-                      <Bar summary={s} color={card.color} />
+                      <CardProgressBar summary={s} color={card.color} />
                     </button>
                   </li>
                 ))}
