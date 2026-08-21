@@ -36,7 +36,7 @@ export function CardProgressCard({ summary, accent, onSetUsed, monthLabel, class
             className="text-lg font-semibold tabular-nums"
             style={{ color: over ? "var(--expense)" : accent }}
           >
-            {brlShort(summary.simulated)}
+            {fmt(summary.simulated, shortValues)}
           </div>
         </div>
       </div>
