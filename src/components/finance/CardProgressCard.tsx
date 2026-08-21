@@ -6,6 +6,21 @@ function fmt(n: number, short: boolean) {
   return short ? brlShort(n) : brl(n);
 }
 
+function fmtSplit(n: number, short: boolean) {
+  const raw = fmt(n, short);
+  // Ex: "R$ 1.234,56" -> whole="R$ 1.234" cents=",56"
+  const comma = raw.lastIndexOf(",");
+  if (comma === -1) return <span>{raw}</span>;
+  const whole = raw.slice(0, comma);
+  const cents = raw.slice(comma);
+  return (
+    <span className="tabular-nums tracking-tight">
+      {whole}
+      <span className="text-[0.65em] opacity-80">{cents}</span>
+    </span>
+  );
+}
+
 export const MANUAL_USED_LABEL = "Valor atual da fatura";
 
 interface CardProgressCardProps {
@@ -27,7 +42,7 @@ export function CardProgressCard({ summary, accent, onSetUsed, monthLabel, class
             Fatura prevista{monthLabel ? ` · ${monthLabel}` : ""}
           </div>
           <div className="mt-0.5 text-3xl font-semibold tabular-nums tracking-tight">
-            {fmt(summary.planned, shortValues)}
+            {fmtSplit(summary.planned, shortValues)}
           </div>
         </div>
         <div className="text-right">

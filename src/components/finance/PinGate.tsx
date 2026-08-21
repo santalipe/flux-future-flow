@@ -67,6 +67,8 @@ export function UnlockScreen({ onUnlocked }: { onUnlocked: () => void }) {
               }}
               disabled={busy}
               inputMode="numeric"
+              type="tel"
+              pattern="[0-9]*"
               autoFocus
             >
               <InputOTPGroup>
