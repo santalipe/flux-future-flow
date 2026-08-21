@@ -353,13 +353,15 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
         if (!Number.isFinite(amount) || amount <= 0) return;
         const year = Number(t.date.slice(0, 4));
         const month = clampMonth(Number(t.date.slice(5, 7)) - 1);
+        const day = Number(t.date.slice(8, 10)) || 1;
+        const at = (m: number) => isoDate(year, m, Math.min(day, daysInMonth(year, m)));
         const group = t.groupId || uid();
         const list: Transaction[] = [];
 
         if (recurrence === "monthly") {
           const count = Math.min(recurrenceMonths ?? 12 - month, 12 - month);
           for (let i = 0; i < Math.max(1, count); i++) {
-            list.push({ ...t, amount, id: uid(), groupId: group, date: isoDate(year, month + i, 1) });
+            list.push({ ...t, amount, id: uid(), groupId: group, date: at(month + i) });
           }
         } else if (installments && installments > 1) {
           const count = Math.min(installments, 12 - month);
@@ -371,8 +373,9 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
               groupId: group,
               amount: per,
               description: `${t.description} (${i + 1}/${installments})`,
-              date: isoDate(year, month + i, 1),
+              date: at(month + i),
             });
+
           }
         } else {
           list.push({ ...t, amount, id: uid(), date: isoDate(year, month, 1) });
