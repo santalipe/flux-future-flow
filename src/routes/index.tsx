@@ -29,6 +29,7 @@ import {
   Tooltip,
 } from "recharts";
 import { cardSummary, nextMonthKey } from "@/lib/finance/cards";
+import { usePersistedState } from "@/lib/use-persisted-state";
 import { CardProgressCard } from "@/components/finance/CardProgressCard";
 import { Pencil, TrendingUp, TrendingDown } from "lucide-react";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -54,7 +55,11 @@ function Dashboard() {
   const balance = currentBalance(state);
   const months = useMemo(() => projectMonths(state), [state]);
   const now = useMemo(() => currentDateParts(), []);
-  const [catMonth, setCatMonth] = useState<number | "all">(now.month);
+  const [catMonth, setCatMonth] = usePersistedState<number | "all">(
+    "ora.catMonth",
+    now.month,
+    (v) => v === "all" || (typeof v === "number" && v >= now.month && v <= 11),
+  );
   const cat = useMemo(
     () => categoryBreakdown(state, catMonth === "all" ? null : catMonth).slice(0, 5),
     [state, catMonth],
@@ -68,7 +73,11 @@ function Dashboard() {
   const agenda = useMemo(() => agendaMonth(), []);
 
   // Simulação da fatura do mês atual, que é paga no mês seguinte (soma dos cartões)
-  const simMonth = useMemo(() => nextMonthKey(), []);
+  const [simMonth] = usePersistedState<string>(
+    "ora.cardMonth",
+    nextMonthKey(),
+    (v) => typeof v === "string" && cardMonthOptions().some((m) => m.key === v),
+  );
   const cardSim = useMemo(() => cardSummary(state, simMonth, "all"), [state, simMonth]);
 
   // Cartões: fatura do próximo mês por cartão
