@@ -1,9 +1,7 @@
 import type { ReactNode } from "react";
-import { useRouterState, useRouter } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
+import { useRouterState } from "@tanstack/react-router";
 import { useAutoTheme } from "@/lib/use-auto-theme";
 import { Lock, Moon, Sun, SunMoon } from "lucide-react";
-import { lockSite } from "@/lib/gate.functions";
 import { QuickAddFab } from "@/components/finance/QuickAddFab";
 
 export function AppShell({
@@ -20,11 +18,9 @@ export function AppShell({
   const { mode, isDark, cycle } = useAutoTheme();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isHome = pathname === "/";
-  const router = useRouter();
-  const lock = useServerFn(lockSite);
-  async function handleLock() {
-    await lock({});
-    await router.navigate({ to: "/unlock", replace: true });
+  // O desbloqueio vive só na memória da aba: recarregar já pede o PIN de novo.
+  function handleLock() {
+    window.location.reload();
   }
   return (
     <div className="min-h-dvh bg-background">
