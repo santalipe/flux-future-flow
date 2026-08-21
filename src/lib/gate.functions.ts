@@ -8,7 +8,7 @@ function sessionConfig() {
   return {
     password: process.env["SESSION_SECRET"]!,
     name: "ora-gate",
-    maxAge: 60 * 60 * 24 * 30,
+    // sem maxAge: cookie de sessão -> pede o PIN a cada nova abertura do link
     // sameSite "none" + secure: necessário para funcionar dentro do iframe da preview
     cookie: { httpOnly: true, secure: true, sameSite: "none" as const, path: "/" },
   };

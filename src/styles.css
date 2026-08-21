@@ -218,10 +218,10 @@
 }
 
 /* Evita o zoom automático do navegador ao focar campos no iOS */
-@media (max-width: 767px) {
-  input,
-  select,
-  textarea {
-    font-size: 16px;
-  }
+input,
+select,
+textarea,
+[contenteditable="true"] {
+  font-size: 16px !important;
+  touch-action: manipulation;
 }
