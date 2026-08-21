@@ -83,12 +83,13 @@ export function CardProgressBar({
 }
 
 function Stat({
-  label, value, tone, onSave,
+  label, value, tone, onSave, short,
 }: {
   label: string;
   value: number;
   tone?: string;
   onSave?: (value: number) => void;
+  short?: boolean;
 }) {
   const [editing, setEditing] = useState(false);
   const [digits, setDigits] = useState("");
