@@ -16,7 +16,7 @@ import type {
   Scenario,
   Transaction,
 } from "./types";
-import { currentDateParts, isoDate } from "./calc";
+import { currentDateParts, daysInMonth, isoDate } from "./calc";
 import {
   fetchWorkspaceState,
   resolveWorkspaceId,
@@ -210,7 +210,7 @@ interface FinanceActions {
     patch: Partial<Transaction>,
     scope: "one" | "future" | "all",
   ) => void;
-  makeTransactionRecurring: (id: string) => void;
+  makeTransactionRecurring: (id: string, months?: number) => void;
   updateTransactionsByCategory: (categoryId: string, patch: Partial<Transaction>) => void;
   removeTransaction: (id: string) => void;
   removeTransactions: (ids: string[]) => void;
@@ -378,7 +378,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
 
           }
         } else {
-          list.push({ ...t, amount, id: uid(), date: isoDate(year, month, 1) });
+          list.push({ ...t, amount, id: uid(), date: at(month) });
         }
         mutate((s) => ({ ...s, transactions: [...s.transactions, ...list] }));
       },
