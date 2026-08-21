@@ -2,6 +2,10 @@ import { useState } from "react";
 import type { CardSummary } from "@/lib/finance/cards";
 import { brl, brlShort, centsToNumber, maskCents, numberToCents, onlyDigits } from "@/lib/finance/calc";
 
+function fmt(n: number, short: boolean) {
+  return short ? brlShort(n) : brl(n);
+}
+
 export const MANUAL_USED_LABEL = "Valor atual da fatura";
 
 interface CardProgressCardProps {
