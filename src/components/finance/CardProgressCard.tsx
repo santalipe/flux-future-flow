@@ -35,7 +35,7 @@ export function CardProgressCard({ summary, accent, onSetUsed, className = "" }:
         </div>
       </div>
 
-      <Bar summary={summary} color={accent} />
+      <CardProgressBar summary={summary} color={accent} />
 
       <div className="mt-4 grid grid-cols-3 gap-2 text-center">
         <Stat label="Já usado" value={summary.used} onSave={onSetUsed} />
