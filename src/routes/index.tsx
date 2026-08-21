@@ -28,7 +28,7 @@ import {
   CartesianGrid,
   Tooltip,
 } from "recharts";
-import { cardSummary, nextMonthKey } from "@/lib/finance/cards";
+import { cardMonthOptions, cardSummary, nextMonthKey } from "@/lib/finance/cards";
 import { usePersistedState } from "@/lib/use-persisted-state";
 import { CardProgressCard } from "@/components/finance/CardProgressCard";
 import { Pencil, TrendingUp, TrendingDown } from "lucide-react";
