@@ -99,7 +99,7 @@ function CartoesPage() {
         </div>
       ) : (
         <>
-          <ProgressCard
+          <CardProgressCard
             summary={summary}
             accent={accent}
             onSetUsed={activeFilter === "all" ? undefined : (value) => {
