@@ -195,3 +195,39 @@ export function upcomingTransactions(state: FinanceState, limit = 5) {
     .sort((a, b) => a.date.localeCompare(b.date))
     .slice(0, limit);
 }
+
+/** A partir do dia 28 a agenda já mostra o mês seguinte. */
+export const AGENDA_ROLLOVER_DAY = 28;
+
+/** Mês da agenda ("YYYY-MM"): o corrente, ou o seguinte a partir do dia 28. */
+export function agendaMonth() {
+  const { year, month, day } = currentDateParts();
+  if (day < AGENDA_ROLLOVER_DAY) return { year, month, rolled: false };
+  return month === 11
+    ? { year: year + 1, month: 0, rolled: true }
+    : { year, month: month + 1, rolled: true };
+}
+
+/**
+ * Lançamentos pendentes da agenda: só do mês da agenda, ordenados pelo dia.
+ * No mês corrente, itens com dia já passado saem da lista.
+ */
+export function agendaTransactions(state: FinanceState, limit = 5) {
+  const now = currentDateParts();
+  const { year, month, rolled } = agendaMonth();
+  const from = rolled ? isoDate(year, month, 1) : isoDate(now.year, now.month, now.day);
+  const to = isoDate(year, month, 31);
+  return activeTransactions(state)
+    .filter((t) => t.type !== "transferencia" && t.date >= from && t.date <= to)
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .slice(0, limit);
+}
+
+/** Dia (1-31) de uma data ISO. */
+export const dayOfISO = (date: string) => Number(date.slice(8, 10)) || 1;
+
+/** Último dia do mês (0-11) no ano informado. */
+export function daysInMonth(year: number, month: number) {
+  return new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+}
+

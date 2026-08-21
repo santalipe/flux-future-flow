@@ -4,7 +4,7 @@ import { Pencil, Plus, Trash2, Check, X, Settings2 } from "lucide-react";
 import { AppShell } from "@/components/finance/AppShell";
 import { useFinance } from "@/lib/finance/store";
 import {
-  brl, centsToNumber, currentDateParts, isoDate, maskCents, monthNamesLong,
+  brl, centsToNumber, currentDateParts, dayOfISO, daysInMonth, isoDate, maskCents, monthNamesLong,
   monthOfISO, numberToCents, onlyDigits, yearOfISO,
 } from "@/lib/finance/calc";
 import type { Category, Transaction } from "@/lib/finance/types";
@@ -61,7 +61,7 @@ function FaturasPage() {
     return accounts.find((a) => a.name.toLowerCase().includes(key))?.id ?? accounts[0]?.id ?? "";
   }
 
-  function addInvoice(month: number, amount: number) {
+  function addInvoice(month: number, amount: number, day = 1) {
     if (!current || amount <= 0) return;
     const accountId = defaultAccountId();
     if (!accountId) return;
@@ -69,7 +69,7 @@ function FaturasPage() {
       type: "despesa",
       description: `Fatura ${current.name.replace("Cartão ", "")}`,
       amount,
-      date: isoDate(year, month, 1),
+      date: isoDate(year, month, Math.min(day, daysInMonth(year, month))),
       categoryId: current.id,
       accountId,
     });
@@ -121,10 +121,15 @@ function FaturasPage() {
           </section>
 
           <MonthsTable
+            year={year}
             groups={monthGroups}
-            onSet={(month, amount, id) => {
-              if (id) updateTransaction(id, { amount });
-              else addInvoice(month, amount);
+            onSet={(month, amount, id, day) => {
+              if (id) updateTransaction(id, { amount, date: isoDate(year, month, Math.min(day, daysInMonth(year, month))) });
+              else addInvoice(month, amount, day);
+            }}
+            onSetDay={(month, day, ids) => {
+              const date = isoDate(year, month, Math.min(day, daysInMonth(year, month)));
+              ids.forEach((id) => updateTransaction(id, { date }));
             }}
             onClear={removeTransactions}
           />
@@ -176,10 +181,12 @@ function FaturasPage() {
 }
 
 function MonthsTable({
-  groups, onSet, onClear,
+  year, groups, onSet, onSetDay, onClear,
 }: {
+  year: number;
   groups: { month: number; items: Transaction[]; total: number }[];
-  onSet: (month: number, amount: number, id?: string) => void;
+  onSet: (month: number, amount: number, id: string | undefined, day: number) => void;
+  onSetDay: (month: number, day: number, ids: string[]) => void;
   onClear: (ids: string[]) => void;
 }) {
   const total = groups.reduce((s, g) => s + g.total, 0);
@@ -189,18 +196,20 @@ function MonthsTable({
         <thead>
           <tr className="bg-muted/40 text-xs uppercase tracking-wider text-muted-foreground">
             <th className="text-left font-medium px-4 py-2.5">Mês</th>
+            <th className="text-center font-medium px-2 py-2.5">Dia</th>
             <th className="text-right font-medium px-4 py-2.5">Fatura</th>
             <th className="w-10" />
           </tr>
         </thead>
         <tbody className="divide-y">
           {groups.map((g) => (
-            <MonthRow key={g.month} group={g} onSet={onSet} onClear={onClear} />
+            <MonthRow key={g.month} year={year} group={g} onSet={onSet} onSetDay={onSetDay} onClear={onClear} />
           ))}
         </tbody>
         <tfoot>
           <tr className="border-t bg-muted/30 font-semibold">
             <td className="px-4 py-3">Total</td>
+            <td />
             <td className="px-4 py-3 text-right tabular-nums text-expense">{brl(total)}</td>
             <td />
           </tr>
@@ -211,14 +220,18 @@ function MonthsTable({
 }
 
 function MonthRow({
-  group, onSet, onClear,
+  year, group, onSet, onSetDay, onClear,
 }: {
+  year: number;
   group: { month: number; items: Transaction[]; total: number };
-  onSet: (month: number, amount: number, id?: string) => void;
+  onSet: (month: number, amount: number, id: string | undefined, day: number) => void;
+  onSetDay: (month: number, day: number, ids: string[]) => void;
   onClear: (ids: string[]) => void;
 }) {
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState("");
+  const maxDay = daysInMonth(year, group.month);
+  const day = group.items[0] ? dayOfISO(group.items[0].date) : 1;
 
   function start() {
     setValue(group.total ? numberToCents(group.total) : "");
@@ -227,7 +240,7 @@ function MonthRow({
   function commit() {
     const v = centsToNumber(value);
     if (v > 0) {
-      onSet(group.month, v, group.items[0]?.id);
+      onSet(group.month, v, group.items[0]?.id, day);
       if (group.items.length > 1) onClear(group.items.slice(1).map((t) => t.id));
     } else if (group.items.length) {
       onClear(group.items.map((t) => t.id));
@@ -238,6 +251,19 @@ function MonthRow({
   return (
     <tr className="hover:bg-muted/20">
       <td className="px-4 py-3 capitalize">{monthNamesLong[group.month]}</td>
+      <td className="px-1 py-2 text-center">
+        <select
+          value={day}
+          disabled={group.items.length === 0}
+          onChange={(e) => onSetDay(group.month, Number(e.target.value), group.items.map((t) => t.id))}
+          aria-label="Dia do vencimento"
+          className="rounded-lg border bg-background px-1.5 py-1 text-sm tabular-nums disabled:opacity-40"
+        >
+          {Array.from({ length: maxDay }, (_, i) => i + 1).map((d) => (
+            <option key={d} value={d}>{d}</option>
+          ))}
+        </select>
+      </td>
       <td className="px-4 py-2 text-right">
         {editing ? (
           <input
