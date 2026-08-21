@@ -4,7 +4,7 @@ import { Check, Clock, Trash2 } from "lucide-react";
 import { AppShell } from "@/components/finance/AppShell";
 import { CardProgressBar, CardProgressCard, MANUAL_USED_LABEL } from "@/components/finance/CardProgressCard";
 import { useFinance } from "@/lib/finance/store";
-import { brl, centsToNumber, maskCents, monthNamesLong, numberToCents, onlyDigits } from "@/lib/finance/calc";
+import { brlShort, centsToNumber, maskCents, monthNamesLong, numberToCents, onlyDigits } from "@/lib/finance/calc";
 import { cardCategories, cardMonthOptions, cardSummary, nextMonthKey, plannedInvoice } from "@/lib/finance/cards";
 import type { CardEntry } from "@/lib/finance/types";
 
