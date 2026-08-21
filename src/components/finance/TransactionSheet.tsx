@@ -278,12 +278,29 @@ export function TransactionSheet({
 
           {type !== "transferencia" && (
             <div className="space-y-2">
-              <Label>Categoria</Label>
+              <div className="flex items-center justify-between">
+                <Label>Categoria</Label>
+                <button
+                  onClick={() => {
+                    setCatEditId(null);
+                    setCatName("");
+                    setCatFormOpen((v) => !v);
+                  }}
+                  className="text-xs font-medium text-info"
+                >
+                  + Nova
+                </button>
+              </div>
               <div className="flex flex-wrap gap-2">
                 {relevantCats.map((c) => (
                   <button
                     key={c.id}
                     onClick={() => setCategoryId(c.id)}
+                    onDoubleClick={() => {
+                      setCatEditId(c.id);
+                      setCatName(c.name);
+                      setCatFormOpen(true);
+                    }}
                     className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
                       categoryId === c.id
                         ? "bg-foreground text-background border-transparent"
@@ -293,20 +310,75 @@ export function TransactionSheet({
                     {c.name}
                   </button>
                 ))}
+                {categoryId && !catFormOpen && (
+                  <button
+                    onClick={() => {
+                      const c = categories.find((x) => x.id === categoryId);
+                      if (!c) return;
+                      setCatEditId(c.id);
+                      setCatName(c.name);
+                      setCatFormOpen(true);
+                    }}
+                    className="px-3 py-1.5 rounded-full text-xs font-medium bg-muted text-muted-foreground"
+                  >
+                    Renomear
+                  </button>
+                )}
+              </div>
+              {catFormOpen && (
+                <div className="flex items-center gap-2 pt-1">
+                  <Input
+                    value={catName}
+                    onChange={(e) => setCatName(e.target.value)}
+                    placeholder={catEditId ? "Novo nome" : "Nome da categoria"}
+                  />
+                  <Button onClick={saveCategory} className="h-10 rounded-xl px-4">
+                    {catEditId ? "Salvar" : "Criar"}
+                  </Button>
+                </div>
+              )}
+            </div>
+          )}
+
+          {edit && hasGroup && (
+            <div className="rounded-2xl bg-muted/60 p-4 space-y-3">
+              <div>
+                <div className="text-sm font-medium">Aplicar alteração em</div>
+                <div className="text-xs text-muted-foreground">
+                  Série de {groupCount} lançamentos (recorrência/parcelas)
+                </div>
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                {([
+                  { v: "one", label: "Só este" },
+                  { v: "future", label: "Este e próximos" },
+                  { v: "all", label: "Todos" },
+                ] as const).map((o) => (
+                  <button
+                    key={o.v}
+                    onClick={() => setScope(o.v)}
+                    className={`rounded-xl px-2 py-2 text-[11px] font-medium transition-all ${
+                      scope === o.v ? "bg-foreground text-background" : "bg-muted text-muted-foreground"
+                    }`}
+                  >
+                    {o.label}
+                  </button>
+                ))}
               </div>
             </div>
           )}
 
-          {!edit && (
           <div className="rounded-2xl bg-muted/60 p-4 space-y-3">
             <div className="flex items-center justify-between">
               <div>
                 <div className="text-sm font-medium">Recorrente mensal</div>
-                <div className="text-xs text-muted-foreground">Repete até dezembro</div>
+                <div className="text-xs text-muted-foreground">
+                  {edit ? "Replica este lançamento até dezembro" : "Repete até dezembro"}
+                </div>
               </div>
               <Switch checked={recurring} onCheckedChange={setRecurring} />
             </div>
-            {!recurring && (
+            {!edit && !recurring && (
               <div className="flex items-center justify-between gap-3">
                 <Label className="text-sm">Parcelas</Label>
                 <Input
@@ -320,7 +392,7 @@ export function TransactionSheet({
               </div>
             )}
           </div>
-          )}
+
 
           <div className="space-y-2">
             <Label>Observação</Label>
