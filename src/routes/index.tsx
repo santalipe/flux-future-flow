@@ -8,9 +8,10 @@ import {
   currentBalance,
   monthNamesLong,
   projectMonths,
-  upcomingTransactions,
+  agendaTransactions,
+  agendaMonth,
+  dayOfISO,
   brlShort,
-  formatMonthYearKey,
 } from "@/lib/finance/calc";
 import {
   Cell,
@@ -63,7 +64,8 @@ function Dashboard() {
     () => Array.from({ length: 12 - now.month }, (_, i) => now.month + i),
     [now.month],
   );
-  const upcoming = useMemo(() => upcomingTransactions(state, 4), [state]);
+  const upcoming = useMemo(() => agendaTransactions(state, 6), [state]);
+  const agenda = useMemo(() => agendaMonth(), []);
 
   // Simulação da fatura do mês atual, que é paga no mês seguinte (soma dos cartões)
   const simMonth = useMemo(() => nextMonthKey(), []);
@@ -248,11 +250,15 @@ function Dashboard() {
         to="/lancamentos"
         className="press block rounded-3xl border bg-card p-5 shadow-soft hover:bg-muted/30"
       >
-        <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Agenda</div>
-        <div className="text-base font-semibold mb-2">Próximos lançamentos</div>
+        <div className="flex items-end justify-between gap-3">
+          <div>
+            <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Agenda</div>
+            <div className="text-base font-semibold mb-2">Pendentes de {monthNamesLong[agenda.month].toLowerCase()}</div>
+          </div>
+        </div>
         <ul className="divide-y">
           {upcoming.length === 0 && (
-            <li className="text-sm text-muted-foreground py-3">Sem lançamentos futuros.</li>
+            <li className="text-sm text-muted-foreground py-3">Nada pendente neste mês.</li>
           )}
           {upcoming.map((t) => {
             const acc = state.accounts.find((a) => a.id === t.accountId);
@@ -261,13 +267,13 @@ function Dashboard() {
             const tone = t.type === "receita" ? "text-income" : t.type === "despesa" ? "text-expense" : "text-foreground";
             return (
               <li key={t.id} className="flex items-center gap-3 py-3">
-                <div className="h-9 w-9 rounded-full grid place-items-center text-xs font-semibold" style={{ background: (cat?.color ?? "#94a3b8") + "22", color: cat?.color ?? "#64748b" }}>
-                  {(cat?.name ?? t.description).slice(0, 1)}
+                <div className="h-9 w-9 shrink-0 rounded-full grid place-items-center text-sm font-semibold tabular-nums" style={{ background: (cat?.color ?? "#94a3b8") + "22", color: cat?.color ?? "#64748b" }}>
+                  {dayOfISO(t.date)}
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="text-sm font-medium truncate">{t.description}</div>
                   <div className="text-xs text-muted-foreground truncate">
-                    {formatMonthYearKey(t.date.slice(0, 7))} · {acc?.name}
+                    dia {dayOfISO(t.date)} · {acc?.name}
                   </div>
                 </div>
                 <div className={`text-sm font-semibold tabular-nums ${tone}`}>{sign}{brl(t.amount)}</div>
