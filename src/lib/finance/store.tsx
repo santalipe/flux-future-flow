@@ -409,7 +409,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
             }),
           };
         }),
-      makeTransactionRecurring: (id) =>
+      makeTransactionRecurring: (id, months) =>
         mutate((s) => {
           const base = s.transactions.find((t) => t.id === id);
           if (!base) return s;
@@ -420,12 +420,15 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
           const taken = new Set(
             s.transactions.filter((t) => t.groupId === group).map((t) => t.date.slice(0, 7)),
           );
+          // `months` conta o mês base; sem valor, repete até dezembro.
+          const total = Math.max(1, Math.min(months ?? 12 - month, 12 - month));
           const extra: Transaction[] = [];
-          for (let m = month + 1; m <= 11; m++) {
+          for (let m = month + 1; m < month + total; m++) {
             const iso = isoDate(year, m, 1).slice(0, 8) + day;
             if (taken.has(iso.slice(0, 7))) continue;
             extra.push({ ...base, id: uid(), groupId: group, date: iso });
           }
+
           return {
             ...s,
             transactions: [
