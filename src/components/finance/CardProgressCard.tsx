@@ -14,9 +14,10 @@ interface CardProgressCardProps {
   onSetUsed?: (value: number) => void;
   monthLabel?: string;
   className?: string;
+  shortValues?: boolean;
 }
 
-export function CardProgressCard({ summary, accent, onSetUsed, monthLabel, className = "" }: CardProgressCardProps) {
+export function CardProgressCard({ summary, accent, onSetUsed, monthLabel, className = "", shortValues = true }: CardProgressCardProps) {
   const over = summary.remaining < 0;
   return (
     <section className={`rounded-3xl border bg-card p-5 shadow-card ${className}`}>
