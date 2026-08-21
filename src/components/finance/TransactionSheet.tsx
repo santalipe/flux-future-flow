@@ -93,6 +93,10 @@ export function TransactionSheet({
     setNotes(edit.notes ?? "");
     setRecurring(false);
     setInstallments("1");
+    setScope("future");
+    setCatFormOpen(false);
+    setCatEditId(null);
+    setCatName("");
   }, [open, edit]);
 
   useEffect(() => {
@@ -103,6 +107,28 @@ export function TransactionSheet({
     (c) => c.kind === (type === "receita" ? "receita" : "despesa") || c.kind === "both"
   );
 
+  const palette = ["#22c55e", "#0ea5e9", "#5b6cff", "#a855f7", "#ef4444", "#f59e0b", "#94a3b8"];
+
+  const saveCategory = () => {
+    const name = catName.trim();
+    if (!name) {
+      toast.error("Informe o nome da categoria.");
+      return;
+    }
+    if (catEditId) {
+      updateCategory(catEditId, { name });
+      toast.success("Categoria atualizada");
+    } else {
+      const color = palette[categories.length % palette.length];
+      const id = addCategory({ name, kind: type === "receita" ? "receita" : "despesa", color });
+      setCategoryId(id);
+      toast.success("Categoria criada");
+    }
+    setCatFormOpen(false);
+    setCatEditId(null);
+    setCatName("");
+  };
+
   const submit = () => {
     const value = centsToNumber(amount);
     if (!description.trim() || !value || value <= 0) {
@@ -111,20 +137,32 @@ export function TransactionSheet({
     }
     const inst = parseInt(installments, 10) || 1;
     if (edit) {
-      updateTransaction(edit.id, {
-        type,
-        description: description.trim(),
-        amount: value,
-        date,
-        accountId,
-        toAccountId: type === "transferencia" || type === "investimento" ? toAccountId : undefined,
-        categoryId: type === "transferencia" ? undefined : categoryId || undefined,
-        notes: notes.trim() || undefined,
-      });
-      toast.success("Lançamento atualizado");
+      updateTransactionScope(
+        edit.id,
+        {
+          type,
+          description: description.trim(),
+          amount: value,
+          date,
+          accountId,
+          toAccountId: type === "transferencia" || type === "investimento" ? toAccountId : undefined,
+          categoryId: type === "transferencia" ? undefined : categoryId || undefined,
+          notes: notes.trim() || undefined,
+        },
+        hasGroup ? scope : "one",
+      );
+      if (recurring) makeTransactionRecurring(edit.id);
+      toast.success(
+        hasGroup && scope !== "one"
+          ? "Série atualizada"
+          : recurring
+            ? "Lançamento agora é recorrente"
+            : "Lançamento atualizado",
+      );
       setOpen(false);
       return;
     }
+
     addTransaction({
       type,
       description: description.trim(),
