@@ -8,17 +8,18 @@ interface CardProgressCardProps {
   summary: CardSummary;
   accent: string;
   onSetUsed?: (value: number) => void;
+  monthLabel?: string;
   className?: string;
 }
 
-export function CardProgressCard({ summary, accent, onSetUsed, className = "" }: CardProgressCardProps) {
+export function CardProgressCard({ summary, accent, onSetUsed, monthLabel, className = "" }: CardProgressCardProps) {
   const over = summary.remaining < 0;
   return (
     <section className={`rounded-3xl border bg-card p-5 shadow-card ${className}`}>
       <div className="flex items-start justify-between gap-3">
         <div>
           <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">
-            Fatura prevista
+            Fatura prevista{monthLabel ? ` · ${monthLabel}` : ""}
           </div>
           <div className="mt-0.5 text-3xl font-semibold tabular-nums tracking-tight">
             {brlShort(summary.planned)}

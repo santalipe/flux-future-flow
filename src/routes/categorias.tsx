@@ -4,6 +4,7 @@ import { Cell, Pie, PieChart, ResponsiveContainer } from "recharts";
 import { Check, CreditCard, Pencil, Plus, Settings2, Trash2, X } from "lucide-react";
 import { AppShell } from "@/components/finance/AppShell";
 import { useFinance } from "@/lib/finance/store";
+import { usePersistedState } from "@/lib/use-persisted-state";
 import { activeTransactions, brl, categoryBreakdown, currentDateParts, monthNamesLong, monthOfISO, yearOfISO } from "@/lib/finance/calc";
 import type { Category } from "@/lib/finance/types";
 
@@ -25,7 +26,11 @@ function CategoriasPage() {
   const state = useFinance();
   const { addCategory, updateCategory, removeCategory } = state;
   const now = useMemo(() => currentDateParts(), []);
-  const [month, setMonth] = useState<number | "all">(now.month);
+  const [month, setMonth] = usePersistedState<number | "all">(
+    "ora.catMonth",
+    now.month,
+    (v) => v === "all" || (typeof v === "number" && v >= now.month && v <= 11),
+  );
   const [managing, setManaging] = useState(false);
 
   const monthOptions = useMemo(

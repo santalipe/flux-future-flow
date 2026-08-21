@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { Check, Clock, Trash2 } from "lucide-react";
+import { usePersistedState } from "@/lib/use-persisted-state";
 import { AppShell } from "@/components/finance/AppShell";
 import { CardProgressBar, CardProgressCard, MANUAL_USED_LABEL } from "@/components/finance/CardProgressCard";
 import { useFinance } from "@/lib/finance/store";
@@ -27,11 +28,15 @@ function CartoesPage() {
   const { addCardEntry, updateCardEntry, removeCardEntry } = state;
   const cards = useMemo(() => cardCategories(state), [state]);
   const months = useMemo(() => cardMonthOptions(), []);
-  const [month, setMonth] = useState(() => {
-    const next = nextMonthKey();
-    const opts = cardMonthOptions();
-    return opts.some((m) => m.key === next) ? next : (opts[0]?.key ?? next);
-  });
+  const [month, setMonth] = usePersistedState<string>(
+    "ora.cardMonth",
+    (() => {
+      const next = nextMonthKey();
+      const opts = cardMonthOptions();
+      return opts.some((m) => m.key === next) ? next : (opts[0]?.key ?? next);
+    })(),
+    (v) => typeof v === "string" && cardMonthOptions().some((m) => m.key === v),
+  );
   const [filter, setFilter] = useState<string>("all");
 
   const activeFilter = filter !== "all" && !cards.some((c) => c.id === filter) ? "all" : filter;
