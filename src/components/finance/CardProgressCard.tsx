@@ -42,7 +42,7 @@ export function CardProgressCard({ summary, accent, onSetUsed, monthLabel, class
             Fatura prevista{monthLabel ? ` · ${monthLabel}` : ""}
           </div>
           <div className="mt-0.5 text-3xl font-semibold tabular-nums tracking-tight">
-            {fmt(summary.planned, shortValues)}
+            {fmtSplit(summary.planned, shortValues)}
           </div>
         </div>
         <div className="text-right">
