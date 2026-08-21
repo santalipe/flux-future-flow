@@ -58,12 +58,14 @@ export function TransactionSheet({
   const date = isoDate(editYear, month, safeDay);
   const baseMonth = edit ? Math.min(Number(edit.date.slice(5, 7)) - 1, now.month) : now.month;
   const monthOptions = Array.from({ length: 12 - baseMonth }, (_, i) => baseMonth + i);
+  const maxRec = 12 - month;
 
   const [accountId, setAccountId] = useState(accounts[0]?.id ?? "");
   const [toAccountId, setToAccountId] = useState(accounts[1]?.id ?? "");
   const [categoryId, setCategoryId] = useState<string>("");
   const [notes, setNotes] = useState("");
   const [recurring, setRecurring] = useState(false);
+  const [recMonths, setRecMonths] = useState("all");
   const [installments, setInstallments] = useState("1");
   const [scope, setScope] = useState<"one" | "future" | "all">("future");
   const [catFormOpen, setCatFormOpen] = useState(false);
@@ -92,6 +94,7 @@ export function TransactionSheet({
     setCategoryId(edit.categoryId ?? "");
     setNotes(edit.notes ?? "");
     setRecurring(false);
+    setRecMonths("all");
     setInstallments("1");
     setScope("future");
     setCatFormOpen(false);
@@ -151,7 +154,7 @@ export function TransactionSheet({
         },
         hasGroup ? scope : "one",
       );
-      if (recurring) makeTransactionRecurring(edit.id);
+      if (recurring) makeTransactionRecurring(edit.id, recMonths === "all" ? undefined : Number(recMonths));
       toast.success(
         hasGroup && scope !== "one"
           ? "Série atualizada"
@@ -174,11 +177,12 @@ export function TransactionSheet({
       notes: notes.trim() || undefined,
       scenarioId,
       recurrence: recurring ? "monthly" : "none",
+      recurrenceMonths: recurring && recMonths !== "all" ? Number(recMonths) : undefined,
       installments: !recurring && inst > 1 ? inst : undefined,
     });
     toast.success("Lançamento adicionado");
     setOpen(false);
-    setDescription(""); setAmount(""); setNotes(""); setRecurring(false); setInstallments("1");
+    setDescription(""); setAmount(""); setNotes(""); setRecurring(false); setRecMonths("all"); setInstallments("1");
   };
 
   return (
