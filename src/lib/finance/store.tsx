@@ -205,14 +205,21 @@ export interface NewTransactionInput extends Omit<Transaction, "id"> {
 interface FinanceActions {
   addTransaction: (t: NewTransactionInput) => void;
   updateTransaction: (id: string, patch: Partial<Transaction>) => void;
+  updateTransactionScope: (
+    id: string,
+    patch: Partial<Transaction>,
+    scope: "one" | "future" | "all",
+  ) => void;
+  makeTransactionRecurring: (id: string) => void;
   updateTransactionsByCategory: (categoryId: string, patch: Partial<Transaction>) => void;
   removeTransaction: (id: string) => void;
   removeTransactions: (ids: string[]) => void;
   addAccount: (a: Omit<Account, "id">) => void;
   updateAccount: (id: string, patch: Partial<Account>) => void;
   removeAccount: (id: string) => void;
-  addCategory: (c: Omit<Category, "id">) => void;
+  addCategory: (c: Omit<Category, "id">) => string;
   updateCategory: (id: string, patch: Partial<Category>) => void;
+
   removeCategory: (id: string) => void;
   addScenario: (s: Omit<Scenario, "id" | "enabled">) => void;
   toggleScenario: (id: string) => void;
