@@ -1,12 +1,26 @@
 import { useRef, useState, type ReactNode } from "react";
+import { Check, Undo2 } from "lucide-react";
 
 const ACTIONS_WIDTH = 132;
+const COMPLETE_WIDTH = 96;
+const COMPLETE_THRESHOLD = 64;
 
 /**
  * Linha com ações escondidas: arraste da direita para a esquerda para revelar.
- * No desktop, o hover também revela.
+ * Arrastando da esquerda para a direita, marca/desmarca como concluído.
+ * No desktop, o hover também revela as ações.
  */
-export function SwipeRow({ actions, children }: { actions: ReactNode; children: ReactNode }) {
+export function SwipeRow({
+  actions,
+  children,
+  onSwipeRight,
+  done = false,
+}: {
+  actions: ReactNode;
+  children: ReactNode;
+  onSwipeRight?: () => void;
+  done?: boolean;
+}) {
   const [offset, setOffset] = useState(0);
   const [dragging, setDragging] = useState(false);
   const start = useRef<{ x: number; y: number; base: number } | null>(null);
@@ -28,19 +42,45 @@ export function SwipeRow({ actions, children }: { actions: ReactNode; children: 
       locked.current = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
     }
     if (locked.current !== "x") return;
-    const next = Math.max(-ACTIONS_WIDTH, Math.min(0, start.current.base + dx));
+    const max = onSwipeRight ? COMPLETE_WIDTH : 0;
+    const next = Math.max(-ACTIONS_WIDTH, Math.min(max, start.current.base + dx));
     setOffset(next);
   }
 
   function onPointerUp() {
     if (!start.current) return;
+    const released = offset;
     start.current = null;
     setDragging(false);
-    setOffset((o) => (o < -ACTIONS_WIDTH / 2 ? -ACTIONS_WIDTH : 0));
+    if (onSwipeRight && released >= COMPLETE_THRESHOLD) {
+      setOffset(0);
+      onSwipeRight();
+      return;
+    }
+    setOffset(released < -ACTIONS_WIDTH / 2 ? -ACTIONS_WIDTH : 0);
   }
+
+  const armed = offset >= COMPLETE_THRESHOLD;
 
   return (
     <li className="group relative overflow-hidden">
+      {onSwipeRight && (
+        <div
+          className={`absolute inset-y-0 left-0 flex items-center pl-4 transition-colors ${
+            armed ? "bg-income-soft" : "bg-muted/60"
+          }`}
+          style={{ width: COMPLETE_WIDTH }}
+          aria-hidden
+        >
+          <span
+            className={`h-8 w-8 grid place-items-center rounded-full transition-all ${
+              armed ? "bg-income text-background scale-110" : "bg-card text-muted-foreground"
+            }`}
+          >
+            {done ? <Undo2 className="h-4 w-4" /> : <Check className="h-4 w-4" />}
+          </span>
+        </div>
+      )}
       <div
         className="absolute inset-y-0 right-0 flex items-center gap-1 pr-3 pl-2"
         style={{ width: ACTIONS_WIDTH }}
