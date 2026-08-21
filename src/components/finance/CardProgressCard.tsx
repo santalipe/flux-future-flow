@@ -44,12 +44,13 @@ export function CardProgressCard({ summary, accent, onSetUsed, monthLabel, class
       <CardProgressBar summary={summary} color={accent} />
 
       <div className="mt-4 grid grid-cols-3 gap-2 text-center">
-        <Stat label="Já usado" value={summary.used} onSave={onSetUsed} />
-        <Stat label="Previsto" value={summary.forecast} />
+        <Stat label="Já usado" value={summary.used} onSave={onSetUsed} short={shortValues} />
+        <Stat label="Previsto" value={summary.forecast} short={shortValues} />
         <Stat
           label={over ? "Estourou" : "Ainda cabe"}
           value={Math.abs(summary.remaining)}
           tone={over ? "text-expense" : "text-income"}
+          short={shortValues}
         />
       </div>
     </section>
