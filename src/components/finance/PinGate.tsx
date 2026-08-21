@@ -1,26 +1,21 @@
-import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { useState, type ReactNode } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { useState } from "react";
 import { Lock } from "lucide-react";
 
 import { unlockSite } from "@/lib/gate.functions";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 
-export const Route = createFileRoute("/unlock")({
-  head: () => ({
-    meta: [
-      { title: "Acesso protegido — Ora" },
-      { name: "description", content: "Digite seu PIN para acessar o planejamento financeiro." },
-      { property: "og:title", content: "Acesso protegido — Ora" },
-      { property: "og:description", content: "Área privada protegida por PIN." },
-      { name: "robots", content: "noindex" },
-    ],
-  }),
-  component: UnlockPage,
-});
+/**
+ * Trava de acesso por PIN. O desbloqueio fica só na memória desta aba,
+ * então o PIN é exigido em toda nova abertura ou recarga do link.
+ */
+export function PinGate({ children }: { children: ReactNode }) {
+  const [unlocked, setUnlocked] = useState(false);
+  if (unlocked) return <>{children}</>;
+  return <UnlockScreen onUnlocked={() => setUnlocked(true)} />;
+}
 
-function UnlockPage() {
-  const router = useRouter();
+export function UnlockScreen({ onUnlocked }: { onUnlocked: () => void }) {
   const unlock = useServerFn(unlockSite);
   const [pin, setPin] = useState("");
   const [error, setError] = useState(false);
@@ -32,8 +27,7 @@ function UnlockPage() {
     try {
       const res = await unlock({ data: { pin: value } });
       if (res.ok) {
-        await router.invalidate();
-        await router.navigate({ to: "/", replace: true });
+        onUnlocked();
         return;
       }
       setError(true);
@@ -82,14 +76,7 @@ function UnlockPage() {
               </InputOTPGroup>
             </InputOTP>
           </div>
-          {error && <p className="text-sm text-destructive">PIN incorreto. Tente novamente.</p>}
-          <button
-            type="submit"
-            disabled={busy || pin.length !== 6}
-            className="press w-full rounded-xl bg-primary py-3 text-sm font-medium text-primary-foreground disabled:opacity-50"
-          >
-            {busy ? "Verificando…" : "Entrar"}
-          </button>
+          {error && <p className="text-xs text-expense">PIN incorreto. Tente novamente.</p>}
         </form>
       </div>
     </div>
