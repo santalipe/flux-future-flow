@@ -1,6 +1,5 @@
-import { useMemo, useRef, useState } from "react";
-import { useRouter } from "@tanstack/react-router";
-import { Home, Plus, TrendingDown, TrendingUp, CreditCard } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Plus, TrendingDown, TrendingUp, CreditCard } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { TransactionSheet } from "@/components/finance/TransactionSheet";
 import { CardEntryForm } from "@/components/finance/CardEntryForm";
@@ -9,48 +8,14 @@ import { cardCategories, nextMonthKey } from "@/lib/finance/cards";
 import { monthNamesLong } from "@/lib/finance/calc";
 import type { TxType } from "@/lib/finance/types";
 
-const LONG_PRESS_MS = 420;
-
-export function QuickAddFab({ isHome }: { isHome: boolean }) {
+export function QuickAddFab() {
   const state = useFinance();
-  const router = useRouter();
   const cards = useMemo(() => cardCategories(state), [state]);
   const month = useMemo(() => nextMonthKey(), []);
 
   const [chooser, setChooser] = useState(false);
   const [txType, setTxType] = useState<TxType | null>(null);
   const [cardOpen, setCardOpen] = useState(false);
-
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const longPressed = useRef(false);
-
-  const clear = () => {
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = null;
-  };
-
-  const onPointerDown = () => {
-    longPressed.current = false;
-    if (isHome) return;
-    clear();
-    timer.current = setTimeout(() => {
-      longPressed.current = true;
-      setChooser(true);
-    }, LONG_PRESS_MS);
-  };
-
-  const onPointerUp = () => {
-    clear();
-    if (chooser) {
-      setChooser(false);
-      return;
-    }
-    if (isHome) {
-      setChooser(true);
-      return;
-    }
-    if (!longPressed.current) void router.navigate({ to: "/" });
-  };
 
   const actions = [
     { key: "receita", icon: <TrendingUp className="h-5 w-5" />, label: "Receita", tone: "text-income", onClick: () => { setChooser(false); setTxType("receita"); } },
@@ -108,17 +73,13 @@ export function QuickAddFab({ isHome }: { isHome: boolean }) {
 
         <button
           type="button"
-          aria-label={isHome ? "Novo lançamento" : "Voltar para o início (segure para lançar)"}
-          title={isHome ? "Novo lançamento" : "Toque: início · Segure: novo lançamento"}
-          onPointerDown={onPointerDown}
-          onPointerUp={onPointerUp}
-          onPointerLeave={clear}
-          onPointerCancel={clear}
-          onContextMenu={(e) => e.preventDefault()}
+          aria-label="Novo lançamento"
+          title="Novo lançamento"
+          onClick={() => setChooser((v) => !v)}
           className="press relative grid h-14 w-14 place-items-center rounded-full border bg-card/90 text-foreground shadow-card backdrop-blur transition-transform"
           style={{ transform: chooser ? "rotate(45deg)" : "none" }}
         >
-          {chooser || isHome ? <Plus className="h-6 w-6" strokeWidth={2.4} /> : <Home className="h-5 w-5" strokeWidth={2.2} />}
+          <Plus className="h-6 w-6" strokeWidth={2.4} />
         </button>
       </div>
 

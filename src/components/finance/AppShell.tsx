@@ -74,7 +74,7 @@ export function AppShell({
           {children}
         </main>
       </div>
-      <QuickAddFab isHome={isHome} />
+      <QuickAddFab />
     </div>
   );
 }
