@@ -6,7 +6,7 @@ import { SwipeRow } from "@/components/finance/SwipeRow";
 import { useFinance } from "@/lib/finance/store";
 import { activeTransactions, brl, brlShort, monthNames } from "@/lib/finance/calc";
 import { Input } from "@/components/ui/input";
-import { ChevronDown, Copy, Pencil, Search, Trash2 } from "lucide-react";
+import { ChevronDown, Pencil, Search, Trash2 } from "lucide-react";
 import type { Transaction } from "@/lib/finance/types";
 
 const filters = ["Todos", "Receitas", "Despesas", "Faturas", "Investimentos"] as const;
@@ -27,7 +27,7 @@ function Lancamentos() {
   const state = useFinance();
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState<(typeof filters)[number]>("Todos");
-  const { removeTransaction, addTransaction } = state;
+  const { removeTransaction } = state;
   const [openMonths, setOpenMonths] = useState<Record<string, boolean>>({});
   const [editing, setEditing] = useState<Transaction | null>(null);
 
@@ -163,13 +163,7 @@ function Lancamentos() {
                           <Pencil className="h-4 w-4 text-muted-foreground" />
                         </button>
                         <button
-                          onClick={() => { const { id: _id, groupId: _g, ...copy } = t; addTransaction(copy); }}
-                          aria-label="Duplicar"
-                          className="h-9 w-9 grid place-items-center rounded-full bg-muted"
-                        >
-                          <Copy className="h-4 w-4 text-muted-foreground" />
-                        </button>
-                        <button
+
                           onClick={() => removeTransaction(t.id)}
                           aria-label="Excluir"
                           className="h-9 w-9 grid place-items-center rounded-full bg-expense-soft"

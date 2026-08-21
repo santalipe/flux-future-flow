@@ -33,7 +33,16 @@ export function TransactionSheet({
   open?: boolean;
   onOpenChange?: (v: boolean) => void;
 }) {
-  const { addTransaction, updateTransaction, accounts, categories } = useFinance();
+  const {
+    addTransaction,
+    updateTransactionScope,
+    makeTransactionRecurring,
+    addCategory,
+    updateCategory,
+    accounts,
+    categories,
+    transactions,
+  } = useFinance();
   const [openState, setOpenState] = useState(false);
   const open = openProp ?? openState;
   const setOpen = (v: boolean) => { onOpenChange ? onOpenChange(v) : setOpenState(v); };
@@ -56,6 +65,16 @@ export function TransactionSheet({
   const [notes, setNotes] = useState("");
   const [recurring, setRecurring] = useState(false);
   const [installments, setInstallments] = useState("1");
+  const [scope, setScope] = useState<"one" | "future" | "all">("future");
+  const [catFormOpen, setCatFormOpen] = useState(false);
+  const [catName, setCatName] = useState("");
+  const [catEditId, setCatEditId] = useState<string | null>(null);
+
+  const groupCount = edit?.groupId
+    ? transactions.filter((t) => t.groupId === edit.groupId).length
+    : 0;
+  const hasGroup = groupCount > 1;
+
 
   useEffect(() => {
     if (defaultType) setType(defaultType);
@@ -74,6 +93,10 @@ export function TransactionSheet({
     setNotes(edit.notes ?? "");
     setRecurring(false);
     setInstallments("1");
+    setScope("future");
+    setCatFormOpen(false);
+    setCatEditId(null);
+    setCatName("");
   }, [open, edit]);
 
   useEffect(() => {
@@ -84,6 +107,28 @@ export function TransactionSheet({
     (c) => c.kind === (type === "receita" ? "receita" : "despesa") || c.kind === "both"
   );
 
+  const palette = ["#22c55e", "#0ea5e9", "#5b6cff", "#a855f7", "#ef4444", "#f59e0b", "#94a3b8"];
+
+  const saveCategory = () => {
+    const name = catName.trim();
+    if (!name) {
+      toast.error("Informe o nome da categoria.");
+      return;
+    }
+    if (catEditId) {
+      updateCategory(catEditId, { name });
+      toast.success("Categoria atualizada");
+    } else {
+      const color = palette[categories.length % palette.length];
+      const id = addCategory({ name, kind: type === "receita" ? "receita" : "despesa", color });
+      setCategoryId(id);
+      toast.success("Categoria criada");
+    }
+    setCatFormOpen(false);
+    setCatEditId(null);
+    setCatName("");
+  };
+
   const submit = () => {
     const value = centsToNumber(amount);
     if (!description.trim() || !value || value <= 0) {
@@ -92,20 +137,32 @@ export function TransactionSheet({
     }
     const inst = parseInt(installments, 10) || 1;
     if (edit) {
-      updateTransaction(edit.id, {
-        type,
-        description: description.trim(),
-        amount: value,
-        date,
-        accountId,
-        toAccountId: type === "transferencia" || type === "investimento" ? toAccountId : undefined,
-        categoryId: type === "transferencia" ? undefined : categoryId || undefined,
-        notes: notes.trim() || undefined,
-      });
-      toast.success("Lançamento atualizado");
+      updateTransactionScope(
+        edit.id,
+        {
+          type,
+          description: description.trim(),
+          amount: value,
+          date,
+          accountId,
+          toAccountId: type === "transferencia" || type === "investimento" ? toAccountId : undefined,
+          categoryId: type === "transferencia" ? undefined : categoryId || undefined,
+          notes: notes.trim() || undefined,
+        },
+        hasGroup ? scope : "one",
+      );
+      if (recurring) makeTransactionRecurring(edit.id);
+      toast.success(
+        hasGroup && scope !== "one"
+          ? "Série atualizada"
+          : recurring
+            ? "Lançamento agora é recorrente"
+            : "Lançamento atualizado",
+      );
       setOpen(false);
       return;
     }
+
     addTransaction({
       type,
       description: description.trim(),
@@ -221,12 +278,29 @@ export function TransactionSheet({
 
           {type !== "transferencia" && (
             <div className="space-y-2">
-              <Label>Categoria</Label>
+              <div className="flex items-center justify-between">
+                <Label>Categoria</Label>
+                <button
+                  onClick={() => {
+                    setCatEditId(null);
+                    setCatName("");
+                    setCatFormOpen((v) => !v);
+                  }}
+                  className="text-xs font-medium text-info"
+                >
+                  + Nova
+                </button>
+              </div>
               <div className="flex flex-wrap gap-2">
                 {relevantCats.map((c) => (
                   <button
                     key={c.id}
                     onClick={() => setCategoryId(c.id)}
+                    onDoubleClick={() => {
+                      setCatEditId(c.id);
+                      setCatName(c.name);
+                      setCatFormOpen(true);
+                    }}
                     className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
                       categoryId === c.id
                         ? "bg-foreground text-background border-transparent"
@@ -236,20 +310,75 @@ export function TransactionSheet({
                     {c.name}
                   </button>
                 ))}
+                {categoryId && !catFormOpen && (
+                  <button
+                    onClick={() => {
+                      const c = categories.find((x) => x.id === categoryId);
+                      if (!c) return;
+                      setCatEditId(c.id);
+                      setCatName(c.name);
+                      setCatFormOpen(true);
+                    }}
+                    className="px-3 py-1.5 rounded-full text-xs font-medium bg-muted text-muted-foreground"
+                  >
+                    Renomear
+                  </button>
+                )}
+              </div>
+              {catFormOpen && (
+                <div className="flex items-center gap-2 pt-1">
+                  <Input
+                    value={catName}
+                    onChange={(e) => setCatName(e.target.value)}
+                    placeholder={catEditId ? "Novo nome" : "Nome da categoria"}
+                  />
+                  <Button onClick={saveCategory} className="h-10 rounded-xl px-4">
+                    {catEditId ? "Salvar" : "Criar"}
+                  </Button>
+                </div>
+              )}
+            </div>
+          )}
+
+          {edit && hasGroup && (
+            <div className="rounded-2xl bg-muted/60 p-4 space-y-3">
+              <div>
+                <div className="text-sm font-medium">Aplicar alteração em</div>
+                <div className="text-xs text-muted-foreground">
+                  Série de {groupCount} lançamentos (recorrência/parcelas)
+                </div>
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                {([
+                  { v: "one", label: "Só este" },
+                  { v: "future", label: "Este e próximos" },
+                  { v: "all", label: "Todos" },
+                ] as const).map((o) => (
+                  <button
+                    key={o.v}
+                    onClick={() => setScope(o.v)}
+                    className={`rounded-xl px-2 py-2 text-[11px] font-medium transition-all ${
+                      scope === o.v ? "bg-foreground text-background" : "bg-muted text-muted-foreground"
+                    }`}
+                  >
+                    {o.label}
+                  </button>
+                ))}
               </div>
             </div>
           )}
 
-          {!edit && (
           <div className="rounded-2xl bg-muted/60 p-4 space-y-3">
             <div className="flex items-center justify-between">
               <div>
                 <div className="text-sm font-medium">Recorrente mensal</div>
-                <div className="text-xs text-muted-foreground">Repete até dezembro</div>
+                <div className="text-xs text-muted-foreground">
+                  {edit ? "Replica este lançamento até dezembro" : "Repete até dezembro"}
+                </div>
               </div>
               <Switch checked={recurring} onCheckedChange={setRecurring} />
             </div>
-            {!recurring && (
+            {!edit && !recurring && (
               <div className="flex items-center justify-between gap-3">
                 <Label className="text-sm">Parcelas</Label>
                 <Input
@@ -263,7 +392,7 @@ export function TransactionSheet({
               </div>
             )}
           </div>
-          )}
+
 
           <div className="space-y-2">
             <Label>Observação</Label>
