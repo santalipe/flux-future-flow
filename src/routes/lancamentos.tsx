@@ -163,13 +163,7 @@ function Lancamentos() {
                           <Pencil className="h-4 w-4 text-muted-foreground" />
                         </button>
                         <button
-                          onClick={() => { const { id: _id, groupId: _g, ...copy } = t; addTransaction(copy); }}
-                          aria-label="Duplicar"
-                          className="h-9 w-9 grid place-items-center rounded-full bg-muted"
-                        >
-                          <Copy className="h-4 w-4 text-muted-foreground" />
-                        </button>
-                        <button
+
                           onClick={() => removeTransaction(t.id)}
                           aria-label="Excluir"
                           className="h-9 w-9 grid place-items-center rounded-full bg-expense-soft"
