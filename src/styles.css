@@ -158,6 +158,10 @@
   --hero-income: oklch(0.78 0.15 158);
   --hero-expense: oklch(0.68 0.16 22);
   --hero-accum: oklch(0.78 0.1 245);
+  --gauge-ok: oklch(0.78 0.14 158);
+  --gauge-mid: oklch(0.8 0.11 200);
+  --gauge-warn: oklch(0.82 0.14 80);
+  --gauge-over: oklch(0.72 0.17 22);
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);
   --chart-3: oklch(0.769 0.188 70.08);
