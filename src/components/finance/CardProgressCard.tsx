@@ -59,7 +59,7 @@ export function CardProgressCard({ summary, onSetUsed, monthLabel, className = "
           <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Simulado</div>
           <div
             className="text-lg font-semibold tabular-nums tracking-tight"
-            style={{ color: over ? "var(--expense)" : accent }}
+            style={{ color: accent }}
           >
             {fmtSplit(summary.simulated, shortValues)}
           </div>
