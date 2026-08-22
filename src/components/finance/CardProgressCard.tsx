@@ -48,10 +48,10 @@ export function CardProgressCard({ summary, accent, onSetUsed, monthLabel, class
         <div className="text-right">
           <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Simulado</div>
           <div
-            className="text-lg font-semibold tabular-nums"
+            className="text-lg font-semibold tabular-nums tracking-tight"
             style={{ color: over ? "var(--expense)" : accent }}
           >
-            {fmt(summary.simulated, shortValues)}
+            {fmtSplit(summary.simulated, shortValues)}
           </div>
         </div>
       </div>
