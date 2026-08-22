@@ -23,17 +23,27 @@ function fmtSplit(n: number, short: boolean) {
 
 export const MANUAL_USED_LABEL = "Valor atual da fatura";
 
+/** Cor por atingimento — tokens que funcionam nos temas claro e escuro. */
+export function gaugeColor(pct: number) {
+  if (pct > 100) return "var(--gauge-over)";
+  if (pct >= 90) return "var(--gauge-warn)";
+  if (pct >= 60) return "var(--gauge-mid)";
+  return "var(--gauge-ok)";
+}
+
 interface CardProgressCardProps {
   summary: CardSummary;
-  accent: string;
+  /** @deprecated cores de cartão não são mais usadas na barra/valores */
+  accent?: string;
   onSetUsed?: (value: number) => void;
   monthLabel?: string;
   className?: string;
   shortValues?: boolean;
 }
 
-export function CardProgressCard({ summary, accent, onSetUsed, monthLabel, className = "", shortValues = true }: CardProgressCardProps) {
+export function CardProgressCard({ summary, onSetUsed, monthLabel, className = "", shortValues = true }: CardProgressCardProps) {
   const over = summary.remaining < 0;
+  const accent = gaugeColor(summary.simulatedPct);
   return (
     <section className={`rounded-3xl border bg-card p-5 shadow-card ${className}`}>
       <div className="flex items-start justify-between gap-3">
@@ -49,7 +59,7 @@ export function CardProgressCard({ summary, accent, onSetUsed, monthLabel, class
           <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Simulado</div>
           <div
             className="text-lg font-semibold tabular-nums tracking-tight"
-            style={{ color: over ? "var(--expense)" : accent }}
+            style={{ color: accent }}
           >
             {fmtSplit(summary.simulated, shortValues)}
           </div>
@@ -73,22 +83,23 @@ export function CardProgressCard({ summary, accent, onSetUsed, monthLabel, class
 }
 
 export function CardProgressBar({
-  summary, color,
+  summary,
 }: {
   summary: { usedPct: number; simulatedPct: number };
-  color: string;
+  /** @deprecated a barra usa a cor de atingimento */
+  color?: string;
 }) {
   const used = Math.min(100, summary.usedPct);
   const forecast = Math.min(100 - used, Math.max(0, summary.simulatedPct - summary.usedPct));
-  const over = summary.simulatedPct > 100;
+  const tone = gaugeColor(summary.simulatedPct);
   return (
     <div className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-muted">
       <div className="flex h-full">
-        <div style={{ width: `${used}%`, background: over ? "var(--expense)" : color }} />
+        <div style={{ width: `${used}%`, background: tone }} />
         <div
           style={{
             width: `${forecast}%`,
-            backgroundImage: `repeating-linear-gradient(135deg, ${color} 0 4px, transparent 4px 8px)`,
+            backgroundImage: `repeating-linear-gradient(135deg, ${tone} 0 4px, transparent 4px 8px)`,
             opacity: 0.75,
           }}
         />
