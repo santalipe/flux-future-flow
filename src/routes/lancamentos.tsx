@@ -4,7 +4,7 @@ import { AppShell } from "@/components/finance/AppShell";
 import { TransactionSheet } from "@/components/finance/TransactionSheet";
 import { SwipeRow } from "@/components/finance/SwipeRow";
 import { useFinance } from "@/lib/finance/store";
-import { activeTransactions, brl, brlShort, currentMonthStartISO, monthNames } from "@/lib/finance/calc";
+import { activeTransactions, brl, brlShort, currentMonthStartISO, monthNamesLong } from "@/lib/finance/calc";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Check, ChevronDown, Pencil, Search, Trash2, Undo2 } from "lucide-react";
@@ -130,7 +130,7 @@ function Lancamentos() {
       )}
 
       {grouped.map(({ key, items, totalIn, totalOut, net, acc }) => {
-        const label = monthNames[Number(key.slice(5, 7)) - 1] ?? key;
+        const label = monthNamesLong[Number(key.slice(5, 7)) - 1] ?? key;
         const showIn = filter === "Todos" || filter === "Receitas";
         const showOut = filter === "Todos" || filter === "Despesas" || filter === "Faturas";
         const showBalance = filter === "Todos";
