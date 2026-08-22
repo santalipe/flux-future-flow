@@ -83,22 +83,23 @@ export function CardProgressCard({ summary, onSetUsed, monthLabel, className = "
 }
 
 export function CardProgressBar({
-  summary, color,
+  summary,
 }: {
   summary: { usedPct: number; simulatedPct: number };
-  color: string;
+  /** @deprecated a barra usa a cor de atingimento */
+  color?: string;
 }) {
   const used = Math.min(100, summary.usedPct);
   const forecast = Math.min(100 - used, Math.max(0, summary.simulatedPct - summary.usedPct));
-  const over = summary.simulatedPct > 100;
+  const tone = gaugeColor(summary.simulatedPct);
   return (
     <div className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-muted">
       <div className="flex h-full">
-        <div style={{ width: `${used}%`, background: over ? "var(--expense)" : color }} />
+        <div style={{ width: `${used}%`, background: tone }} />
         <div
           style={{
             width: `${forecast}%`,
-            backgroundImage: `repeating-linear-gradient(135deg, ${color} 0 4px, transparent 4px 8px)`,
+            backgroundImage: `repeating-linear-gradient(135deg, ${tone} 0 4px, transparent 4px 8px)`,
             opacity: 0.75,
           }}
         />
