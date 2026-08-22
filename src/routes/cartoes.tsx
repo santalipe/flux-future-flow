@@ -41,7 +41,6 @@ function CartoesPage() {
 
   const activeFilter = filter !== "all" && !cards.some((c) => c.id === filter) ? "all" : filter;
   const summary = useMemo(() => cardSummary(state, month, activeFilter), [state, month, activeFilter]);
-  const accent = summary.card?.color ?? "var(--foreground)";
 
   const perCard = useMemo(
     () => cards.map((c) => ({ card: c, s: cardSummary(state, month, c.id) })),
@@ -84,13 +83,12 @@ function CartoesPage() {
               key={c.id}
               onClick={() => setFilter(c.id)}
               className={`press shrink-0 flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
-                active ? "border-transparent" : "bg-card text-foreground"
+                active ? "bg-foreground text-background border-transparent" : "bg-card text-foreground"
               }`}
-              style={active ? { background: c.color, color: "#fff" } : undefined}
             >
-              <span
+                            <span
                 className="h-2.5 w-2.5 rounded-full"
-                style={{ background: active ? "rgba(255,255,255,.85)" : c.color }}
+                style={{ background: active ? "currentColor" : c.color }}
               />
               {c.name.replace("Cartão ", "")}
             </button>
@@ -106,7 +104,6 @@ function CartoesPage() {
         <>
           <CardProgressCard
             summary={summary}
-            accent={accent}
             shortValues={false}
             onSetUsed={activeFilter === "all" ? undefined : (value) => {
               const used = summary.entries.filter((e) => e.status === "usado");
@@ -150,7 +147,7 @@ function CartoesPage() {
                           {brl(s.simulated)} <span className="opacity-60">/ {brl(s.planned)}</span>
                         </span>
                       </div>
-                      <CardProgressBar summary={s} color={card.color} />
+                      <CardProgressBar summary={s} />
                     </button>
                   </li>
                 ))}
@@ -161,7 +158,6 @@ function CartoesPage() {
           <EntriesList
             entries={summary.entries}
             cardName={(id) => cards.find((c) => c.id === id)?.name.replace("Cartão ", "") ?? ""}
-            cardColor={(id) => cards.find((c) => c.id === id)?.color ?? "#94a3b8"}
             showCard={activeFilter === "all"}
             onToggle={(e) =>
               updateCardEntry(e.id, { status: e.status === "usado" ? "previsto" : "usado" })}
@@ -184,12 +180,11 @@ function CartoesPage() {
 
 
 function EntriesList({
-  entries, showCard, cardName, cardColor, onToggle, onAmount, onRemove,
+  entries, showCard, cardName, onToggle, onAmount, onRemove,
 }: {
   entries: CardEntry[];
   showCard: boolean;
   cardName: (id: string) => string;
-  cardColor: (id: string) => string;
   onToggle: (e: CardEntry) => void;
   onAmount: (id: string, amount: number) => void;
   onRemove: (id: string) => void;
@@ -208,7 +203,6 @@ function EntriesList({
           key={e.id}
           entry={e}
           label={showCard ? cardName(e.cardId) : null}
-          color={cardColor(e.cardId)}
           onToggle={() => onToggle(e)}
           onAmount={(v) => onAmount(e.id, v)}
           onRemove={() => onRemove(e.id)}
@@ -219,11 +213,10 @@ function EntriesList({
 }
 
 function EntryRow({
-  entry, label, color, onToggle, onAmount, onRemove,
+  entry, label, onToggle, onAmount, onRemove,
 }: {
   entry: CardEntry;
   label: string | null;
-  color: string;
   onToggle: () => void;
   onAmount: (v: number) => void;
   onRemove: () => void;
@@ -236,7 +229,9 @@ function EntryRow({
         onClick={onToggle}
         aria-label={used ? "Marcar como previsto" : "Marcar como já usado"}
         className="press grid h-8 w-8 shrink-0 place-items-center rounded-full"
-        style={used ? { background: color, color: "#fff" } : { border: `1.5px dashed ${color}`, color }}
+        style={used
+          ? { background: "var(--gauge-ok)", color: "var(--background)" }
+          : { border: "1.5px dashed var(--muted-foreground)", color: "var(--muted-foreground)" }}
       >
         {used ? <Check className="h-4 w-4" /> : <Clock className="h-3.5 w-3.5" />}
       </button>
