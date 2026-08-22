@@ -97,6 +97,11 @@
   --income-soft: oklch(0.95 0.05 155);
   --expense: oklch(0.62 0.2 25);
   --expense-soft: oklch(0.96 0.04 25);
+  /* Cores de atingimento (progresso) — legíveis nos dois temas */
+  --gauge-ok: oklch(0.62 0.14 158);
+  --gauge-mid: oklch(0.68 0.13 200);
+  --gauge-warn: oklch(0.7 0.14 75);
+  --gauge-over: oklch(0.6 0.19 25);
   /* Cores do hero no tema claro: superfície clara com gráficos legíveis */
   --hero-bg: oklch(0.97 0.005 260);
   --hero-fg: oklch(0.22 0.02 260);
