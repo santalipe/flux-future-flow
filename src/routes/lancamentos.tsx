@@ -178,15 +178,6 @@ function Lancamentos() {
                     actions={
                       <>
                         <button
-                          onClick={() => toggleTransactionDone(t.id)}
-                          aria-label={t.done ? "Reabrir" : "Concluir"}
-                          className="h-9 w-9 grid place-items-center rounded-full bg-income-soft"
-                        >
-                          {t.done
-                            ? <Undo2 className="h-4 w-4 text-income" />
-                            : <Check className="h-4 w-4 text-income" />}
-                        </button>
-                        <button
                           onClick={() => setEditing(t)}
                           aria-label="Editar"
                           className="h-9 w-9 grid place-items-center rounded-full bg-muted"
