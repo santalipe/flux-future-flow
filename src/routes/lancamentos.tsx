@@ -131,9 +131,14 @@ function Lancamentos() {
       </div>
 
       <div className="flex items-center justify-between gap-3 rounded-2xl border bg-card px-4 py-2.5 shadow-soft">
-        <label className="flex items-center gap-2 text-[11px] font-medium text-muted-foreground">
-          <Switch checked={showDone} onCheckedChange={setShowDone} aria-label="Exibir concluídas" />
-          Concluídas
+        <label className={`flex items-center gap-2 text-[11px] font-medium ${statusFilter ? "text-foreground" : "text-muted-foreground"}`}>
+          <Switch
+            checked={statusFilter ? statusFilter === "concluida" : showDone}
+            onCheckedChange={setShowDone}
+            disabled={!!statusFilter}
+            aria-label={statusFilter ? `Concluídas: ${statusFilter === "concluida" ? "sim" : "não"}` : "Exibir concluídas"}
+          />
+          {statusFilter === "concluida" ? "Concluídas" : statusFilter === "pendente" ? "Pendentes" : "Concluídas"}
         </label>
         <label className="flex items-center gap-2 text-[11px] font-medium text-muted-foreground">
           <Switch checked={showPast} onCheckedChange={setShowPast} aria-label="Exibir meses passados" />
