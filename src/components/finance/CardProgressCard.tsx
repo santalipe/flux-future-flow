@@ -117,7 +117,7 @@ function Stat({
   value: number;
   tone?: string;
   onSave?: (value: number) => void;
-  onClick?: () => void;
+  onClick?: (e: MouseEvent<HTMLButtonElement>) => void;
   short?: boolean;
 }) {
   const [editing, setEditing] = useState(false);
