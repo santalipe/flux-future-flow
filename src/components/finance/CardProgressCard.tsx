@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type MouseEvent, type ReactNode } from "react";
 import type { CardSummary } from "@/lib/finance/cards";
 import { brl, brlShort, centsToNumber, maskCents, numberToCents, onlyDigits } from "@/lib/finance/calc";
 
