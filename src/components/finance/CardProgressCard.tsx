@@ -111,12 +111,13 @@ export function CardProgressBar({
 }
 
 function Stat({
-  label, value, tone, onSave, short,
+  label, value, tone, onSave, onClick, short,
 }: {
   label: string;
   value: number;
   tone?: string;
   onSave?: (value: number) => void;
+  onClick?: () => void;
   short?: boolean;
 }) {
   const [editing, setEditing] = useState(false);
