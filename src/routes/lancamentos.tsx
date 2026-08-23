@@ -22,6 +22,11 @@ export const Route = createFileRoute("/lancamentos")({
       { property: "og:description", content: "Todos os lançamentos com busca e filtros rápidos." },
     ],
   }),
+  validateSearch: (search: Record<string, unknown>) => {
+    const filter = typeof search.filter === "string" && filters.includes(search.filter as any) ? search.filter : "Todos";
+    const status = search.status === "concluida" || search.status === "pendente" ? search.status : undefined;
+    return { filter, status };
+  },
   component: Lancamentos,
 });
 
