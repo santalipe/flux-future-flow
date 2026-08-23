@@ -136,8 +136,8 @@ function Stat({
     setEditing(false);
   };
 
-  return (
-    <div className="rounded-2xl bg-muted/40 px-2 py-2.5">
+  const content = (
+    <>
       <div className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</div>
       {onSave && editing ? (
         <input
@@ -162,16 +162,26 @@ function Stat({
           {fmt(value, short ?? true)}
         </button>
       ) : onClick ? (
-        <button
-          type="button"
-          onClick={onClick}
-          className="press mt-0.5 w-full text-sm font-semibold tabular-nums underline decoration-dotted decoration-muted-foreground/50 underline-offset-4"
-        >
+        <div className="mt-0.5 w-full text-sm font-semibold tabular-nums underline decoration-dotted decoration-muted-foreground/50 underline-offset-4">
           {fmt(value, short ?? true)}
-        </button>
+        </div>
       ) : (
         <div className={`mt-0.5 text-sm font-semibold tabular-nums ${tone ?? ""}`}>{fmt(value, short ?? true)}</div>
       )}
-    </div>
+    </>
   );
+
+  if (onClick && !onSave) {
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        className="rounded-2xl bg-muted/40 px-2 py-2.5 text-center"
+      >
+        {content}
+      </button>
+    );
+  }
+
+  return <div className="rounded-2xl bg-muted/40 px-2 py-2.5">{content}</div>;
 }
