@@ -48,7 +48,10 @@ export function CardProgressCard({ summary, onSetUsed, onUsedClick, onForecastCl
   const over = summary.remaining < 0;
   const accent = gaugeColor(summary.simulatedPct);
   return (
-    <section className={`rounded-3xl border bg-card p-5 shadow-card ${className}`}>
+    <section
+      onClick={onCardClick}
+      className={`rounded-3xl border bg-card p-5 shadow-card ${onCardClick ? "cursor-pointer" : ""} ${className}`}
+    >
       <div className="flex items-start justify-between gap-3">
         <div>
           <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">
