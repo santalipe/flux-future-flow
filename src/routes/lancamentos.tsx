@@ -7,7 +7,7 @@ import { useFinance } from "@/lib/finance/store";
 import { activeTransactions, brl, brlShort, currentMonthStartISO, monthNamesLong } from "@/lib/finance/calc";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
-import { Check, ChevronDown, Pencil, Search, Trash2, Undo2 } from "lucide-react";
+import { Check, ChevronDown, Pencil, Search, Trash2 } from "lucide-react";
 import { usePersistedState } from "@/lib/use-persisted-state";
 import type { Transaction } from "@/lib/finance/types";
 
