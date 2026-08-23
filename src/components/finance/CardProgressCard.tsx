@@ -71,8 +71,8 @@ export function CardProgressCard({ summary, onSetUsed, onUsedClick, onForecastCl
       <CardProgressBar summary={summary} color={accent} />
 
       <div className="mt-4 grid grid-cols-3 gap-2 text-center">
-        <Stat label="Já usado" value={summary.used} onSave={onSetUsed} short={shortValues} />
-        <Stat label="Previsto" value={summary.forecast} short={shortValues} />
+        <Stat label="Já usado" value={summary.used} onSave={onSetUsed} onClick={onUsedClick} short={shortValues} />
+        <Stat label="Previsto" value={summary.forecast} onClick={onForecastClick} short={shortValues} />
         <Stat
           label={over ? "Estourou" : "Ainda cabe"}
           value={Math.abs(summary.remaining)}
