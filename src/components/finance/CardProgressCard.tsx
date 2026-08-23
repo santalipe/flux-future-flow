@@ -36,12 +36,14 @@ interface CardProgressCardProps {
   /** @deprecated cores de cartão não são mais usadas na barra/valores */
   accent?: string;
   onSetUsed?: (value: number) => void;
+  onUsedClick?: () => void;
+  onForecastClick?: () => void;
   monthLabel?: string;
   className?: string;
   shortValues?: boolean;
 }
 
-export function CardProgressCard({ summary, onSetUsed, monthLabel, className = "", shortValues = true }: CardProgressCardProps) {
+export function CardProgressCard({ summary, onSetUsed, onUsedClick, onForecastClick, monthLabel, className = "", shortValues = true }: CardProgressCardProps) {
   const over = summary.remaining < 0;
   const accent = gaugeColor(summary.simulatedPct);
   return (
