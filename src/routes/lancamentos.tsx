@@ -58,7 +58,9 @@ function Lancamentos() {
       if (filter === "Despesas" && (t.type !== "despesa" || isInvoice)) return false;
       if (filter === "Faturas" && !isInvoice) return false;
       if (filter === "Investimentos" && t.type !== "investimento") return false;
-      if (!showDone && t.done) return false;
+      if (statusFilter === "concluida" && !t.done) return false;
+      if (statusFilter === "pendente" && t.done) return false;
+      if (!effectiveShowDone && t.done) return false;
       if (!showPast && t.date < monthStart) return false;
       if (q.trim() && !t.description.toLowerCase().includes(q.toLowerCase())) return false;
       return true;
