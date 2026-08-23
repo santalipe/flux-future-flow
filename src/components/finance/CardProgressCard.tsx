@@ -36,8 +36,8 @@ interface CardProgressCardProps {
   /** @deprecated cores de cartão não são mais usadas na barra/valores */
   accent?: string;
   onSetUsed?: (value: number) => void;
-  onUsedClick?: () => void;
-  onForecastClick?: () => void;
+  onUsedClick?: (e: MouseEvent<HTMLButtonElement>) => void;
+  onForecastClick?: (e: MouseEvent<HTMLButtonElement>) => void;
   monthLabel?: string;
   className?: string;
   shortValues?: boolean;
