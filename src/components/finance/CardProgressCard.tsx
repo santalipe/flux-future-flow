@@ -152,7 +152,15 @@ function Stat({
       ) : onSave ? (
         <button
           type="button"
-          onClick={start}
+          onClick={onClick ?? start}
+          className="press mt-0.5 w-full text-sm font-semibold tabular-nums underline decoration-dotted decoration-muted-foreground/50 underline-offset-4"
+        >
+          {fmt(value, short ?? true)}
+        </button>
+      ) : onClick ? (
+        <button
+          type="button"
+          onClick={onClick}
           className="press mt-0.5 w-full text-sm font-semibold tabular-nums underline decoration-dotted decoration-muted-foreground/50 underline-offset-4"
         >
           {fmt(value, short ?? true)}
