@@ -44,7 +44,11 @@ function Lancamentos() {
 
   // Estado derivado da URL: status=concluida/pendente
   const statusFilter = search.status;
-  const effectiveShowDone = statusFilter === "concluida" ? true : statusFilter === "pendente" ? false : showDone;
+  useEffect(() => {
+    if (statusFilter === "concluida") setShowDone(true);
+    else if (statusFilter === "pendente") setShowDone(false);
+  }, [statusFilter]);
+
   const [editing, setEditing] = useState<Transaction | null>(null);
 
   const monthStart = currentMonthStartISO();
