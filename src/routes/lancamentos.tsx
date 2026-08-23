@@ -32,12 +32,19 @@ export const Route = createFileRoute("/lancamentos")({
 
 function Lancamentos() {
   const state = useFinance();
+  const search = useSearch({ from: "/lancamentos" });
   const [q, setQ] = useState("");
-  const [filter, setFilter] = useState<(typeof filters)[number]>("Todos");
+  const [filter, setFilter] = useState<(typeof filters)[number]>(
+    filters.includes(search.filter as any) ? (search.filter as (typeof filters)[number]) : "Todos"
+  );
   const { removeTransaction, toggleTransactionDone } = state;
   const [showDone, setShowDone] = usePersistedState("ora.showDone", true);
   const [showPast, setShowPast] = usePersistedState("ora.showPast", false);
   const [openMonths, setOpenMonths] = useState<Record<string, boolean>>({});
+
+  // Estado derivado da URL: status=concluida/pendente
+  const statusFilter = search.status;
+  const effectiveShowDone = statusFilter === "concluida" ? true : statusFilter === "pendente" ? false : showDone;
   const [editing, setEditing] = useState<Transaction | null>(null);
 
   const monthStart = currentMonthStartISO();
