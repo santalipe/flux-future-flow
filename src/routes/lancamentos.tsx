@@ -65,7 +65,7 @@ function Lancamentos() {
       if (q.trim() && !t.description.toLowerCase().includes(q.toLowerCase())) return false;
       return true;
     });
-  }, [state, q, filter, showDone, showPast, monthStart]);
+  }, [state, q, filter, statusFilter, effectiveShowDone, showPast, monthStart]);
 
   const grouped = useMemo(() => {
     const map = new Map<string, typeof list>();
