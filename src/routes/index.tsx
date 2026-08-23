@@ -241,17 +241,20 @@ function Dashboard() {
 
       {/* Simulação das faturas — mês corrente, todos os cartões */}
       {cardCategories.length > 0 && (
-        <Link
-          to="/cartoes"
-          aria-label="Abrir simulação das faturas dos cartões"
-          className="press relative block"
-        >
-          <CardProgressCard
-            summary={cardSim}
-            monthLabel={monthNamesLong[Number(simMonth.slice(5, 7)) - 1]?.slice(0, 3).toLowerCase()}
-            className="hover:bg-muted/30"
-          />
-        </Link>
+        <CardProgressCard
+          summary={cardSim}
+          monthLabel={monthNamesLong[Number(simMonth.slice(5, 7)) - 1]?.slice(0, 3).toLowerCase()}
+          className="hover:bg-muted/30"
+          onCardClick={() => navigate({ to: "/cartoes" })}
+          onUsedClick={(e) => {
+            e?.stopPropagation?.();
+            navigate({ to: "/lancamentos", search: { filter: "Faturas", status: "concluida" } });
+          }}
+          onForecastClick={(e) => {
+            e?.stopPropagation?.();
+            navigate({ to: "/lancamentos", search: { filter: "Faturas", status: "pendente" } });
+          }}
+        />
       )}
 
       {/* Próximos lançamentos */}

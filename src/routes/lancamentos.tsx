@@ -1,5 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { createFileRoute, useSearch } from "@tanstack/react-router";
+import { useEffect, useMemo, useState } from "react";
 import { AppShell } from "@/components/finance/AppShell";
 import { TransactionSheet } from "@/components/finance/TransactionSheet";
 import { SwipeRow } from "@/components/finance/SwipeRow";
@@ -22,17 +22,33 @@ export const Route = createFileRoute("/lancamentos")({
       { property: "og:description", content: "Todos os lançamentos com busca e filtros rápidos." },
     ],
   }),
+  validateSearch: (search: Record<string, unknown>) => {
+    const filter = typeof search.filter === "string" && filters.includes(search.filter as any) ? search.filter : "Todos";
+    const status = search.status === "concluida" || search.status === "pendente" ? search.status : undefined;
+    return { filter, status };
+  },
   component: Lancamentos,
 });
 
 function Lancamentos() {
   const state = useFinance();
+  const search = useSearch({ from: "/lancamentos" });
   const [q, setQ] = useState("");
-  const [filter, setFilter] = useState<(typeof filters)[number]>("Todos");
+  const [filter, setFilter] = useState<(typeof filters)[number]>(
+    filters.includes(search.filter as any) ? (search.filter as (typeof filters)[number]) : "Todos"
+  );
   const { removeTransaction, toggleTransactionDone } = state;
   const [showDone, setShowDone] = usePersistedState("ora.showDone", true);
   const [showPast, setShowPast] = usePersistedState("ora.showPast", false);
   const [openMonths, setOpenMonths] = useState<Record<string, boolean>>({});
+
+  // Estado derivado da URL: status=concluida/pendente
+  const statusFilter = search.status;
+  useEffect(() => {
+    if (statusFilter === "concluida") setShowDone(true);
+    else if (statusFilter === "pendente") setShowDone(false);
+  }, [statusFilter]);
+
   const [editing, setEditing] = useState<Transaction | null>(null);
 
   const monthStart = currentMonthStartISO();
@@ -46,12 +62,14 @@ function Lancamentos() {
       if (filter === "Despesas" && (t.type !== "despesa" || isInvoice)) return false;
       if (filter === "Faturas" && !isInvoice) return false;
       if (filter === "Investimentos" && t.type !== "investimento") return false;
-      if (!showDone && t.done) return false;
+      if (statusFilter === "concluida" && !t.done) return false;
+      if (statusFilter === "pendente" && t.done) return false;
+      if (!statusFilter && !showDone && t.done) return false;
       if (!showPast && t.date < monthStart) return false;
       if (q.trim() && !t.description.toLowerCase().includes(q.toLowerCase())) return false;
       return true;
     });
-  }, [state, q, filter, showDone, showPast, monthStart]);
+  }, [state, q, filter, statusFilter, showDone, showPast, monthStart]);
 
   const grouped = useMemo(() => {
     const map = new Map<string, typeof list>();
@@ -113,9 +131,14 @@ function Lancamentos() {
       </div>
 
       <div className="flex items-center justify-between gap-3 rounded-2xl border bg-card px-4 py-2.5 shadow-soft">
-        <label className="flex items-center gap-2 text-[11px] font-medium text-muted-foreground">
-          <Switch checked={showDone} onCheckedChange={setShowDone} aria-label="Exibir concluídas" />
-          Concluídas
+        <label className={`flex items-center gap-2 text-[11px] font-medium ${statusFilter ? "text-foreground" : "text-muted-foreground"}`}>
+          <Switch
+            checked={statusFilter ? statusFilter === "concluida" : showDone}
+            onCheckedChange={setShowDone}
+            disabled={!!statusFilter}
+            aria-label={statusFilter ? `Concluídas: ${statusFilter === "concluida" ? "sim" : "não"}` : "Exibir concluídas"}
+          />
+          {statusFilter === "concluida" ? "Concluídas" : statusFilter === "pendente" ? "Pendentes" : "Concluídas"}
         </label>
         <label className="flex items-center gap-2 text-[11px] font-medium text-muted-foreground">
           <Switch checked={showPast} onCheckedChange={setShowPast} aria-label="Exibir meses passados" />
