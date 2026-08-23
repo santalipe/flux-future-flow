@@ -38,12 +38,13 @@ interface CardProgressCardProps {
   onSetUsed?: (value: number) => void;
   onUsedClick?: (e: MouseEvent<HTMLButtonElement>) => void;
   onForecastClick?: (e: MouseEvent<HTMLButtonElement>) => void;
+  onCardClick?: () => void;
   monthLabel?: string;
   className?: string;
   shortValues?: boolean;
 }
 
-export function CardProgressCard({ summary, onSetUsed, onUsedClick, onForecastClick, monthLabel, className = "", shortValues = true }: CardProgressCardProps) {
+export function CardProgressCard({ summary, onSetUsed, onUsedClick, onForecastClick, onCardClick, monthLabel, className = "", shortValues = true }: CardProgressCardProps) {
   const over = summary.remaining < 0;
   const accent = gaugeColor(summary.simulatedPct);
   return (
