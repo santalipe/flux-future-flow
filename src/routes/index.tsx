@@ -250,6 +250,14 @@ function Dashboard() {
             summary={cardSim}
             monthLabel={monthNamesLong[Number(simMonth.slice(5, 7)) - 1]?.slice(0, 3).toLowerCase()}
             className="hover:bg-muted/30"
+            onUsedClick={(e) => {
+              e?.stopPropagation?.();
+              navigate({ to: "/lancamentos", search: { filter: "Faturas", status: "concluida" } });
+            }}
+            onForecastClick={(e) => {
+              e?.stopPropagation?.();
+              navigate({ to: "/lancamentos", search: { filter: "Faturas", status: "pendente" } });
+            }}
           />
         </Link>
       )}
