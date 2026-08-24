@@ -37,9 +37,7 @@ function Lancamentos() {
   const state = useFinance();
   const search = useSearch({ from: "/lancamentos" });
   const [q, setQ] = useState("");
-  const [filter, setFilter] = useState<(typeof filters)[number]>(
-    filters.includes(search.filter as any) ? (search.filter as (typeof filters)[number]) : "Todos"
-  );
+  const [filter, setFilter] = useState(search.filter);
   const { removeTransaction, toggleTransactionDone } = state;
   const [showDone, setShowDone] = usePersistedState("ora.showDone", true);
   const [showPast, setShowPast] = usePersistedState("ora.showPast", false);
