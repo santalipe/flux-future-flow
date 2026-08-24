@@ -1,4 +1,6 @@
 import { createFileRoute, useSearch } from "@tanstack/react-router";
+import { zodValidator, fallback } from "@tanstack/zod-adapter";
+import { z } from "zod";
 import { useEffect, useMemo, useState } from "react";
 import { AppShell } from "@/components/finance/AppShell";
 import { TransactionSheet } from "@/components/finance/TransactionSheet";
@@ -13,6 +15,11 @@ import type { Transaction } from "@/lib/finance/types";
 
 const filters = ["Todos", "Receitas", "Despesas", "Faturas", "Investimentos"] as const;
 
+const searchSchema = z.object({
+  filter: fallback(z.enum(filters), "Todos").default("Todos"),
+  status: z.enum(["concluida", "pendente"]).optional(),
+});
+
 export const Route = createFileRoute("/lancamentos")({
   head: () => ({
     meta: [
@@ -22,11 +29,7 @@ export const Route = createFileRoute("/lancamentos")({
       { property: "og:description", content: "Todos os lançamentos com busca e filtros rápidos." },
     ],
   }),
-  validateSearch: (search: Record<string, unknown>) => {
-    const filter = typeof search.filter === "string" && filters.includes(search.filter as any) ? search.filter : "Todos";
-    const status = search.status === "concluida" || search.status === "pendente" ? search.status : undefined;
-    return { filter, status };
-  },
+  validateSearch: zodValidator(searchSchema),
   component: Lancamentos,
 });
 
