@@ -1,15 +1,22 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useEffect, useMemo, useState } from "react";
 import { Check, Clock, Trash2 } from "lucide-react";
 import { usePersistedState } from "@/lib/use-persisted-state";
 import { AppShell } from "@/components/finance/AppShell";
 import { CardProgressBar, CardProgressCard, MANUAL_USED_LABEL } from "@/components/finance/CardProgressCard";
+import { CardEntryForm } from "@/components/finance/CardEntryForm";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useFinance } from "@/lib/finance/store";
 import { brl, centsToNumber, maskCents, monthNamesLong, numberToCents, onlyDigits } from "@/lib/finance/calc";
 import { cardCategories, cardMonthOptions, cardSummary, nextMonthKey, plannedInvoice } from "@/lib/finance/cards";
 import type { CardEntry } from "@/lib/finance/types";
 
 export const Route = createFileRoute("/cartoes")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    action: search.action === "usado" || search.action === "previsto"
+      ? (search.action as "usado" | "previsto")
+      : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "Simulação de cartões · Ora" },
@@ -25,6 +32,8 @@ export const Route = createFileRoute("/cartoes")({
 
 function CartoesPage() {
   const state = useFinance();
+  const navigate = useNavigate();
+  const search = Route.useSearch();
   const { addCardEntry, updateCardEntry, removeCardEntry } = state;
   const cards = useMemo(() => cardCategories(state), [state]);
   const months = useMemo(() => cardMonthOptions(), []);
@@ -38,6 +47,16 @@ function CartoesPage() {
     (v) => typeof v === "string" && cardMonthOptions().some((m) => m.key === v),
   );
   const [filter, setFilter] = useState<string>("all");
+  const [action, setAction] = useState<"usado" | "previsto" | null>(search.action ?? null);
+
+  useEffect(() => {
+    if (search.action) setAction(search.action);
+  }, [search.action]);
+
+  const closeAction = () => {
+    setAction(null);
+    if (search.action) navigate({ to: "/cartoes", search: {}, replace: true });
+  };
 
   const activeFilter = filter !== "all" && !cards.some((c) => c.id === filter) ? "all" : filter;
   const summary = useMemo(() => cardSummary(state, month, activeFilter), [state, month, activeFilter]);
@@ -46,6 +65,22 @@ function CartoesPage() {
     () => cards.map((c) => ({ card: c, s: cardSummary(state, month, c.id) })),
     [cards, state, month],
   );
+
+  /** Ajusta o total "já usado" de um cartão via lançamento manual. */
+  const setUsedFor = (cardId: string, value: number) => {
+    const s = cardSummary(state, month, cardId);
+    const used = s.entries.filter((e) => e.status === "usado");
+    const manual = used.find((e) => e.description === MANUAL_USED_LABEL);
+    const others = used.filter((e) => e.id !== manual?.id).reduce((acc, e) => acc + e.amount, 0);
+    const delta = Math.max(0, value - others);
+    if (manual) {
+      if (delta <= 0) removeCardEntry(manual.id);
+      else updateCardEntry(manual.id, { amount: delta });
+    } else if (delta > 0) {
+      addCardEntry({ cardId, month, description: MANUAL_USED_LABEL, amount: delta, status: "usado" });
+    }
+  };
+
 
   return (
     <AppShell title="Cartões" subtitle="Simulação de faturas">
