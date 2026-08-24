@@ -140,27 +140,13 @@ function CartoesPage() {
           <CardProgressCard
             summary={summary}
             shortValues={false}
-            onSetUsed={activeFilter === "all" ? undefined : (value) => {
-              const used = summary.entries.filter((e) => e.status === "usado");
-              const manual = used.find((e) => e.description === MANUAL_USED_LABEL);
-              const others = used
-                .filter((e) => e.id !== manual?.id)
-                .reduce((s, e) => s + e.amount, 0);
-              const delta = Math.max(0, value - others);
-              if (manual) {
-                if (delta <= 0) removeCardEntry(manual.id);
-                else updateCardEntry(manual.id, { amount: delta });
-              } else if (delta > 0) {
-                addCardEntry({
-                  cardId: activeFilter,
-                  month,
-                  description: MANUAL_USED_LABEL,
-                  amount: delta,
-                  status: "usado",
-                });
-              }
-            }}
+            onSetUsed={activeFilter === "all"
+              ? undefined
+              : (value) => setUsedFor(activeFilter, value)}
+            onUsedClick={() => setAction("usado")}
+            onForecastClick={() => setAction("previsto")}
           />
+
 
           {activeFilter === "all" && (
             <section className="rounded-3xl border bg-card p-5 shadow-soft">
