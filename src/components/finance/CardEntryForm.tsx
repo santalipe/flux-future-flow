@@ -11,20 +11,22 @@ export type NewCardEntry = Omit<CardEntry, "id">;
 type Mode = "unico" | "parcelado" | "mensal";
 
 export function CardEntryForm({
-  cards, defaultCardId, month, onAdd, onDone,
+  cards, defaultCardId, month, onAdd, onDone, defaultStatus = "usado",
 }: {
   cards: { id: string; name: string }[];
   defaultCardId: string;
   month: string;
   onAdd: (entries: NewCardEntry[]) => void;
   onDone?: () => void;
+  defaultStatus?: CardEntry["status"];
 }) {
   const [description, setDescription] = useState("");
   const [digits, setDigits] = useState("");
-  const [status, setStatus] = useState<CardEntry["status"]>("usado");
+  const [status, setStatus] = useState<CardEntry["status"]>(defaultStatus);
   const [cardId, setCardId] = useState(defaultCardId);
   const [mode, setMode] = useState<Mode>("unico");
   const [count, setCount] = useState(2);
+
 
   const effectiveCard = cards.some((c) => c.id === cardId) ? cardId : defaultCardId;
   const amount = centsToNumber(digits);

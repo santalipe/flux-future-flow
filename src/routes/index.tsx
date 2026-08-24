@@ -248,12 +248,13 @@ function Dashboard() {
           onCardClick={() => navigate({ to: "/cartoes" })}
           onUsedClick={(e) => {
             e?.stopPropagation?.();
-            navigate({ to: "/lancamentos", search: { filter: "Faturas", status: "concluida" } });
+            navigate({ to: "/cartoes", search: { action: "usado" } });
           }}
           onForecastClick={(e) => {
             e?.stopPropagation?.();
-            navigate({ to: "/lancamentos", search: { filter: "Faturas", status: "pendente" } });
+            navigate({ to: "/cartoes", search: { action: "previsto" } });
           }}
+
         />
       )}
 
