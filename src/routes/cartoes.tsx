@@ -12,11 +12,12 @@ import { cardCategories, cardMonthOptions, cardSummary, nextMonthKey, plannedInv
 import type { CardEntry } from "@/lib/finance/types";
 
 export const Route = createFileRoute("/cartoes")({
-  validateSearch: (search: Record<string, unknown>) => ({
+  validateSearch: (search: Record<string, unknown>): { action?: "usado" | "previsto" } => ({
     action: search.action === "usado" || search.action === "previsto"
       ? (search.action as "usado" | "previsto")
       : undefined,
   }),
+
   head: () => ({
     meta: [
       { title: "Simulação de cartões · Ora" },
