@@ -1,0 +1,282 @@
+import { useMemo, useState } from "react";
+import { useFinance } from "@/lib/finance/store";
+import {
+  brlShort,
+  currentDateParts,
+  daysInMonth,
+  isoDate,
+  monthNames,
+} from "@/lib/finance/calc";
+import type { Transaction, TxType } from "@/lib/finance/types";
+
+type GroupKey = "receita" | "despesa" | "fatura" | "investimento";
+
+const GROUPS: { key: GroupKey; label: string }[] = [
+  { key: "receita", label: "Receitas" },
+  { key: "despesa", label: "Despesas" },
+  { key: "fatura", label: "Faturas" },
+  { key: "investimento", label: "Investimentos" },
+];
+
+interface Row {
+  key: string;
+  label: string;
+  sub?: string;
+  group: GroupKey;
+  type: TxType;
+  categoryId?: string;
+  accountId: string;
+  day: number;
+  cells: Record<string, Transaction[]>;
+  total: number;
+}
+
+const stripSeries = (s: string) => s.replace(/\s*\(\d+\/\d+\)\s*$/, "").trim();
+const norm = (s: string) => stripSeries(s).toLowerCase();
+
+export function TransactionsMatrix({ items }: { items: Transaction[] }) {
+  const state = useFinance();
+  const { updateTransaction, addTransaction, removeTransaction } = state;
+
+  const cardIds = useMemo(
+    () => new Set(state.categories.filter((c) => c.isCard).map((c) => c.id)),
+    [state.categories],
+  );
+
+  const months = useMemo(() => {
+    const { year, month } = currentDateParts();
+    const set = new Set<string>();
+    for (let m = month; m < 12; m++) set.add(`${year}-${String(m + 1).padStart(2, "0")}`);
+    for (const t of items) set.add(t.date.slice(0, 7));
+    return [...set].sort();
+  }, [items]);
+
+  const groups = useMemo(() => {
+    const rows = new Map<string, Row>();
+    for (const t of items) {
+      const isCard = !!t.categoryId && cardIds.has(t.categoryId) && t.type === "despesa";
+      const group: GroupKey =
+        t.type === "receita"
+          ? "receita"
+          : t.type === "investimento"
+            ? "investimento"
+            : isCard
+              ? "fatura"
+              : "despesa";
+      const key =
+        t.groupId ?? `${t.type}|${norm(t.description)}|${t.categoryId ?? ""}|${t.accountId}`;
+      let row = rows.get(key);
+      if (!row) {
+        row = {
+          key,
+          label: stripSeries(t.description) || t.description,
+          sub: state.categories.find((c) => c.id === t.categoryId)?.name,
+          group,
+          type: t.type,
+          categoryId: t.categoryId,
+          accountId: t.accountId,
+          day: Number(t.date.slice(8, 10)) || 1,
+          cells: {},
+          total: 0,
+        };
+        rows.set(key, row);
+      }
+      const mk = t.date.slice(0, 7);
+      (row.cells[mk] ??= []).push(t);
+      if (!t.done) row.total += t.amount;
+    }
+
+    const all = [...rows.values()];
+    return GROUPS.map((g) => {
+      const list = all.filter((r) => r.group === g.key).sort((a, b) => b.total - a.total);
+      const perMonth: Record<string, number> = {};
+      for (const r of list)
+        for (const m of months)
+          perMonth[m] = (perMonth[m] ?? 0) + (r.cells[m] ?? []).reduce((s, t) => (t.done ? s : s + t.amount), 0);
+      return { ...g, rows: list, perMonth, total: list.reduce((s, r) => s + r.total, 0) };
+    }).filter((g) => g.rows.length > 0);
+  }, [items, cardIds, months, state.categories]);
+
+  const footer = useMemo(() => {
+    const income = groups.find((g) => g.key === "receita");
+    const outs = groups.filter((g) => g.key === "despesa" || g.key === "fatura");
+    let acc = 0;
+    const rows = months.map((m) => {
+      const inc = income?.perMonth[m] ?? 0;
+      const out = outs.reduce((s, g) => s + (g.perMonth[m] ?? 0), 0);
+      acc += inc - out;
+      return { m, inc, out, net: inc - out, acc };
+    });
+    return {
+      rows,
+      totalIn: rows.reduce((s, r) => s + r.inc, 0),
+      totalOut: rows.reduce((s, r) => s + r.out, 0),
+    };
+  }, [groups, months]);
+
+  const [editing, setEditing] = useState<{ row: string; month: string } | null>(null);
+  const [draft, setDraft] = useState("");
+
+  function startEdit(row: Row, month: string) {
+    const list = row.cells[month] ?? [];
+    if (list.length > 1) return;
+    setEditing({ row: row.key, month });
+    setDraft(list[0] ? String(Math.round(list[0].amount)) : "");
+  }
+
+  function commit(row: Row, month: string) {
+    const list = row.cells[month] ?? [];
+    const value = Number(draft.replace(/\D/g, ""));
+    const existing = list[0];
+    if (!value) {
+      if (existing) removeTransaction(existing.id);
+    } else if (existing) {
+      if (Math.round(existing.amount) !== value) updateTransaction(existing.id, { amount: value });
+    } else {
+      const year = Number(month.slice(0, 4));
+      const mi = Number(month.slice(5, 7)) - 1;
+      addTransaction({
+        type: row.type,
+        description: row.label,
+        amount: value,
+        date: isoDate(year, mi, Math.min(row.day, daysInMonth(year, mi))),
+        categoryId: row.categoryId,
+        accountId: row.accountId,
+        recurrence: "none",
+      });
+    }
+    setEditing(null);
+    setDraft("");
+  }
+
+  if (!groups.length) {
+    return (
+      <div className="rounded-3xl border bg-card p-8 text-center text-sm text-muted-foreground shadow-soft">
+        Nada por aqui ainda. Toque no + para criar seu primeiro lançamento.
+      </div>
+    );
+  }
+
+  const colClass = "min-w-[84px] px-2 text-right tabular-nums";
+
+  return (
+    <div className="rounded-3xl border bg-card shadow-soft overflow-hidden">
+      <div className="overflow-x-auto">
+        <table className="w-full border-separate border-spacing-0 text-[12px]">
+          <thead>
+            <tr className="text-[10px] uppercase tracking-wide text-muted-foreground">
+              <th className="sticky left-0 z-20 bg-card px-3 py-2 text-left font-medium min-w-[132px]">
+                Lançamento
+              </th>
+              {months.map((m) => (
+                <th key={m} className={`${colClass} py-2 font-medium`}>
+                  {monthNames[Number(m.slice(5, 7)) - 1]}
+                </th>
+              ))}
+              <th className={`${colClass} py-2 font-semibold text-foreground`}>Total</th>
+            </tr>
+          </thead>
+
+          {groups.map((g) => (
+            <tbody key={g.key}>
+              <tr className="bg-muted/40">
+                <td className="sticky left-0 z-10 bg-muted/40 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wide">
+                  {g.label}
+                </td>
+                {months.map((m) => (
+                  <td key={m} className={`${colClass} py-1.5 text-[10px] font-semibold text-muted-foreground`}>
+                    {g.perMonth[m] ? brlShort(g.perMonth[m]!) : "—"}
+                  </td>
+                ))}
+                <td className={`${colClass} py-1.5 text-[10px] font-semibold`}>{brlShort(g.total)}</td>
+              </tr>
+
+              {g.rows.map((row) => (
+                <tr key={row.key} className="border-t">
+                  <td className="sticky left-0 z-10 bg-card px-3 py-2 border-t">
+                    <div className="max-w-[160px] truncate font-medium whitespace-nowrap">{row.label}</div>
+                    {row.sub && (
+                      <div className="max-w-[160px] truncate text-[10px] text-muted-foreground whitespace-nowrap">
+                        {row.sub}
+                      </div>
+                    )}
+                  </td>
+                  {months.map((m) => {
+                    const list = row.cells[m] ?? [];
+                    const sum = list.reduce((s, t) => s + t.amount, 0);
+                    const done = list.length > 0 && list.every((t) => t.done);
+                    const isEditing = editing?.row === row.key && editing.month === m;
+                    return (
+                      <td key={m} className={`${colClass} border-t p-0`}>
+                        {isEditing ? (
+                          <input
+                            autoFocus
+                            inputMode="numeric"
+                            value={draft}
+                            onChange={(e) => setDraft(e.target.value.replace(/\D/g, ""))}
+                            onBlur={() => commit(row, m)}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") commit(row, m);
+                              if (e.key === "Escape") setEditing(null);
+                            }}
+                            className="h-9 w-full bg-primary/10 px-2 text-right tabular-nums outline-none"
+                            aria-label={`Valor de ${row.label} em ${m}`}
+                          />
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => startEdit(row, m)}
+                            title={list.length > 1 ? "Vários lançamentos neste mês" : undefined}
+                            className={`h-9 w-full px-2 text-right tabular-nums transition-colors hover:bg-muted/60 ${
+                              done ? "text-muted-foreground line-through decoration-[1.5px]" : ""
+                            } ${!list.length ? "text-muted-foreground/50" : ""}`}
+                          >
+                            {list.length ? brlShort(sum) : "—"}
+                          </button>
+                        )}
+                      </td>
+                    );
+                  })}
+                  <td className={`${colClass} border-t py-2 font-semibold`}>{brlShort(row.total)}</td>
+                </tr>
+              ))}
+            </tbody>
+          ))}
+
+          <tfoot className="text-[11px]">
+            <tr className="border-t bg-muted/30">
+              <td className="sticky left-0 z-10 bg-muted/30 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wide border-t">
+                Saldo do mês
+              </td>
+              {footer.rows.map((r) => (
+                <td
+                  key={r.m}
+                  className={`${colClass} border-t py-1.5 font-semibold ${r.net >= 0 ? "text-income" : "text-expense"}`}
+                >
+                  {brlShort(r.net)}
+                </td>
+              ))}
+              <td className={`${colClass} border-t py-1.5 font-semibold`}>
+                {brlShort(footer.totalIn - footer.totalOut)}
+              </td>
+            </tr>
+            <tr className="bg-muted/30">
+              <td className="sticky left-0 z-10 bg-muted/30 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wide">
+                Acumulado
+              </td>
+              {footer.rows.map((r) => (
+                <td key={r.m} className={`${colClass} py-1.5 font-semibold`}>
+                  {brlShort(r.acc)}
+                </td>
+              ))}
+              <td className={`${colClass} py-1.5`} />
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <p className="px-4 py-2 text-[10px] text-muted-foreground">
+        Toque em um valor para editar. Célula vazia cria o lançamento naquele mês.
+      </p>
+    </div>
+  );
+}
