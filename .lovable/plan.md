@@ -1,43 +1,30 @@
-# Sincronização em todas as plataformas com Lovable Cloud
+# Visão horizontal (matriz) dos lançamentos
 
-## Objetivo
-Transformar o app "Ora" em um serviço online real, onde cada usuário logado tem seus dados salvos no backend e acessíveis de qualquer dispositivo.
+Na página de Lançamentos, ao girar o celular para a horizontal, a lista vira uma tabela: cada lançamento é uma linha e cada mês é uma coluna. Também haverá um botão para alternar lista/tabela em qualquer orientação.
 
-## O que vamos fazer
+## Como vai funcionar
 
-### 1. Autenticação
-- Habilitar login por **e-mail/senha** e **Google** no Lovable Cloud.
-- Criar tela pública `/auth` com formulário de login, cadastro e recuperação de senha.
-- Criar layout protegido `/_authenticated` para todas as abas atuais (Dashboard, Lançamentos, Faturas, Simulações, Contas).
+- **Colunas**: os meses do mês atual até dezembro (mais os meses passados quando o filtro Histórico estiver ligado), com nome curto do mês.
+- **Linhas**: um lançamento recorrente/parcelado aparece como uma única linha, com um valor por mês. Lançamentos avulsos ocupam uma linha própria com valor só no mês em que existem.
+- **Agrupadores**: quatro blocos com cabeçalho e subtotal por mês — Receitas, Despesas, Faturas e Investimentos.
+- **Sem centavos**: todos os valores arredondados (R$ 1.250), para manter a leitura limpa.
+- **Edição no toque**: tocar em qualquer valor abre um campo numérico na própria célula; ao confirmar, o valor é salvo naquele mês (só naquele mês, sem afetar os outros).
+- **Célula vazia**: tocar e digitar cria o lançamento naquele mês, copiando descrição, categoria, conta, tipo e dia do lançamento da linha.
+- **Totais**: última coluna com o total da linha no período; linha de total por mês em cada grupo; e um rodapé geral com receitas, despesas, saldo do mês e saldo acumulado por coluna.
+- **Concluídos**: continuam visíveis com o valor tachado, respeitando as chaves de Concluídas e Histórico já existentes.
+- **Filtros**: a busca por descrição e o filtro de tipo continuam valendo; quando um filtro específico está ativo, só o grupo correspondente é exibido.
+- **Rolagem**: a coluna de descrição fica fixa à esquerda e os meses rolam na horizontal.
 
-### 2. Banco de dados
-Criar tabelas no Lovable Cloud vinculadas ao usuário logado:
-- `profiles` — vínculo com `auth.users` e preferências.
-- `accounts` — contas/cartões do usuário.
-- `categories` — categorias personalizadas.
-- `transactions` — receitas, despesas, transferências, investimentos.
-- `scenarios` — cenários de simulação.
-- `goals` — metas financeiras.
-- `user_settings` — configurações gerais (ex.: mês de início do planejamento).
+## Ativação
 
-Todas as tabelas terão:
-- `GRANT` adequado.
-- Row Level Security (RLS) ativado.
-- Políticas que garantem que cada usuário só veja/edite seus próprios dados.
+- Troca automática para a tabela quando a orientação é paisagem (e volta para a lista no retrato).
+- Botão de alternância no topo da página (ícone lista/tabela) que sobrepõe a detecção automática; a escolha manual fica lembrada.
 
-### 3. Backend no app
-- Criar server functions para leitura e escrita dos dados (substituir acesso direto ao `localStorage`).
-- Substituir o `FinanceProvider` local por um provedor que carrega/salva no Lovable Cloud.
-- Manter o `localStorage` como **cache offline temporário** e fallback de carregamento inicial rápido.
+## Detalhes técnicos
 
-### 4. Migração dos dados locais
-- Na primeira vez que o usuário criar conta ou fazer login, oferecer a opção de **importar os dados que já estão no navegador** para a nuvem.
-- Isso evita perder o planejamento que já foi montado.
-
-### 5. Ajustes de UX
-- Mostrar indicador de "salvando... / sincronizado" discreto.
-- Botão de logout no perfil.
-- Redirecionamento automático para `/auth` quando não houver sessão.
-
-## Resultado esperado
-O usuário abre o link em qualquer celular, tablet ou computador, faz login e vê exatamente os mesmos saldos, lançamentos, faturas e simulações. Os dados deixam de depender de um único navegador.
+- Novo componente `src/components/finance/TransactionsMatrix.tsx` recebendo a lista já filtrada da rota; `src/routes/lancamentos.tsx` decide entre lista e matriz.
+- Novo hook `src/lib/use-orientation.ts` com `matchMedia("(orientation: landscape)")`, combinado com `usePersistedState("ora.txView")` para o override manual.
+- Identidade da linha: `groupId` quando existir; senão uma chave derivada de tipo + descrição normalizada + categoria + conta. Agrupamento feito em `useMemo` numa única passagem sobre a lista.
+- Edição de célula existente: `updateTransaction(id, { amount })`. Célula vazia: `addTransaction` com os campos herdados da linha e a data no mês da coluna (mesmo dia, ajustado ao último dia do mês quando necessário).
+- Formatação com `brlShort` (sem centavos); números com `tabular-nums`.
+- Inputs mantêm 16px para não disparar zoom do navegador.
