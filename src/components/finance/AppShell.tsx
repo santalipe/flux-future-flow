@@ -8,11 +8,13 @@ export function AppShell({
   title,
   subtitle,
   action,
+  wide,
   children,
 }: {
   title: string;
   subtitle?: string;
   action?: ReactNode;
+  wide?: boolean;
   children: ReactNode;
 }) {
   const { mode, isDark, cycle } = useAutoTheme();
@@ -24,7 +26,7 @@ export function AppShell({
   }
   return (
     <div className="min-h-dvh bg-background">
-      <div className="mx-auto max-w-md">
+      <div className={`mx-auto ${wide ? "max-w-5xl" : "max-w-md"}`}>
         <header className="px-5 pt-[max(env(safe-area-inset-top),20px)] pb-2 flex items-end justify-between gap-3">
           <div className="min-w-0">
             {subtitle && (
