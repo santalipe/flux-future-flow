@@ -8,11 +8,13 @@ export function AppShell({
   title,
   subtitle,
   action,
+  wide,
   children,
 }: {
   title: string;
   subtitle?: string;
   action?: ReactNode;
+  wide?: boolean;
   children: ReactNode;
 }) {
   const { mode, isDark, cycle } = useAutoTheme();
