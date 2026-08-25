@@ -9,7 +9,9 @@ import { useFinance } from "@/lib/finance/store";
 import { activeTransactions, brl, brlShort, currentMonthStartISO, monthNamesLong } from "@/lib/finance/calc";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
-import { Check, ChevronDown, Pencil, Search, Trash2 } from "lucide-react";
+import { Check, ChevronDown, LayoutList, Pencil, Search, Table2, Trash2 } from "lucide-react";
+import { TransactionsMatrix } from "@/components/finance/TransactionsMatrix";
+import { useIsLandscape } from "@/lib/use-orientation";
 import { usePersistedState } from "@/lib/use-persisted-state";
 import type { Transaction } from "@/lib/finance/types";
 
