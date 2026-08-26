@@ -81,6 +81,7 @@ function Lancamentos() {
     });
   }, [state, q, filter, statusFilter, showDone, showPast, monthStart]);
 
+  const countDone = statusFilter ? statusFilter === "concluida" : showDone;
   const grouped = useMemo(() => {
     const map = new Map<string, typeof list>();
     for (const t of list) {
@@ -96,13 +97,14 @@ function Lancamentos() {
         const sorted = items
           .slice()
           .sort((a, b) => rank(a) - rank(b) || b.amount - a.amount);
-        const pending = sorted.filter((t) => !t.done);
-        const totalIn = pending.filter((t) => t.type === "receita").reduce((s, t) => s + t.amount, 0);
-        const totalOut = pending.filter((t) => t.type === "despesa").reduce((s, t) => s + t.amount, 0);
+        const counted = countDone ? sorted : sorted.filter((t) => !t.done);
+        const totalIn = counted.filter((t) => t.type === "receita").reduce((s, t) => s + t.amount, 0);
+        const totalOut = counted.filter((t) => t.type === "despesa").reduce((s, t) => s + t.amount, 0);
         acc += totalIn - totalOut;
         return { key, items: sorted, totalIn, totalOut, net: totalIn - totalOut, acc };
       });
-  }, [list]);
+  }, [list, countDone]);
+
 
   const totals = useMemo(
     () =>
