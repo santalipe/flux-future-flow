@@ -44,6 +44,13 @@ function Lancamentos() {
   const [showDone, setShowDone] = usePersistedState("ora.showDone", true);
   const [showPast, setShowPast] = usePersistedState("ora.showPast", false);
   const [openMonths, setOpenMonths] = useState<Record<string, boolean>>({});
+  const landscape = useIsLandscape();
+  const [viewPref, setViewPref] = usePersistedState<"auto" | "list" | "matrix">(
+    "ora.txView",
+    "auto",
+    (v) => v === "auto" || v === "list" || v === "matrix",
+  );
+  const matrix = viewPref === "auto" ? landscape : viewPref === "matrix";
 
   // Estado derivado da URL: status=concluida/pendente
   const statusFilter = search.status;
