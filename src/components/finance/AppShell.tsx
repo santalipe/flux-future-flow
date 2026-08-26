@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
-import { useRouterState } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { useAutoTheme } from "@/lib/use-auto-theme";
-import { Lock, Moon, Sun, SunMoon } from "lucide-react";
+import { Home as HomeIcon, Lock, Moon, Sun, SunMoon } from "lucide-react";
+
 import { QuickAddFab } from "@/components/finance/QuickAddFab";
 
 export function AppShell({
