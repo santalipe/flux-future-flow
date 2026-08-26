@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
-import { useRouterState } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { useAutoTheme } from "@/lib/use-auto-theme";
-import { Lock, Moon, Sun, SunMoon } from "lucide-react";
+import { Home as HomeIcon, Lock, Moon, Sun, SunMoon } from "lucide-react";
+
 import { QuickAddFab } from "@/components/finance/QuickAddFab";
 
 export function AppShell({
@@ -72,7 +73,18 @@ export function AppShell({
           {children}
         </main>
       </div>
+      {!isHome && (
+        <Link
+          to="/"
+          aria-label="Voltar para a tela inicial"
+          title="Início"
+          className="press fixed left-5 bottom-[max(env(safe-area-inset-bottom),20px)] z-40 flex h-9 w-9 items-center justify-center rounded-full border bg-card text-muted-foreground shadow-sm hover:text-foreground"
+        >
+          <HomeIcon className="h-4 w-4" />
+        </Link>
+      )}
       <QuickAddFab />
     </div>
+
   );
 }
