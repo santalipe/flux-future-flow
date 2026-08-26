@@ -281,7 +281,7 @@ function Lancamentos() {
         );
       })}
 
-      {grouped.length > 0 && (
+      {!matrix && grouped.length > 0 && (
         <div className="flex items-center justify-between gap-3 px-5 py-3 text-[11px] tabular-nums">
           <span className="font-semibold uppercase tracking-wide text-muted-foreground">Total</span>
           <div className="flex items-center gap-1.5 whitespace-nowrap">
