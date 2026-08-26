@@ -211,6 +211,7 @@ export function TransactionsMatrix({ items }: { items: Transaction[] }) {
                         {isEditing ? (
                           <input
                             autoFocus
+                            onFocus={(e) => e.currentTarget.select()}
                             inputMode="numeric"
                             value={draft}
                             onChange={(e) => setDraft(e.target.value.replace(/\D/g, ""))}

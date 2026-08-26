@@ -44,6 +44,13 @@ function Lancamentos() {
   const [showDone, setShowDone] = usePersistedState("ora.showDone", true);
   const [showPast, setShowPast] = usePersistedState("ora.showPast", false);
   const [openMonths, setOpenMonths] = useState<Record<string, boolean>>({});
+  const landscape = useIsLandscape();
+  const [viewPref, setViewPref] = usePersistedState<"auto" | "list" | "matrix">(
+    "ora.txView",
+    "auto",
+    (v) => v === "auto" || v === "list" || v === "matrix",
+  );
+  const matrix = viewPref === "auto" ? landscape : viewPref === "matrix";
 
   // Estado derivado da URL: status=concluida/pendente
   const statusFilter = search.status;
@@ -109,7 +116,22 @@ function Lancamentos() {
   const isSearching = q.trim().length > 0;
 
   return (
-    <AppShell subtitle="Registros" title="Lançamentos">
+    <AppShell
+      subtitle="Registros"
+      title="Lançamentos"
+      wide={matrix}
+      action={
+        <button
+          type="button"
+          onClick={() => setViewPref(matrix ? "list" : "matrix")}
+          aria-label={matrix ? "Ver como lista" : "Ver como tabela mês a mês"}
+          title={matrix ? "Ver como lista" : "Ver como tabela mês a mês"}
+          className="press flex h-9 w-9 items-center justify-center rounded-full border bg-card text-muted-foreground hover:text-foreground"
+        >
+          {matrix ? <LayoutList className="h-4 w-4" /> : <Table2 className="h-4 w-4" />}
+        </button>
+      }
+    >
       <div className="relative">
         <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
         <Input
@@ -149,13 +171,15 @@ function Lancamentos() {
         </label>
       </div>
 
-      {grouped.length === 0 && (
+      {matrix && <TransactionsMatrix items={list} />}
+
+      {!matrix && grouped.length === 0 && (
         <div className="rounded-3xl border bg-card p-8 text-center text-sm text-muted-foreground shadow-soft">
           Nada por aqui ainda. Toque no + para criar seu primeiro lançamento.
         </div>
       )}
 
-      {grouped.map(({ key, items, totalIn, totalOut, net, acc }) => {
+      {!matrix && grouped.map(({ key, items, totalIn, totalOut, net, acc }) => {
         const label = monthNamesLong[Number(key.slice(5, 7)) - 1] ?? key;
         const showIn = filter === "Todos" || filter === "Receitas";
         const showOut = filter === "Todos" || filter === "Despesas" || filter === "Faturas";
@@ -257,7 +281,7 @@ function Lancamentos() {
         );
       })}
 
-      {grouped.length > 0 && (
+      {!matrix && grouped.length > 0 && (
         <div className="flex items-center justify-between gap-3 px-5 py-3 text-[11px] tabular-nums">
           <span className="font-semibold uppercase tracking-wide text-muted-foreground">Total</span>
           <div className="flex items-center gap-1.5 whitespace-nowrap">
