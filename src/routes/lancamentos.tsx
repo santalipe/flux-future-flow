@@ -179,7 +179,7 @@ function Lancamentos() {
         </div>
       )}
 
-      {grouped.map(({ key, items, totalIn, totalOut, net, acc }) => {
+      {!matrix && grouped.map(({ key, items, totalIn, totalOut, net, acc }) => {
         const label = monthNamesLong[Number(key.slice(5, 7)) - 1] ?? key;
         const showIn = filter === "Todos" || filter === "Receitas";
         const showOut = filter === "Todos" || filter === "Despesas" || filter === "Faturas";
