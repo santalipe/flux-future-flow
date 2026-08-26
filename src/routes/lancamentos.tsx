@@ -116,7 +116,22 @@ function Lancamentos() {
   const isSearching = q.trim().length > 0;
 
   return (
-    <AppShell subtitle="Registros" title="Lançamentos">
+    <AppShell
+      subtitle="Registros"
+      title="Lançamentos"
+      wide={matrix}
+      action={
+        <button
+          type="button"
+          onClick={() => setViewPref(matrix ? "list" : "matrix")}
+          aria-label={matrix ? "Ver como lista" : "Ver como tabela mês a mês"}
+          title={matrix ? "Ver como lista" : "Ver como tabela mês a mês"}
+          className="press flex h-9 w-9 items-center justify-center rounded-full border bg-card text-muted-foreground hover:text-foreground"
+        >
+          {matrix ? <LayoutList className="h-4 w-4" /> : <Table2 className="h-4 w-4" />}
+        </button>
+      }
+    >
       <div className="relative">
         <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
         <Input
