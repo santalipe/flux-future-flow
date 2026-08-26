@@ -171,7 +171,9 @@ function Lancamentos() {
         </label>
       </div>
 
-      {grouped.length === 0 && (
+      {matrix && <TransactionsMatrix items={list} />}
+
+      {!matrix && grouped.length === 0 && (
         <div className="rounded-3xl border bg-card p-8 text-center text-sm text-muted-foreground shadow-soft">
           Nada por aqui ainda. Toque no + para criar seu primeiro lançamento.
         </div>
