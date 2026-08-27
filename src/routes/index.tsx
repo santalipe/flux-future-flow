@@ -107,6 +107,8 @@ function Dashboard() {
     label: m.label,
     saldoMes: m.saldoFinal - m.saldoInicial,
     acumulado: m.saldoFinal,
+    receitas: m.receitas,
+    despesas: m.despesas,
   })), [months]);
   const [goal, setGoal] = usePersistedState<number>("ora.balanceGoal", 0, (v) => typeof v === "number" && Number.isFinite(v));
   const [editingGoal, setEditingGoal] = useState(false);
@@ -141,7 +143,8 @@ function Dashboard() {
           </button>
         </div>
 
-        <div className="relative -mx-2 mt-4 h-60">
+        {/* Saldo acumulado (área) */}
+        <div className="relative -mx-2 mt-4 h-40">
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart data={chartData} margin={{ top: 6, right: 4, bottom: 0, left: 0 }}>
               <defs>
@@ -151,13 +154,7 @@ function Dashboard() {
                 </linearGradient>
               </defs>
               <CartesianGrid stroke="var(--hero-grid)" vertical={false} />
-              <XAxis
-                dataKey="label"
-                tick={{ fill: "var(--hero-axis)", fontSize: 10 }}
-                axisLine={false}
-                tickLine={false}
-                interval={0}
-              />
+              <XAxis dataKey="label" hide />
               <Tooltip content={<BalanceTooltip />} cursor={{ fill: "var(--hero-grid)" }} />
               {goal > 0 && (
                 <ReferenceLine
@@ -177,15 +174,28 @@ function Dashboard() {
                 dot={false}
                 activeDot={{ r: 4, stroke: "var(--hero-line)", strokeWidth: 2 }}
               />
-              <Line
-                type="monotone"
-                dataKey="saldoMes"
-                stroke="var(--hero-line)"
-                strokeWidth={2}
-                strokeDasharray="4 3"
-                dot={{ r: 2.5, fill: "var(--hero-line)", strokeWidth: 0 }}
-                activeDot={{ r: 4.5, fill: "var(--hero-line)", strokeWidth: 0 }}
+            </ComposedChart>
+          </ResponsiveContainer>
+        </div>
+
+        {/* Saldo do mês (barras +/−) */}
+        <div className="relative -mx-2 mt-1 h-24">
+          <ResponsiveContainer width="100%" height="100%">
+            <ComposedChart data={chartData} margin={{ top: 2, right: 4, bottom: 0, left: 0 }}>
+              <XAxis
+                dataKey="label"
+                tick={{ fill: "var(--hero-axis)", fontSize: 10 }}
+                axisLine={false}
+                tickLine={false}
+                interval={0}
               />
+              <Tooltip content={<BalanceTooltip />} cursor={{ fill: "var(--hero-grid)" }} />
+              <ReferenceLine y={0} stroke="var(--hero-grid)" />
+              <Bar dataKey="saldoMes" radius={[3, 3, 3, 3]} barSize={12} isAnimationActive={false}>
+                {chartData.map((d, i) => (
+                  <Cell key={i} fill={d.saldoMes >= 0 ? "var(--hero-line)" : "var(--expense, #ef4444)"} fillOpacity={d.saldoMes >= 0 ? 0.9 : 0.75} />
+                ))}
+              </Bar>
             </ComposedChart>
           </ResponsiveContainer>
         </div>
