@@ -191,10 +191,34 @@ function Dashboard() {
         </div>
 
         <div className="relative mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[10px]">
-          <LegendDot color="var(--hero-income)" label="Receitas" />
-          <LegendDot color="var(--hero-expense)" label="Despesas" />
           <LegendDot color="var(--hero-line)" label="Saldo do mês" dashed />
           <LegendDot color="var(--hero-accum)" label="Saldo acumulado" />
+          {goal > 0 && <LegendDot color="var(--hero-line)" label={`Meta ${brlShort(goal)}`} dashed />}
+          {editingGoal ? (
+            <input
+              autoFocus
+              type="tel"
+              inputMode="numeric"
+              defaultValue={goal > 0 ? String(Math.round(goal)) : ""}
+              placeholder="Meta em R$"
+              onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
+              onBlur={(e) => {
+                const v = Number(e.target.value.replace(/\D/g, ""));
+                setGoal(Number.isFinite(v) ? v : 0);
+                setEditingGoal(false);
+              }}
+              onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }}
+              className="h-6 w-24 rounded-full border border-current/20 bg-transparent px-2 text-[10px] outline-none tabular-nums"
+            />
+          ) : (
+            <button
+              type="button"
+              onClick={(e) => { e.preventDefault(); e.stopPropagation(); setEditingGoal(true); }}
+              className="press inline-flex items-center gap-1 rounded-full border border-current/20 px-2 py-0.5 opacity-70 hover:opacity-100"
+            >
+              <Pencil className="h-2.5 w-2.5" /> {goal > 0 ? "editar meta" : "definir meta"}
+            </button>
+          )}
         </div>
 
         <div className="relative mt-5 grid grid-cols-2 items-end gap-3 border-t border-current/15 pt-5">
