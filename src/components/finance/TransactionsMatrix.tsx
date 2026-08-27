@@ -41,6 +41,16 @@ export function TransactionsMatrix({ items }: { items: Transaction[] }) {
   const state = useFinance();
   const { updateTransaction, addTransaction, removeTransaction } = state;
 
+  const [collapsed, setCollapsed] = usePersistedState<Partial<Record<GroupKey, boolean>>>(
+    "ora.matrixCollapsed",
+    {},
+    (v) => !!v && typeof v === "object",
+  );
+  const toggleGroup = (key: GroupKey) =>
+    setCollapsed((prev) => ({ ...prev, [key]: !prev[key] }));
+
+
+
   const cardIds = useMemo(
     () => new Set(state.categories.filter((c) => c.isCard).map((c) => c.id)),
     [state.categories],
