@@ -19,12 +19,10 @@ import {
   PieChart,
   ResponsiveContainer,
   ComposedChart,
-  BarChart,
   Area,
-  Bar,
   Line,
   XAxis,
-  YAxis,
+  ReferenceLine,
   CartesianGrid,
   Tooltip,
 } from "recharts";
@@ -107,11 +105,11 @@ function Dashboard() {
   const deltaPct = balance !== 0 ? (delta / Math.abs(balance)) * 100 : 0;
   const chartData = useMemo(() => months.map((m) => ({
     label: m.label,
-    receitas: m.receitas,
-    despesas: m.despesas,
     saldoMes: m.saldoFinal - m.saldoInicial,
     acumulado: m.saldoFinal,
   })), [months]);
+  const [goal, setGoal] = usePersistedState<number>("ora.balanceGoal", 0, (v) => typeof v === "number" && Number.isFinite(v));
+  const [editingGoal, setEditingGoal] = useState(false);
 
   return (
     <AppShell subtitle="Visão geral" title={greeting}>
@@ -151,14 +149,6 @@ function Dashboard() {
                   <stop offset="0%" stopColor="var(--hero-accum)" stopOpacity={0.38} />
                   <stop offset="100%" stopColor="var(--hero-accum)" stopOpacity={0} />
                 </linearGradient>
-                <linearGradient id="heroIncome" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="var(--hero-income)" stopOpacity={0.95} />
-                  <stop offset="100%" stopColor="var(--hero-income)" stopOpacity={0.35} />
-                </linearGradient>
-                <linearGradient id="heroExpense" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="var(--hero-expense)" stopOpacity={0.95} />
-                  <stop offset="100%" stopColor="var(--hero-expense)" stopOpacity={0.35} />
-                </linearGradient>
               </defs>
               <CartesianGrid stroke="var(--hero-grid)" vertical={false} />
               <XAxis
@@ -168,26 +158,17 @@ function Dashboard() {
                 tickLine={false}
                 interval={0}
               />
-              <YAxis
-                yAxisId="fluxo"
-                tickFormatter={compactBRL}
-                tick={{ fill: "var(--hero-axis)", fontSize: 9 }}
-                axisLine={false}
-                tickLine={false}
-                width={42}
-              />
-              <YAxis
-                yAxisId="acum"
-                orientation="right"
-                tickFormatter={compactBRL}
-                tick={{ fill: "var(--hero-axis)", fontSize: 9 }}
-                axisLine={false}
-                tickLine={false}
-                width={42}
-              />
               <Tooltip content={<BalanceTooltip />} cursor={{ fill: "var(--hero-grid)" }} />
+              {goal > 0 && (
+                <ReferenceLine
+                  y={goal}
+                  stroke="var(--hero-line)"
+                  strokeDasharray="6 4"
+                  strokeWidth={1.5}
+                  label={{ value: "meta", position: "insideTopRight", fill: "var(--hero-line)", fontSize: 9, opacity: 0.8 }}
+                />
+              )}
               <Area
-                yAxisId="acum"
                 type="monotone"
                 dataKey="acumulado"
                 stroke="var(--hero-accum)"
@@ -196,10 +177,7 @@ function Dashboard() {
                 dot={false}
                 activeDot={{ r: 4, stroke: "var(--hero-line)", strokeWidth: 2 }}
               />
-              <Bar yAxisId="fluxo" dataKey="receitas" fill="url(#heroIncome)" radius={[4, 4, 0, 0]} barSize={9} />
-              <Bar yAxisId="fluxo" dataKey="despesas" fill="url(#heroExpense)" radius={[4, 4, 0, 0]} barSize={9} />
               <Line
-                yAxisId="fluxo"
                 type="monotone"
                 dataKey="saldoMes"
                 stroke="var(--hero-line)"
@@ -213,10 +191,34 @@ function Dashboard() {
         </div>
 
         <div className="relative mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[10px]">
-          <LegendDot color="var(--hero-income)" label="Receitas" />
-          <LegendDot color="var(--hero-expense)" label="Despesas" />
           <LegendDot color="var(--hero-line)" label="Saldo do mês" dashed />
           <LegendDot color="var(--hero-accum)" label="Saldo acumulado" />
+          {goal > 0 && <LegendDot color="var(--hero-line)" label={`Meta ${brlShort(goal)}`} dashed />}
+          {editingGoal ? (
+            <input
+              autoFocus
+              type="tel"
+              inputMode="numeric"
+              defaultValue={goal > 0 ? String(Math.round(goal)) : ""}
+              placeholder="Meta em R$"
+              onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
+              onBlur={(e) => {
+                const v = Number(e.target.value.replace(/\D/g, ""));
+                setGoal(Number.isFinite(v) ? v : 0);
+                setEditingGoal(false);
+              }}
+              onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }}
+              className="h-6 w-24 rounded-full border border-current/20 bg-transparent px-2 text-[10px] outline-none tabular-nums"
+            />
+          ) : (
+            <button
+              type="button"
+              onClick={(e) => { e.preventDefault(); e.stopPropagation(); setEditingGoal(true); }}
+              className="press inline-flex items-center gap-1 rounded-full border border-current/20 px-2 py-0.5 opacity-70 hover:opacity-100"
+            >
+              <Pencil className="h-2.5 w-2.5" /> {goal > 0 ? "editar meta" : "definir meta"}
+            </button>
+          )}
         </div>
 
         <div className="relative mt-5 grid grid-cols-2 items-end gap-3 border-t border-current/15 pt-5">
@@ -415,11 +417,6 @@ function Dashboard() {
   );
 }
 
-function compactBRL(v: number) {
-  const abs = Math.abs(v);
-  if (abs >= 1000) return `${v < 0 ? "-" : ""}${(abs / 1000).toFixed(abs >= 10000 ? 0 : 1)}k`;
-  return String(Math.round(v));
-}
 
 function LegendDot({ color, label, dashed }: { color: string; label: string; dashed?: boolean }) {
   return (
@@ -436,8 +433,6 @@ function LegendDot({ color, label, dashed }: { color: string; label: string; das
 }
 
 const tooltipLabels: Record<string, { name: string; color: string }> = {
-  receitas: { name: "Receitas", color: "var(--hero-income)" },
-  despesas: { name: "Despesas", color: "var(--hero-expense)" },
   saldoMes: { name: "Saldo do mês", color: "var(--muted-foreground)" },
   acumulado: { name: "Acumulado", color: "var(--hero-accum)" },
 };
