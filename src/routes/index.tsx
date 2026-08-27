@@ -417,11 +417,6 @@ function Dashboard() {
   );
 }
 
-function compactBRL(v: number) {
-  const abs = Math.abs(v);
-  if (abs >= 1000) return `${v < 0 ? "-" : ""}${(abs / 1000).toFixed(abs >= 10000 ? 0 : 1)}k`;
-  return String(Math.round(v));
-}
 
 function LegendDot({ color, label, dashed }: { color: string; label: string; dashed?: boolean }) {
   return (
