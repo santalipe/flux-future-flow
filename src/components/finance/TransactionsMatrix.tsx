@@ -181,7 +181,17 @@ export function TransactionsMatrix({ items }: { items: Transaction[] }) {
             <tbody key={g.key}>
               <tr className="bg-muted/40">
                 <td className="sticky left-0 z-10 bg-muted/40 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wide">
-                  {g.label}
+                  <button
+                    type="button"
+                    onClick={() => toggleGroup(g.key)}
+                    aria-expanded={!collapsed[g.key]}
+                    className="press flex items-center gap-1 uppercase tracking-wide"
+                  >
+                    <ChevronRight
+                      className={`h-3 w-3 transition-transform ${collapsed[g.key] ? "" : "rotate-90"}`}
+                    />
+                    {g.label}
+                  </button>
                 </td>
                 {months.map((m) => (
                   <td key={m} className={`${colClass} py-1.5 text-[10px] font-semibold text-muted-foreground`}>
@@ -190,6 +200,8 @@ export function TransactionsMatrix({ items }: { items: Transaction[] }) {
                 ))}
                 <td className={`${colClass} py-1.5 text-[10px] font-semibold`}>{brlShort(g.total)}</td>
               </tr>
+
+
 
               {g.rows.map((row) => (
                 <tr key={row.key} className="border-t">
