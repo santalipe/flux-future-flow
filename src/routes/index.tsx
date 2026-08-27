@@ -105,11 +105,11 @@ function Dashboard() {
   const deltaPct = balance !== 0 ? (delta / Math.abs(balance)) * 100 : 0;
   const chartData = useMemo(() => months.map((m) => ({
     label: m.label,
-    receitas: m.receitas,
-    despesas: m.despesas,
     saldoMes: m.saldoFinal - m.saldoInicial,
     acumulado: m.saldoFinal,
   })), [months]);
+  const [goal, setGoal] = usePersistedState<number>("ora.balanceGoal", 0, (v) => typeof v === "number" && Number.isFinite(v));
+  const [editingGoal, setEditingGoal] = useState(false);
 
   return (
     <AppShell subtitle="Visão geral" title={greeting}>
