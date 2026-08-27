@@ -24,7 +24,7 @@ import {
   Bar,
   Line,
   XAxis,
-  YAxis,
+  ReferenceLine,
   CartesianGrid,
   Tooltip,
 } from "recharts";
