@@ -200,10 +200,8 @@ export function TransactionsMatrix({ items }: { items: Transaction[] }) {
                 ))}
                 <td className={`${colClass} py-1.5 text-[10px] font-semibold`}>{brlShort(g.total)}</td>
               </tr>
+              {!collapsed[g.key] && g.rows.map((row) => (
 
-
-
-              {g.rows.map((row) => (
                 <tr key={row.key} className="border-t">
                   <td className="sticky left-0 z-10 bg-card px-3 py-2 border-t">
                     <div className="max-w-[160px] truncate font-medium whitespace-nowrap">{row.label}</div>
