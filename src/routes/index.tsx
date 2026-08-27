@@ -438,8 +438,6 @@ function LegendDot({ color, label, dashed }: { color: string; label: string; das
 }
 
 const tooltipLabels: Record<string, { name: string; color: string }> = {
-  receitas: { name: "Receitas", color: "var(--hero-income)" },
-  despesas: { name: "Despesas", color: "var(--hero-expense)" },
   saldoMes: { name: "Saldo do mês", color: "var(--muted-foreground)" },
   acumulado: { name: "Acumulado", color: "var(--hero-accum)" },
 };
