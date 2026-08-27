@@ -1,5 +1,7 @@
 import { useMemo, useState } from "react";
+import { ChevronRight } from "lucide-react";
 import { useFinance } from "@/lib/finance/store";
+import { usePersistedState } from "@/lib/use-persisted-state";
 import {
   brlShort,
   currentDateParts,
@@ -7,6 +9,7 @@ import {
   isoDate,
   monthNames,
 } from "@/lib/finance/calc";
+
 import type { Transaction, TxType } from "@/lib/finance/types";
 
 type GroupKey = "receita" | "despesa" | "fatura" | "investimento";
