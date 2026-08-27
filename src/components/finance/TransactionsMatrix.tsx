@@ -1,5 +1,7 @@
 import { useMemo, useState } from "react";
+import { ChevronRight } from "lucide-react";
 import { useFinance } from "@/lib/finance/store";
+import { usePersistedState } from "@/lib/use-persisted-state";
 import {
   brlShort,
   currentDateParts,
@@ -7,6 +9,7 @@ import {
   isoDate,
   monthNames,
 } from "@/lib/finance/calc";
+
 import type { Transaction, TxType } from "@/lib/finance/types";
 
 type GroupKey = "receita" | "despesa" | "fatura" | "investimento";
@@ -37,6 +40,16 @@ const norm = (s: string) => stripSeries(s).toLowerCase();
 export function TransactionsMatrix({ items }: { items: Transaction[] }) {
   const state = useFinance();
   const { updateTransaction, addTransaction, removeTransaction } = state;
+
+  const [collapsed, setCollapsed] = usePersistedState<Partial<Record<GroupKey, boolean>>>(
+    "ora.matrixCollapsed",
+    {},
+    (v) => !!v && typeof v === "object",
+  );
+  const toggleGroup = (key: GroupKey) =>
+    setCollapsed((prev) => ({ ...prev, [key]: !prev[key] }));
+
+
 
   const cardIds = useMemo(
     () => new Set(state.categories.filter((c) => c.isCard).map((c) => c.id)),
@@ -181,7 +194,17 @@ export function TransactionsMatrix({ items }: { items: Transaction[] }) {
             <tbody key={g.key}>
               <tr className="bg-muted/40">
                 <td className="sticky left-0 z-10 bg-muted/40 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wide">
-                  {g.label}
+                  <button
+                    type="button"
+                    onClick={() => toggleGroup(g.key)}
+                    aria-expanded={!collapsed[g.key]}
+                    className="press flex items-center gap-1 uppercase tracking-wide"
+                  >
+                    <ChevronRight
+                      className={`h-3 w-3 transition-transform ${collapsed[g.key] ? "" : "rotate-90"}`}
+                    />
+                    {g.label}
+                  </button>
                 </td>
                 {months.map((m) => (
                   <td key={m} className={`${colClass} py-1.5 text-[10px] font-semibold text-muted-foreground`}>
@@ -190,8 +213,8 @@ export function TransactionsMatrix({ items }: { items: Transaction[] }) {
                 ))}
                 <td className={`${colClass} py-1.5 text-[10px] font-semibold`}>{brlShort(g.total)}</td>
               </tr>
+              {!collapsed[g.key] && g.rows.map((row) => (
 
-              {g.rows.map((row) => (
                 <tr key={row.key} className="border-t">
                   <td className="sticky left-0 z-10 bg-card px-3 py-2 border-t">
                     <div className="max-w-[160px] truncate font-medium whitespace-nowrap">{row.label}</div>

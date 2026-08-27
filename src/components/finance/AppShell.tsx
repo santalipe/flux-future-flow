@@ -26,8 +26,15 @@ export function AppShell({
     window.location.reload();
   }
   return (
-    <div className="min-h-dvh bg-background">
-      <div className={`mx-auto ${wide ? "max-w-5xl" : "max-w-md"}`}>
+    <div
+      className="min-h-dvh bg-background"
+      style={{
+        paddingLeft: "max(env(safe-area-inset-left), 0px)",
+        paddingRight: "max(env(safe-area-inset-right), 0px)",
+      }}
+    >
+      <div className={`mx-auto ${wide ? "max-w-5xl pl-3" : "max-w-md"}`}>
+
         <header className="px-5 pt-[max(env(safe-area-inset-top),20px)] pb-2 flex items-end justify-between gap-3">
           <div className="min-w-0">
             {subtitle && (
@@ -78,7 +85,7 @@ export function AppShell({
           to="/"
           aria-label="Voltar para a tela inicial"
           title="Início"
-          className="press fixed left-5 bottom-[max(env(safe-area-inset-bottom),20px)] z-40 flex h-9 w-9 items-center justify-center rounded-full border bg-card text-muted-foreground shadow-sm hover:text-foreground"
+          className="press fixed left-[max(env(safe-area-inset-left),20px)] bottom-[max(env(safe-area-inset-bottom),20px)] z-40 flex h-9 w-9 items-center justify-center rounded-full border bg-card text-muted-foreground shadow-sm hover:text-foreground"
         >
           <HomeIcon className="h-4 w-4" />
         </Link>
