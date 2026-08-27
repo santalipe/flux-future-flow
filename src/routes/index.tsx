@@ -107,6 +107,8 @@ function Dashboard() {
     label: m.label,
     saldoMes: m.saldoFinal - m.saldoInicial,
     acumulado: m.saldoFinal,
+    receitas: m.receitas,
+    despesas: m.despesas,
   })), [months]);
   const [goal, setGoal] = usePersistedState<number>("ora.balanceGoal", 0, (v) => typeof v === "number" && Number.isFinite(v));
   const [editingGoal, setEditingGoal] = useState(false);
