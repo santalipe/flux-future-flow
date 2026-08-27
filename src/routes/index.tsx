@@ -149,14 +149,6 @@ function Dashboard() {
                   <stop offset="0%" stopColor="var(--hero-accum)" stopOpacity={0.38} />
                   <stop offset="100%" stopColor="var(--hero-accum)" stopOpacity={0} />
                 </linearGradient>
-                <linearGradient id="heroIncome" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="var(--hero-income)" stopOpacity={0.95} />
-                  <stop offset="100%" stopColor="var(--hero-income)" stopOpacity={0.35} />
-                </linearGradient>
-                <linearGradient id="heroExpense" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="var(--hero-expense)" stopOpacity={0.95} />
-                  <stop offset="100%" stopColor="var(--hero-expense)" stopOpacity={0.35} />
-                </linearGradient>
               </defs>
               <CartesianGrid stroke="var(--hero-grid)" vertical={false} />
               <XAxis
@@ -166,26 +158,17 @@ function Dashboard() {
                 tickLine={false}
                 interval={0}
               />
-              <YAxis
-                yAxisId="fluxo"
-                tickFormatter={compactBRL}
-                tick={{ fill: "var(--hero-axis)", fontSize: 9 }}
-                axisLine={false}
-                tickLine={false}
-                width={42}
-              />
-              <YAxis
-                yAxisId="acum"
-                orientation="right"
-                tickFormatter={compactBRL}
-                tick={{ fill: "var(--hero-axis)", fontSize: 9 }}
-                axisLine={false}
-                tickLine={false}
-                width={42}
-              />
               <Tooltip content={<BalanceTooltip />} cursor={{ fill: "var(--hero-grid)" }} />
+              {goal > 0 && (
+                <ReferenceLine
+                  y={goal}
+                  stroke="var(--hero-line)"
+                  strokeDasharray="6 4"
+                  strokeWidth={1.5}
+                  label={{ value: "meta", position: "insideTopRight", fill: "var(--hero-line)", fontSize: 9, opacity: 0.8 }}
+                />
+              )}
               <Area
-                yAxisId="acum"
                 type="monotone"
                 dataKey="acumulado"
                 stroke="var(--hero-accum)"
@@ -194,10 +177,7 @@ function Dashboard() {
                 dot={false}
                 activeDot={{ r: 4, stroke: "var(--hero-line)", strokeWidth: 2 }}
               />
-              <Bar yAxisId="fluxo" dataKey="receitas" fill="url(#heroIncome)" radius={[4, 4, 0, 0]} barSize={9} />
-              <Bar yAxisId="fluxo" dataKey="despesas" fill="url(#heroExpense)" radius={[4, 4, 0, 0]} barSize={9} />
               <Line
-                yAxisId="fluxo"
                 type="monotone"
                 dataKey="saldoMes"
                 stroke="var(--hero-line)"
