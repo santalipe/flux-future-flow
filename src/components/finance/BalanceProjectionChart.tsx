@@ -71,7 +71,7 @@ export function BalanceProjectionChart({
 
   return (
     <div className="relative -mx-1">
-      {/* saldo acumulado + meta, com saldo do mês como labels acima de cada ponto */}
+      {/* saldo acumulado + meta, com saldo do mês como labels abaixo de cada ponto */}
       <div className="h-48">
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={data} margin={{ ...MARGIN, top: 34, bottom: 2 }}>
@@ -82,7 +82,7 @@ export function BalanceProjectionChart({
               </linearGradient>
             </defs>
             <XAxis dataKey="label" hide />
-            <YAxis hide domain={["auto", "auto"]} padding={{ top: 34, bottom: 6 }} />
+            <YAxis hide domain={["auto", "auto"]} padding={{ top: 34, bottom: 22 }} />
             {tooltip}
             {goal > 0 && (
               <Line
@@ -195,7 +195,7 @@ export function BalanceProjectionChart({
                     <text
                       key={`s-${i}`}
                       x={props.x}
-                      y={Number(props.y) - 8}
+                      y={Number(props.y) + 14}
                       textAnchor="middle"
                       style={{
                         fill: positive ? "var(--hero-income)" : "var(--hero-expense)",
