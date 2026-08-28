@@ -11,6 +11,7 @@ import {
   agendaTransactions,
   agendaMonth,
   dayOfISO,
+  currentMonthStartISO,
   brlShort,
 } from "@/lib/finance/calc";
 import {
@@ -30,7 +31,11 @@ import { cardMonthOptions, cardSummary, nextMonthKey } from "@/lib/finance/cards
 import { usePersistedState } from "@/lib/use-persisted-state";
 import { CardProgressCard } from "@/components/finance/CardProgressCard";
 import { CardActionSheet } from "@/components/finance/CardActionSheet";
-import { Pencil, TrendingUp, TrendingDown } from "lucide-react";
+import { CalendarDays, Pencil, TrendingUp, TrendingDown, Trash2 } from "lucide-react";
+import { SwipeRow } from "@/components/finance/SwipeRow";
+import { DaySheet } from "@/components/finance/DaySheet";
+import { TransactionSheet } from "@/components/finance/TransactionSheet";
+import type { Transaction } from "@/lib/finance/types";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 
@@ -68,7 +73,10 @@ function Dashboard() {
     () => Array.from({ length: 12 - now.month }, (_, i) => now.month + i),
     [now.month],
   );
-  const upcoming = useMemo(() => agendaTransactions(state, 6), [state]);
+  const upcoming = useMemo(() => agendaTransactions(state, 12), [state]);
+  const monthStart = useMemo(() => currentMonthStartISO(), []);
+  const [editing, setEditing] = useState<Transaction | null>(null);
+  const [dayEditing, setDayEditing] = useState<Transaction | null>(null);
   const agenda = useMemo(() => agendaMonth(), []);
 
   // Simulação da fatura do mês atual, que é paga no mês seguinte (soma dos cartões)
