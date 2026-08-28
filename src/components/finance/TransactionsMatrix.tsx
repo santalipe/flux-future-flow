@@ -39,6 +39,7 @@ const norm = (s: string) => stripSeries(s).toLowerCase();
 
 export function TransactionsMatrix({ items }: { items: Transaction[] }) {
   const state = useFinance();
+  const brlShort = useBrlShort();
   const { updateTransaction, addTransaction, removeTransaction } = state;
 
   const [collapsed, setCollapsed] = usePersistedState<Partial<Record<GroupKey, boolean>>>(
