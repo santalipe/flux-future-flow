@@ -23,11 +23,10 @@ function fmtSplit(n: number, short: boolean) {
 
 export const MANUAL_USED_LABEL = "Valor atual da fatura";
 
-/** Cor por atingimento — tokens que funcionam nos temas claro e escuro. */
+/** Cor por atingimento — apenas verde, amarelo e vermelho (claro/escuro). */
 export function gaugeColor(pct: number) {
   if (pct > 100) return "var(--gauge-over)";
-  if (pct >= 90) return "var(--gauge-warn)";
-  if (pct >= 60) return "var(--gauge-mid)";
+  if (pct >= 85) return "var(--gauge-warn)";
   return "var(--gauge-ok)";
 }
 
