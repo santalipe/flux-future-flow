@@ -174,7 +174,7 @@ export function BalanceProjectionChart({
               <LabelList
                 dataKey="acumulado"
                 position="top"
-                offset={10}
+                offset={4}
                 content={(props: LabelProps) => {
                   const i = props.index ?? 0;
                   const point = data[i];
@@ -184,7 +184,7 @@ export function BalanceProjectionChart({
                     <text
                       key={`l-${i}`}
                       x={props.x}
-                      y={Number(props.y) - 22}
+                      y={Number(props.y) - 12}
                       textAnchor="middle"
                       style={{
                         fill: "var(--hero-accum)",
