@@ -209,7 +209,7 @@ function Dashboard() {
           <BalanceProjectionChart data={chartData} goal={goal} />
         </div>
 
-        <div className="relative mt-5 grid grid-cols-2 items-end gap-3 border-t border-current/15 pt-5">
+        <div className="relative mt-5 grid grid-cols-[1.3fr_1fr] items-end gap-3 border-t border-current/15 pt-5">
           <div>
             <div className="flex items-center gap-1.5">
               <div className="text-[10px] uppercase tracking-[0.16em] opacity-60 whitespace-nowrap leading-none">SALDO ATUAL</div>
