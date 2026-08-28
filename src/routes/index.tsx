@@ -209,10 +209,10 @@ function Dashboard() {
           <BalanceProjectionChart data={chartData} goal={goal} />
         </div>
 
-        <div className="relative mt-5 grid grid-cols-[1.45fr_1fr] items-end gap-3 border-t border-current/15 pt-5">
+        <div className="relative mt-5 grid grid-cols-[1.65fr_1fr] items-end gap-3 border-t border-current/15 pt-5">
           <div>
-            <div className="flex flex-wrap items-center gap-1.5">
-              <div className="text-[10px] uppercase tracking-[0.16em] opacity-60 whitespace-nowrap leading-none">SALDO ATUAL</div>
+            <div className="flex items-center gap-1.5">
+              <div className="text-[9px] uppercase tracking-[0.12em] opacity-60 whitespace-nowrap leading-none">SALDO ATUAL</div>
               <button
                 type="button"
                 onClick={(e) => {
@@ -220,7 +220,7 @@ function Dashboard() {
                   e.stopPropagation();
                   void navigate({ to: "/contas" });
                 }}
-                className="press flex w-fit items-center gap-1 rounded-full border border-current/20 px-1.5 py-0.5 text-[8px] opacity-70 hover:opacity-100 whitespace-nowrap"
+                className="press flex w-fit shrink-0 items-center gap-1 rounded-full border border-current/20 px-1.5 py-0.5 text-[8px] opacity-70 hover:opacity-100 whitespace-nowrap"
               >
                 <Pencil className="h-2 w-2 shrink-0" /> editar saldo das contas
               </button>
