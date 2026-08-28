@@ -227,8 +227,34 @@ export function TransactionSheet({
 
           <div className="space-y-2">
             <Label>Descrição</Label>
-            <Input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Ex.: Mercado do mês" />
+            <Input
+              list="tx-desc-history"
+              autoComplete="on"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Ex.: Mercado do mês"
+            />
+            <datalist id="tx-desc-history">
+              {descHistory.map((d) => (
+                <option key={d} value={d} />
+              ))}
+            </datalist>
+            {descSuggestions.length > 0 && (
+              <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
+                {descSuggestions.map((d) => (
+                  <button
+                    key={d}
+                    type="button"
+                    onClick={() => setDescription(d)}
+                    className="shrink-0 rounded-full bg-muted px-3 py-1.5 text-xs font-medium text-muted-foreground whitespace-nowrap"
+                  >
+                    {d}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
+
 
           <div className="grid grid-cols-3 gap-3">
             <div className="space-y-2">
