@@ -438,7 +438,11 @@ function Dashboard() {
                 {collapsedAgenda.length > 0 && (
                   <li className="px-5 py-2">
                     <button
-                      onClick={() => setAgendaExpanded((v) => !v)}
+                      onClick={() => {
+                        const y = window.scrollY;
+                        setAgendaExpanded((v) => !v);
+                        requestAnimationFrame(() => window.scrollTo({ top: y, behavior: "instant" as ScrollBehavior }));
+                      }}
                       className="flex w-full items-center justify-between rounded-xl bg-muted/60 px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted transition-colors"
                     >
                       <span className="flex items-center gap-2">
