@@ -202,17 +202,6 @@ function Dashboard() {
               <Pencil className="h-2.5 w-2.5" /> {goal > 0 ? "editar meta" : "definir meta"}
             </button>
           )}
-          <button
-            type="button"
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              void navigate({ to: "/contas" });
-            }}
-            className="press flex items-center gap-1 rounded-full border border-current/20 px-2.5 py-1 text-[11px] opacity-70 hover:opacity-100"
-          >
-            <Pencil className="h-3 w-3" /> editar
-          </button>
         </div>
 
         {/* Jornada: saldo acumulado + resultado do mês + faturas */}
