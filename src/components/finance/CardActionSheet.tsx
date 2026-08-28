@@ -3,7 +3,8 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { CardEntryForm } from "@/components/finance/CardEntryForm";
 import { MANUAL_USED_LABEL } from "@/components/finance/CardProgressCard";
 import { useFinance } from "@/lib/finance/store";
-import { brl, centsToNumber, maskCents, monthNamesLong, numberToCents, onlyDigits } from "@/lib/finance/calc";
+import { centsToNumber, maskCents, monthNamesLong, numberToCents, onlyDigits } from "@/lib/finance/calc";
+import { useBrl } from "@/lib/finance/money";
 import { cardSummary } from "@/lib/finance/cards";
 import { useKeyboardInset, scrollFieldIntoView } from "@/lib/use-keyboard-inset";
 
