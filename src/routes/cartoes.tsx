@@ -211,13 +211,14 @@ function CartoesPage() {
                 Ajuste quanto já foi usado da fatura de{" "}
                 {monthNamesLong[Number(month.slice(5, 7)) - 1]?.toLowerCase()}.
               </p>
-              {perCard.map(({ card, s }) => (
+              {perCard.map(({ card, s }, i) => (
                 <UsedRow
                   key={card.id}
                   name={card.name.replace("Cartão ", "")}
                   color={card.color}
                   value={s.used}
                   planned={s.planned}
+                  autoFocus={i === 0}
                   onSave={(v) => setUsedFor(card.id, v)}
                 />
               ))}
@@ -241,12 +242,13 @@ function CartoesPage() {
 }
 
 function UsedRow({
-  name, color, value, planned, onSave,
+  name, color, value, planned, autoFocus, onSave,
 }: {
   name: string;
   color?: string;
   value: number;
   planned: number;
+  autoFocus?: boolean;
   onSave: (v: number) => void;
 }) {
   const [digits, setDigits] = useState(() => (value > 0 ? numberToCents(value) : ""));
@@ -260,6 +262,8 @@ function UsedRow({
       </div>
       <input
         inputMode="numeric"
+        autoFocus={autoFocus}
+        onFocus={() => setDigits("")}
         value={digits ? maskCents(digits) : ""}
         placeholder="R$ 0,00"
         onChange={(e) => setDigits(onlyDigits(e.target.value))}
