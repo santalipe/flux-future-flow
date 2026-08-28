@@ -42,6 +42,8 @@ export const Route = createFileRoute("/lancamentos")({
 
 function Lancamentos() {
   const state = useFinance();
+  const brl = useBrl();
+  const brlShort = useBrlShort();
   const search = useSearch({ from: "/lancamentos" });
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState(search.filter);
