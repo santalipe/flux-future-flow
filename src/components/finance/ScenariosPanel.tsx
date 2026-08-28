@@ -3,7 +3,8 @@ import { FlaskConical, Plus, Sparkles, Trash2 } from "lucide-react";
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis } from "recharts";
 import { TransactionSheet } from "./TransactionSheet";
 import { useFinance } from "@/lib/finance/store";
-import { brl, projectMonths } from "@/lib/finance/calc";
+import { projectMonths } from "@/lib/finance/calc";
+import { useBrl } from "@/lib/finance/money";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,6 +14,7 @@ const paletteColors = ["#5b6cff", "#22c55e", "#f97316", "#ec4899", "#14b8a6", "#
 
 export function ScenariosPanel() {
   const state = useFinance();
+  const brl = useBrl();
   const { scenarios, toggleScenario, addScenario, removeScenario } = state;
 
   const withScenarios = useMemo(() => projectMonths(state), [state]);

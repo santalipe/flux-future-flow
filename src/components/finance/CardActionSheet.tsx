@@ -3,7 +3,8 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { CardEntryForm } from "@/components/finance/CardEntryForm";
 import { MANUAL_USED_LABEL } from "@/components/finance/CardProgressCard";
 import { useFinance } from "@/lib/finance/store";
-import { brl, centsToNumber, maskCents, monthNamesLong, numberToCents, onlyDigits } from "@/lib/finance/calc";
+import { centsToNumber, maskCents, monthNamesLong, numberToCents, onlyDigits } from "@/lib/finance/calc";
+import { useBrl } from "@/lib/finance/money";
 import { cardSummary } from "@/lib/finance/cards";
 import { useKeyboardInset, scrollFieldIntoView } from "@/lib/use-keyboard-inset";
 
@@ -36,6 +37,7 @@ export function CardActionSheet({
   onClose: () => void;
 }) {
   const state = useFinance();
+  const brl = useBrl();
   const kb = useKeyboardInset();
   const cards = state.categories.filter((c) => c.isCard);
   const perCard = cards.map((c) => ({ card: c, s: cardSummary(state, month, c.id) }));
@@ -98,6 +100,7 @@ function UsedRow({
   autoFocus?: boolean;
   onSave: (v: number) => void;
 }) {
+  const brl = useBrl();
   const [digits, setDigits] = useState(() => (value > 0 ? numberToCents(value) : ""));
   useEffect(() => { setDigits(value > 0 ? numberToCents(value) : ""); }, [value]);
   return (

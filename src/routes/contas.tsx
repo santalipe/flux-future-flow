@@ -3,7 +3,8 @@ import { useState } from "react";
 import { AppShell } from "@/components/finance/AppShell";
 import { SyncCard } from "@/components/finance/SyncCard";
 import { useFinance } from "@/lib/finance/store";
-import { accountBalances, brl, centsToNumber, maskCents, numberToCents, onlyDigits } from "@/lib/finance/calc";
+import { accountBalances, centsToNumber, maskCents, numberToCents, onlyDigits } from "@/lib/finance/calc";
+import { useBrl } from "@/lib/finance/money";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -34,6 +35,7 @@ export const Route = createFileRoute("/contas")({
 
 function Contas() {
   const state = useFinance();
+  const brl = useBrl();
   const kb = useKeyboardInset();
   const balances = accountBalances(state);
   const total = balances.reduce((s, b) => s + b.balance, 0);

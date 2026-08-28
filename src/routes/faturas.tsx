@@ -4,9 +4,10 @@ import { Pencil, Plus, Trash2, Check, X, Settings2 } from "lucide-react";
 import { AppShell } from "@/components/finance/AppShell";
 import { useFinance } from "@/lib/finance/store";
 import {
-  brl, centsToNumber, currentDateParts, dayOfISO, daysInMonth, isoDate, maskCents, monthNamesLong,
+  centsToNumber, currentDateParts, dayOfISO, daysInMonth, isoDate, maskCents, monthNamesLong,
   monthOfISO, numberToCents, onlyDigits, yearOfISO,
 } from "@/lib/finance/calc";
+import { useBrl } from "@/lib/finance/money";
 import type { Category, Transaction } from "@/lib/finance/types";
 
 export const Route = createFileRoute("/faturas")({
@@ -22,6 +23,7 @@ export const Route = createFileRoute("/faturas")({
 });
 
 function FaturasPage() {
+  const brl = useBrl();
   const {
     categories, accounts, transactions,
     addTransaction, updateTransaction, updateTransactionsByCategory, removeTransactions,
@@ -189,6 +191,7 @@ function MonthsTable({
   onSetDay: (month: number, day: number, ids: string[]) => void;
   onClear: (ids: string[]) => void;
 }) {
+  const brl = useBrl();
   const total = groups.reduce((s, g) => s + g.total, 0);
   return (
     <section className="rounded-2xl border bg-card shadow-soft overflow-hidden">
@@ -228,6 +231,7 @@ function MonthRow({
   onSetDay: (month: number, day: number, ids: string[]) => void;
   onClear: (ids: string[]) => void;
 }) {
+  const brl = useBrl();
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState("");
   const maxDay = daysInMonth(year, group.month);

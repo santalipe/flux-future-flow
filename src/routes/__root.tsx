@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { FinanceProvider } from "@/lib/finance/store";
+import { PrivacyProvider } from "@/lib/finance/privacy";
 import { Toaster } from "@/components/ui/sonner";
 import { PinGate } from "@/components/finance/PinGate";
 
@@ -131,10 +132,12 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <PinGate>
-        <FinanceProvider>
-          <Outlet />
-          <Toaster position="top-center" richColors />
-        </FinanceProvider>
+        <PrivacyProvider>
+          <FinanceProvider>
+            <Outlet />
+            <Toaster position="top-center" richColors />
+          </FinanceProvider>
+        </PrivacyProvider>
       </PinGate>
     </QueryClientProvider>
   );

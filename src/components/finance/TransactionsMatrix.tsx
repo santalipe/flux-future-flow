@@ -3,12 +3,12 @@ import { ChevronRight } from "lucide-react";
 import { useFinance } from "@/lib/finance/store";
 import { usePersistedState } from "@/lib/use-persisted-state";
 import {
-  brlShort,
   currentDateParts,
   daysInMonth,
   isoDate,
   monthNames,
 } from "@/lib/finance/calc";
+import { useBrlShort } from "@/lib/finance/money";
 
 import type { Transaction, TxType } from "@/lib/finance/types";
 
@@ -39,6 +39,7 @@ const norm = (s: string) => stripSeries(s).toLowerCase();
 
 export function TransactionsMatrix({ items }: { items: Transaction[] }) {
   const state = useFinance();
+  const brlShort = useBrlShort();
   const { updateTransaction, addTransaction, removeTransaction } = state;
 
   const [collapsed, setCollapsed] = usePersistedState<Partial<Record<GroupKey, boolean>>>(

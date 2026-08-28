@@ -3,7 +3,8 @@ import { useMemo } from "react";
 import { AppShell } from "@/components/finance/AppShell";
 import { ScenariosPanel } from "@/components/finance/ScenariosPanel";
 import { useFinance } from "@/lib/finance/store";
-import { brl, brlShort, projectMonths } from "@/lib/finance/calc";
+import { projectMonths } from "@/lib/finance/calc";
+import { useBrl, useBrlShort } from "@/lib/finance/money";
 
 export const Route = createFileRoute("/evolucao")({
   head: () => ({
@@ -25,6 +26,8 @@ export const Route = createFileRoute("/evolucao")({
 
 function EvolucaoPage() {
   const state = useFinance();
+  const brl = useBrl();
+  const brlShort = useBrlShort();
   const months = useMemo(() => projectMonths(state), [state]);
   const totals = useMemo(
     () =>

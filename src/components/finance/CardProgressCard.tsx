@@ -1,24 +1,27 @@
 import { useState, type MouseEvent, type ReactNode } from "react";
 import type { CardSummary } from "@/lib/finance/cards";
-import { brl, brlShort, centsToNumber, maskCents, numberToCents, onlyDigits } from "@/lib/finance/calc";
+import { centsToNumber, maskCents, numberToCents, onlyDigits } from "@/lib/finance/calc";
+import { useBrl, useBrlShort } from "@/lib/finance/money";
 
-function fmt(n: number, short: boolean) {
-  return short ? brlShort(n) : brl(n);
-}
-
-function fmtSplit(n: number, short: boolean) {
-  const raw = fmt(n, short);
-  // Ex: "R$ 1.234,56" -> whole="R$ 1.234" cents=",56"
-  const comma = raw.lastIndexOf(",");
-  if (comma === -1) return <span>{raw}</span>;
-  const whole = raw.slice(0, comma);
-  const cents = raw.slice(comma);
-  return (
-    <span className="tabular-nums tracking-tight">
-      {whole}
-      <span className="text-[0.65em] opacity-80">{cents}</span>
-    </span>
-  );
+function useFmt(short: boolean) {
+  const brl = useBrl();
+  const brlShort = useBrlShort();
+  const fmt = (n: number) => (short ? brlShort(n) : brl(n));
+  const fmtSplit = (n: number) => {
+    const raw = fmt(n);
+    // Ex: "R$ 1.234,56" -> whole="R$ 1.234" cents=",56"
+    const comma = raw.lastIndexOf(",");
+    if (comma === -1) return <span>{raw}</span>;
+    const whole = raw.slice(0, comma);
+    const cents = raw.slice(comma);
+    return (
+      <span className="tabular-nums tracking-tight">
+        {whole}
+        <span className="text-[0.65em] opacity-80">{cents}</span>
+      </span>
+    );
+  };
+  return { fmt, fmtSplit };
 }
 
 export const MANUAL_USED_LABEL = "Valor atual da fatura";
@@ -44,6 +47,7 @@ interface CardProgressCardProps {
 }
 
 export function CardProgressCard({ summary, onSetUsed, onUsedClick, onForecastClick, onCardClick, monthLabel, className = "", shortValues = true }: CardProgressCardProps) {
+  const { fmtSplit } = useFmt(shortValues);
   const over = summary.remaining < 0;
   const accent = gaugeColor(summary.simulatedPct);
   return (
@@ -57,7 +61,7 @@ export function CardProgressCard({ summary, onSetUsed, onUsedClick, onForecastCl
             Fatura prevista{monthLabel ? ` · ${monthLabel}` : ""}
           </div>
           <div className="mt-0.5 text-3xl font-semibold tabular-nums tracking-tight">
-            {fmtSplit(summary.planned, shortValues)}
+            {fmtSplit(summary.planned)}
           </div>
         </div>
         <div className="text-right">
@@ -66,7 +70,7 @@ export function CardProgressCard({ summary, onSetUsed, onUsedClick, onForecastCl
             className="text-lg font-semibold tabular-nums tracking-tight"
             style={{ color: accent }}
           >
-            {fmtSplit(summary.simulated, shortValues)}
+            {fmtSplit(summary.simulated)}
           </div>
         </div>
       </div>
@@ -132,6 +136,7 @@ function Stat({
   onClick?: (e: MouseEvent<HTMLButtonElement>) => void;
   short?: boolean;
 }) {
+  const { fmt } = useFmt(short ?? true);
   const [editing, setEditing] = useState(false);
   const [digits, setDigits] = useState("");
 
@@ -168,14 +173,14 @@ function Stat({
           onClick={onClick ?? start}
           className="press mt-0.5 w-full text-sm font-semibold tabular-nums underline decoration-dotted decoration-muted-foreground/50 underline-offset-4"
         >
-          {fmt(value, short ?? true)}
+          {fmt(value)}
         </button>
       ) : onClick ? (
         <div className="mt-0.5 w-full text-sm font-semibold tabular-nums underline decoration-dotted decoration-muted-foreground/50 underline-offset-4">
-          {fmt(value, short ?? true)}
+          {fmt(value)}
         </div>
       ) : (
-        <div className="mt-0.5 text-sm font-semibold tabular-nums" style={toneColor ? { color: toneColor } : undefined}>{fmt(value, short ?? true)}</div>
+        <div className="mt-0.5 text-sm font-semibold tabular-nums" style={toneColor ? { color: toneColor } : undefined}>{fmt(value)}</div>
       )}
     </>
   );

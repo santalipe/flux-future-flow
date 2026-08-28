@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useAutoTheme } from "@/lib/use-auto-theme";
-import { Home as HomeIcon, Lock, Moon, Sun, SunMoon } from "lucide-react";
+import { usePrivacy } from "@/lib/finance/privacy";
+import { Eye, EyeOff, Home as HomeIcon, Lock, Moon, Sun, SunMoon } from "lucide-react";
 
 import { QuickAddFab } from "@/components/finance/QuickAddFab";
 import { DataMenu } from "@/components/finance/DataMenu";
@@ -20,6 +21,7 @@ export function AppShell({
   children: ReactNode;
 }) {
   const { mode, isDark, cycle } = useAutoTheme();
+  const { privacy, togglePrivacy } = usePrivacy();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isHome = pathname === "/";
   // O desbloqueio vive só na memória da aba: recarregar já pede o PIN de novo.
@@ -62,6 +64,15 @@ export function AppShell({
               ) : (
                 <Sun className="h-4 w-4" />
               )}
+            </button>
+            <button
+              type="button"
+              onClick={togglePrivacy}
+              aria-label={privacy ? "Mostrar valores" : "Ocultar valores"}
+              title={privacy ? "Mostrar valores" : "Ocultar valores"}
+              className="press flex h-9 w-9 items-center justify-center rounded-full border bg-card text-muted-foreground hover:text-foreground"
+            >
+              {privacy ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
             </button>
             <DataMenu />
             {isHome && (

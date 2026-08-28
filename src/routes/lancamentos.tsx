@@ -6,7 +6,8 @@ import { AppShell } from "@/components/finance/AppShell";
 import { TransactionSheet } from "@/components/finance/TransactionSheet";
 import { SwipeRow } from "@/components/finance/SwipeRow";
 import { useFinance } from "@/lib/finance/store";
-import { activeTransactions, brl, brlShort, currentMonthStartISO, dueUrgency, monthNames, monthNamesLong } from "@/lib/finance/calc";
+import { activeTransactions, currentMonthStartISO, dueUrgency, monthNames, monthNamesLong } from "@/lib/finance/calc";
+import { useBrl, useBrlShort } from "@/lib/finance/money";
 import { DueTag, urgencyRowClass } from "@/components/finance/DueTag";
 import { toggleDoneWithUndo } from "@/lib/finance/undo";
 
@@ -41,6 +42,8 @@ export const Route = createFileRoute("/lancamentos")({
 
 function Lancamentos() {
   const state = useFinance();
+  const brl = useBrl();
+  const brlShort = useBrlShort();
   const search = useSearch({ from: "/lancamentos" });
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState(search.filter);
