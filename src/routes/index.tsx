@@ -79,10 +79,19 @@ function Dashboard() {
   );
   const cardSim = useMemo(() => cardSummary(state, simMonth, "all"), [state, simMonth]);
 
-  // Cartões: fatura do próximo mês por cartão
+  // Cartões: faturas por cartão, com mês selecionável e persistido
+  const [invMonth, setInvMonth] = usePersistedState<number>(
+    "ora.invMonth",
+    Math.min(now.month + 1, 11),
+    (v) => typeof v === "number" && v >= now.month && v <= 11,
+  );
+  const invMonthOptions = useMemo(
+    () => Array.from({ length: 12 - now.month }, (_, i) => now.month + i),
+    [now.month],
+  );
   const { cardCategories, cardInvoices, cardsTotal, nextMonth, nextMonthName } = useMemo(() => {
     const cards = state.categories.filter((c) => c.isCard);
-    const idx = currentDateParts().month + 1;
+    const idx = invMonth;
     const target = months.find((m) => m.month === idx);
     const invoices = cards.map((c) => ({
       category: c,
