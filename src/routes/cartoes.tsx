@@ -194,38 +194,6 @@ function CartoesPage() {
   );
 }
 
-function UsedRow({
-  name, color, value, planned, autoFocus, onSave,
-}: {
-  name: string;
-  color?: string;
-  value: number;
-  planned: number;
-  autoFocus?: boolean;
-  onSave: (v: number) => void;
-}) {
-  const [digits, setDigits] = useState(() => (value > 0 ? numberToCents(value) : ""));
-  useEffect(() => { setDigits(value > 0 ? numberToCents(value) : ""); }, [value]);
-  return (
-    <div className="flex items-center gap-3 rounded-2xl border bg-card px-3 py-2.5">
-      <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: color }} />
-      <div className="min-w-0 flex-1">
-        <div className="truncate text-sm font-medium">{name}</div>
-        <div className="text-[11px] text-muted-foreground">fatura {brl(planned)}</div>
-      </div>
-      <input
-        inputMode="numeric"
-        autoFocus={autoFocus}
-        onFocus={() => setDigits("")}
-        value={digits ? maskCents(digits) : ""}
-        placeholder="R$ 0,00"
-        onChange={(e) => setDigits(onlyDigits(e.target.value))}
-        onBlur={() => onSave(centsToNumber(digits))}
-        className="w-32 shrink-0 rounded-xl border bg-background px-2 py-1.5 text-right text-sm tabular-nums outline-none focus:ring-2 focus:ring-ring"
-      />
-    </div>
-  );
-}
 
 
 
