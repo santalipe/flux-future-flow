@@ -177,7 +177,7 @@ export function BalanceProjectionChart({
       {/* 2 — saldo do mês + fatura do cartão, mesmo eixo zero */}
       <div className="h-28">
         <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart data={data} margin={{ ...MARGIN, top: 18 }} barGap={2}>
+          <ComposedChart data={data} margin={{ ...MARGIN, top: 18 }} barGap={10}>
             <XAxis
               dataKey="label"
               tick={{ fill: "var(--hero-axis)", fontSize: 10 }}
