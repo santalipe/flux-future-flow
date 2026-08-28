@@ -442,16 +442,34 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
           };
         }),
       toggleTransactionDone: (id) =>
-        mutate((s) => ({
-          ...s,
-          transactions: s.transactions.map((t) =>
-            t.id === id
-              ? t.done
-                ? { ...t, done: false, doneAt: undefined }
-                : { ...t, done: true, doneAt: new Date().toISOString().slice(0, 10) }
-              : t,
-          ),
-        })),
+        mutate((s) => {
+          const tx = s.transactions.find((t) => t.id === id);
+          if (!tx) return s;
+          const willBeDone = !tx.done;
+          // Ao concluir, o valor sai (despesa) ou entra (receita) no saldo da conta.
+          // Ao reabrir, o efeito é revertido.
+          const signed =
+            tx.type === "receita" ? tx.amount : tx.type === "despesa" ? -tx.amount : 0;
+          const delta = willBeDone ? signed : -signed;
+          return {
+            ...s,
+            accounts:
+              tx.accountId && delta !== 0
+                ? s.accounts.map((a) =>
+                    a.id === tx.accountId
+                      ? { ...a, initialBalance: (a.initialBalance || 0) + delta }
+                      : a,
+                  )
+                : s.accounts,
+            transactions: s.transactions.map((t) =>
+              t.id === id
+                ? willBeDone
+                  ? { ...t, done: true, doneAt: new Date().toISOString().slice(0, 10) }
+                  : { ...t, done: false, doneAt: undefined }
+                : t,
+            ),
+          };
+        }),
       updateTransactionsByCategory: (categoryId, patch) =>
         mutate((s) => ({
           ...s,
