@@ -6,7 +6,7 @@ import { AppShell } from "@/components/finance/AppShell";
 import { TransactionSheet } from "@/components/finance/TransactionSheet";
 import { SwipeRow } from "@/components/finance/SwipeRow";
 import { useFinance } from "@/lib/finance/store";
-import { activeTransactions, brl, brlShort, currentMonthStartISO, monthNamesLong } from "@/lib/finance/calc";
+import { activeTransactions, brl, brlShort, currentMonthStartISO, monthNames, monthNamesLong } from "@/lib/finance/calc";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { CalendarDays, Check, ChevronDown, LayoutList, Pencil, Search, Table2, Trash2 } from "lucide-react";
