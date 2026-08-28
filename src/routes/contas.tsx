@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Pencil, Plus, Trash2 } from "lucide-react";
+import { useKeyboardInset, scrollFieldIntoView } from "@/lib/use-keyboard-inset";
 
 const kinds = [
   { value: "conta", label: "Conta" },
@@ -33,6 +34,7 @@ export const Route = createFileRoute("/contas")({
 
 function Contas() {
   const state = useFinance();
+  const kb = useKeyboardInset();
   const balances = accountBalances(state);
   const total = balances.reduce((s, b) => s + b.balance, 0);
   const [open, setOpen] = useState(false);
@@ -194,7 +196,11 @@ function Contas() {
       </div>
 
       <Sheet open={!!editId} onOpenChange={(v) => !v && setEditId(null)}>
-        <SheetContent side="bottom" className="rounded-t-3xl">
+        <SheetContent
+          side="bottom"
+          className="rounded-t-3xl max-h-[85dvh] overflow-y-auto"
+          style={{ paddingBottom: kb > 0 ? kb + 16 : undefined }}
+        >
           <SheetHeader>
             <SheetTitle>Atualizar saldo{editing ? ` · ${editing.name}` : ""}</SheetTitle>
           </SheetHeader>
@@ -216,7 +222,7 @@ function Contas() {
                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">R$</span>
                 <Input
                   autoFocus
-                  onFocus={(e) => e.currentTarget.select()}
+                  onFocus={(e) => { e.currentTarget.select(); scrollFieldIntoView(e.currentTarget); }}
                   inputMode="numeric"
                   className="pl-9 tabular-nums"
                   value={maskCents(editValue)}
