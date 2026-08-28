@@ -188,60 +188,21 @@ export function BalanceProjectionChart({
                   );
                 }}
               />
-              <LabelList
-                dataKey="saldoMes"
-                position="top"
-                offset={10}
-                content={(props: LabelProps) => {
-                  const i = props.index ?? 0;
-                  const point = data[i];
-                  if (!point || props.x == null || props.y == null) return null;
-                  if (!showLabel(i, point.isCurrent)) return null;
-                  const v = Number(props.value ?? 0);
-                  const positive = v >= 0;
-                  return (
-                    <text
-                      key={`s-${i}`}
-                      x={props.x}
-                      y={Number(props.y) + 14}
-                      textAnchor="middle"
-                      style={{
-                        fill: positive ? "var(--hero-income)" : "var(--hero-expense)",
-                        fontSize: point.isCurrent ? 10 : 9,
-                        fontWeight: point.isCurrent ? 700 : 600,
-                        opacity: point.isCurrent ? 1 : 0.85,
-                      }}
-                    >
-                      {(v > 0 ? "↑ " : v < 0 ? "↓ " : "") + compact(v)}
-                    </text>
-                  );
-                }}
-              />
             </Area>
           </ComposedChart>
         </ResponsiveContainer>
       </div>
 
-      {/* 3 — fatura do cartão */}
+      {/* 3 — fatura do cartão (escala própria) */}
       {hasFaturas && (
         <div className="mt-1">
-          <div className="h-16">
+          <div className="h-20">
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart data={data} margin={{ ...MARGIN, top: 16, bottom: 0 }}>
                 <XAxis dataKey="label" hide />
-                <YAxis hide domain={faturaDomain} padding={{ top: 12, bottom: 0 }} />
+                <YAxis hide domain={faturaDomain} padding={{ top: 10, bottom: 0 }} />
                 {tooltip}
-                {goal > 0 && (
-                  <ReferenceLine
-                    y={goal}
-                    stroke="var(--hero-line)"
-                    strokeDasharray="5 5"
-                    strokeWidth={1.25}
-                    strokeOpacity={0.5}
-                    isFront={false}
-                  />
-                )}
-                <Bar dataKey="faturas" radius={[3, 3, 3, 3]} barSize={12} isAnimationActive={false}>
+                <Bar dataKey="faturas" radius={[3, 3, 3, 3]} barSize={18} isAnimationActive={false}>
                   {data.map((d, i) => (
                     <Cell key={i} fill="var(--hero-expense)" fillOpacity={d.isCurrent ? 0.75 : 0.4} />
                   ))}
