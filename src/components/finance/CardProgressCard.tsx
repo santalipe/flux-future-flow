@@ -136,6 +136,7 @@ function Stat({
   onClick?: (e: MouseEvent<HTMLButtonElement>) => void;
   short?: boolean;
 }) {
+  const { fmt } = useFmt(short ?? true);
   const [editing, setEditing] = useState(false);
   const [digits, setDigits] = useState("");
 
