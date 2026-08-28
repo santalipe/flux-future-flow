@@ -109,7 +109,12 @@ function UsedRow({
       </div>
       <input
         inputMode="numeric"
-        autoFocus={autoFocus}
+        ref={(el) => {
+          if (el && autoFocus && !el.dataset.focused) {
+            el.dataset.focused = "1";
+            window.setTimeout(() => el.focus({ preventScroll: true }), 350);
+          }
+        }}
         onFocus={(e) => { setDigits(""); scrollFieldIntoView(e.currentTarget); }}
         value={digits ? maskCents(digits) : ""}
         placeholder="R$ 0,00"
