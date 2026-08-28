@@ -29,6 +29,7 @@ import {
 import { cardMonthOptions, cardSummary, nextMonthKey } from "@/lib/finance/cards";
 import { usePersistedState } from "@/lib/use-persisted-state";
 import { CardProgressCard } from "@/components/finance/CardProgressCard";
+import { CardActionSheet } from "@/components/finance/CardActionSheet";
 import { Pencil, TrendingUp, TrendingDown } from "lucide-react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
@@ -112,6 +113,7 @@ function Dashboard() {
   })), [months]);
   const [goal, setGoal] = usePersistedState<number>("ora.balanceGoal", 0, (v) => typeof v === "number" && Number.isFinite(v));
   const [editingGoal, setEditingGoal] = useState(false);
+  const [cardAction, setCardAction] = useState<"usado" | "previsto" | null>(null);
 
   return (
     <AppShell subtitle="Visão geral" title={greeting}>
