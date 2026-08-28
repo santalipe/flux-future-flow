@@ -372,67 +372,103 @@ function Dashboard() {
           {upcoming.length === 0 && (
             <li className="px-5 text-sm text-muted-foreground py-3">Nada pendente neste mês.</li>
           )}
-          {upcoming.map((t) => {
-            const acc = state.accounts.find((a) => a.id === t.accountId);
-            const cat = state.categories.find((c) => c.id === t.categoryId);
-            const sign = t.type === "receita" ? "+" : t.type === "despesa" ? "−" : "";
-            const tone = t.type === "receita" ? "text-income" : t.type === "despesa" ? "text-expense" : "text-foreground";
-            const late = t.date < monthStart;
-            const mIdx = Number(t.date.slice(5, 7)) - 1;
-            const urgency = t.done ? null : dueUrgency(t.date);
+          {(() => {
+            const renderItem = (t: Transaction) => {
+              const acc = state.accounts.find((a) => a.id === t.accountId);
+              const cat = state.categories.find((c) => c.id === t.categoryId);
+              const sign = t.type === "receita" ? "+" : t.type === "despesa" ? "−" : "";
+              const tone = t.type === "receita" ? "text-income" : t.type === "despesa" ? "text-expense" : "text-foreground";
+              const late = t.date < monthStart;
+              const mIdx = Number(t.date.slice(5, 7)) - 1;
+              const urgency = t.done ? null : dueUrgency(t.date);
+              return (
+                <SwipeRow
+                  key={t.id}
+                  done={!!t.done}
+                  onSwipeRight={() => toggleDoneWithUndo(t, state.toggleTransactionDone)}
+                  actions={
+                    <>
+                      <button
+                        onClick={() => setDayEditing(t)}
+                        aria-label="Mudar o dia"
+                        className="h-9 w-9 grid place-items-center rounded-full bg-muted"
+                      >
+                        <CalendarDays className="h-4 w-4 text-muted-foreground" />
+                      </button>
+                      <button
+                        onClick={() => setEditing(t)}
+                        aria-label="Editar"
+                        className="h-9 w-9 grid place-items-center rounded-full bg-muted"
+                      >
+                        <Pencil className="h-4 w-4 text-muted-foreground" />
+                      </button>
+                      <button
+                        onClick={() => state.removeTransaction(t.id)}
+                        aria-label="Excluir"
+                        className="h-9 w-9 grid place-items-center rounded-full bg-expense-soft"
+                      >
+                        <Trash2 className="h-4 w-4 text-expense" />
+                      </button>
+                    </>
+                  }
+                >
+                  <div className={`flex items-center gap-3 py-3 px-5 ${urgencyRowClass(urgency)}`}>
+                    <div
+                      className="h-9 w-9 shrink-0 rounded-full grid place-items-center text-sm font-semibold tabular-nums"
+                      style={{ background: (cat?.color ?? "#94a3b8") + "22", color: cat?.color ?? "#64748b" }}
+                    >
+                      {dayOfISO(t.date)}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center min-w-0">
+                        <span className="text-sm font-medium truncate">{t.description}</span>
+                        <DueTag urgency={urgency} suffix={late ? `· ${monthNamesLong[mIdx]?.slice(0, 3).toLowerCase()}` : undefined} />
+                      </div>
+                      <div className="text-xs text-muted-foreground truncate">
+                        dia {dayOfISO(t.date)} · {acc?.name}
+                      </div>
+                    </div>
+                    <div className={`text-sm font-semibold tabular-nums ${tone}`}>{sign}{brl(t.amount)}</div>
+                  </div>
+                </SwipeRow>
+              );
+            };
             return (
-              <SwipeRow
-                key={t.id}
-                done={!!t.done}
-                onSwipeRight={() => toggleDoneWithUndo(t, state.toggleTransactionDone)}
-                actions={
-                  <>
+              <>
+                {visibleAgenda.map(renderItem)}
+                {agendaExpanded && collapsedAgenda.map(renderItem)}
+                {collapsedAgenda.length > 0 && (
+                  <li className="px-5 py-2">
                     <button
-                      onClick={() => setDayEditing(t)}
-                      aria-label="Mudar o dia"
-                      className="h-9 w-9 grid place-items-center rounded-full bg-muted"
+                      onClick={() => setAgendaExpanded((v) => !v)}
+                      className="flex w-full items-center justify-between rounded-xl bg-muted/60 px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted transition-colors"
                     >
-                      <CalendarDays className="h-4 w-4 text-muted-foreground" />
+                      <span className="flex items-center gap-2">
+                        {agendaExpanded ? "Mostrar menos" : `+${collapsedAgenda.length} itens ocultos`}
+                        {!agendaExpanded && hiddenUrgency && (
+                          <span
+                            className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-wide ${
+                              hiddenUrgency === "late"
+                                ? "bg-expense-soft text-expense"
+                                : hiddenUrgency === "today"
+                                  ? "bg-amber-500/15 text-amber-600 dark:text-amber-400"
+                                  : "bg-muted text-muted-foreground"
+                            }`}
+                          >
+                            {hiddenUrgency === "late" && <AlertCircle className="h-3 w-3" />}
+                            {hiddenUrgency === "today" && <Clock className="h-3 w-3" />}
+                            {hiddenUrgency === "tomorrow" && <Clock className="h-3 w-3" />}
+                            {hiddenUrgency === "late" ? "atrasado oculto" : hiddenUrgency === "today" ? "vence hoje" : "vence amanhã"}
+                          </span>
+                        )}
+                      </span>
+                      {agendaExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
                     </button>
-                    <button
-                      onClick={() => setEditing(t)}
-                      aria-label="Editar"
-                      className="h-9 w-9 grid place-items-center rounded-full bg-muted"
-                    >
-                      <Pencil className="h-4 w-4 text-muted-foreground" />
-                    </button>
-                    <button
-                      onClick={() => state.removeTransaction(t.id)}
-                      aria-label="Excluir"
-                      className="h-9 w-9 grid place-items-center rounded-full bg-expense-soft"
-                    >
-                      <Trash2 className="h-4 w-4 text-expense" />
-                    </button>
-                  </>
-                }
-              >
-                <div className={`flex items-center gap-3 py-3 px-5 ${urgencyRowClass(urgency)}`}>
-                  <div
-                    className="h-9 w-9 shrink-0 rounded-full grid place-items-center text-sm font-semibold tabular-nums"
-                    style={{ background: (cat?.color ?? "#94a3b8") + "22", color: cat?.color ?? "#64748b" }}
-                  >
-                    {dayOfISO(t.date)}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center min-w-0">
-                      <span className="text-sm font-medium truncate">{t.description}</span>
-                      <DueTag urgency={urgency} suffix={late ? `· ${monthNamesLong[mIdx]?.slice(0, 3).toLowerCase()}` : undefined} />
-                    </div>
-                    <div className="text-xs text-muted-foreground truncate">
-                      dia {dayOfISO(t.date)} · {acc?.name}
-                    </div>
-                  </div>
-                  <div className={`text-sm font-semibold tabular-nums ${tone}`}>{sign}{brl(t.amount)}</div>
-                </div>
-              </SwipeRow>
+                  </li>
+                )}
+              </>
             );
-          })}
-
+          })()}
         </ul>
       </div>
 
