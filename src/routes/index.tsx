@@ -155,7 +155,7 @@ function Dashboard() {
               </defs>
               <CartesianGrid stroke="var(--hero-grid)" vertical={false} />
               <XAxis dataKey="label" hide />
-              <Tooltip content={<BalanceTooltip />} cursor={{ fill: "var(--hero-grid)" }} />
+              <Tooltip content={<BalanceTooltip />} cursor={{ fill: "var(--hero-grid)" }} position={{ y: -90 }} wrapperStyle={{ outline: "none" }} />
               {goal > 0 && (
                 <ReferenceLine
                   y={goal}
@@ -189,7 +189,7 @@ function Dashboard() {
                 tickLine={false}
                 interval={0}
               />
-              <Tooltip content={<BalanceTooltip />} cursor={{ fill: "var(--hero-grid)" }} />
+              <Tooltip content={<BalanceTooltip />} cursor={{ fill: "var(--hero-grid)" }} position={{ y: -90 }} wrapperStyle={{ outline: "none" }} />
               <ReferenceLine y={0} stroke="var(--hero-grid)" />
               <Bar dataKey="saldoMes" radius={[3, 3, 3, 3]} barSize={12} isAnimationActive={false}>
                 {chartData.map((d, i) => (
