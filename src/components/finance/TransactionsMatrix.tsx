@@ -264,7 +264,7 @@ export function TransactionsMatrix({ items }: { items: Transaction[] }) {
                       </td>
                     );
                   })}
-                  <td className={`${colClass} border-t py-2 font-semibold`}>{brlShort(row.total)}</td>
+                  <td className={`${lastColClass} border-t py-2 font-semibold`}>{brlShort(row.total)}</td>
                 </tr>
               ))}
             </tbody>
@@ -283,7 +283,7 @@ export function TransactionsMatrix({ items }: { items: Transaction[] }) {
                   {brlShort(r.net)}
                 </td>
               ))}
-              <td className={`${colClass} border-t py-1.5 font-semibold`}>
+              <td className={`${lastColClass} border-t py-1.5 font-semibold`}>
                 {brlShort(footer.totalIn - footer.totalOut)}
               </td>
             </tr>
@@ -296,7 +296,7 @@ export function TransactionsMatrix({ items }: { items: Transaction[] }) {
                   {brlShort(r.acc)}
                 </td>
               ))}
-              <td className={`${colClass} py-1.5`} />
+              <td className={`${lastColClass} py-1.5`} />
             </tr>
           </tfoot>
         </table>
