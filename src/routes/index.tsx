@@ -442,10 +442,12 @@ function LegendDot({ color, label, dashed }: { color: string; label: string; das
   );
 }
 
-const tooltipLabels: Record<string, { name: string; color: string }> = {
-  saldoMes: { name: "Saldo do mês", color: "var(--muted-foreground)" },
-  acumulado: { name: "Acumulado", color: "var(--hero-accum)" },
-};
+const tooltipRows: Array<{ key: string; name: string; color: string }> = [
+  { key: "receitas", name: "Receitas", color: "var(--hero-accum)" },
+  { key: "despesas", name: "Despesas", color: "var(--hero-expense)" },
+  { key: "saldoMes", name: "Saldo do mês", color: "var(--hero-line)" },
+  { key: "acumulado", name: "Acumulado", color: "var(--hero-accum)" },
+];
 
 function BalanceTooltip({
   active,
@@ -453,24 +455,31 @@ function BalanceTooltip({
   label,
 }: {
   active?: boolean;
-  payload?: Array<{ value: number; dataKey?: string | number }>;
+  payload?: Array<{ payload?: Record<string, number> }>;
   label?: string;
 }) {
-  if (!active || !payload?.length) return null;
+  const row = payload?.[0]?.payload;
+  if (!active || !row) return null;
   return (
-    <div className="min-w-[160px] rounded-2xl border bg-background/95 px-3 py-2 text-xs shadow-lg backdrop-blur">
+    <div className="min-w-[180px] rounded-2xl border bg-background/95 px-3 py-2 text-xs shadow-lg backdrop-blur">
       <div className="font-semibold text-foreground">{label}</div>
       <div className="mt-1 space-y-1">
-        {payload.map((p) => {
-          const meta = tooltipLabels[String(p.dataKey)];
-          if (!meta) return null;
+        {tooltipRows.map((meta) => {
+          const value = row[meta.key];
+          if (typeof value !== "number") return null;
+          const isLast = meta.key === "acumulado";
           return (
-            <div key={String(p.dataKey)} className="flex items-center justify-between gap-3">
+            <div
+              key={meta.key}
+              className={`flex items-center justify-between gap-3 ${isLast ? "border-t pt-1 mt-1" : ""}`}
+            >
               <span className="flex items-center gap-1.5 text-muted-foreground">
                 <span className="h-2 w-2 rounded-full" style={{ background: meta.color }} />
                 {meta.name}
               </span>
-              <span className="tabular-nums font-medium text-foreground">{brl(p.value)}</span>
+              <span className="tabular-nums font-medium text-foreground">
+                {meta.key === "despesas" ? `−${brl(value)}` : brl(value)}
+              </span>
             </div>
           );
         })}
