@@ -125,13 +125,21 @@ function Dashboard() {
   const finalBalance = months[months.length - 1]?.saldoFinal ?? balance;
   const delta = finalBalance - balance;
   const deltaPct = balance !== 0 ? (delta / Math.abs(balance)) * 100 : 0;
+  const cardIds = useMemo(
+    () => new Set(state.categories.filter((c) => c.isCard).map((c) => c.id)),
+    [state.categories],
+  );
   const chartData = useMemo(() => months.map((m) => ({
     label: m.label,
     saldoMes: m.saldoFinal - m.saldoInicial,
     acumulado: m.saldoFinal,
     receitas: m.receitas,
     despesas: m.despesas,
-  })), [months]);
+    faturas: m.transactions
+      .filter((t) => t.type === "despesa" && t.categoryId && cardIds.has(t.categoryId))
+      .reduce((s, t) => s + t.amount, 0),
+  })), [months, cardIds]);
+
   const [goal, setGoal] = usePersistedState<number>("ora.balanceGoal", 0, (v) => typeof v === "number" && Number.isFinite(v));
   const [editingGoal, setEditingGoal] = useState(false);
   const [cardAction, setCardAction] = useState<"usado" | "previsto" | null>(null);
