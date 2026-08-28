@@ -91,8 +91,28 @@ export function BalanceProjectionChart({
                 dot={false}
                 activeDot={false}
                 isAnimationActive={false}
-              />
+              >
+                <LabelList
+                  dataKey="meta"
+                  content={(props: LabelProps) => {
+                    const i = props.index ?? 0;
+                    if (i !== data.length - 1 || props.x == null || props.y == null) return null;
+                    return (
+                      <text
+                        key="meta-label"
+                        x={Number(props.x) - 4}
+                        y={Number(props.y) + 12}
+                        textAnchor="end"
+                        style={{ fill: "var(--hero-line)", fontSize: 9, fontWeight: 600, opacity: 0.7 }}
+                      >
+                        {`meta ${compact(Number(props.value ?? 0))}`}
+                      </text>
+                    );
+                  }}
+                />
+              </Line>
             )}
+
             <Area
               type="monotone"
               dataKey="acumulado"
