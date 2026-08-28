@@ -61,7 +61,8 @@ export function PrivacyProvider({ children }: { children: ReactNode }) {
   });
 
   useEffect(() => {
-    return subscribe(() => setPrivacy(getPrivacy()));
+    const unsubscribe = subscribe(() => setPrivacy(getPrivacy()));
+    return () => { unsubscribe(); };
   }, []);
 
   const togglePrivacy = useCallback(() => {
