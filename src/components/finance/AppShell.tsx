@@ -21,6 +21,7 @@ export function AppShell({
   children: ReactNode;
 }) {
   const { mode, isDark, cycle } = useAutoTheme();
+  const { privacy, togglePrivacy } = usePrivacy();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isHome = pathname === "/";
   // O desbloqueio vive só na memória da aba: recarregar já pede o PIN de novo.
