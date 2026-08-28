@@ -107,7 +107,14 @@ export function BalanceProjectionChart({
               </linearGradient>
             </defs>
             <XAxis dataKey="label" hide />
-            <YAxis hide domain={["auto", "auto"]} padding={{ top: 26, bottom: 14 }} />
+            <YAxis
+              hide
+              domain={[
+                (dataMin: number) => Math.min(dataMin, goal > 0 ? goal : dataMin),
+                (dataMax: number) => Math.max(dataMax, goal > 0 ? goal : dataMax),
+              ]}
+              padding={{ top: 26, bottom: 14 }}
+            />
             {tooltip}
             {goal > 0 && (
               <ReferenceLine
