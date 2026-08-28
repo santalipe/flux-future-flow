@@ -274,7 +274,7 @@ export function TransactionsMatrix({ items }: { items: Transaction[] }) {
 
           <tfoot className="text-[11px]">
             <tr className="border-t bg-muted/30">
-              <td className="sticky left-0 z-10 bg-muted/30 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wide border-t">
+              <td className={`${firstColClass} bg-muted/30 py-1.5 text-[10px] font-semibold uppercase tracking-wide border-t`}>
                 Saldo do mês
               </td>
               {footer.rows.map((r) => (
@@ -290,7 +290,7 @@ export function TransactionsMatrix({ items }: { items: Transaction[] }) {
               </td>
             </tr>
             <tr className="bg-muted/30">
-              <td className="sticky left-0 z-10 bg-muted/30 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wide">
+              <td className={`${firstColClass} bg-muted/30 py-1.5 text-[10px] font-semibold uppercase tracking-wide`}>
                 Acumulado
               </td>
               {footer.rows.map((r) => (
