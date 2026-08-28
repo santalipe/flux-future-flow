@@ -217,16 +217,14 @@ export function agendaMonth() {
 }
 
 /**
- * Lançamentos pendentes da agenda: só do mês da agenda, ordenados pelo dia.
- * No mês corrente, itens com dia já passado saem da lista.
+ * Lançamentos pendentes da agenda: tudo em aberto até o fim do mês da agenda,
+ * incluindo atrasados de meses passados, ordenados por data.
  */
 export function agendaTransactions(state: FinanceState, limit = 5) {
-  const now = currentDateParts();
-  const { year, month, rolled } = agendaMonth();
-  const from = rolled ? isoDate(year, month, 1) : isoDate(now.year, now.month, now.day);
+  const { year, month } = agendaMonth();
   const to = isoDate(year, month, 31);
   return pendingTransactions(state)
-    .filter((t) => t.type !== "transferencia" && t.date >= from && t.date <= to)
+    .filter((t) => t.type !== "transferencia" && t.date <= to)
     .sort((a, b) => a.date.localeCompare(b.date))
     .slice(0, limit);
 }
