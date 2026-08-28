@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { Plus } from "lucide-react";
 import {
-  brl, centsToNumber, maskCents, monthNamesLong, onlyDigits,
+  centsToNumber, maskCents, monthNamesLong, onlyDigits,
 } from "@/lib/finance/calc";
+import { useBrl } from "@/lib/finance/money";
 import { addMonthsKey } from "@/lib/finance/cards";
 import type { CardEntry } from "@/lib/finance/types";
 
