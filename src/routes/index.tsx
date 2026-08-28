@@ -160,12 +160,13 @@ function Dashboard() {
 
   const [editingGoal, setEditingGoal] = useState(false);
   const [cardAction, setCardAction] = useState<"usado" | "previsto" | null>(null);
+  const [chartCollapsed, setChartCollapsed] = useState(false);
 
   return (
     <AppShell subtitle="Visão geral" title={greeting}>
       {/* Hero saldo — evolução em gráfico */}
       <Link
-        to="/evolucao"
+        to={chartCollapsed ? "/evolucao" : "/evolucao"}
         aria-label="Ver evolução do saldo mês a mês"
         className="press relative block overflow-hidden rounded-3xl bg-hero text-hero-foreground p-6 shadow-card"
       >
@@ -202,14 +203,24 @@ function Dashboard() {
               <Pencil className="h-2.5 w-2.5" /> {goal > 0 ? "editar meta" : "definir meta"}
             </button>
           )}
+          <button
+            type="button"
+            onClick={(e) => { e.preventDefault(); e.stopPropagation(); setChartCollapsed((v) => !v); }}
+            aria-label={chartCollapsed ? "Expandir gráfico" : "Ocultar gráfico"}
+            className="press inline-flex items-center justify-center rounded-full border border-current/20 p-1.5 text-[11px] opacity-70 hover:opacity-100"
+          >
+            {chartCollapsed ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronUp className="h-3.5 w-3.5" />}
+          </button>
         </div>
 
         {/* Jornada: saldo acumulado + resultado do mês + faturas */}
-        <div className="relative mt-4">
-          <BalanceProjectionChart data={chartData} goal={goal} />
-        </div>
+        {!chartCollapsed && (
+          <div className="relative mt-4">
+            <BalanceProjectionChart data={chartData} goal={goal} />
+          </div>
+        )}
 
-        <div className="relative mt-5 grid grid-cols-[1.65fr_1fr] items-end gap-3 border-t border-current/15 pt-5">
+        <div className={`relative grid grid-cols-[1.65fr_1fr] items-end gap-3 border-t border-current/15 pt-5 ${chartCollapsed ? "mt-3" : "mt-5"}`}>
           <div>
             <div className="flex items-center gap-1.5">
               <div className="text-[9px] uppercase tracking-[0.12em] opacity-60 whitespace-nowrap leading-none">SALDO ATUAL</div>
