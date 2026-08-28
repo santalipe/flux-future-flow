@@ -14,7 +14,7 @@ import {
   dueUrgency,
 } from "@/lib/finance/calc";
 import type { DueUrgency } from "@/lib/finance/calc";
-import { useBrl, useBrlShort } from "@/lib/finance/money";
+import { useBrl, useBrlShort, useCompactBrl } from "@/lib/finance/money";
 import { DueTag, urgencyRowClass } from "@/components/finance/DueTag";
 import { toggleDoneWithUndo } from "@/lib/finance/undo";
 
@@ -61,6 +61,7 @@ function Dashboard() {
   const state = useFinance();
   const brl = useBrl();
   const brlShort = useBrlShort();
+  const compactBrl = useCompactBrl();
   const navigate = useNavigate();
   const [greeting, setGreeting] = useState("Olá");
   useEffect(() => { setGreeting(saudacao()); }, []);
@@ -229,7 +230,7 @@ function Dashboard() {
                   dataKey="acumulado"
                   position="top"
                   offset={8}
-                  formatter={(v: number) => compactBRL(v)}
+                  formatter={(v: number) => compactBrl(v)}
                   style={{ fill: "var(--hero-accum)", fontSize: 9, fontWeight: 600, opacity: 0.85 }}
                 />
               </Area>
@@ -259,7 +260,7 @@ function Dashboard() {
                   dataKey="saldoMes"
                   position="top"
                   offset={5}
-                  formatter={(v: number) => compactBRL(v)}
+                  formatter={(v: number) => compactBrl(v)}
                   style={{ fill: "var(--hero-axis)", fontSize: 9, fontWeight: 600 }}
                 />
               </Bar>
@@ -269,7 +270,7 @@ function Dashboard() {
                     dataKey="faturas"
                     position="top"
                     offset={5}
-                    formatter={(v: number) => (v > 0 ? compactBRL(v) : "")}
+                    formatter={(v: number) => (v > 0 ? compactBrl(v) : "")}
                     style={{ fill: "var(--hero-expense)", fontSize: 8, fontWeight: 600, opacity: 0.9 }}
                   />
                 </Bar>
@@ -637,16 +638,6 @@ function LegendDot({ color, label, dashed }: { color: string; label: string; das
   );
 }
 
-function compactBRL(v: number) {
-  if (!Number.isFinite(v) || v === 0) return "0";
-  const a = Math.abs(v);
-  const sign = v < 0 ? "−" : "";
-  if (a >= 1000) {
-    const k = a / 1000;
-    return `${sign}${k >= 10 ? Math.round(k) : k.toFixed(1).replace(".", ",")}k`;
-  }
-  return `${sign}${Math.round(a)}`;
-}
 
 const tooltipRows: Array<{ key: string; name: string; color: string }> = [
   { key: "receitas", name: "Receitas", color: "var(--hero-accum)" },
