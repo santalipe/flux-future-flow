@@ -52,10 +52,11 @@ export function BalanceProjectionChart({
   const brl = useBrl();
   const hasFaturas = useMemo(() => data.some((d) => d.faturas > 0), [data]);
   const maxFatura = useMemo(() => Math.max(0, ...data.map((d) => d.faturas)), [data]);
-  const faturaDomain = useMemo(() => [0, Math.max(maxFatura, goal || 0) * 1.05] as [number, number], [maxFatura, goal]);
+  const faturaDomain = useMemo(() => [0, (maxFatura || 1) * 1.18] as [number, number], [maxFatura]);
   const step = data.length > 6 ? 2 : 1;
   const showLabel = (index: number, isCurrent: boolean) =>
     isCurrent || index === 0 || index === data.length - 1 || index % step === 0;
+  const monthFont = data.length > 8 ? 8 : data.length > 6 ? 8.5 : 9.5;
 
   const last = data[data.length - 1];
   const finalAccum = last?.acumulado ?? 0;
@@ -73,10 +74,32 @@ export function BalanceProjectionChart({
 
   return (
     <div className="relative -mx-1">
-      {/* saldo acumulado + meta, com saldo do mês como labels abaixo de cada ponto */}
+      {/* saldo de cada mês — linha única, alinhada às colunas do gráfico */}
+      <div
+        className="flex items-end"
+        style={{ paddingLeft: MARGIN.left, paddingRight: MARGIN.right }}
+      >
+        {data.map((d, i) => (
+          <div
+            key={`m-${i}`}
+            className="min-w-0 flex-1 truncate text-center tabular-nums"
+            style={{
+              color: d.saldoMes >= 0 ? "var(--hero-income)" : "var(--hero-expense)",
+              fontSize: monthFont,
+              fontWeight: d.isCurrent ? 700 : 600,
+              opacity: d.isCurrent ? 1 : 0.85,
+              lineHeight: 1.2,
+            }}
+          >
+            {(d.saldoMes > 0 ? "↑" : d.saldoMes < 0 ? "↓" : "") + compact(d.saldoMes)}
+          </div>
+        ))}
+      </div>
+
+      {/* saldo acumulado + meta */}
       <div className="h-48">
         <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart data={data} margin={{ ...MARGIN, top: 34, bottom: 2 }}>
+          <ComposedChart data={data} margin={{ ...MARGIN, top: 26, bottom: 2 }}>
             <defs>
               <linearGradient id="oraAccum" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor="var(--hero-accum)" stopOpacity={0.32} />
@@ -84,8 +107,30 @@ export function BalanceProjectionChart({
               </linearGradient>
             </defs>
             <XAxis dataKey="label" hide />
-            <YAxis hide domain={["auto", "auto"]} padding={{ top: 34, bottom: 22 }} />
+            <YAxis hide domain={["auto", "auto"]} padding={{ top: 26, bottom: 14 }} />
             {tooltip}
+            {goal > 0 && (
+              <ReferenceLine
+                y={goal}
+                stroke="var(--hero-line)"
+                strokeDasharray="5 5"
+                strokeWidth={1.25}
+                strokeOpacity={0.6}
+                isFront
+                label={{
+                  value: `META ${compact(goal)}`,
+                  position: "insideTopRight",
+                  style: {
+                    fill: "var(--hero-line)",
+                    fontSize: 8.5,
+                    fontWeight: 700,
+                    letterSpacing: "0.08em",
+                    opacity: 0.8,
+                  },
+                }}
+              />
+            )}
+
 
             <Area
               type="monotone"
@@ -143,60 +188,21 @@ export function BalanceProjectionChart({
                   );
                 }}
               />
-              <LabelList
-                dataKey="saldoMes"
-                position="top"
-                offset={10}
-                content={(props: LabelProps) => {
-                  const i = props.index ?? 0;
-                  const point = data[i];
-                  if (!point || props.x == null || props.y == null) return null;
-                  if (!showLabel(i, point.isCurrent)) return null;
-                  const v = Number(props.value ?? 0);
-                  const positive = v >= 0;
-                  return (
-                    <text
-                      key={`s-${i}`}
-                      x={props.x}
-                      y={Number(props.y) + 14}
-                      textAnchor="middle"
-                      style={{
-                        fill: positive ? "var(--hero-income)" : "var(--hero-expense)",
-                        fontSize: point.isCurrent ? 10 : 9,
-                        fontWeight: point.isCurrent ? 700 : 600,
-                        opacity: point.isCurrent ? 1 : 0.85,
-                      }}
-                    >
-                      {(v > 0 ? "↑ " : v < 0 ? "↓ " : "") + compact(v)}
-                    </text>
-                  );
-                }}
-              />
             </Area>
           </ComposedChart>
         </ResponsiveContainer>
       </div>
 
-      {/* 3 — fatura do cartão */}
+      {/* 3 — fatura do cartão (escala própria) */}
       {hasFaturas && (
         <div className="mt-1">
-          <div className="h-16">
+          <div className="h-20">
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart data={data} margin={{ ...MARGIN, top: 16, bottom: 0 }}>
                 <XAxis dataKey="label" hide />
-                <YAxis hide domain={faturaDomain} padding={{ top: 12, bottom: 0 }} />
+                <YAxis hide domain={faturaDomain} padding={{ top: 10, bottom: 0 }} />
                 {tooltip}
-                {goal > 0 && (
-                  <ReferenceLine
-                    y={goal}
-                    stroke="var(--hero-line)"
-                    strokeDasharray="5 5"
-                    strokeWidth={1.25}
-                    strokeOpacity={0.5}
-                    isFront={false}
-                  />
-                )}
-                <Bar dataKey="faturas" radius={[3, 3, 3, 3]} barSize={12} isAnimationActive={false}>
+                <Bar dataKey="faturas" radius={[3, 3, 3, 3]} barSize={18} isAnimationActive={false}>
                   {data.map((d, i) => (
                     <Cell key={i} fill="var(--hero-expense)" fillOpacity={d.isCurrent ? 0.75 : 0.4} />
                   ))}
