@@ -2,7 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "@/components/finance/AppShell";
 import { useFinance } from "@/lib/finance/store";
 import {
-  brl,
   categoryBreakdown,
   currentDateParts,
   currentBalance,
@@ -12,9 +11,9 @@ import {
   agendaMonth,
   dayOfISO,
   currentMonthStartISO,
-  brlShort,
   dueUrgency,
 } from "@/lib/finance/calc";
+import { useBrl, useBrlShort } from "@/lib/finance/money";
 import { DueTag, urgencyRowClass } from "@/components/finance/DueTag";
 import { toggleDoneWithUndo } from "@/lib/finance/undo";
 
