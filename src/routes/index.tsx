@@ -85,6 +85,7 @@ function Dashboard() {
   const monthStart = useMemo(() => currentMonthStartISO(), []);
   const [editing, setEditing] = useState<Transaction | null>(null);
   const [dayEditing, setDayEditing] = useState<Transaction | null>(null);
+  const [agendaExpanded, setAgendaExpanded] = useState(false);
   const agenda = useMemo(() => agendaMonth(), []);
 
   // Simulação da fatura do mês atual, que é paga no mês seguinte (soma dos cartões)
