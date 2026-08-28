@@ -26,7 +26,6 @@ import {
   ComposedChart,
   Area,
   Bar,
-  Line,
   LabelList,
   XAxis,
   YAxis,
@@ -213,7 +212,7 @@ function Dashboard() {
                   stroke="var(--hero-line)"
                   strokeDasharray="6 4"
                   strokeWidth={1.5}
-                  label={{ value: "meta", position: "insideTopCenter", fill: "var(--hero-line)", fontSize: 9, opacity: 0.9 }}
+                  label={{ value: "meta", position: "center", fill: "var(--hero-line)", fontSize: 9, opacity: 0.9 }}
                 />
               )}
               <Area
