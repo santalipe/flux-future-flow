@@ -3,12 +3,12 @@ import { ChevronRight } from "lucide-react";
 import { useFinance } from "@/lib/finance/store";
 import { usePersistedState } from "@/lib/use-persisted-state";
 import {
-  brlShort,
   currentDateParts,
   daysInMonth,
   isoDate,
   monthNames,
 } from "@/lib/finance/calc";
+import { useBrlShort } from "@/lib/finance/money";
 
 import type { Transaction, TxType } from "@/lib/finance/types";
 
