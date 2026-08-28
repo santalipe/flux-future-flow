@@ -4,6 +4,7 @@ import { useAutoTheme } from "@/lib/use-auto-theme";
 import { Home as HomeIcon, Lock, Moon, Sun, SunMoon } from "lucide-react";
 
 import { QuickAddFab } from "@/components/finance/QuickAddFab";
+import { DataMenu } from "@/components/finance/DataMenu";
 
 export function AppShell({
   title,
@@ -62,6 +63,7 @@ export function AppShell({
                 <Sun className="h-4 w-4" />
               )}
             </button>
+            <DataMenu />
             {isHome && (
               <button
                 type="button"
