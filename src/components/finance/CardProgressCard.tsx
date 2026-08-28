@@ -23,11 +23,10 @@ function fmtSplit(n: number, short: boolean) {
 
 export const MANUAL_USED_LABEL = "Valor atual da fatura";
 
-/** Cor por atingimento — tokens que funcionam nos temas claro e escuro. */
+/** Cor por atingimento — apenas verde, amarelo e vermelho (claro/escuro). */
 export function gaugeColor(pct: number) {
   if (pct > 100) return "var(--gauge-over)";
-  if (pct >= 90) return "var(--gauge-warn)";
-  if (pct >= 60) return "var(--gauge-mid)";
+  if (pct >= 85) return "var(--gauge-warn)";
   return "var(--gauge-ok)";
 }
 
@@ -80,7 +79,7 @@ export function CardProgressCard({ summary, onSetUsed, onUsedClick, onForecastCl
         <Stat
           label={over ? "Estourou" : "Ainda cabe"}
           value={Math.abs(summary.remaining)}
-          tone={over ? "text-expense" : "text-income"}
+          toneColor={over ? "var(--gauge-over)" : "var(--gauge-ok)"}
           short={shortValues}
         />
       </div>
@@ -98,28 +97,37 @@ export function CardProgressBar({
   const used = Math.min(100, summary.usedPct);
   const forecast = Math.min(100 - used, Math.max(0, summary.simulatedPct - summary.usedPct));
   const tone = gaugeColor(summary.simulatedPct);
+  const pct = Math.round(summary.simulatedPct);
   return (
-    <div className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-muted">
-      <div className="flex h-full">
-        <div style={{ width: `${used}%`, background: tone }} />
-        <div
-          style={{
-            width: `${forecast}%`,
-            backgroundImage: `repeating-linear-gradient(135deg, ${tone} 0 4px, transparent 4px 8px)`,
-            opacity: 0.75,
-          }}
-        />
+    <div className="mt-4 flex items-center gap-2.5">
+      <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-muted">
+        <div className="flex h-full">
+          <div style={{ width: `${used}%`, background: tone }} />
+          <div
+            style={{
+              width: `${forecast}%`,
+              backgroundImage: `repeating-linear-gradient(135deg, ${tone} 0 4px, transparent 4px 8px)`,
+              opacity: 0.75,
+            }}
+          />
+        </div>
       </div>
+      <span
+        className="w-11 shrink-0 text-right text-xs font-semibold tabular-nums"
+        style={{ color: tone }}
+      >
+        {pct}%
+      </span>
     </div>
   );
 }
 
 function Stat({
-  label, value, tone, onSave, onClick, short,
+  label, value, toneColor, onSave, onClick, short,
 }: {
   label: string;
   value: number;
-  tone?: string;
+  toneColor?: string;
   onSave?: (value: number) => void;
   onClick?: (e: MouseEvent<HTMLButtonElement>) => void;
   short?: boolean;
@@ -167,7 +175,7 @@ function Stat({
           {fmt(value, short ?? true)}
         </div>
       ) : (
-        <div className={`mt-0.5 text-sm font-semibold tabular-nums ${tone ?? ""}`}>{fmt(value, short ?? true)}</div>
+        <div className="mt-0.5 text-sm font-semibold tabular-nums" style={toneColor ? { color: toneColor } : undefined}>{fmt(value, short ?? true)}</div>
       )}
     </>
   );
