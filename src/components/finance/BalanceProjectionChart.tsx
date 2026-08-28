@@ -71,19 +71,6 @@ export function BalanceProjectionChart({
 
   return (
     <div className="relative -mx-1">
-      {/* cabeçalho — valores projetados sem legendas */}
-      <div className="mb-2 flex items-end justify-between gap-3 px-2">
-        <div className="text-xl font-semibold tabular-nums leading-tight">{brl(finalAccum)}</div>
-        {goalPct != null && (
-          <div
-            className="text-sm font-semibold tabular-nums"
-            style={{ color: goalPct >= 100 ? "var(--hero-income)" : "var(--hero-line)" }}
-          >
-            {goalPct}%
-          </div>
-        )}
-      </div>
-
       {/* saldo acumulado + meta, com saldo do mês como labels acima de cada ponto */}
       <div className="h-48">
         <ResponsiveContainer width="100%" height="100%">

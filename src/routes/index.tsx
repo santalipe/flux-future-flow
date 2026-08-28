@@ -176,8 +176,7 @@ function Dashboard() {
           style={{ background: "var(--hero-accum)" }}
         />
 
-        <div className="relative flex items-center justify-between">
-          <div className="text-[10px] uppercase tracking-[0.18em] opacity-60">Projeção do saldo</div>
+        <div className="relative flex items-center justify-end">
           <button
             type="button"
             onClick={(e) => {
