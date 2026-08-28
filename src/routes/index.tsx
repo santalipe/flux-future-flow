@@ -88,6 +88,20 @@ function Dashboard() {
   const [agendaExpanded, setAgendaExpanded] = useState(false);
   const agenda = useMemo(() => agendaMonth(), []);
 
+  const visibleAgenda = useMemo(() => upcoming.slice(0, 4), [upcoming]);
+  const collapsedAgenda = useMemo(() => upcoming.slice(4), [upcoming]);
+  const hiddenUrgency = useMemo(() => {
+    const order: DueUrgency[] = ["late", "today", "tomorrow"];
+    let found: DueUrgency = null;
+    for (const t of collapsedAgenda) {
+      if (t.done) continue;
+      const u = dueUrgency(t.date);
+      if (u === "late") return "late";
+      if (u && order.indexOf(u) > order.indexOf(found)) found = u;
+    }
+    return found;
+  }, [collapsedAgenda]);
+
   // Simulação da fatura do mês atual, que é paga no mês seguinte (soma dos cartões)
   const [simMonth] = usePersistedState<string>(
     "ora.cardMonth",
