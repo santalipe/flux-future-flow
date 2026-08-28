@@ -237,22 +237,6 @@ export function BalanceProjectionChart({
         </ResponsiveContainer>
       </div>
 
-
-      {!hasFaturas && (
-        <div className="h-6">
-          <ResponsiveContainer width="100%" height="100%">
-            <ComposedChart data={data} margin={{ ...MARGIN, top: 0 }}>
-              <XAxis
-                dataKey="label"
-                tick={{ fill: "var(--hero-axis)", fontSize: 10 }}
-                axisLine={false}
-                tickLine={false}
-                interval={0}
-              />
-            </ComposedChart>
-          </ResponsiveContainer>
-        </div>
-      )}
     </div>
   );
 }
