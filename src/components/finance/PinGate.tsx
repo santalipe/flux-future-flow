@@ -1,10 +1,14 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Lock } from "lucide-react";
+import { Delete, Fingerprint, Lock, ScanFace } from "lucide-react";
 
 import { unlockSite } from "@/lib/gate.functions";
-import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { isNightNow, type ThemeMode } from "@/lib/use-auto-theme";
+import { cn } from "@/lib/utils";
+
+const PIN_LENGTH = 6;
+const BIO_CRED_KEY = "ora:bio-cred";
+const BIO_PIN_KEY = "ora:bio-pin";
 
 /**
  * Trava de acesso por PIN. O desbloqueio fica só na memória desta aba,
@@ -32,72 +36,232 @@ export function PinGate({ children }: { children: ReactNode }) {
   return <UnlockScreen onUnlocked={() => setUnlocked(true)} />;
 }
 
+/** Desbloqueio biométrico (Face ID / Touch ID) via WebAuthn no próprio aparelho. */
+function bufToB64(buf: ArrayBuffer) {
+  return btoa(String.fromCharCode(...new Uint8Array(buf)));
+}
+function b64ToBuf(v: string) {
+  return Uint8Array.from(atob(v), (c) => c.charCodeAt(0));
+}
+
 export function UnlockScreen({ onUnlocked }: { onUnlocked: () => void }) {
   const unlock = useServerFn(unlockSite);
   const [pin, setPin] = useState("");
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [shake, setShake] = useState(false);
+  const [bioReady, setBioReady] = useState(false);
+  const [canEnroll, setCanEnroll] = useState(false);
+  const submitting = useRef(false);
 
-  async function submit(value: string) {
-    setBusy(true);
-    setError(false);
-    try {
-      const res = await unlock({ data: { pin: value } });
-      if (res.ok) {
-        onUnlocked();
-        return;
+  useEffect(() => {
+    let alive = true;
+    const supported =
+      typeof window !== "undefined" && !!window.PublicKeyCredential && !!navigator.credentials;
+    if (!supported) return;
+    void window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable?.()
+      .then((ok) => {
+        if (!alive || !ok) return;
+        const enrolled = !!localStorage.getItem(BIO_CRED_KEY) && !!localStorage.getItem(BIO_PIN_KEY);
+        setBioReady(enrolled);
+        setCanEnroll(!enrolled);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const submit = useCallback(
+    async (value: string, opts?: { enroll?: boolean }) => {
+      if (submitting.current) return;
+      submitting.current = true;
+      setBusy(true);
+      setError(false);
+      try {
+        const res = await unlock({ data: { pin: value } });
+        if (res.ok) {
+          if (opts?.enroll) await enrollBiometric(value);
+          onUnlocked();
+          return;
+        }
+        setError(true);
+        setShake(true);
+        setPin("");
+        window.setTimeout(() => setShake(false), 450);
+      } catch {
+        setError(true);
+      } finally {
+        setBusy(false);
+        submitting.current = false;
       }
-      setError(true);
-      setPin("");
+    },
+    [onUnlocked, unlock],
+  );
+
+  async function enrollBiometric(value: string) {
+    try {
+      const cred = (await navigator.credentials.create({
+        publicKey: {
+          challenge: crypto.getRandomValues(new Uint8Array(32)),
+          rp: { name: "Ora", id: window.location.hostname },
+          user: {
+            id: crypto.getRandomValues(new Uint8Array(16)),
+            name: "ora",
+            displayName: "Ora",
+          },
+          pubKeyCredParams: [
+            { type: "public-key", alg: -7 },
+            { type: "public-key", alg: -257 },
+          ],
+          authenticatorSelection: {
+            authenticatorAttachment: "platform",
+            userVerification: "required",
+            residentKey: "preferred",
+          },
+          timeout: 60_000,
+        },
+      })) as PublicKeyCredential | null;
+      if (!cred) return;
+      localStorage.setItem(BIO_CRED_KEY, bufToB64(cred.rawId));
+      localStorage.setItem(BIO_PIN_KEY, btoa(value));
     } catch {
-      setError(true);
+      /* usuário cancelou */
+    }
+  }
+
+  async function biometricUnlock() {
+    const id = localStorage.getItem(BIO_CRED_KEY);
+    const saved = localStorage.getItem(BIO_PIN_KEY);
+    if (!id || !saved) return;
+    setBusy(true);
+    try {
+      const assertion = await navigator.credentials.get({
+        publicKey: {
+          challenge: crypto.getRandomValues(new Uint8Array(32)),
+          allowCredentials: [{ type: "public-key", id: b64ToBuf(id) }],
+          userVerification: "required",
+          timeout: 60_000,
+        },
+      });
+      if (!assertion) return;
+      await submit(atob(saved));
+    } catch {
+      /* cancelado */
     } finally {
       setBusy(false);
     }
   }
 
+  function push(digit: string) {
+    if (busy || pin.length >= PIN_LENGTH) return;
+    const next = pin + digit;
+    setPin(next);
+    setError(false);
+    if (next.length === PIN_LENGTH) void submit(next, { enroll: canEnroll });
+  }
+
+  // Teclado físico continua funcionando.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (/^\d$/.test(e.key)) push(e.key);
+      else if (e.key === "Backspace") setPin((p) => p.slice(0, -1));
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
+
   return (
-    <div className="min-h-dvh bg-background grid place-items-center px-6">
-      <div className="w-full max-w-xs text-center space-y-6">
-        <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl border bg-card shadow-card">
-          <Lock className="h-6 w-6 text-muted-foreground" />
-        </div>
-        <div className="space-y-1">
-          <h1 className="text-xl font-semibold tracking-tight">Acesso protegido</h1>
-          <p className="text-sm text-muted-foreground">Digite o PIN para continuar.</p>
-        </div>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (pin.length === 6) void submit(pin);
-          }}
-          className="space-y-4"
-        >
-          <div className="flex justify-center">
-            <InputOTP
-              maxLength={6}
-              value={pin}
-              onChange={(v) => {
-                setPin(v);
-                setError(false);
-                if (v.length === 6) void submit(v);
-              }}
-              disabled={busy}
-              inputMode="numeric"
-              type="tel"
-              pattern="[0-9]*"
-              autoFocus
-            >
-              <InputOTPGroup>
-                {[0, 1, 2, 3, 4, 5].map((i) => (
-                  <InputOTPSlot key={i} index={i} className="h-12 w-10 text-lg font-semibold" />
-                ))}
-              </InputOTPGroup>
-            </InputOTP>
+    <div className="min-h-dvh bg-background grid place-items-center px-8 py-10">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[radial-gradient(60%_60%_at_50%_0%,color-mix(in_oklab,var(--primary)_18%,transparent),transparent)]" />
+      <div className="relative w-full max-w-[19rem] flex flex-col items-center gap-8">
+        <div className="flex flex-col items-center gap-3">
+          <div className="grid h-12 w-12 place-items-center rounded-full bg-muted/60">
+            <Lock className="h-5 w-5 text-muted-foreground" />
           </div>
-          {error && <p className="text-xs text-expense">PIN incorreto. Tente novamente.</p>}
-        </form>
+          <div className="text-center space-y-1">
+            <h1 className="text-lg font-semibold tracking-tight">Acesso protegido</h1>
+            <p className="text-xs text-muted-foreground">
+              {error ? "PIN incorreto. Tente novamente." : "Digite seu PIN"}
+            </p>
+          </div>
+        </div>
+
+        {/* Pontos do PIN */}
+        <div className={cn("flex items-center gap-3.5", shake && "animate-[shake_0.4s_ease]")}>
+          {Array.from({ length: PIN_LENGTH }).map((_, i) => (
+            <span
+              key={i}
+              className={cn(
+                "h-3 w-3 rounded-full transition-all duration-200",
+                i < pin.length
+                  ? cn("scale-110", error ? "bg-expense" : "bg-foreground")
+                  : "bg-muted-foreground/25",
+              )}
+            />
+          ))}
+        </div>
+
+        {/* Teclado numérico na tela */}
+        <div className="grid w-full grid-cols-3 gap-x-6 gap-y-4">
+          {keys.map((k) => (
+            <KeyButton key={k} onPress={() => push(k)} disabled={busy}>
+              {k}
+            </KeyButton>
+          ))}
+          {bioReady ? (
+            <KeyButton onPress={() => void biometricUnlock()} disabled={busy} ghost>
+              <ScanFace className="h-6 w-6" />
+            </KeyButton>
+          ) : (
+            <span />
+          )}
+          <KeyButton onPress={() => push("0")} disabled={busy}>
+            0
+          </KeyButton>
+          <KeyButton onPress={() => setPin((p) => p.slice(0, -1))} disabled={busy || !pin} ghost>
+            <Delete className="h-5 w-5" />
+          </KeyButton>
+        </div>
+
+        {canEnroll && (
+          <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+            <Fingerprint className="h-3.5 w-3.5" />
+            Face ID será ativado após este acesso
+          </p>
+        )}
       </div>
     </div>
+  );
+}
+
+function KeyButton({
+  children,
+  onPress,
+  disabled,
+  ghost,
+}: {
+  children: ReactNode;
+  onPress: () => void;
+  disabled?: boolean;
+  ghost?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onPress}
+      disabled={disabled}
+      className={cn(
+        "mx-auto grid h-16 w-16 select-none place-items-center rounded-full text-2xl font-light",
+        "transition-all duration-150 active:scale-95 disabled:opacity-40",
+        ghost
+          ? "text-muted-foreground active:bg-muted/60"
+          : "bg-muted/50 text-foreground active:bg-muted",
+      )}
+    >
+      {children}
+    </button>
   );
 }
