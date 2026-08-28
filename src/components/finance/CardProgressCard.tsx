@@ -97,18 +97,27 @@ export function CardProgressBar({
   const used = Math.min(100, summary.usedPct);
   const forecast = Math.min(100 - used, Math.max(0, summary.simulatedPct - summary.usedPct));
   const tone = gaugeColor(summary.simulatedPct);
+  const pct = Math.round(summary.simulatedPct);
   return (
-    <div className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-muted">
-      <div className="flex h-full">
-        <div style={{ width: `${used}%`, background: tone }} />
-        <div
-          style={{
-            width: `${forecast}%`,
-            backgroundImage: `repeating-linear-gradient(135deg, ${tone} 0 4px, transparent 4px 8px)`,
-            opacity: 0.75,
-          }}
-        />
+    <div className="mt-4 flex items-center gap-2.5">
+      <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-muted">
+        <div className="flex h-full">
+          <div style={{ width: `${used}%`, background: tone }} />
+          <div
+            style={{
+              width: `${forecast}%`,
+              backgroundImage: `repeating-linear-gradient(135deg, ${tone} 0 4px, transparent 4px 8px)`,
+              opacity: 0.75,
+            }}
+          />
+        </div>
       </div>
+      <span
+        className="w-11 shrink-0 text-right text-xs font-semibold tabular-nums"
+        style={{ color: tone }}
+      >
+        {pct}%
+      </span>
     </div>
   );
 }
