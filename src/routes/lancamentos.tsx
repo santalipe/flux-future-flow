@@ -184,7 +184,10 @@ function Lancamentos() {
       )}
 
       {!matrix && grouped.map(({ key, items, totalIn, totalOut, net, acc }) => {
-        const label = monthNamesLong[Number(key.slice(5, 7)) - 1] ?? key;
+        const label =
+          filter === "Todos"
+            ? (monthNames[Number(key.slice(5, 7)) - 1] ?? key)
+            : (monthNamesLong[Number(key.slice(5, 7)) - 1] ?? key);
         const showIn = filter === "Todos" || filter === "Receitas";
         const showOut = filter === "Todos" || filter === "Despesas" || filter === "Faturas";
         const showBalance = filter === "Todos";
@@ -194,25 +197,25 @@ function Lancamentos() {
             <button
               type="button"
               onClick={() => setOpenMonths((p) => ({ ...p, [key]: !open }))}
-              className="w-full flex items-center justify-between gap-3 px-4 py-3 hover:bg-muted/40 transition-colors"
+              className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 hover:bg-muted/40 transition-colors sm:flex sm:flex-wrap sm:justify-between"
               aria-expanded={open}
             >
-              <div className="flex items-center gap-1.5 min-w-0">
+              <div className="flex min-w-0 items-center gap-1.5">
                 <ChevronDown
-                  className={`h-4 w-4 text-muted-foreground transition-transform shrink-0 ${open ? "" : "-rotate-90"}`}
+                  className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${open ? "" : "-rotate-90"}`}
                 />
-                <span className="text-sm font-semibold truncate whitespace-nowrap">{label}</span>
-                <span className="text-[10px] text-muted-foreground shrink-0">· {items.length}</span>
+                <span className="truncate whitespace-nowrap text-sm font-semibold">{label}</span>
+                <span className="shrink-0 text-[10px] text-muted-foreground">· {items.length}</span>
               </div>
-              <div className="text-[10px] text-muted-foreground whitespace-nowrap shrink-0 tabular-nums flex items-center gap-1.5">
+              <div className="flex flex-wrap items-center justify-end gap-x-2 gap-y-1 text-[10px] tabular-nums text-muted-foreground">
                 {showIn && <span className="text-income">+{brlShort(totalIn)}</span>}
                 {showOut && <span className="text-expense">−{brlShort(totalOut)}</span>}
                 {showBalance && (
                   <>
-                    <span className={net >= 0 ? "text-income font-semibold" : "text-expense font-semibold"}>
+                    <span className={net >= 0 ? "font-semibold text-income" : "font-semibold text-expense"}>
                       {brlShort(net)}
                     </span>
-                    <span className="text-foreground font-semibold">{brlShort(acc)}</span>
+                    <span className="font-semibold text-foreground">{brlShort(acc)}</span>
                   </>
                 )}
               </div>
