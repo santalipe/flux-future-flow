@@ -221,8 +221,8 @@ function Dashboard() {
           </ResponsiveContainer>
         </div>
 
-        {/* Saldo do mês (barras +/−) */}
-        <div className="relative -mx-2 mt-1 h-24">
+        {/* Saldo do mês (barras +/−) + faturas na mesma linha, eixo direito */}
+        <div className="relative -mx-2 mt-1 h-28">
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart data={chartData} margin={{ top: 14, right: 4, bottom: 0, left: 0 }}>
               <XAxis
@@ -232,9 +232,11 @@ function Dashboard() {
                 tickLine={false}
                 interval={0}
               />
+              <YAxis yAxisId="left" hide domain={["auto", "auto"]} />
+              <YAxis yAxisId="right" orientation="right" hide domain={[0, "auto"]} />
               <Tooltip content={<BalanceTooltip />} cursor={{ fill: "var(--hero-grid)" }} position={{ y: -90 }} wrapperStyle={{ outline: "none" }} />
               <ReferenceLine y={0} stroke="var(--hero-grid)" />
-              <Bar dataKey="saldoMes" radius={[3, 3, 3, 3]} barSize={12} isAnimationActive={false}>
+              <Bar dataKey="saldoMes" yAxisId="left" radius={[3, 3, 3, 3]} barSize={12} isAnimationActive={false}>
                 {chartData.map((d, i) => (
                   <Cell key={i} fill={d.saldoMes >= 0 ? "var(--hero-line)" : "var(--hero-expense)"} fillOpacity={d.saldoMes >= 0 ? 0.9 : 0.75} />
                 ))}
@@ -246,37 +248,21 @@ function Dashboard() {
                   style={{ fill: "var(--hero-axis)", fontSize: 9, fontWeight: 600 }}
                 />
               </Bar>
+              {chartData.some((d) => d.faturas > 0) && (
+                <Line
+                  dataKey="faturas"
+                  yAxisId="right"
+                  type="monotone"
+                  stroke="var(--hero-expense)"
+                  strokeWidth={2}
+                  strokeDasharray="4 3"
+                  dot={{ r: 3, fill: "var(--hero-expense)", strokeWidth: 0 }}
+                  isAnimationActive={false}
+                />
+              )}
             </ComposedChart>
           </ResponsiveContainer>
         </div>
-
-        {/* Faturas previstas por mês */}
-        {chartData.some((d) => d.faturas > 0) && (
-          <div className="relative -mx-2 mt-1 h-16">
-            <ResponsiveContainer width="100%" height="100%">
-              <ComposedChart data={chartData} margin={{ top: 14, right: 4, bottom: 0, left: 0 }}>
-                <XAxis dataKey="label" hide />
-                <Tooltip content={<BalanceTooltip />} cursor={{ fill: "var(--hero-grid)" }} position={{ y: -90 }} wrapperStyle={{ outline: "none" }} />
-                <Bar
-                  dataKey="faturas"
-                  radius={[3, 3, 3, 3]}
-                  barSize={12}
-                  isAnimationActive={false}
-                  fill="var(--hero-expense)"
-                  fillOpacity={0.45}
-                >
-                  <LabelList
-                    dataKey="faturas"
-                    position="top"
-                    offset={5}
-                    formatter={(v: number) => (v > 0 ? compactBRL(v) : "")}
-                    style={{ fill: "var(--hero-axis)", fontSize: 9, fontWeight: 600 }}
-                  />
-                </Bar>
-              </ComposedChart>
-            </ResponsiveContainer>
-          </div>
-        )}
 
 
         <div className="relative mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[10px]">
