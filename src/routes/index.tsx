@@ -581,12 +581,25 @@ function LegendDot({ color, label, dashed }: { color: string; label: string; das
   );
 }
 
+function compactBRL(v: number) {
+  if (!Number.isFinite(v) || v === 0) return "0";
+  const a = Math.abs(v);
+  const sign = v < 0 ? "−" : "";
+  if (a >= 1000) {
+    const k = a / 1000;
+    return `${sign}${k >= 10 ? Math.round(k) : k.toFixed(1).replace(".", ",")}k`;
+  }
+  return `${sign}${Math.round(a)}`;
+}
+
 const tooltipRows: Array<{ key: string; name: string; color: string }> = [
   { key: "receitas", name: "Receitas", color: "var(--hero-accum)" },
   { key: "despesas", name: "Despesas", color: "var(--hero-expense)" },
+  { key: "faturas", name: "Faturas cartão", color: "var(--hero-expense)" },
   { key: "saldoMes", name: "Saldo do mês", color: "var(--hero-line)" },
   { key: "acumulado", name: "Acumulado", color: "var(--hero-accum)" },
 ];
+
 
 function BalanceTooltip({
   active,
