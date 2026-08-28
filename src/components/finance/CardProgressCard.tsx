@@ -128,7 +128,7 @@ function Stat({
   const [digits, setDigits] = useState("");
 
   const start = () => {
-    setDigits(value > 0 ? numberToCents(value) : "");
+    setDigits("");
     setEditing(true);
   };
   const commit = () => {
@@ -142,6 +142,7 @@ function Stat({
       {onSave && editing ? (
         <input
           autoFocus
+          type="tel"
           inputMode="numeric"
           value={digits ? maskCents(digits) : ""}
           placeholder="R$ 0,00"

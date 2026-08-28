@@ -144,7 +144,7 @@ function CartoesPage() {
             onSetUsed={activeFilter === "all"
               ? undefined
               : (value) => setUsedFor(activeFilter, value)}
-            onUsedClick={() => setAction("usado")}
+            onUsedClick={activeFilter === "all" ? () => setAction("usado") : undefined}
             onForecastClick={() => setAction("previsto")}
           />
 
