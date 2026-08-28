@@ -230,12 +230,14 @@ function Lancamentos() {
                 const cat = state.categories.find((c) => c.id === t.categoryId);
                 const sign = t.type === "receita" ? "+" : t.type === "despesa" ? "−" : "";
                 const tone = t.type === "receita" ? "text-income" : t.type === "despesa" ? "text-expense" : "text-foreground";
+                const urgency = t.done ? null : dueUrgency(t.date);
                 return (
                   <SwipeRow
                     key={t.id}
                     done={!!t.done}
-                    onSwipeRight={() => toggleTransactionDone(t.id)}
+                    onSwipeRight={() => toggleDoneWithUndo(t, toggleTransactionDone)}
                     actions={
+
                       <>
                         <button
                           onClick={() => setDayEditing(t)}
