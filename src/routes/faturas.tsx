@@ -23,6 +23,7 @@ export const Route = createFileRoute("/faturas")({
 });
 
 function FaturasPage() {
+  const brl = useBrl();
   const {
     categories, accounts, transactions,
     addTransaction, updateTransaction, updateTransactionsByCategory, removeTransactions,
