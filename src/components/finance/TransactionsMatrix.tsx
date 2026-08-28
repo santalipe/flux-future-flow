@@ -175,7 +175,7 @@ export function TransactionsMatrix({ items }: { items: Transaction[] }) {
 
   return (
     <div className="rounded-3xl border bg-card shadow-soft overflow-hidden">
-      <div className="overflow-x-auto">
+      <div className="max-h-[78vh] overflow-auto">
         <table className="w-full border-separate border-spacing-0 text-[12px]">
           <thead>
             <tr className="text-[10px] uppercase tracking-wide text-muted-foreground">
@@ -195,8 +195,8 @@ export function TransactionsMatrix({ items }: { items: Transaction[] }) {
 
           {groups.map((g) => (
             <tbody key={g.key}>
-              <tr className="bg-muted/40">
-                <td className="sticky left-0 z-10 bg-muted/40 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wide">
+              <tr className={g.tint}>
+                <td className={`sticky left-0 z-10 ${g.tint} px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wide`}>
                   <button
                     type="button"
                     onClick={() => toggleGroup(g.key)}
@@ -214,7 +214,7 @@ export function TransactionsMatrix({ items }: { items: Transaction[] }) {
                     {g.perMonth[m] ? brlShort(g.perMonth[m]!) : "—"}
                   </td>
                 ))}
-                <td className={`${colClass} py-1.5 text-[10px] font-semibold`}>{brlShort(g.total)}</td>
+                <td className={`${lastColClass} py-1.5 text-[10px] font-semibold`}>{brlShort(g.total)}</td>
               </tr>
               {!collapsed[g.key] && g.rows.map((row) => (
 
