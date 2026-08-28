@@ -86,6 +86,7 @@ function Dashboard() {
   const [editing, setEditing] = useState<Transaction | null>(null);
   const [dayEditing, setDayEditing] = useState<Transaction | null>(null);
   const [agendaExpanded, setAgendaExpanded] = useState(false);
+  const agendaCardRef = useRef<HTMLDivElement | null>(null);
   const agenda = useMemo(() => agendaMonth(), []);
 
   const visibleAgenda = useMemo(() => upcoming.slice(0, 4), [upcoming]);
