@@ -20,7 +20,7 @@ import {
   ResponsiveContainer,
   ComposedChart,
   Area,
-  Line,
+  Bar,
   XAxis,
   ReferenceLine,
   CartesianGrid,
@@ -193,7 +193,7 @@ function Dashboard() {
               <ReferenceLine y={0} stroke="var(--hero-grid)" />
               <Bar dataKey="saldoMes" radius={[3, 3, 3, 3]} barSize={12} isAnimationActive={false}>
                 {chartData.map((d, i) => (
-                  <Cell key={i} fill={d.saldoMes >= 0 ? "var(--hero-line)" : "var(--expense, #ef4444)"} fillOpacity={d.saldoMes >= 0 ? 0.9 : 0.75} />
+                  <Cell key={i} fill={d.saldoMes >= 0 ? "var(--hero-line)" : "var(--hero-expense)"} fillOpacity={d.saldoMes >= 0 ? 0.9 : 0.75} />
                 ))}
               </Bar>
             </ComposedChart>
