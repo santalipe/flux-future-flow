@@ -280,6 +280,10 @@ function Dashboard() {
         <div className="relative mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[10px]">
           <LegendDot color="var(--hero-line)" label="Saldo do mês" />
           <LegendDot color="var(--hero-accum)" label="Saldo acumulado" />
+          {chartData.some((d) => d.faturas > 0) && (
+            <LegendDot color="var(--hero-expense)" label="Faturas cartão" />
+          )}
+
           {goal > 0 && <LegendDot color="var(--hero-line)" label={`Meta ${brlShort(goal)}`} dashed />}
           {editingGoal ? (
             <input
