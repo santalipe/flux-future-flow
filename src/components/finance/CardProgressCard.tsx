@@ -47,6 +47,7 @@ interface CardProgressCardProps {
 }
 
 export function CardProgressCard({ summary, onSetUsed, onUsedClick, onForecastClick, onCardClick, monthLabel, className = "", shortValues = true }: CardProgressCardProps) {
+  const { fmtSplit } = useFmt(shortValues);
   const over = summary.remaining < 0;
   const accent = gaugeColor(summary.simulatedPct);
   return (
