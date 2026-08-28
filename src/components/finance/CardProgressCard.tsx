@@ -142,6 +142,7 @@ function Stat({
       {onSave && editing ? (
         <input
           autoFocus
+          type="tel"
           inputMode="numeric"
           value={digits ? maskCents(digits) : ""}
           placeholder="R$ 0,00"
