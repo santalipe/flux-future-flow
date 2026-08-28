@@ -4,9 +4,10 @@ import { Pencil, Plus, Trash2, Check, X, Settings2 } from "lucide-react";
 import { AppShell } from "@/components/finance/AppShell";
 import { useFinance } from "@/lib/finance/store";
 import {
-  brl, centsToNumber, currentDateParts, dayOfISO, daysInMonth, isoDate, maskCents, monthNamesLong,
+  centsToNumber, currentDateParts, dayOfISO, daysInMonth, isoDate, maskCents, monthNamesLong,
   monthOfISO, numberToCents, onlyDigits, yearOfISO,
 } from "@/lib/finance/calc";
+import { useBrl } from "@/lib/finance/money";
 import type { Category, Transaction } from "@/lib/finance/types";
 
 export const Route = createFileRoute("/faturas")({
