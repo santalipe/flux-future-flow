@@ -112,6 +112,41 @@ export function TransactionSheet({
     (c) => c.kind === (type === "receita" ? "receita" : "despesa") || c.kind === "both"
   );
 
+  // Histórico de descrições do mesmo tipo de lançamento (mais usadas/recentes primeiro).
+  const descHistory = useMemo(() => {
+    const stats = new Map<string, { count: number; last: string }>();
+    for (const t of transactions) {
+      if (t.type !== type) continue;
+      const label = t.description.trim();
+      if (!label || (edit && t.id === edit.id)) continue;
+      const key = label.toLowerCase();
+      const prev = stats.get(key);
+      if (prev) {
+        prev.count += 1;
+        if (t.date > prev.last) prev.last = t.date;
+      } else {
+        stats.set(key, { count: 1, last: t.date });
+      }
+    }
+    const labels = new Map<string, string>();
+    for (const t of transactions) {
+      const label = t.description.trim();
+      if (label) labels.set(label.toLowerCase(), label);
+    }
+    return [...stats.entries()]
+      .sort((a, b) => b[1].count - a[1].count || b[1].last.localeCompare(a[1].last))
+      .map(([key]) => labels.get(key) ?? key);
+  }, [transactions, type, edit]);
+
+  const descSuggestions = useMemo(() => {
+    const q = description.trim().toLowerCase();
+    const list = q
+      ? descHistory.filter((d) => d.toLowerCase().includes(q) && d.toLowerCase() !== q)
+      : descHistory;
+    return list.slice(0, 8);
+  }, [descHistory, description]);
+
+
   const palette = ["#22c55e", "#0ea5e9", "#5b6cff", "#a855f7", "#ef4444", "#f59e0b", "#94a3b8"];
 
   const saveCategory = () => {
