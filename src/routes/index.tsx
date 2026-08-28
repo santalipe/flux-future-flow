@@ -108,7 +108,7 @@ function Dashboard() {
       nextMonth: target,
       nextMonthName: idx <= 11 ? monthNamesLong[idx] : null,
     };
-  }, [state.categories, months]);
+  }, [state.categories, months, invMonth]);
 
   const finalBalance = months[months.length - 1]?.saldoFinal ?? balance;
   const delta = finalBalance - balance;
@@ -343,6 +343,20 @@ function Dashboard() {
             <div className="text-sm font-semibold tabular-nums text-expense">
               {brl(cardsTotal)}
             </div>
+          </div>
+          <div className="mt-3 flex gap-2 overflow-x-auto -mx-5 px-5 no-scrollbar">
+            {invMonthOptions.map((m) => (
+              <button
+                key={m}
+                type="button"
+                onClick={(e) => { e.preventDefault(); e.stopPropagation(); setInvMonth(m); }}
+                className={`shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-medium capitalize transition-all ${
+                  invMonth === m ? "bg-foreground text-background border-transparent" : "bg-muted/50 text-muted-foreground"
+                }`}
+              >
+                {monthNamesLong[m].slice(0, 3).toLowerCase()}
+              </button>
+            ))}
           </div>
           <ul className="mt-3 space-y-2">
             {cardInvoices.map(({ category, total }) => (
