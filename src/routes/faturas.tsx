@@ -230,6 +230,7 @@ function MonthRow({
   onSetDay: (month: number, day: number, ids: string[]) => void;
   onClear: (ids: string[]) => void;
 }) {
+  const brl = useBrl();
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState("");
   const maxDay = daysInMonth(year, group.month);
