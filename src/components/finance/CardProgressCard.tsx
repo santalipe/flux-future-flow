@@ -70,7 +70,7 @@ export function CardProgressCard({ summary, onSetUsed, onUsedClick, onForecastCl
             className="text-lg font-semibold tabular-nums tracking-tight"
             style={{ color: accent }}
           >
-            {fmtSplit(summary.simulated, shortValues)}
+            {fmtSplit(summary.simulated)}
           </div>
         </div>
       </div>
