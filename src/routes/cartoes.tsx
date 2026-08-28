@@ -184,46 +184,12 @@ function CartoesPage() {
         </>
       )}
 
-      <Sheet open={action !== null} onOpenChange={(o) => { if (!o) closeAction(); }}>
-        <SheetContent side="bottom" className="rounded-t-3xl">
-          <SheetHeader>
-            <SheetTitle>
-              {action === "usado" ? "Total já usado" : "Nova despesa prevista"}
-            </SheetTitle>
-          </SheetHeader>
-
-          {action === "usado" ? (
-            <div className="mt-2 space-y-2">
-              <p className="text-xs text-muted-foreground">
-                Ajuste quanto já foi usado da fatura de{" "}
-                {monthNamesLong[Number(month.slice(5, 7)) - 1]?.toLowerCase()}.
-              </p>
-              {perCard.map(({ card, s }, i) => (
-                <UsedRow
-                  key={card.id}
-                  name={card.name.replace("Cartão ", "")}
-                  color={card.color}
-                  value={s.used}
-                  planned={s.planned}
-                  autoFocus={i === 0}
-                  onSave={(v) => setUsedFor(card.id, v)}
-                />
-              ))}
-            </div>
-          ) : action === "previsto" ? (
-            <div className="mt-2">
-              <CardEntryForm
-                cards={cards}
-                defaultCardId={activeFilter === "all" ? (cards[0]?.id ?? "") : activeFilter}
-                month={month}
-                defaultStatus="previsto"
-                onAdd={(entries) => entries.forEach(addCardEntry)}
-                onDone={closeAction}
-              />
-            </div>
-          ) : null}
-        </SheetContent>
-      </Sheet>
+      <CardActionSheet
+        action={action}
+        month={month}
+        defaultCardId={activeFilter === "all" ? undefined : activeFilter}
+        onClose={closeAction}
+      />
     </AppShell>
   );
 }
