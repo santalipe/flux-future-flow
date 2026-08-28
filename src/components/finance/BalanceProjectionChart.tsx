@@ -74,10 +74,32 @@ export function BalanceProjectionChart({
 
   return (
     <div className="relative -mx-1">
-      {/* saldo acumulado + meta, com saldo do mês como labels abaixo de cada ponto */}
+      {/* saldo de cada mês — linha única, alinhada às colunas do gráfico */}
+      <div
+        className="flex items-end"
+        style={{ paddingLeft: MARGIN.left, paddingRight: MARGIN.right }}
+      >
+        {data.map((d, i) => (
+          <div
+            key={`m-${i}`}
+            className="min-w-0 flex-1 truncate text-center tabular-nums"
+            style={{
+              color: d.saldoMes >= 0 ? "var(--hero-income)" : "var(--hero-expense)",
+              fontSize: monthFont,
+              fontWeight: d.isCurrent ? 700 : 600,
+              opacity: d.isCurrent ? 1 : 0.85,
+              lineHeight: 1.2,
+            }}
+          >
+            {(d.saldoMes > 0 ? "↑" : d.saldoMes < 0 ? "↓" : "") + compact(d.saldoMes)}
+          </div>
+        ))}
+      </div>
+
+      {/* saldo acumulado + meta */}
       <div className="h-48">
         <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart data={data} margin={{ ...MARGIN, top: 34, bottom: 2 }}>
+          <ComposedChart data={data} margin={{ ...MARGIN, top: 26, bottom: 2 }}>
             <defs>
               <linearGradient id="oraAccum" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor="var(--hero-accum)" stopOpacity={0.32} />
@@ -85,8 +107,30 @@ export function BalanceProjectionChart({
               </linearGradient>
             </defs>
             <XAxis dataKey="label" hide />
-            <YAxis hide domain={["auto", "auto"]} padding={{ top: 34, bottom: 22 }} />
+            <YAxis hide domain={["auto", "auto"]} padding={{ top: 26, bottom: 14 }} />
             {tooltip}
+            {goal > 0 && (
+              <ReferenceLine
+                y={goal}
+                stroke="var(--hero-line)"
+                strokeDasharray="5 5"
+                strokeWidth={1.25}
+                strokeOpacity={0.6}
+                isFront
+                label={{
+                  value: `META ${compact(goal)}`,
+                  position: "insideTopRight",
+                  style: {
+                    fill: "var(--hero-line)",
+                    fontSize: 8.5,
+                    fontWeight: 700,
+                    letterSpacing: "0.08em",
+                    opacity: 0.8,
+                  },
+                }}
+              />
+            )}
+
 
             <Area
               type="monotone"
