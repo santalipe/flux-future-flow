@@ -51,6 +51,8 @@ export function BalanceProjectionChart({
   const compact = useCompactBrl();
   const brl = useBrl();
   const hasFaturas = useMemo(() => data.some((d) => d.faturas > 0), [data]);
+  const maxFatura = useMemo(() => Math.max(0, ...data.map((d) => d.faturas)), [data]);
+  const faturaDomain = useMemo(() => [0, Math.max(maxFatura, goal || 0) * 1.05] as [number, number], [maxFatura, goal]);
   const step = data.length > 6 ? 2 : 1;
   const showLabel = (index: number, isCurrent: boolean) =>
     isCurrent || index === 0 || index === data.length - 1 || index % step === 0;
