@@ -228,7 +228,9 @@ interface FinanceActions {
   addCardEntry: (e: Omit<CardEntry, "id">) => void;
   updateCardEntry: (id: string, patch: Partial<CardEntry>) => void;
   removeCardEntry: (id: string) => void;
+  replaceState: (next: FinanceState) => void;
   reset: () => void;
+
 }
 
 interface FinanceContextValue extends FinanceState, FinanceActions {
