@@ -52,10 +52,11 @@ export function BalanceProjectionChart({
   const brl = useBrl();
   const hasFaturas = useMemo(() => data.some((d) => d.faturas > 0), [data]);
   const maxFatura = useMemo(() => Math.max(0, ...data.map((d) => d.faturas)), [data]);
-  const faturaDomain = useMemo(() => [0, Math.max(maxFatura, goal || 0) * 1.05] as [number, number], [maxFatura, goal]);
+  const faturaDomain = useMemo(() => [0, (maxFatura || 1) * 1.18] as [number, number], [maxFatura]);
   const step = data.length > 6 ? 2 : 1;
   const showLabel = (index: number, isCurrent: boolean) =>
     isCurrent || index === 0 || index === data.length - 1 || index % step === 0;
+  const monthFont = data.length > 8 ? 8 : data.length > 6 ? 8.5 : 9.5;
 
   const last = data[data.length - 1];
   const finalAccum = last?.acumulado ?? 0;
