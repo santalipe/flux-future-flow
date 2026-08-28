@@ -202,17 +202,6 @@ function Dashboard() {
               <Pencil className="h-2.5 w-2.5" /> {goal > 0 ? "editar meta" : "definir meta"}
             </button>
           )}
-          <button
-            type="button"
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              void navigate({ to: "/contas" });
-            }}
-            className="press flex items-center gap-1 rounded-full border border-current/20 px-2.5 py-1 text-[11px] opacity-70 hover:opacity-100"
-          >
-            <Pencil className="h-3 w-3" /> editar
-          </button>
         </div>
 
         {/* Jornada: saldo acumulado + resultado do mês + faturas */}
@@ -220,9 +209,22 @@ function Dashboard() {
           <BalanceProjectionChart data={chartData} goal={goal} />
         </div>
 
-        <div className="relative mt-5 grid grid-cols-2 items-end gap-3 border-t border-current/15 pt-5">
+        <div className="relative mt-5 grid grid-cols-[1.65fr_1fr] items-end gap-3 border-t border-current/15 pt-5">
           <div>
-            <div className="text-[10px] uppercase tracking-[0.16em] opacity-60 whitespace-nowrap leading-none">SALDO ATUAL</div>
+            <div className="flex items-center gap-1.5">
+              <div className="text-[9px] uppercase tracking-[0.12em] opacity-60 whitespace-nowrap leading-none">SALDO ATUAL</div>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  void navigate({ to: "/contas" });
+                }}
+                className="press flex w-fit shrink-0 items-center gap-1 rounded-full border border-current/20 px-1.5 py-0.5 text-[8px] opacity-70 hover:opacity-100 whitespace-nowrap"
+              >
+                <Pencil className="h-2 w-2 shrink-0" /> editar saldo das contas
+              </button>
+            </div>
             <div className="mt-1.5 text-2xl font-semibold tracking-tight tabular-nums">{brlShort(balance)}</div>
             <div className="mt-1.5 inline-flex items-center gap-1 rounded-full border border-current/20 bg-foreground/5 px-2 py-0.5 text-[10px] font-medium tabular-nums">
               {delta >= 0 ? <TrendingUp className="h-2.5 w-2.5" /> : <TrendingDown className="h-2.5 w-2.5" />}
