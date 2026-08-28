@@ -61,7 +61,7 @@ export function CardProgressCard({ summary, onSetUsed, onUsedClick, onForecastCl
             Fatura prevista{monthLabel ? ` · ${monthLabel}` : ""}
           </div>
           <div className="mt-0.5 text-3xl font-semibold tabular-nums tracking-tight">
-            {fmtSplit(summary.planned, shortValues)}
+            {fmtSplit(summary.planned)}
           </div>
         </div>
         <div className="text-right">
