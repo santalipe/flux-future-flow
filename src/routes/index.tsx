@@ -171,7 +171,7 @@ function Dashboard() {
   }, [months, cardIds, goal, now.month]);
 
 
-  const [goal, setGoal] = usePersistedState<number>("ora.balanceGoal", 0, (v) => typeof v === "number" && Number.isFinite(v));
+
   const [editingGoal, setEditingGoal] = useState(false);
   const [cardAction, setCardAction] = useState<"usado" | "previsto" | null>(null);
 
