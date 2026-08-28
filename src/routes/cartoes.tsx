@@ -111,7 +111,7 @@ function CartoesPage() {
             >
                             <span
                 className="h-2.5 w-2.5 rounded-full"
-                style={{ background: active ? "currentColor" : c.color }}
+                style={{ background: active ? "currentColor" : "var(--muted-foreground)" }}
               />
               {c.name.replace("Cartão ", "")}
             </button>
