@@ -37,10 +37,9 @@ export type ProjectionPoint = {
 const MARGIN = { top: 22, right: 14, bottom: 0, left: 14 } as const;
 
 /**
- * Projeção do saldo — três camadas alinhadas no mesmo eixo temporal:
- * 1. linha do saldo acumulado (principal) + linha de meta tracejada
- * 2. superávit/déficit do mês (barras +/−)
- * 3. faturas do cartão (cápsulas discretas)
+ * Projeção do saldo — camadas alinhadas no mesmo eixo temporal:
+ * 1. saldo do mês + faturas do cartão (barras, escala própria)
+ * 2. linha do saldo acumulado (principal) + linha de meta tracejada
  */
 export function BalanceProjectionChart({
   data,
@@ -67,22 +66,109 @@ export function BalanceProjectionChart({
 
   return (
     <div className="relative -mx-1">
-      {/* 1 — saldo acumulado */}
+      {/* 1 — saldo do mês + fatura do cartão, mesmo eixo zero, escala própria */}
+      <div className="h-24">
+        <ResponsiveContainer width="100%" height="100%">
+          <ComposedChart data={data} margin={{ ...MARGIN, top: 16 }} barGap={6}>
+            <XAxis dataKey="label" hide />
+            <YAxis hide domain={["auto", "auto"]} padding={{ top: 14, bottom: 14 }} />
+            {tooltip}
+            <ReferenceLine y={0} stroke="var(--hero-grid)" />
+            <Bar dataKey="saldoMes" radius={[3, 3, 3, 3]} barSize={12} isAnimationActive={false}>
+              {data.map((d, i) => (
+                <Cell
+                  key={i}
+                  fill={d.saldoMes >= 0 ? "var(--hero-income)" : "var(--hero-expense)"}
+                  fillOpacity={d.isCurrent ? 1 : 0.7}
+                />
+              ))}
+              <LabelList
+                dataKey="saldoMes"
+                content={(props: LabelProps) => {
+                  const i = props.index ?? 0;
+                  const point = data[i];
+                  if (!point || props.x == null || props.y == null) return null;
+                  if (!showLabel(i, point.isCurrent)) return null;
+                  const v = Number(props.value ?? 0);
+                  const y = v >= 0 ? Number(props.y) - 5 : Number(props.y) + Number(props.height ?? 0) + 11;
+                  return (
+                    <text
+                      key={`s-${i}`}
+                      x={Number(props.x) + Number(props.width ?? 0) / 2}
+                      y={y}
+                      textAnchor="middle"
+                      style={{
+                        fill: v >= 0 ? "var(--hero-income)" : "var(--hero-expense)",
+                        fontSize: 9,
+                        fontWeight: 600,
+                        opacity: point.isCurrent ? 1 : 0.85,
+                      }}
+                    >
+                      {(v > 0 ? "+" : "") + compact(v)}
+                    </text>
+                  );
+                }}
+              />
+            </Bar>
+            {hasFaturas && (
+              <Bar dataKey="faturas" radius={[3, 3, 3, 3]} barSize={12} isAnimationActive={false}>
+                {data.map((d, i) => (
+                  <Cell key={i} fill="var(--hero-expense)" fillOpacity={d.isCurrent ? 0.5 : 0.28} />
+                ))}
+                <LabelList
+                  dataKey="faturas"
+                  content={(props: LabelProps) => {
+                    const i = props.index ?? 0;
+                    const point = data[i];
+                    if (!point || props.x == null || props.y == null) return null;
+                    if (!showLabel(i, point.isCurrent)) return null;
+                    const v = Number(props.value ?? 0);
+                    if (!showLabelStatic(v)) return null;
+                    return (
+                      <text
+                        key={`f-${i}`}
+                        x={Number(props.x) + Number(props.width ?? 0) / 2}
+                        y={Number(props.y) - 5}
+                        textAnchor="middle"
+                        style={{ fill: "var(--hero-expense)", fontSize: 8.5, fontWeight: 600, opacity: 0.75 }}
+                      >
+                        {compact(v)}
+                      </text>
+                    );
+                  }}
+                />
+              </Bar>
+            )}
+          </ComposedChart>
+        </ResponsiveContainer>
+      </div>
+
+      {/* quebra visual sutil entre as duas escalas */}
+      <div className="mx-3 my-1.5 border-t border-dashed" style={{ borderColor: "var(--hero-grid)" }} />
+
+      {/* 2 — saldo acumulado */}
       <div className="h-44">
         <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart data={data} margin={MARGIN}>
+          <ComposedChart data={data} margin={{ ...MARGIN, bottom: 4 }}>
             <defs>
               <linearGradient id="oraAccum" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor="var(--hero-accum)" stopOpacity={0.32} />
                 <stop offset="100%" stopColor="var(--hero-accum)" stopOpacity={0} />
               </linearGradient>
             </defs>
-            <XAxis dataKey="label" hide />
+            <XAxis
+              dataKey="label"
+              tick={{ fill: "var(--hero-axis)", fontSize: 10 }}
+              axisLine={false}
+              tickLine={false}
+              interval={0}
+            />
             <YAxis hide domain={["auto", "auto"]} padding={{ top: 18, bottom: 6 }} />
             {tooltip}
             {goal > 0 && (
               <Line
-                type="monotone"
+                type="linear"
+                connectNulls
                 dataKey="meta"
                 stroke="var(--hero-line)"
                 strokeWidth={1.25}
@@ -173,90 +259,6 @@ export function BalanceProjectionChart({
           </ComposedChart>
         </ResponsiveContainer>
       </div>
-
-      {/* 2 — saldo do mês + fatura do cartão, mesmo eixo zero */}
-      <div className="h-28">
-        <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart data={data} margin={{ ...MARGIN, top: 18 }} barGap={10}>
-            <XAxis
-              dataKey="label"
-              tick={{ fill: "var(--hero-axis)", fontSize: 10 }}
-              axisLine={false}
-              tickLine={false}
-              interval={0}
-            />
-            <YAxis hide domain={["auto", "auto"]} padding={{ top: 14, bottom: 14 }} />
-            {tooltip}
-            <ReferenceLine y={0} stroke="var(--hero-grid)" />
-            <Bar dataKey="saldoMes" radius={[3, 3, 3, 3]} barSize={8} isAnimationActive={false}>
-              {data.map((d, i) => (
-                <Cell
-                  key={i}
-                  fill={d.saldoMes >= 0 ? "var(--hero-income)" : "var(--hero-expense)"}
-                  fillOpacity={d.isCurrent ? 1 : 0.7}
-                />
-              ))}
-              <LabelList
-                dataKey="saldoMes"
-                content={(props: LabelProps) => {
-                  const i = props.index ?? 0;
-                  const point = data[i];
-                  if (!point || props.x == null || props.y == null) return null;
-                  if (!showLabel(i, point.isCurrent)) return null;
-                  const v = Number(props.value ?? 0);
-                  const y = v >= 0 ? Number(props.y) - 5 : Number(props.y) + Number(props.height ?? 0) + 11;
-                  return (
-                    <text
-                      key={`s-${i}`}
-                      x={Number(props.x) + Number(props.width ?? 0) / 2}
-                      y={y}
-                      textAnchor="middle"
-                      style={{
-                        fill: v >= 0 ? "var(--hero-income)" : "var(--hero-expense)",
-                        fontSize: 9,
-                        fontWeight: 600,
-                        opacity: point.isCurrent ? 1 : 0.85,
-                      }}
-                    >
-                      {(v > 0 ? "+" : "") + compact(v)}
-                    </text>
-                  );
-                }}
-              />
-            </Bar>
-            {hasFaturas && (
-              <Bar dataKey="faturas" radius={[3, 3, 3, 3]} barSize={8} isAnimationActive={false}>
-                {data.map((d, i) => (
-                  <Cell key={i} fill="var(--hero-expense)" fillOpacity={d.isCurrent ? 0.5 : 0.28} />
-                ))}
-                <LabelList
-                  dataKey="faturas"
-                  content={(props: LabelProps) => {
-                    const i = props.index ?? 0;
-                    const point = data[i];
-                    if (!point || props.x == null || props.y == null) return null;
-                    if (!showLabel(i, point.isCurrent)) return null;
-                    const v = Number(props.value ?? 0);
-                    if (!showLabelStatic(v)) return null;
-                    return (
-                      <text
-                        key={`f-${i}`}
-                        x={Number(props.x) + Number(props.width ?? 0) / 2}
-                        y={Number(props.y) - 5}
-                        textAnchor="middle"
-                        style={{ fill: "var(--hero-expense)", fontSize: 8.5, fontWeight: 600, opacity: 0.75 }}
-                      >
-                        {compact(v)}
-                      </text>
-                    );
-                  }}
-                />
-              </Bar>
-            )}
-          </ComposedChart>
-        </ResponsiveContainer>
-      </div>
-
     </div>
   );
 }
