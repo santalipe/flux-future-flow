@@ -314,11 +314,12 @@ function Dashboard() {
             const tone = t.type === "receita" ? "text-income" : t.type === "despesa" ? "text-expense" : "text-foreground";
             const late = t.date < monthStart;
             const mIdx = Number(t.date.slice(5, 7)) - 1;
+            const urgency = t.done ? null : dueUrgency(t.date);
             return (
               <SwipeRow
                 key={t.id}
                 done={!!t.done}
-                onSwipeRight={() => state.toggleTransactionDone(t.id)}
+                onSwipeRight={() => toggleDoneWithUndo(t, state.toggleTransactionDone)}
                 actions={
                   <>
                     <button
@@ -345,7 +346,7 @@ function Dashboard() {
                   </>
                 }
               >
-                <div className="flex items-center gap-3 py-3 px-5">
+                <div className={`flex items-center gap-3 py-3 px-5 ${urgencyRowClass(urgency)}`}>
                   <div
                     className="h-9 w-9 shrink-0 rounded-full grid place-items-center text-sm font-semibold tabular-nums"
                     style={{ background: (cat?.color ?? "#94a3b8") + "22", color: cat?.color ?? "#64748b" }}
@@ -353,14 +354,12 @@ function Dashboard() {
                     {dayOfISO(t.date)}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div className="text-sm font-medium truncate">{t.description}</div>
+                    <div className="flex items-center min-w-0">
+                      <span className="text-sm font-medium truncate">{t.description}</span>
+                      <DueTag urgency={urgency} suffix={late ? `· ${monthNamesLong[mIdx]?.slice(0, 3).toLowerCase()}` : undefined} />
+                    </div>
                     <div className="text-xs text-muted-foreground truncate">
                       dia {dayOfISO(t.date)} · {acc?.name}
-                      {late && (
-                        <span className="ml-1 text-expense font-medium">
-                          · atrasado ({monthNamesLong[mIdx]?.slice(0, 3).toLowerCase()})
-                        </span>
-                      )}
                     </div>
                   </div>
                   <div className={`text-sm font-semibold tabular-nums ${tone}`}>{sign}{brl(t.amount)}</div>
@@ -368,6 +367,7 @@ function Dashboard() {
               </SwipeRow>
             );
           })}
+
         </ul>
       </div>
 
