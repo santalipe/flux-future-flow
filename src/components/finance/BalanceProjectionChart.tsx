@@ -37,10 +37,9 @@ export type ProjectionPoint = {
 const MARGIN = { top: 22, right: 14, bottom: 0, left: 14 } as const;
 
 /**
- * Projeção do saldo — três camadas alinhadas no mesmo eixo temporal:
- * 1. linha do saldo acumulado (principal) + linha de meta tracejada
- * 2. superávit/déficit do mês (barras +/−)
- * 3. faturas do cartão (cápsulas discretas)
+ * Projeção do saldo — camadas alinhadas no mesmo eixo temporal:
+ * 1. saldo do mês + faturas do cartão (barras, escala própria)
+ * 2. linha do saldo acumulado (principal) + linha de meta tracejada
  */
 export function BalanceProjectionChart({
   data,
