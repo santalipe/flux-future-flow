@@ -228,7 +228,9 @@ interface FinanceActions {
   addCardEntry: (e: Omit<CardEntry, "id">) => void;
   updateCardEntry: (id: string, patch: Partial<CardEntry>) => void;
   removeCardEntry: (id: string) => void;
+  replaceState: (next: FinanceState) => void;
   reset: () => void;
+
 }
 
 interface FinanceContextValue extends FinanceState, FinanceActions {
@@ -560,7 +562,9 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
         })),
       removeCardEntry: (id) =>
         mutate((s) => ({ ...s, cardEntries: s.cardEntries.filter((e) => e.id !== id) })),
+      replaceState: (next) => mutate(() => normalizeState(next)),
       reset: () => mutate(() => getDefaultState()),
+
     };
   }, []);
 
