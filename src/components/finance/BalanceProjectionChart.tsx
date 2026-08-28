@@ -110,35 +110,6 @@ export function BalanceProjectionChart({
                 }}
               />
             </Bar>
-            {hasFaturas && (
-              <Bar dataKey="faturas" radius={[3, 3, 3, 3]} barSize={12} isAnimationActive={false}>
-                {data.map((d, i) => (
-                  <Cell key={i} fill="var(--hero-expense)" fillOpacity={d.isCurrent ? 0.5 : 0.28} />
-                ))}
-                <LabelList
-                  dataKey="faturas"
-                  content={(props: LabelProps) => {
-                    const i = props.index ?? 0;
-                    const point = data[i];
-                    if (!point || props.x == null || props.y == null) return null;
-                    if (!showLabel(i, point.isCurrent)) return null;
-                    const v = Number(props.value ?? 0);
-                    if (!showLabelStatic(v)) return null;
-                    return (
-                      <text
-                        key={`f-${i}`}
-                        x={Number(props.x) + Number(props.width ?? 0) / 2}
-                        y={Number(props.y) - 5}
-                        textAnchor="middle"
-                        style={{ fill: "var(--hero-expense)", fontSize: 8.5, fontWeight: 600, opacity: 0.75 }}
-                      >
-                        {compact(v)}
-                      </text>
-                    );
-                  }}
-                />
-              </Bar>
-            )}
           </ComposedChart>
         </ResponsiveContainer>
       </div>
@@ -256,6 +227,35 @@ export function BalanceProjectionChart({
                 }}
               />
             </Area>
+            {hasFaturas && (
+              <Bar dataKey="faturas" radius={[3, 3, 3, 3]} barSize={12} isAnimationActive={false}>
+                {data.map((d, i) => (
+                  <Cell key={i} fill="var(--hero-expense)" fillOpacity={d.isCurrent ? 0.5 : 0.28} />
+                ))}
+                <LabelList
+                  dataKey="faturas"
+                  content={(props: LabelProps) => {
+                    const i = props.index ?? 0;
+                    const point = data[i];
+                    if (!point || props.x == null || props.y == null) return null;
+                    if (!showLabel(i, point.isCurrent)) return null;
+                    const v = Number(props.value ?? 0);
+                    if (!showLabelStatic(v)) return null;
+                    return (
+                      <text
+                        key={`f-${i}`}
+                        x={Number(props.x) + Number(props.width ?? 0) / 2}
+                        y={Number(props.y) - 5}
+                        textAnchor="middle"
+                        style={{ fill: "var(--hero-expense)", fontSize: 8.5, fontWeight: 600, opacity: 0.75 }}
+                      >
+                        {compact(v)}
+                      </text>
+                    );
+                  }}
+                />
+              </Bar>
+            )}
           </ComposedChart>
         </ResponsiveContainer>
       </div>
