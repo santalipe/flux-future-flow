@@ -79,7 +79,7 @@ export function CardProgressCard({ summary, onSetUsed, onUsedClick, onForecastCl
         <Stat
           label={over ? "Estourou" : "Ainda cabe"}
           value={Math.abs(summary.remaining)}
-          tone={over ? "text-expense" : "text-income"}
+          toneColor={over ? "var(--gauge-over)" : "var(--gauge-ok)"}
           short={shortValues}
         />
       </div>
