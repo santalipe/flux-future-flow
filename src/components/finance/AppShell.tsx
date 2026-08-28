@@ -65,6 +65,15 @@ export function AppShell({
                 <Sun className="h-4 w-4" />
               )}
             </button>
+            <button
+              type="button"
+              onClick={togglePrivacy}
+              aria-label={privacy ? "Mostrar valores" : "Ocultar valores"}
+              title={privacy ? "Mostrar valores" : "Ocultar valores"}
+              className="press flex h-9 w-9 items-center justify-center rounded-full border bg-card text-muted-foreground hover:text-foreground"
+            >
+              {privacy ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
+            </button>
             <DataMenu />
             {isHome && (
               <button
