@@ -150,16 +150,26 @@ function Dashboard() {
     () => new Set(state.categories.filter((c) => c.isCard).map((c) => c.id)),
     [state.categories],
   );
-  const chartData = useMemo(() => months.map((m) => ({
-    label: m.label,
-    saldoMes: m.saldoFinal - m.saldoInicial,
-    acumulado: m.saldoFinal,
-    receitas: m.receitas,
-    despesas: m.despesas,
-    faturas: m.transactions
-      .filter((t) => t.type === "despesa" && t.categoryId && cardIds.has(t.categoryId))
-      .reduce((s, t) => s + t.amount, 0),
-  })), [months, cardIds]);
+  const [goal, setGoal] = usePersistedState<number>("ora.balanceGoal", 0, (v) => typeof v === "number" && Number.isFinite(v));
+  const chartData = useMemo(() => {
+    const n = months.length;
+    return months.map((m, i) => ({
+      label: m.label,
+      saldoMes: m.saldoFinal - m.saldoInicial,
+      acumulado: m.saldoFinal,
+      receitas: m.receitas,
+      despesas: m.despesas,
+      faturas: m.transactions
+        .filter((t) => t.type === "despesa" && t.categoryId && cardIds.has(t.categoryId))
+        .reduce((s, t) => s + t.amount, 0),
+      // trajetória necessária: do saldo atual até a meta no último mês
+      meta: goal > 0
+        ? (months[0]?.saldoInicial ?? 0) + ((goal - (months[0]?.saldoInicial ?? 0)) * (i + 1)) / Math.max(1, n)
+        : null,
+      isCurrent: m.month === now.month,
+    }));
+  }, [months, cardIds, goal, now.month]);
+
 
   const [goal, setGoal] = usePersistedState<number>("ora.balanceGoal", 0, (v) => typeof v === "number" && Number.isFinite(v));
   const [editingGoal, setEditingGoal] = useState(false);
