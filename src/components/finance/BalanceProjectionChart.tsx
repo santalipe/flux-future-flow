@@ -14,6 +14,15 @@ import {
 } from "recharts";
 import { useBrl, useCompactBrl } from "@/lib/finance/money";
 
+type LabelProps = {
+  x?: number | string;
+  y?: number | string;
+  width?: number | string;
+  height?: number | string;
+  index?: number;
+  value?: number | string | Array<number | string>;
+};
+
 export type ProjectionPoint = {
   label: string;
   saldoMes: number;
@@ -117,7 +126,7 @@ export function BalanceProjectionChart({
                 dataKey="acumulado"
                 position="top"
                 offset={10}
-                content={(props: { x?: number; y?: number; index?: number; value?: number }) => {
+                content={(props: LabelProps) => {
                   const i = props.index ?? 0;
                   const point = data[i];
                   if (!point || props.x == null || props.y == null) return null;
@@ -163,7 +172,7 @@ export function BalanceProjectionChart({
               ))}
               <LabelList
                 dataKey="saldoMes"
-                content={(props: { x?: number; y?: number; width?: number; height?: number; index?: number; value?: number }) => {
+                content={(props: LabelProps) => {
                   const i = props.index ?? 0;
                   const point = data[i];
                   if (!point || props.x == null || props.y == null) return null;
