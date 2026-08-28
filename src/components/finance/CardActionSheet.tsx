@@ -100,6 +100,7 @@ function UsedRow({
   autoFocus?: boolean;
   onSave: (v: number) => void;
 }) {
+  const brl = useBrl();
   const [digits, setDigits] = useState(() => (value > 0 ? numberToCents(value) : ""));
   useEffect(() => { setDigits(value > 0 ? numberToCents(value) : ""); }, [value]);
   return (
