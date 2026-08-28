@@ -14,25 +14,12 @@ import {
   dueUrgency,
 } from "@/lib/finance/calc";
 import type { DueUrgency } from "@/lib/finance/calc";
-import { useBrl, useBrlShort, useCompactBrl } from "@/lib/finance/money";
+import { useBrl, useBrlShort } from "@/lib/finance/money";
 import { DueTag, urgencyRowClass } from "@/components/finance/DueTag";
 import { toggleDoneWithUndo } from "@/lib/finance/undo";
 
-import {
-  Cell,
-  Pie,
-  PieChart,
-  ResponsiveContainer,
-  ComposedChart,
-  Area,
-  Bar,
-  LabelList,
-  XAxis,
-  YAxis,
-  ReferenceLine,
-  CartesianGrid,
-  Tooltip,
-} from "recharts";
+import { Cell, Pie, PieChart, ResponsiveContainer } from "recharts";
+import { BalanceProjectionChart } from "@/components/finance/BalanceProjectionChart";
 import { cardMonthOptions, cardSummary, nextMonthKey } from "@/lib/finance/cards";
 import { usePersistedState } from "@/lib/use-persisted-state";
 import { CardProgressCard } from "@/components/finance/CardProgressCard";
@@ -61,7 +48,6 @@ function Dashboard() {
   const state = useFinance();
   const brl = useBrl();
   const brlShort = useBrlShort();
-  const compactBrl = useCompactBrl();
   const navigate = useNavigate();
   const [greeting, setGreeting] = useState("Olá");
   useEffect(() => { setGreeting(saudacao()); }, []);
@@ -150,18 +136,28 @@ function Dashboard() {
     () => new Set(state.categories.filter((c) => c.isCard).map((c) => c.id)),
     [state.categories],
   );
-  const chartData = useMemo(() => months.map((m) => ({
-    label: m.label,
-    saldoMes: m.saldoFinal - m.saldoInicial,
-    acumulado: m.saldoFinal,
-    receitas: m.receitas,
-    despesas: m.despesas,
-    faturas: m.transactions
-      .filter((t) => t.type === "despesa" && t.categoryId && cardIds.has(t.categoryId))
-      .reduce((s, t) => s + t.amount, 0),
-  })), [months, cardIds]);
-
   const [goal, setGoal] = usePersistedState<number>("ora.balanceGoal", 0, (v) => typeof v === "number" && Number.isFinite(v));
+  const chartData = useMemo(() => {
+    const n = months.length;
+    return months.map((m, i) => ({
+      label: m.label,
+      saldoMes: m.saldoFinal - m.saldoInicial,
+      acumulado: m.saldoFinal,
+      receitas: m.receitas,
+      despesas: m.despesas,
+      faturas: m.transactions
+        .filter((t) => t.type === "despesa" && t.categoryId && cardIds.has(t.categoryId))
+        .reduce((s, t) => s + t.amount, 0),
+      // trajetória necessária: do saldo atual até a meta no último mês
+      meta: goal > 0
+        ? (months[0]?.saldoInicial ?? 0) + ((goal - (months[0]?.saldoInicial ?? 0)) * (i + 1)) / Math.max(1, n)
+        : null,
+      isCurrent: m.month === now.month,
+    }));
+  }, [months, cardIds, goal, now.month]);
+
+
+
   const [editingGoal, setEditingGoal] = useState(false);
   const [cardAction, setCardAction] = useState<"usado" | "previsto" | null>(null);
 
@@ -195,97 +191,18 @@ function Dashboard() {
           </button>
         </div>
 
-        {/* Saldo acumulado (área) */}
-        <div className="relative -mx-2 mt-4 h-40">
-          <ResponsiveContainer width="100%" height="100%">
-            <ComposedChart data={chartData} margin={{ top: 6, right: 4, bottom: 0, left: 0 }}>
-              <defs>
-                <linearGradient id="heroAccum" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="var(--hero-accum)" stopOpacity={0.38} />
-                  <stop offset="100%" stopColor="var(--hero-accum)" stopOpacity={0} />
-                </linearGradient>
-              </defs>
-              <CartesianGrid stroke="var(--hero-grid)" vertical={false} />
-              <XAxis dataKey="label" hide />
-              <Tooltip content={<BalanceTooltip />} cursor={{ fill: "var(--hero-grid)" }} position={{ y: -90 }} wrapperStyle={{ outline: "none" }} />
-              {goal > 0 && (
-                <ReferenceLine
-                  y={goal}
-                  stroke="var(--hero-line)"
-                  strokeDasharray="6 4"
-                  strokeWidth={1.5}
-                  label={{ value: "meta", position: "center", fill: "var(--hero-line)", fontSize: 9, opacity: 0.9 }}
-                />
-              )}
-              <Area
-                type="monotone"
-                dataKey="acumulado"
-                stroke="var(--hero-accum)"
-                strokeWidth={2.5}
-                fill="url(#heroAccum)"
-                dot={false}
-                activeDot={{ r: 4, stroke: "var(--hero-line)", strokeWidth: 2 }}
-              >
-                <LabelList
-                  dataKey="acumulado"
-                  position="top"
-                  offset={8}
-                  formatter={(v: number) => compactBrl(v)}
-                  style={{ fill: "var(--hero-accum)", fontSize: 9, fontWeight: 600, opacity: 0.85 }}
-                />
-              </Area>
-            </ComposedChart>
-          </ResponsiveContainer>
+        {/* Jornada: saldo acumulado + resultado do mês + faturas */}
+        <div className="relative mt-4">
+          <BalanceProjectionChart data={chartData} goal={goal} />
         </div>
-
-        {/* Saldo do mês (barras +/−) + faturas na mesma linha, eixo direito */}
-        <div className="relative -mx-2 mt-1 h-28">
-          <ResponsiveContainer width="100%" height="100%">
-            <ComposedChart data={chartData} margin={{ top: 16, right: 12, bottom: 0, left: 12 }}>
-              <XAxis
-                dataKey="label"
-                tick={{ fill: "var(--hero-axis)", fontSize: 10 }}
-                axisLine={false}
-                tickLine={false}
-                interval={0}
-              />
-              <YAxis hide domain={["auto", "auto"]} />
-              <Tooltip content={<BalanceTooltip />} cursor={{ fill: "var(--hero-grid)" }} position={{ y: -90 }} wrapperStyle={{ outline: "none" }} />
-              <ReferenceLine y={0} stroke="var(--hero-grid)" />
-              <Bar dataKey="saldoMes" radius={[3, 3, 3, 3]} barSize={10} isAnimationActive={false}>
-                {chartData.map((d, i) => (
-                  <Cell key={i} fill={d.saldoMes >= 0 ? "var(--hero-line)" : "var(--hero-expense)"} fillOpacity={d.saldoMes >= 0 ? 0.9 : 0.75} />
-                ))}
-                <LabelList
-                  dataKey="saldoMes"
-                  position="top"
-                  offset={5}
-                  formatter={(v: number) => compactBrl(v)}
-                  style={{ fill: "var(--hero-axis)", fontSize: 9, fontWeight: 600 }}
-                />
-              </Bar>
-              {chartData.some((d) => d.faturas > 0) && (
-                <Bar dataKey="faturas" radius={[3, 3, 3, 3]} barSize={10} fill="var(--hero-expense)" fillOpacity={0.35} isAnimationActive={false}>
-                  <LabelList
-                    dataKey="faturas"
-                    position="top"
-                    offset={5}
-                    formatter={(v: number) => (v > 0 ? compactBrl(v) : "")}
-                    style={{ fill: "var(--hero-expense)", fontSize: 8, fontWeight: 600, opacity: 0.9 }}
-                  />
-                </Bar>
-              )}
-            </ComposedChart>
-          </ResponsiveContainer>
-        </div>
-
 
         <div className="relative mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[10px]">
-          <LegendDot color="var(--hero-line)" label="Saldo do mês" />
           <LegendDot color="var(--hero-accum)" label="Saldo acumulado" />
+          <LegendDot color="var(--hero-income)" label="Superávit / déficit" />
           {chartData.some((d) => d.faturas > 0) && (
-            <LegendDot color="var(--hero-expense)" label="Faturas cartão" />
+            <LegendDot color="var(--hero-expense)" label="Fatura cartão" />
           )}
+
 
           {goal > 0 && <LegendDot color="var(--hero-line)" label={`Meta ${brlShort(goal)}`} dashed />}
           {editingGoal ? (
@@ -638,55 +555,6 @@ function LegendDot({ color, label, dashed }: { color: string; label: string; das
   );
 }
 
-
-const tooltipRows: Array<{ key: string; name: string; color: string }> = [
-  { key: "receitas", name: "Receitas", color: "var(--hero-accum)" },
-  { key: "despesas", name: "Despesas", color: "var(--hero-expense)" },
-  { key: "faturas", name: "Faturas cartão", color: "var(--hero-expense)" },
-  { key: "saldoMes", name: "Saldo do mês", color: "var(--hero-line)" },
-  { key: "acumulado", name: "Acumulado", color: "var(--hero-accum)" },
-];
-
-
-function BalanceTooltip({
-  active,
-  payload,
-  label,
-}: {
-  active?: boolean;
-  payload?: Array<{ payload?: Record<string, number> }>;
-  label?: string;
-}) {
-  const brl = useBrl();
-  const row = payload?.[0]?.payload;
-  if (!active || !row) return null;
-  return (
-    <div className="min-w-[180px] rounded-2xl border bg-background/95 px-3 py-2 text-xs shadow-lg backdrop-blur">
-      <div className="font-semibold text-foreground">{label}</div>
-      <div className="mt-1 space-y-1">
-        {tooltipRows.map((meta) => {
-          const value = row[meta.key];
-          if (typeof value !== "number") return null;
-          const isLast = meta.key === "acumulado";
-          return (
-            <div
-              key={meta.key}
-              className={`flex items-center justify-between gap-3 ${isLast ? "border-t pt-1 mt-1" : ""}`}
-            >
-              <span className="flex items-center gap-1.5 text-muted-foreground">
-                <span className="h-2 w-2 rounded-full" style={{ background: meta.color }} />
-                {meta.name}
-              </span>
-              <span className="tabular-nums font-medium text-foreground">
-                {meta.key === "despesas" ? `−${brl(value)}` : brl(value)}
-              </span>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
 
 function saudacao() {
   const h = new Date().getHours();
