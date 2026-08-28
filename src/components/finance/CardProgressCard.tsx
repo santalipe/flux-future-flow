@@ -128,7 +128,7 @@ function Stat({
   const [digits, setDigits] = useState("");
 
   const start = () => {
-    setDigits(value > 0 ? numberToCents(value) : "");
+    setDigits("");
     setEditing(true);
   };
   const commit = () => {
