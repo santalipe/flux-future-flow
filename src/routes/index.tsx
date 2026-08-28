@@ -617,6 +617,7 @@ function BalanceTooltip({
   payload?: Array<{ payload?: Record<string, number> }>;
   label?: string;
 }) {
+  const brl = useBrl();
   const row = payload?.[0]?.payload;
   if (!active || !row) return null;
   return (
