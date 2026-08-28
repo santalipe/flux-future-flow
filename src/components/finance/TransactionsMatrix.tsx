@@ -171,6 +171,7 @@ export function TransactionsMatrix({ items }: { items: Transaction[] }) {
   }
 
   const colClass = "min-w-[84px] px-2 text-right tabular-nums";
+  const lastColClass = `${colClass} pr-5`;
 
   return (
     <div className="rounded-3xl border bg-card shadow-soft overflow-hidden">
@@ -178,15 +179,17 @@ export function TransactionsMatrix({ items }: { items: Transaction[] }) {
         <table className="w-full border-separate border-spacing-0 text-[12px]">
           <thead>
             <tr className="text-[10px] uppercase tracking-wide text-muted-foreground">
-              <th className="sticky left-0 z-20 bg-card px-3 py-2 text-left font-medium min-w-[132px]">
+              <th className="sticky left-0 top-0 z-40 bg-card px-3 py-2 text-left font-medium min-w-[132px]">
                 Lançamento
               </th>
               {months.map((m) => (
-                <th key={m} className={`${colClass} py-2 font-medium`}>
+                <th key={m} className={`${colClass} sticky top-0 z-30 bg-card py-2 font-medium`}>
                   {monthNames[Number(m.slice(5, 7)) - 1]}
                 </th>
               ))}
-              <th className={`${colClass} py-2 font-semibold text-foreground`}>Total</th>
+              <th className={`${lastColClass} sticky top-0 z-30 bg-card py-2 font-semibold text-foreground`}>
+                Total
+              </th>
             </tr>
           </thead>
 
