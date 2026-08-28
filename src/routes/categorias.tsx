@@ -5,7 +5,8 @@ import { Check, CreditCard, Pencil, Plus, Settings2, Trash2, X } from "lucide-re
 import { AppShell } from "@/components/finance/AppShell";
 import { useFinance } from "@/lib/finance/store";
 import { usePersistedState } from "@/lib/use-persisted-state";
-import { activeTransactions, brl, categoryBreakdown, currentDateParts, monthNamesLong, monthOfISO, yearOfISO } from "@/lib/finance/calc";
+import { activeTransactions, categoryBreakdown, currentDateParts, monthNamesLong, monthOfISO, yearOfISO } from "@/lib/finance/calc";
+import { useBrl } from "@/lib/finance/money";
 import type { Category } from "@/lib/finance/types";
 
 export const Route = createFileRoute("/categorias")({
