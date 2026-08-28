@@ -1,24 +1,27 @@
 import { useState, type MouseEvent, type ReactNode } from "react";
 import type { CardSummary } from "@/lib/finance/cards";
-import { brl, brlShort, centsToNumber, maskCents, numberToCents, onlyDigits } from "@/lib/finance/calc";
+import { centsToNumber, maskCents, numberToCents, onlyDigits } from "@/lib/finance/calc";
+import { useBrl, useBrlShort } from "@/lib/finance/money";
 
-function fmt(n: number, short: boolean) {
-  return short ? brlShort(n) : brl(n);
-}
-
-function fmtSplit(n: number, short: boolean) {
-  const raw = fmt(n, short);
-  // Ex: "R$ 1.234,56" -> whole="R$ 1.234" cents=",56"
-  const comma = raw.lastIndexOf(",");
-  if (comma === -1) return <span>{raw}</span>;
-  const whole = raw.slice(0, comma);
-  const cents = raw.slice(comma);
-  return (
-    <span className="tabular-nums tracking-tight">
-      {whole}
-      <span className="text-[0.65em] opacity-80">{cents}</span>
-    </span>
-  );
+function useFmt(short: boolean) {
+  const brl = useBrl();
+  const brlShort = useBrlShort();
+  const fmt = (n: number) => (short ? brlShort(n) : brl(n));
+  const fmtSplit = (n: number) => {
+    const raw = fmt(n);
+    // Ex: "R$ 1.234,56" -> whole="R$ 1.234" cents=",56"
+    const comma = raw.lastIndexOf(",");
+    if (comma === -1) return <span>{raw}</span>;
+    const whole = raw.slice(0, comma);
+    const cents = raw.slice(comma);
+    return (
+      <span className="tabular-nums tracking-tight">
+        {whole}
+        <span className="text-[0.65em] opacity-80">{cents}</span>
+      </span>
+    );
+  };
+  return { fmt, fmtSplit };
 }
 
 export const MANUAL_USED_LABEL = "Valor atual da fatura";
