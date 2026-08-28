@@ -226,7 +226,14 @@ function Dashboard() {
               </button>
             </div>
             <div className="mt-1.5 text-2xl font-semibold tracking-tight tabular-nums">{brlShort(balance)}</div>
-            <div className="mt-1.5 inline-flex items-center gap-1 rounded-full border border-current/20 bg-foreground/5 px-2 py-0.5 text-[10px] font-medium tabular-nums">
+            <div
+              className="mt-1.5 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold tabular-nums"
+              style={{
+                color: delta >= 0 ? "var(--hero-income)" : "var(--hero-expense)",
+                borderColor: delta >= 0 ? "color-mix(in oklab, var(--hero-income) 35%, transparent)" : "color-mix(in oklab, var(--hero-expense) 35%, transparent)",
+                background: delta >= 0 ? "color-mix(in oklab, var(--hero-income) 12%, transparent)" : "color-mix(in oklab, var(--hero-expense) 12%, transparent)",
+              }}
+            >
               {delta >= 0 ? <TrendingUp className="h-2.5 w-2.5" /> : <TrendingDown className="h-2.5 w-2.5" />}
               {delta >= 0 ? "+" : "−"}{brlShort(Math.abs(delta))}
             </div>
