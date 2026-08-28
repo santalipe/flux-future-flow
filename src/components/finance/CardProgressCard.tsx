@@ -173,14 +173,14 @@ function Stat({
           onClick={onClick ?? start}
           className="press mt-0.5 w-full text-sm font-semibold tabular-nums underline decoration-dotted decoration-muted-foreground/50 underline-offset-4"
         >
-          {fmt(value, short ?? true)}
+          {fmt(value)}
         </button>
       ) : onClick ? (
         <div className="mt-0.5 w-full text-sm font-semibold tabular-nums underline decoration-dotted decoration-muted-foreground/50 underline-offset-4">
-          {fmt(value, short ?? true)}
+          {fmt(value)}
         </div>
       ) : (
-        <div className="mt-0.5 text-sm font-semibold tabular-nums" style={toneColor ? { color: toneColor } : undefined}>{fmt(value, short ?? true)}</div>
+        <div className="mt-0.5 text-sm font-semibold tabular-nums" style={toneColor ? { color: toneColor } : undefined}>{fmt(value)}</div>
       )}
     </>
   );
