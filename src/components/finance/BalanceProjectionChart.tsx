@@ -71,21 +71,15 @@ export function BalanceProjectionChart({
 
   return (
     <div className="relative -mx-1">
-      {/* cabeçalho — saldo acumulado projetado x meta */}
-      <div className="mb-1 flex items-end justify-between gap-3 px-2">
-        <div>
-          <div className="text-[9.5px] uppercase tracking-[0.16em] opacity-55">Saldo acumulado</div>
-          <div className="text-xl font-semibold tabular-nums leading-tight">{brl(finalAccum)}</div>
-        </div>
+      {/* cabeçalho — valores projetados sem legendas */}
+      <div className="mb-2 flex items-end justify-between gap-3 px-2">
+        <div className="text-xl font-semibold tabular-nums leading-tight">{brl(finalAccum)}</div>
         {goalPct != null && (
-          <div className="text-right">
-            <div className="text-[9.5px] uppercase tracking-[0.16em] opacity-55">da meta</div>
-            <div
-              className="text-sm font-semibold tabular-nums"
-              style={{ color: goalPct >= 100 ? "var(--hero-income)" : "var(--hero-line)" }}
-            >
-              {goalPct}%
-            </div>
+          <div
+            className="text-sm font-semibold tabular-nums"
+            style={{ color: goalPct >= 100 ? "var(--hero-income)" : "var(--hero-line)" }}
+          >
+            {goalPct}%
           </div>
         )}
       </div>
@@ -204,59 +198,28 @@ export function BalanceProjectionChart({
         </ResponsiveContainer>
       </div>
 
-      {/* 2 — saldo do mês: barras finas com sinal, escala própria */}
+      {/* 2 — saldo do mês: apenas números, cores e setas */}
       <div className="mx-2 border-t" style={{ borderColor: "var(--hero-grid)" }} />
-      <div className="h-20">
-        <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart data={data} margin={{ ...MARGIN, top: 16, bottom: 2 }}>
-            <XAxis
-              dataKey="label"
-              tick={{ fill: "var(--hero-axis)", fontSize: 10 }}
-              axisLine={false}
-              tickLine={false}
-              interval={0}
-            />
-            <YAxis hide domain={["auto", "auto"]} padding={{ top: 14, bottom: 6 }} />
-            {tooltip}
-            <ReferenceLine y={0} stroke="var(--hero-grid)" />
-            <Bar dataKey="saldoMes" radius={[3, 3, 3, 3]} barSize={12} isAnimationActive={false}>
-              {data.map((d, i) => (
-                <Cell
-                  key={i}
-                  fill={d.saldoMes >= 0 ? "var(--hero-income)" : "var(--hero-expense)"}
-                  fillOpacity={d.isCurrent ? 1 : 0.7}
-                />
-              ))}
-              <LabelList
-                dataKey="saldoMes"
-                content={(props: LabelProps) => {
-                  const i = props.index ?? 0;
-                  const point = data[i];
-                  if (!point || props.x == null || props.y == null) return null;
-                  if (!showLabel(i, point.isCurrent)) return null;
-                  const v = Number(props.value ?? 0);
-                  const y = v >= 0 ? Number(props.y) - 5 : Number(props.y) + Number(props.height ?? 0) + 11;
-                  return (
-                    <text
-                      key={`s-${i}`}
-                      x={Number(props.x) + Number(props.width ?? 0) / 2}
-                      y={y}
-                      textAnchor="middle"
-                      style={{
-                        fill: v >= 0 ? "var(--hero-income)" : "var(--hero-expense)",
-                        fontSize: 9,
-                        fontWeight: 600,
-                        opacity: point.isCurrent ? 1 : 0.85,
-                      }}
-                    >
-                      {(v > 0 ? "↑ " : v < 0 ? "↓ " : "") + compact(v)}
-                    </text>
-                  );
-                }}
-              />
-            </Bar>
-          </ComposedChart>
-        </ResponsiveContainer>
+      <div className="px-2 py-3">
+        <div className="grid grid-cols-3 gap-2">
+          {data.map((d) => {
+            const positive = d.saldoMes >= 0;
+            return (
+              <div
+                key={d.label}
+                className="flex flex-col items-center justify-center rounded-xl bg-black/5 px-1 py-2 dark:bg-white/5"
+              >
+                <span className="text-[10px] opacity-60">{d.label}</span>
+                <span
+                  className="mt-0.5 text-xs font-semibold tabular-nums"
+                  style={{ color: positive ? "var(--hero-income)" : "var(--hero-expense)" }}
+                >
+                  {(d.saldoMes > 0 ? "↑ " : d.saldoMes < 0 ? "↓ " : "") + compact(d.saldoMes)}
+                </span>
+              </div>
+            );
+          })}
+        </div>
       </div>
 
       {/* 3 — fatura do cartão */}
@@ -296,9 +259,6 @@ export function BalanceProjectionChart({
                 </Bar>
               </ComposedChart>
             </ResponsiveContainer>
-          </div>
-          <div className="text-center text-[9px] uppercase tracking-[0.18em] opacity-50">
-            Fatura do cartão
           </div>
         </div>
       )}
