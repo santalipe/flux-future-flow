@@ -26,6 +26,8 @@ export const Route = createFileRoute("/evolucao")({
 
 function EvolucaoPage() {
   const state = useFinance();
+  const brl = useBrl();
+  const brlShort = useBrlShort();
   const months = useMemo(() => projectMonths(state), [state]);
   const totals = useMemo(
     () =>
