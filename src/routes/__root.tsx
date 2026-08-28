@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { FinanceProvider } from "@/lib/finance/store";
+import { PrivacyProvider } from "@/lib/finance/privacy";
 import { Toaster } from "@/components/ui/sonner";
 import { PinGate } from "@/components/finance/PinGate";
 
