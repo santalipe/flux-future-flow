@@ -264,7 +264,7 @@ function Lancamentos() {
                       </>
                     }
                   >
-                    <div className={`grid grid-cols-[28px_1fr_auto] items-center gap-2.5 py-3 pl-3 pr-4 transition-opacity ${t.done ? "opacity-55" : ""}`}>
+                    <div className={`grid grid-cols-[28px_1fr_auto] items-center gap-2.5 py-3 pl-3 pr-4 transition-opacity ${t.done ? "opacity-55" : ""} ${urgencyRowClass(urgency)}`}>
                       <div
                         className="h-7 w-7 rounded-full grid place-items-center text-[11px] font-semibold"
                         style={
@@ -278,9 +278,13 @@ function Lancamentos() {
                           : (cat?.name ?? t.description).slice(0, 1)}
                       </div>
                       <div className="min-w-0 overflow-hidden">
-                        <div className={`text-sm font-medium truncate whitespace-nowrap ${t.done ? "line-through decoration-[1.5px] decoration-muted-foreground/70" : ""}`}>
-                          {t.description}
+                        <div className="flex items-center min-w-0">
+                          <span className={`text-sm font-medium truncate whitespace-nowrap ${t.done ? "line-through decoration-[1.5px] decoration-muted-foreground/70" : ""}`}>
+                            {t.description}
+                          </span>
+                          <DueTag urgency={urgency} />
                         </div>
+
                         <div className="text-[11px] text-muted-foreground truncate whitespace-nowrap">
                           {acc?.name}
                           {t.done && <span className="ml-1 text-income">· concluído</span>}
