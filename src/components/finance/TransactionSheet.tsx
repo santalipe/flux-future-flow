@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useFinance } from "@/lib/finance/store";
 import type { Transaction, TxType } from "@/lib/finance/types";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -111,6 +111,41 @@ export function TransactionSheet({
   const relevantCats = categories.filter(
     (c) => c.kind === (type === "receita" ? "receita" : "despesa") || c.kind === "both"
   );
+
+  // Histórico de descrições do mesmo tipo de lançamento (mais usadas/recentes primeiro).
+  const descHistory = useMemo(() => {
+    const stats = new Map<string, { count: number; last: string }>();
+    for (const t of transactions) {
+      if (t.type !== type) continue;
+      const label = t.description.trim();
+      if (!label || (edit && t.id === edit.id)) continue;
+      const key = label.toLowerCase();
+      const prev = stats.get(key);
+      if (prev) {
+        prev.count += 1;
+        if (t.date > prev.last) prev.last = t.date;
+      } else {
+        stats.set(key, { count: 1, last: t.date });
+      }
+    }
+    const labels = new Map<string, string>();
+    for (const t of transactions) {
+      const label = t.description.trim();
+      if (label) labels.set(label.toLowerCase(), label);
+    }
+    return [...stats.entries()]
+      .sort((a, b) => b[1].count - a[1].count || b[1].last.localeCompare(a[1].last))
+      .map(([key]) => labels.get(key) ?? key);
+  }, [transactions, type, edit]);
+
+  const descSuggestions = useMemo(() => {
+    const q = description.trim().toLowerCase();
+    const list = q
+      ? descHistory.filter((d) => d.toLowerCase().includes(q) && d.toLowerCase() !== q)
+      : descHistory;
+    return list.slice(0, 8);
+  }, [descHistory, description]);
+
 
   const palette = ["#22c55e", "#0ea5e9", "#5b6cff", "#a855f7", "#ef4444", "#f59e0b", "#94a3b8"];
 
@@ -227,8 +262,34 @@ export function TransactionSheet({
 
           <div className="space-y-2">
             <Label>Descrição</Label>
-            <Input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Ex.: Mercado do mês" />
+            <Input
+              list="tx-desc-history"
+              autoComplete="on"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Ex.: Mercado do mês"
+            />
+            <datalist id="tx-desc-history">
+              {descHistory.map((d) => (
+                <option key={d} value={d} />
+              ))}
+            </datalist>
+            {descSuggestions.length > 0 && (
+              <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
+                {descSuggestions.map((d) => (
+                  <button
+                    key={d}
+                    type="button"
+                    onClick={() => setDescription(d)}
+                    className="shrink-0 rounded-full bg-muted px-3 py-1.5 text-xs font-medium text-muted-foreground whitespace-nowrap"
+                  >
+                    {d}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
+
 
           <div className="grid grid-cols-3 gap-3">
             <div className="space-y-2">
