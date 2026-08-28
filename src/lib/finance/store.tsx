@@ -562,7 +562,9 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
         })),
       removeCardEntry: (id) =>
         mutate((s) => ({ ...s, cardEntries: s.cardEntries.filter((e) => e.id !== id) })),
+      replaceState: (next) => mutate(() => normalizeState(next)),
       reset: () => mutate(() => getDefaultState()),
+
     };
   }, []);
 
