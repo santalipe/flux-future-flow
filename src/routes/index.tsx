@@ -43,7 +43,7 @@ import { DaySheet } from "@/components/finance/DaySheet";
 import { TransactionSheet } from "@/components/finance/TransactionSheet";
 import type { Transaction } from "@/lib/finance/types";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -359,7 +359,7 @@ function Dashboard() {
       )}
 
       {/* Próximos lançamentos */}
-      <div className="rounded-3xl border bg-card shadow-soft overflow-hidden">
+      <div ref={agendaCardRef} className="rounded-3xl border bg-card shadow-soft overflow-hidden">
         <Link to="/lancamentos" className="press block px-5 pt-5 pb-2 hover:bg-muted/30">
           <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Agenda</div>
           <div className="text-base font-semibold">
@@ -439,9 +439,17 @@ function Dashboard() {
                   <li className="px-5 py-2">
                     <button
                       onClick={() => {
+                        const collapsing = agendaExpanded;
                         const y = window.scrollY;
                         setAgendaExpanded((v) => !v);
-                        requestAnimationFrame(() => window.scrollTo({ top: y, behavior: "instant" as ScrollBehavior }));
+                        requestAnimationFrame(() => {
+                          if (collapsing && agendaCardRef.current) {
+                            const top = agendaCardRef.current.getBoundingClientRect().top + window.scrollY - 12;
+                            window.scrollTo({ top, behavior: "instant" as ScrollBehavior });
+                          } else {
+                            window.scrollTo({ top: y, behavior: "instant" as ScrollBehavior });
+                          }
+                        });
                       }}
                       className="flex w-full items-center justify-between rounded-xl bg-muted/60 px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted transition-colors"
                     >
