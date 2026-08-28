@@ -21,6 +21,7 @@ export function CardEntryForm({
   onDone?: () => void;
   defaultStatus?: CardEntry["status"];
 }) {
+  const brl = useBrl();
   const [description, setDescription] = useState("");
   const [digits, setDigits] = useState("");
   const [status, setStatus] = useState<CardEntry["status"]>(defaultStatus);
