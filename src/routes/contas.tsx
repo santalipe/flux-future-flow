@@ -46,9 +46,9 @@ function Contas() {
   const [editColor, setEditColor] = useState(palette[0]);
 
   const editing = state.accounts.find((a) => a.id === editId) ?? null;
-  const openEdit = (id: string, current: number, name: string, color: string) => {
+  const openEdit = (id: string, _current: number, name: string, color: string) => {
     setEditId(id);
-    setEditValue(numberToCents(current));
+    setEditValue("");
     setEditName(name);
     setEditColor(color);
   };
