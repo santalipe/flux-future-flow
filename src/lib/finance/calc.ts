@@ -237,3 +237,27 @@ export function daysInMonth(year: number, month: number) {
   return new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
 }
 
+
+/** Data de hoje (ISO) no fuso de negócio. */
+export function todayISO() {
+  const { year, month, day } = currentDateParts();
+  return isoDate(year, month, day);
+}
+
+/** Data de amanhã (ISO) no fuso de negócio. */
+export function tomorrowISO() {
+  const { year, month, day } = currentDateParts();
+  const last = daysInMonth(year, month);
+  if (day < last) return isoDate(year, month, day + 1);
+  return month === 11 ? isoDate(year + 1, 0, 1) : isoDate(year, month + 1, 1);
+}
+
+export type DueUrgency = "late" | "today" | "tomorrow" | null;
+
+/** Urgência de um vencimento: atrasado, hoje, amanhã — ou nada. */
+export function dueUrgency(date: string, today = todayISO(), tomorrow = tomorrowISO()): DueUrgency {
+  if (date < today) return "late";
+  if (date === today) return "today";
+  if (date === tomorrow) return "tomorrow";
+  return null;
+}
