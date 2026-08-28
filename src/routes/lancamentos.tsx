@@ -286,7 +286,8 @@ function Lancamentos() {
                         </div>
 
                         <div className="text-[11px] text-muted-foreground truncate whitespace-nowrap">
-                          {acc?.name}
+                          <span className="font-medium text-foreground/70">dia {Number(t.date.slice(8, 10)) || 1}</span>
+                          {acc?.name ? <span> · {acc.name}</span> : null}
                           {t.done && <span className="ml-1 text-income">· concluído</span>}
                           {t.scenarioId && <span className="ml-1 text-info">· cenário</span>}
                         </div>
