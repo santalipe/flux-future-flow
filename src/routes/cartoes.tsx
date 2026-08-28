@@ -6,7 +6,8 @@ import { AppShell } from "@/components/finance/AppShell";
 import { CardProgressBar, CardProgressCard } from "@/components/finance/CardProgressCard";
 import { CardActionSheet, setCardUsedTotal } from "@/components/finance/CardActionSheet";
 import { useFinance } from "@/lib/finance/store";
-import { brl, centsToNumber, maskCents, monthNamesLong, numberToCents, onlyDigits } from "@/lib/finance/calc";
+import { centsToNumber, maskCents, monthNamesLong, numberToCents, onlyDigits } from "@/lib/finance/calc";
+import { useBrl } from "@/lib/finance/money";
 import { cardCategories, cardMonthOptions, cardSummary, nextMonthKey, plannedInvoice } from "@/lib/finance/cards";
 import type { CardEntry } from "@/lib/finance/types";
 
