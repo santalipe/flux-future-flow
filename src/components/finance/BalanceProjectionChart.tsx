@@ -49,10 +49,15 @@ export function BalanceProjectionChart({
   goal: number;
 }) {
   const compact = useCompactBrl();
+  const brl = useBrl();
   const hasFaturas = useMemo(() => data.some((d) => d.faturas > 0), [data]);
   const step = data.length > 6 ? 2 : 1;
   const showLabel = (index: number, isCurrent: boolean) =>
     isCurrent || index === 0 || index === data.length - 1 || index % step === 0;
+
+  const last = data[data.length - 1];
+  const finalAccum = last?.acumulado ?? 0;
+  const goalPct = goal > 0 ? Math.round((finalAccum / goal) * 100) : null;
 
   const tooltip = (
     <Tooltip
@@ -66,74 +71,36 @@ export function BalanceProjectionChart({
 
   return (
     <div className="relative -mx-1">
-      {/* 1 — saldo do mês + fatura do cartão, mesmo eixo zero, escala própria */}
-      <div className="h-24">
-        <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart data={data} margin={{ ...MARGIN, top: 16 }} barGap={6}>
-            <XAxis dataKey="label" hide />
-            <YAxis hide domain={["auto", "auto"]} padding={{ top: 14, bottom: 14 }} />
-            {tooltip}
-            <ReferenceLine y={0} stroke="var(--hero-grid)" />
-            <Bar dataKey="saldoMes" radius={[3, 3, 3, 3]} barSize={12} isAnimationActive={false}>
-              {data.map((d, i) => (
-                <Cell
-                  key={i}
-                  fill={d.saldoMes >= 0 ? "var(--hero-income)" : "var(--hero-expense)"}
-                  fillOpacity={d.isCurrent ? 1 : 0.7}
-                />
-              ))}
-              <LabelList
-                dataKey="saldoMes"
-                content={(props: LabelProps) => {
-                  const i = props.index ?? 0;
-                  const point = data[i];
-                  if (!point || props.x == null || props.y == null) return null;
-                  if (!showLabel(i, point.isCurrent)) return null;
-                  const v = Number(props.value ?? 0);
-                  const y = v >= 0 ? Number(props.y) - 5 : Number(props.y) + Number(props.height ?? 0) + 11;
-                  return (
-                    <text
-                      key={`s-${i}`}
-                      x={Number(props.x) + Number(props.width ?? 0) / 2}
-                      y={y}
-                      textAnchor="middle"
-                      style={{
-                        fill: v >= 0 ? "var(--hero-income)" : "var(--hero-expense)",
-                        fontSize: 9,
-                        fontWeight: 600,
-                        opacity: point.isCurrent ? 1 : 0.85,
-                      }}
-                    >
-                      {(v > 0 ? "+" : "") + compact(v)}
-                    </text>
-                  );
-                }}
-              />
-            </Bar>
-          </ComposedChart>
-        </ResponsiveContainer>
+      {/* cabeçalho — saldo acumulado projetado x meta */}
+      <div className="mb-1 flex items-end justify-between gap-3 px-2">
+        <div>
+          <div className="text-[9.5px] uppercase tracking-[0.16em] opacity-55">Saldo acumulado</div>
+          <div className="text-xl font-semibold tabular-nums leading-tight">{brl(finalAccum)}</div>
+        </div>
+        {goalPct != null && (
+          <div className="text-right">
+            <div className="text-[9.5px] uppercase tracking-[0.16em] opacity-55">da meta</div>
+            <div
+              className="text-sm font-semibold tabular-nums"
+              style={{ color: goalPct >= 100 ? "var(--hero-income)" : "var(--hero-line)" }}
+            >
+              {goalPct}%
+            </div>
+          </div>
+        )}
       </div>
 
-      {/* quebra visual sutil entre as duas escalas */}
-      <div className="mx-3 my-1.5 border-t border-dashed" style={{ borderColor: "var(--hero-grid)" }} />
-
-      {/* 2 — saldo acumulado */}
-      <div className="h-44">
+      {/* 1 — saldo acumulado + meta */}
+      <div className="h-40">
         <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart data={data} margin={{ ...MARGIN, bottom: 4 }}>
+          <ComposedChart data={data} margin={{ ...MARGIN, top: 26, bottom: 2 }}>
             <defs>
               <linearGradient id="oraAccum" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor="var(--hero-accum)" stopOpacity={0.32} />
                 <stop offset="100%" stopColor="var(--hero-accum)" stopOpacity={0} />
               </linearGradient>
             </defs>
-            <XAxis
-              dataKey="label"
-              tick={{ fill: "var(--hero-axis)", fontSize: 10 }}
-              axisLine={false}
-              tickLine={false}
-              interval={0}
-            />
+            <XAxis dataKey="label" hide />
             <YAxis hide domain={["auto", "auto"]} padding={{ top: 18, bottom: 6 }} />
             {tooltip}
             {goal > 0 && (
@@ -153,16 +120,22 @@ export function BalanceProjectionChart({
                   dataKey="meta"
                   content={(props: LabelProps) => {
                     const i = props.index ?? 0;
-                    if (i !== data.length - 1 || props.x == null || props.y == null) return null;
+                    if (i !== Math.floor(data.length / 2) || props.x == null || props.y == null) return null;
                     return (
                       <text
                         key="meta-label"
-                        x={Number(props.x) - 4}
-                        y={Number(props.y) + 12}
-                        textAnchor="end"
-                        style={{ fill: "var(--hero-line)", fontSize: 9, fontWeight: 600, opacity: 0.7 }}
+                        x={Number(props.x)}
+                        y={Number(props.y) - 6}
+                        textAnchor="middle"
+                        style={{
+                          fill: "var(--hero-line)",
+                          fontSize: 9,
+                          fontWeight: 700,
+                          letterSpacing: "0.14em",
+                          opacity: 0.75,
+                        }}
                       >
-                        {`meta ${compact(Number(props.value ?? 0))}`}
+                        {`META ${compact(Number(props.value ?? 0))}`}
                       </text>
                     );
                   }}
@@ -227,41 +200,112 @@ export function BalanceProjectionChart({
                 }}
               />
             </Area>
-            {hasFaturas && (
-              <Bar dataKey="faturas" radius={[3, 3, 3, 3]} barSize={12} isAnimationActive={false}>
-                {data.map((d, i) => (
-                  <Cell key={i} fill="var(--hero-expense)" fillOpacity={d.isCurrent ? 0.5 : 0.28} />
-                ))}
-                <LabelList
-                  dataKey="faturas"
-                  content={(props: LabelProps) => {
-                    const i = props.index ?? 0;
-                    const point = data[i];
-                    if (!point || props.x == null || props.y == null) return null;
-                    if (!showLabel(i, point.isCurrent)) return null;
-                    const v = Number(props.value ?? 0);
-                    if (!showLabelStatic(v)) return null;
-                    return (
-                      <text
-                        key={`f-${i}`}
-                        x={Number(props.x) + Number(props.width ?? 0) / 2}
-                        y={Number(props.y) - 5}
-                        textAnchor="middle"
-                        style={{ fill: "var(--hero-expense)", fontSize: 8.5, fontWeight: 600, opacity: 0.75 }}
-                      >
-                        {compact(v)}
-                      </text>
-                    );
-                  }}
-                />
-              </Bar>
-            )}
           </ComposedChart>
         </ResponsiveContainer>
       </div>
+
+      {/* 2 — saldo do mês: barras finas com sinal, escala própria */}
+      <div className="mx-2 border-t" style={{ borderColor: "var(--hero-grid)" }} />
+      <div className="h-20">
+        <ResponsiveContainer width="100%" height="100%">
+          <ComposedChart data={data} margin={{ ...MARGIN, top: 16, bottom: 2 }}>
+            <XAxis
+              dataKey="label"
+              tick={{ fill: "var(--hero-axis)", fontSize: 10 }}
+              axisLine={false}
+              tickLine={false}
+              interval={0}
+            />
+            <YAxis hide domain={["auto", "auto"]} padding={{ top: 14, bottom: 6 }} />
+            {tooltip}
+            <ReferenceLine y={0} stroke="var(--hero-grid)" />
+            <Bar dataKey="saldoMes" radius={[3, 3, 3, 3]} barSize={12} isAnimationActive={false}>
+              {data.map((d, i) => (
+                <Cell
+                  key={i}
+                  fill={d.saldoMes >= 0 ? "var(--hero-income)" : "var(--hero-expense)"}
+                  fillOpacity={d.isCurrent ? 1 : 0.7}
+                />
+              ))}
+              <LabelList
+                dataKey="saldoMes"
+                content={(props: LabelProps) => {
+                  const i = props.index ?? 0;
+                  const point = data[i];
+                  if (!point || props.x == null || props.y == null) return null;
+                  if (!showLabel(i, point.isCurrent)) return null;
+                  const v = Number(props.value ?? 0);
+                  const y = v >= 0 ? Number(props.y) - 5 : Number(props.y) + Number(props.height ?? 0) + 11;
+                  return (
+                    <text
+                      key={`s-${i}`}
+                      x={Number(props.x) + Number(props.width ?? 0) / 2}
+                      y={y}
+                      textAnchor="middle"
+                      style={{
+                        fill: v >= 0 ? "var(--hero-income)" : "var(--hero-expense)",
+                        fontSize: 9,
+                        fontWeight: 600,
+                        opacity: point.isCurrent ? 1 : 0.85,
+                      }}
+                    >
+                      {(v > 0 ? "↑ " : v < 0 ? "↓ " : "") + compact(v)}
+                    </text>
+                  );
+                }}
+              />
+            </Bar>
+          </ComposedChart>
+        </ResponsiveContainer>
+      </div>
+
+      {/* 3 — fatura do cartão */}
+      {hasFaturas && (
+        <div className="mt-1">
+          <div className="h-16">
+            <ResponsiveContainer width="100%" height="100%">
+              <ComposedChart data={data} margin={{ ...MARGIN, top: 16, bottom: 0 }}>
+                <XAxis dataKey="label" hide />
+                <YAxis hide domain={[0, "auto"]} padding={{ top: 12, bottom: 0 }} />
+                {tooltip}
+                <Bar dataKey="faturas" radius={[3, 3, 3, 3]} barSize={12} isAnimationActive={false}>
+                  {data.map((d, i) => (
+                    <Cell key={i} fill="var(--hero-expense)" fillOpacity={d.isCurrent ? 0.75 : 0.4} />
+                  ))}
+                  <LabelList
+                    dataKey="faturas"
+                    content={(props: LabelProps) => {
+                      const i = props.index ?? 0;
+                      const point = data[i];
+                      if (!point || props.x == null || props.y == null) return null;
+                      const v = Number(props.value ?? 0);
+                      if (!showLabelStatic(v)) return null;
+                      return (
+                        <text
+                          key={`f-${i}`}
+                          x={Number(props.x) + Number(props.width ?? 0) / 2}
+                          y={Number(props.y) - 5}
+                          textAnchor="middle"
+                          style={{ fill: "var(--hero-expense)", fontSize: 8.5, fontWeight: 600, opacity: 0.8 }}
+                        >
+                          {compact(v)}
+                        </text>
+                      );
+                    }}
+                  />
+                </Bar>
+              </ComposedChart>
+            </ResponsiveContainer>
+          </div>
+          <div className="text-center text-[9px] uppercase tracking-[0.18em] opacity-50">
+            Fatura do cartão
+          </div>
+        </div>
+      )}
     </div>
   );
 }
+
 
 function showLabelStatic(v: number) {
   return Number.isFinite(v) && v !== 0;
