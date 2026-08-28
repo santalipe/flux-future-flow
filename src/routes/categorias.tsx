@@ -25,6 +25,7 @@ const palette = ["#22c55e", "#0ea5e9", "#5b6cff", "#ef4444", "#f59e0b", "#a855f7
 
 function CategoriasPage() {
   const state = useFinance();
+  const brl = useBrl();
   const { addCategory, updateCategory, removeCategory } = state;
   const now = useMemo(() => currentDateParts(), []);
   const [month, setMonth] = usePersistedState<number | "all">(
