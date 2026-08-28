@@ -172,14 +172,16 @@ export function TransactionsMatrix({ items }: { items: Transaction[] }) {
 
   const colClass = "min-w-[84px] px-2 text-right tabular-nums";
   const lastColClass = `${colClass} pr-5`;
+  const firstColClass = "sticky left-0 z-10 w-[160px] min-w-[160px] max-w-[160px] px-3";
+  const headFirstColClass = "sticky left-0 top-0 z-40 w-[160px] min-w-[160px] max-w-[160px] pl-5 pr-3";
 
   return (
     <div className="rounded-3xl border bg-card shadow-soft overflow-hidden">
       <div className="max-h-[78vh] overflow-auto">
-        <table className="w-full border-separate border-spacing-0 text-[12px]">
+        <table className="w-full border-separate border-spacing-0 text-[12px] table-fixed">
           <thead>
             <tr className="text-[10px] uppercase tracking-wide text-muted-foreground">
-              <th className="sticky left-0 top-0 z-40 bg-card px-3 py-2 text-left font-medium min-w-[132px]">
+              <th className={`${headFirstColClass} bg-card py-2 text-left font-medium`}>
                 Lançamento
               </th>
               {months.map((m) => (
@@ -196,7 +198,7 @@ export function TransactionsMatrix({ items }: { items: Transaction[] }) {
           {groups.map((g) => (
             <tbody key={g.key}>
               <tr className={g.tint}>
-                <td className={`sticky left-0 z-10 ${g.tint} px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wide`}>
+                <td className={`${firstColClass} ${g.tint} py-1.5 text-[10px] font-semibold uppercase tracking-wide`}>
                   <button
                     type="button"
                     onClick={() => toggleGroup(g.key)}
@@ -210,19 +212,19 @@ export function TransactionsMatrix({ items }: { items: Transaction[] }) {
                   </button>
                 </td>
                 {months.map((m) => (
-                  <td key={m} className={`${colClass} py-1.5 text-[10px] font-semibold text-muted-foreground`}>
+                  <td key={m} className={`${colClass} ${g.tint} py-1.5 text-[10px] font-semibold text-muted-foreground`}>
                     {g.perMonth[m] ? brlShort(g.perMonth[m]!) : "—"}
                   </td>
                 ))}
-                <td className={`${lastColClass} py-1.5 text-[10px] font-semibold`}>{brlShort(g.total)}</td>
+                <td className={`${lastColClass} ${g.tint} py-1.5 text-[10px] font-semibold`}>{brlShort(g.total)}</td>
               </tr>
               {!collapsed[g.key] && g.rows.map((row) => (
 
                 <tr key={row.key} className="border-t">
-                  <td className="sticky left-0 z-10 bg-card px-3 py-2 border-t">
-                    <div className="max-w-[160px] truncate font-medium whitespace-nowrap">{row.label}</div>
+                  <td className={`${firstColClass} bg-card py-2 border-t`}>
+                    <div className="truncate font-medium whitespace-nowrap">{row.label}</div>
                     {row.sub && (
-                      <div className="max-w-[160px] truncate text-[10px] text-muted-foreground whitespace-nowrap">
+                      <div className="truncate text-[10px] text-muted-foreground whitespace-nowrap">
                         {row.sub}
                       </div>
                     )}
