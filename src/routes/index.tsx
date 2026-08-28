@@ -14,7 +14,7 @@ import {
   dueUrgency,
 } from "@/lib/finance/calc";
 import type { DueUrgency } from "@/lib/finance/calc";
-import { useBrl, useBrlShort } from "@/lib/finance/money";
+import { useBrl, useBrlShort, useCompactBrl } from "@/lib/finance/money";
 import { DueTag, urgencyRowClass } from "@/components/finance/DueTag";
 import { toggleDoneWithUndo } from "@/lib/finance/undo";
 
@@ -61,6 +61,7 @@ function Dashboard() {
   const state = useFinance();
   const brl = useBrl();
   const brlShort = useBrlShort();
+  const compactBrl = useCompactBrl();
   const navigate = useNavigate();
   const [greeting, setGreeting] = useState("Olá");
   useEffect(() => { setGreeting(saudacao()); }, []);
