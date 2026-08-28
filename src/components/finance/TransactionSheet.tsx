@@ -65,6 +65,7 @@ export function TransactionSheet({
   const [categoryId, setCategoryId] = useState<string>("");
   const [notes, setNotes] = useState("");
   const [recurring, setRecurring] = useState(false);
+  const [alreadyDone, setAlreadyDone] = useState(false);
   const [recMonths, setRecMonths] = useState("all");
   const [installments, setInstallments] = useState("1");
   const [scope, setScope] = useState<"one" | "future" | "all">("future");
@@ -94,6 +95,7 @@ export function TransactionSheet({
     setCategoryId(edit.categoryId ?? "");
     setNotes(edit.notes ?? "");
     setRecurring(false);
+    setAlreadyDone(false);
     setRecMonths("all");
     setInstallments("1");
     setScope("future");
@@ -176,13 +178,15 @@ export function TransactionSheet({
       categoryId: type === "transferencia" ? undefined : categoryId || undefined,
       notes: notes.trim() || undefined,
       scenarioId,
+      done: alreadyDone || undefined,
+      doneAt: alreadyDone ? date : undefined,
       recurrence: recurring ? "monthly" : "none",
       recurrenceMonths: recurring && recMonths !== "all" ? Number(recMonths) : undefined,
       installments: !recurring && inst > 1 ? inst : undefined,
     });
-    toast.success("Lançamento adicionado");
+    toast.success(alreadyDone ? "Lançamento efetuado" : "Lançamento adicionado");
     setOpen(false);
-    setDescription(""); setAmount(""); setNotes(""); setRecurring(false); setRecMonths("all"); setInstallments("1");
+    setDescription(""); setAmount(""); setNotes(""); setRecurring(false); setAlreadyDone(false); setRecMonths("all"); setInstallments("1");
   };
 
   return (
@@ -368,6 +372,20 @@ export function TransactionSheet({
                     {o.label}
                   </button>
                 ))}
+              </div>
+            </div>
+          )}
+
+          {!edit && (
+            <div className="rounded-2xl bg-muted/60 p-4">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <div className="text-sm font-medium">Já efetuado</div>
+                  <div className="text-xs text-muted-foreground">
+                    Marca como concluído e abate direto do saldo da conta
+                  </div>
+                </div>
+                <Switch checked={alreadyDone} onCheckedChange={setAlreadyDone} />
               </div>
             </div>
           )}

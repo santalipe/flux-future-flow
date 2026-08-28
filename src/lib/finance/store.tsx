@@ -381,7 +381,28 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
         } else {
           list.push({ ...t, amount, id: uid(), date: at(month) });
         }
-        mutate((s) => ({ ...s, transactions: [...s.transactions, ...list] }));
+        // Lançamentos já efetuados impactam imediatamente o saldo da conta.
+        const doneDelta = new Map<string, number>();
+        for (const item of list) {
+          if (!item.done || !item.accountId) continue;
+          const signed =
+            item.type === "receita" ? item.amount : item.type === "despesa" ? -item.amount : 0;
+          if (signed !== 0) {
+            doneDelta.set(item.accountId, (doneDelta.get(item.accountId) ?? 0) + signed);
+          }
+        }
+        mutate((s) => ({
+          ...s,
+          accounts:
+            doneDelta.size > 0
+              ? s.accounts.map((a) =>
+                  doneDelta.has(a.id)
+                    ? { ...a, initialBalance: (a.initialBalance || 0) + doneDelta.get(a.id)! }
+                    : a,
+                )
+              : s.accounts,
+          transactions: [...s.transactions, ...list],
+        }));
       },
       updateTransaction: (id, patch) =>
         mutate((s) => ({
