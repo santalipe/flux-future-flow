@@ -196,10 +196,17 @@ export function BalanceProjectionChart({
       {/* 3 — fatura do cartão (escala própria) */}
       {hasFaturas && (
         <div className="mt-1">
-          <div className="h-20">
+          <div className="h-24">
             <ResponsiveContainer width="100%" height="100%">
-              <ComposedChart data={data} margin={{ ...MARGIN, top: 16, bottom: 0 }}>
-                <XAxis dataKey="label" hide />
+              <ComposedChart data={data} margin={{ ...MARGIN, top: 16, bottom: 18 }}>
+                <XAxis
+                  dataKey="label"
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fill: "var(--hero-foreground)", fontSize: 9, fontWeight: 500, opacity: 0.55 }}
+                  interval={0}
+                  dy={6}
+                />
                 <YAxis hide domain={faturaDomain} padding={{ top: 10, bottom: 0 }} />
                 {tooltip}
                 <Bar dataKey="faturas" radius={[3, 3, 3, 3]} barSize={18} isAnimationActive={false}>
