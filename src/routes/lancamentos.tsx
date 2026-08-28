@@ -9,7 +9,8 @@ import { useFinance } from "@/lib/finance/store";
 import { activeTransactions, brl, brlShort, currentMonthStartISO, monthNamesLong } from "@/lib/finance/calc";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
-import { Check, ChevronDown, LayoutList, Pencil, Search, Table2, Trash2 } from "lucide-react";
+import { CalendarDays, Check, ChevronDown, LayoutList, Pencil, Search, Table2, Trash2 } from "lucide-react";
+import { DaySheet } from "@/components/finance/DaySheet";
 import { TransactionsMatrix } from "@/components/finance/TransactionsMatrix";
 import { useIsLandscape } from "@/lib/use-orientation";
 import { usePersistedState } from "@/lib/use-persisted-state";
@@ -60,6 +61,7 @@ function Lancamentos() {
   }, [statusFilter]);
 
   const [editing, setEditing] = useState<Transaction | null>(null);
+  const [dayEditing, setDayEditing] = useState<Transaction | null>(null);
 
   const monthStart = currentMonthStartISO();
 
@@ -230,6 +232,13 @@ function Lancamentos() {
                     actions={
                       <>
                         <button
+                          onClick={() => setDayEditing(t)}
+                          aria-label="Mudar o dia"
+                          className="h-9 w-9 grid place-items-center rounded-full bg-muted"
+                        >
+                          <CalendarDays className="h-4 w-4 text-muted-foreground" />
+                        </button>
+                        <button
                           onClick={() => setEditing(t)}
                           aria-label="Editar"
                           className="h-9 w-9 grid place-items-center rounded-full bg-muted"
@@ -299,6 +308,8 @@ function Lancamentos() {
           </div>
         </div>
       )}
+
+      <DaySheet transaction={dayEditing} onClose={() => setDayEditing(null)} />
 
       <TransactionSheet />
       {editing && (

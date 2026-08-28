@@ -11,6 +11,7 @@ import {
   agendaTransactions,
   agendaMonth,
   dayOfISO,
+  currentMonthStartISO,
   brlShort,
 } from "@/lib/finance/calc";
 import {
@@ -30,7 +31,11 @@ import { cardMonthOptions, cardSummary, nextMonthKey } from "@/lib/finance/cards
 import { usePersistedState } from "@/lib/use-persisted-state";
 import { CardProgressCard } from "@/components/finance/CardProgressCard";
 import { CardActionSheet } from "@/components/finance/CardActionSheet";
-import { Pencil, TrendingUp, TrendingDown } from "lucide-react";
+import { CalendarDays, Pencil, TrendingUp, TrendingDown, Trash2 } from "lucide-react";
+import { SwipeRow } from "@/components/finance/SwipeRow";
+import { DaySheet } from "@/components/finance/DaySheet";
+import { TransactionSheet } from "@/components/finance/TransactionSheet";
+import type { Transaction } from "@/lib/finance/types";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 
@@ -68,7 +73,10 @@ function Dashboard() {
     () => Array.from({ length: 12 - now.month }, (_, i) => now.month + i),
     [now.month],
   );
-  const upcoming = useMemo(() => agendaTransactions(state, 6), [state]);
+  const upcoming = useMemo(() => agendaTransactions(state, 12), [state]);
+  const monthStart = useMemo(() => currentMonthStartISO(), []);
+  const [editing, setEditing] = useState<Transaction | null>(null);
+  const [dayEditing, setDayEditing] = useState<Transaction | null>(null);
   const agenda = useMemo(() => agendaMonth(), []);
 
   // Simulação da fatura do mês atual, que é paga no mês seguinte (soma dos cartões)
@@ -288,42 +296,86 @@ function Dashboard() {
       )}
 
       {/* Próximos lançamentos */}
-      <Link
-        to="/lancamentos"
-        className="press block rounded-3xl border bg-card p-5 shadow-soft hover:bg-muted/30"
-      >
-        <div className="flex items-end justify-between gap-3">
-          <div>
-            <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Agenda</div>
-            <div className="text-base font-semibold mb-2">Pendentes de {monthNamesLong[agenda.month].toLowerCase()}</div>
+      <div className="rounded-3xl border bg-card shadow-soft overflow-hidden">
+        <Link to="/lancamentos" className="press block px-5 pt-5 pb-2 hover:bg-muted/30">
+          <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Agenda</div>
+          <div className="text-base font-semibold">
+            Em aberto até {monthNamesLong[agenda.month].toLowerCase()}
           </div>
-        </div>
+        </Link>
         <ul className="divide-y">
           {upcoming.length === 0 && (
-            <li className="text-sm text-muted-foreground py-3">Nada pendente neste mês.</li>
+            <li className="px-5 text-sm text-muted-foreground py-3">Nada pendente neste mês.</li>
           )}
           {upcoming.map((t) => {
             const acc = state.accounts.find((a) => a.id === t.accountId);
             const cat = state.categories.find((c) => c.id === t.categoryId);
             const sign = t.type === "receita" ? "+" : t.type === "despesa" ? "−" : "";
             const tone = t.type === "receita" ? "text-income" : t.type === "despesa" ? "text-expense" : "text-foreground";
+            const late = t.date < monthStart;
+            const mIdx = Number(t.date.slice(5, 7)) - 1;
             return (
-              <li key={t.id} className="flex items-center gap-3 py-3">
-                <div className="h-9 w-9 shrink-0 rounded-full grid place-items-center text-sm font-semibold tabular-nums" style={{ background: (cat?.color ?? "#94a3b8") + "22", color: cat?.color ?? "#64748b" }}>
-                  {dayOfISO(t.date)}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="text-sm font-medium truncate">{t.description}</div>
-                  <div className="text-xs text-muted-foreground truncate">
-                    dia {dayOfISO(t.date)} · {acc?.name}
+              <SwipeRow
+                key={t.id}
+                done={!!t.done}
+                onSwipeRight={() => state.toggleTransactionDone(t.id)}
+                actions={
+                  <>
+                    <button
+                      onClick={() => setDayEditing(t)}
+                      aria-label="Mudar o dia"
+                      className="h-9 w-9 grid place-items-center rounded-full bg-muted"
+                    >
+                      <CalendarDays className="h-4 w-4 text-muted-foreground" />
+                    </button>
+                    <button
+                      onClick={() => setEditing(t)}
+                      aria-label="Editar"
+                      className="h-9 w-9 grid place-items-center rounded-full bg-muted"
+                    >
+                      <Pencil className="h-4 w-4 text-muted-foreground" />
+                    </button>
+                    <button
+                      onClick={() => state.removeTransaction(t.id)}
+                      aria-label="Excluir"
+                      className="h-9 w-9 grid place-items-center rounded-full bg-expense-soft"
+                    >
+                      <Trash2 className="h-4 w-4 text-expense" />
+                    </button>
+                  </>
+                }
+              >
+                <div className="flex items-center gap-3 py-3 px-5">
+                  <div
+                    className="h-9 w-9 shrink-0 rounded-full grid place-items-center text-sm font-semibold tabular-nums"
+                    style={{ background: (cat?.color ?? "#94a3b8") + "22", color: cat?.color ?? "#64748b" }}
+                  >
+                    {dayOfISO(t.date)}
                   </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="text-sm font-medium truncate">{t.description}</div>
+                    <div className="text-xs text-muted-foreground truncate">
+                      dia {dayOfISO(t.date)} · {acc?.name}
+                      {late && (
+                        <span className="ml-1 text-expense font-medium">
+                          · atrasado ({monthNamesLong[mIdx]?.slice(0, 3).toLowerCase()})
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <div className={`text-sm font-semibold tabular-nums ${tone}`}>{sign}{brl(t.amount)}</div>
                 </div>
-                <div className={`text-sm font-semibold tabular-nums ${tone}`}>{sign}{brl(t.amount)}</div>
-              </li>
+              </SwipeRow>
             );
           })}
         </ul>
-      </Link>
+      </div>
+
+      <DaySheet transaction={dayEditing} onClose={() => setDayEditing(null)} />
+      {editing && (
+        <TransactionSheet edit={editing} open onOpenChange={(o) => !o && setEditing(null)} />
+      )}
+
 
       {/* Faturas dos cartões — próximo mês */}
       {cardCategories.length > 0 && (

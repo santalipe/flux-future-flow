@@ -1,7 +1,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import { Check, Undo2 } from "lucide-react";
 
-const ACTIONS_WIDTH = 132;
+const ACTIONS_WIDTH = 176;
 const COMPLETE_WIDTH = 96;
 const COMPLETE_THRESHOLD = 64;
 
@@ -93,7 +93,7 @@ export function SwipeRow({
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
-        className={`relative bg-card ${dragging ? "" : "transition-transform duration-200 ease-out"} sm:group-hover:-translate-x-[132px]`}
+        className={`relative bg-card ${dragging ? "" : "transition-transform duration-200 ease-out"} sm:group-hover:-translate-x-[176px]`}
         style={{ transform: `translateX(${offset}px)`, touchAction: "pan-y" }}
       >
         {children}
