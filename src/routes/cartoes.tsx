@@ -67,19 +67,7 @@ function CartoesPage() {
   );
 
   /** Ajusta o total "já usado" de um cartão via lançamento manual. */
-  const setUsedFor = (cardId: string, value: number) => {
-    const s = cardSummary(state, month, cardId);
-    const used = s.entries.filter((e) => e.status === "usado");
-    const manual = used.find((e) => e.description === MANUAL_USED_LABEL);
-    const others = used.filter((e) => e.id !== manual?.id).reduce((acc, e) => acc + e.amount, 0);
-    const delta = Math.max(0, value - others);
-    if (manual) {
-      if (delta <= 0) removeCardEntry(manual.id);
-      else updateCardEntry(manual.id, { amount: delta });
-    } else if (delta > 0) {
-      addCardEntry({ cardId, month, description: MANUAL_USED_LABEL, amount: delta, status: "usado" });
-    }
-  };
+  const setUsedFor = (cardId: string, value: number) => setCardUsedTotal(state, month, cardId, value);
 
 
   return (
