@@ -1,9 +1,10 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Lock } from "lucide-react";
 
 import { unlockSite } from "@/lib/gate.functions";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
+import { isNightNow, type ThemeMode } from "@/lib/use-auto-theme";
 
 /**
  * Trava de acesso por PIN. O desbloqueio fica só na memória desta aba,
@@ -11,6 +12,22 @@ import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp
  */
 export function PinGate({ children }: { children: ReactNode }) {
   const [unlocked, setUnlocked] = useState(false);
+
+  // Aplica o tema (auto/claro/escuro) já na tela de senha, antes do AppShell.
+  useEffect(() => {
+    const stored = localStorage.getItem("ora:theme-mode") as ThemeMode | null;
+    const mode: ThemeMode =
+      stored === "light" || stored === "dark" || stored === "auto" ? stored : "auto";
+    const apply = () => {
+      const dark = mode === "auto" ? isNightNow() : mode === "dark";
+      document.documentElement.classList.toggle("dark", dark);
+    };
+    apply();
+    if (mode !== "auto") return;
+    const id = window.setInterval(apply, 60_000);
+    return () => window.clearInterval(id);
+  }, []);
+
   if (unlocked) return <>{children}</>;
   return <UnlockScreen onUnlocked={() => setUnlocked(true)} />;
 }
