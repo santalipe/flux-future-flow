@@ -251,7 +251,7 @@ function Dashboard() {
               <YAxis yAxisId="left" hide domain={["auto", "auto"]} />
               <YAxis yAxisId="right" orientation="right" hide domain={[0, "auto"]} />
               <Tooltip content={<BalanceTooltip />} cursor={{ fill: "var(--hero-grid)" }} position={{ y: -90 }} wrapperStyle={{ outline: "none" }} />
-              <ReferenceLine y={0} stroke="var(--hero-grid)" />
+              <ReferenceLine yAxisId="left" y={0} stroke="var(--hero-grid)" />
               <Bar dataKey="saldoMes" yAxisId="left" radius={[3, 3, 3, 3]} barSize={12} isAnimationActive={false}>
                 {chartData.map((d, i) => (
                   <Cell key={i} fill={d.saldoMes >= 0 ? "var(--hero-line)" : "var(--hero-expense)"} fillOpacity={d.saldoMes >= 0 ? 0.9 : 0.75} />
