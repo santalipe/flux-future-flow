@@ -241,8 +241,15 @@ function Dashboard() {
           <div className="text-right">
             <div className="text-[10px] uppercase tracking-[0.16em] opacity-60 whitespace-nowrap leading-none">SALDO PROJETADO</div>
             <div className="mt-1.5 text-2xl font-semibold tracking-tight tabular-nums">{brlShort(finalBalance)}</div>
-            <div className="mt-1.5 inline-flex items-center justify-end gap-1 rounded-full border border-current/20 bg-foreground/5 px-2 py-0.5 text-[10px] font-medium tabular-nums">
-              <span className="opacity-80">{delta >= 0 ? "+" : "−"}{Math.abs(deltaPct).toFixed(0)}% até dez.</span>
+            <div
+              className="mt-1.5 inline-flex items-center justify-end gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold tabular-nums"
+              style={{
+                color: delta >= 0 ? "var(--hero-income)" : "var(--hero-expense)",
+                borderColor: delta >= 0 ? "color-mix(in oklab, var(--hero-income) 35%, transparent)" : "color-mix(in oklab, var(--hero-expense) 35%, transparent)",
+                background: delta >= 0 ? "color-mix(in oklab, var(--hero-income) 12%, transparent)" : "color-mix(in oklab, var(--hero-expense) 12%, transparent)",
+              }}
+            >
+              <span>{delta >= 0 ? "+" : "−"}{Math.abs(deltaPct).toFixed(0)}% até dez.</span>
             </div>
           </div>
         </div>
