@@ -14,6 +14,7 @@ const paletteColors = ["#5b6cff", "#22c55e", "#f97316", "#ec4899", "#14b8a6", "#
 
 export function ScenariosPanel() {
   const state = useFinance();
+  const brl = useBrl();
   const { scenarios, toggleScenario, addScenario, removeScenario } = state;
 
   const withScenarios = useMemo(() => projectMonths(state), [state]);
