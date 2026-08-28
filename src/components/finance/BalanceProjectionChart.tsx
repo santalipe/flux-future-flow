@@ -84,45 +84,6 @@ export function BalanceProjectionChart({
             <XAxis dataKey="label" hide />
             <YAxis hide domain={["auto", "auto"]} padding={{ top: 34, bottom: 22 }} />
             {tooltip}
-            {goal > 0 && (
-              <Line
-                type="linear"
-                connectNulls
-                dataKey="meta"
-                stroke="var(--hero-line)"
-                strokeWidth={1.25}
-                strokeDasharray="5 5"
-                strokeOpacity={0.5}
-                dot={false}
-                activeDot={false}
-                isAnimationActive={false}
-              >
-                <LabelList
-                  dataKey="meta"
-                  content={(props: LabelProps) => {
-                    const i = props.index ?? 0;
-                    if (i !== Math.floor(data.length / 2) || props.x == null || props.y == null) return null;
-                    return (
-                      <text
-                        key="meta-label"
-                        x={Number(props.x)}
-                        y={Number(props.y) - 6}
-                        textAnchor="middle"
-                        style={{
-                          fill: "var(--hero-line)",
-                          fontSize: 9,
-                          fontWeight: 700,
-                          letterSpacing: "0.14em",
-                          opacity: 0.75,
-                        }}
-                      >
-                        {`META ${compact(Number(props.value ?? 0))}`}
-                      </text>
-                    );
-                  }}
-                />
-              </Line>
-            )}
 
             <Area
               type="monotone"
