@@ -29,6 +29,7 @@ import {
 import { cardMonthOptions, cardSummary, nextMonthKey } from "@/lib/finance/cards";
 import { usePersistedState } from "@/lib/use-persisted-state";
 import { CardProgressCard } from "@/components/finance/CardProgressCard";
+import { CardActionSheet } from "@/components/finance/CardActionSheet";
 import { Pencil, TrendingUp, TrendingDown } from "lucide-react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
@@ -112,6 +113,7 @@ function Dashboard() {
   })), [months]);
   const [goal, setGoal] = usePersistedState<number>("ora.balanceGoal", 0, (v) => typeof v === "number" && Number.isFinite(v));
   const [editingGoal, setEditingGoal] = useState(false);
+  const [cardAction, setCardAction] = useState<"usado" | "previsto" | null>(null);
 
   return (
     <AppShell subtitle="Visão geral" title={greeting}>
@@ -253,21 +255,27 @@ function Dashboard() {
 
       {/* Simulação das faturas — mês corrente, todos os cartões */}
       {cardCategories.length > 0 && (
-        <CardProgressCard
-          summary={cardSim}
-          monthLabel={monthNamesLong[Number(simMonth.slice(5, 7)) - 1]?.slice(0, 3).toLowerCase()}
-          className="hover:bg-muted/30"
-          onCardClick={() => navigate({ to: "/cartoes" })}
-          onUsedClick={(e) => {
-            e?.stopPropagation?.();
-            navigate({ to: "/cartoes", search: { action: "usado" } });
-          }}
-          onForecastClick={(e) => {
-            e?.stopPropagation?.();
-            navigate({ to: "/cartoes", search: { action: "previsto" } });
-          }}
-
-        />
+        <>
+          <CardProgressCard
+            summary={cardSim}
+            monthLabel={monthNamesLong[Number(simMonth.slice(5, 7)) - 1]?.slice(0, 3).toLowerCase()}
+            className="hover:bg-muted/30"
+            onCardClick={() => navigate({ to: "/cartoes" })}
+            onUsedClick={(e) => {
+              e?.stopPropagation?.();
+              setCardAction("usado");
+            }}
+            onForecastClick={(e) => {
+              e?.stopPropagation?.();
+              setCardAction("previsto");
+            }}
+          />
+          <CardActionSheet
+            action={cardAction}
+            month={simMonth}
+            onClose={() => setCardAction(null)}
+          />
+        </>
       )}
 
       {/* Próximos lançamentos */}
