@@ -14,11 +14,11 @@ import type { Transaction, TxType } from "@/lib/finance/types";
 
 type GroupKey = "receita" | "despesa" | "fatura" | "investimento";
 
-const GROUPS: { key: GroupKey; label: string }[] = [
-  { key: "receita", label: "Receitas" },
-  { key: "despesa", label: "Despesas" },
-  { key: "fatura", label: "Faturas" },
-  { key: "investimento", label: "Investimentos" },
+const GROUPS: { key: GroupKey; label: string; tint: string }[] = [
+  { key: "receita", label: "Receitas", tint: "bg-income/10" },
+  { key: "despesa", label: "Despesas", tint: "bg-expense/10" },
+  { key: "fatura", label: "Faturas", tint: "bg-primary/10" },
+  { key: "investimento", label: "Investimentos", tint: "bg-accent" },
 ];
 
 interface Row {
