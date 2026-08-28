@@ -184,8 +184,18 @@ export function BalanceProjectionChart({
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart data={data} margin={{ ...MARGIN, top: 16, bottom: 0 }}>
                 <XAxis dataKey="label" hide />
-                <YAxis hide domain={[0, "auto"]} padding={{ top: 12, bottom: 0 }} />
+                <YAxis hide domain={faturaDomain} padding={{ top: 12, bottom: 0 }} />
                 {tooltip}
+                {goal > 0 && (
+                  <ReferenceLine
+                    y={goal}
+                    stroke="var(--hero-line)"
+                    strokeDasharray="5 5"
+                    strokeWidth={1.25}
+                    strokeOpacity={0.5}
+                    isFront={false}
+                  />
+                )}
                 <Bar dataKey="faturas" radius={[3, 3, 3, 3]} barSize={12} isAnimationActive={false}>
                   {data.map((d, i) => (
                     <Cell key={i} fill="var(--hero-expense)" fillOpacity={d.isCurrent ? 0.75 : 0.4} />
