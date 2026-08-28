@@ -203,7 +203,7 @@ export function BalanceProjectionChart({
                   dataKey="label"
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fill: "var(--hero-foreground)", fontSize: 9, fontWeight: 500, opacity: 0.55 }}
+                  tick={{ fill: "var(--hero-fg)", fontSize: 9, fontWeight: 500, opacity: 0.55 }}
                   interval={0}
                   dy={6}
                 />
