@@ -82,7 +82,7 @@ export function SwipeRow({
         </div>
       )}
       <div
-        className="absolute inset-y-0 right-0 flex items-center gap-1 pr-3 pl-2"
+        className="absolute inset-y-0 right-0 flex items-center justify-end gap-1 pr-1 pl-6"
         style={{ width: ACTIONS_WIDTH }}
         onClick={() => setOffset(0)}
       >
