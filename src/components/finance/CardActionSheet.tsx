@@ -37,6 +37,7 @@ export function CardActionSheet({
   onClose: () => void;
 }) {
   const state = useFinance();
+  const brl = useBrl();
   const kb = useKeyboardInset();
   const cards = state.categories.filter((c) => c.isCard);
   const perCard = cards.map((c) => ({ card: c, s: cardSummary(state, month, c.id) }));
