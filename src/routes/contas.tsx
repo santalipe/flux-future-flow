@@ -35,6 +35,7 @@ export const Route = createFileRoute("/contas")({
 
 function Contas() {
   const state = useFinance();
+  const brl = useBrl();
   const kb = useKeyboardInset();
   const balances = accountBalances(state);
   const total = balances.reduce((s, b) => s + b.balance, 0);
