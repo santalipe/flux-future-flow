@@ -7,7 +7,23 @@ import { X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
-const Sheet = SheetPrimitive.Root;
+/** Preserva a posição de rolagem da página atrás do sheet. */
+const Sheet = ({ open, ...props }: React.ComponentPropsWithoutRef<typeof SheetPrimitive.Root>) => {
+  const scrollY = React.useRef(0);
+  React.useEffect(() => {
+    if (open) {
+      scrollY.current = window.scrollY;
+      return;
+    }
+    const y = scrollY.current;
+    const restore = () => window.scrollTo(0, y);
+    restore();
+    const t1 = window.setTimeout(restore, 50);
+    const t2 = window.setTimeout(restore, 350);
+    return () => { window.clearTimeout(t1); window.clearTimeout(t2); };
+  }, [open]);
+  return <SheetPrimitive.Root open={open} {...props} />;
+};
 
 const SheetTrigger = SheetPrimitive.Trigger;
 
