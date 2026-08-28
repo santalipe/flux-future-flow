@@ -529,21 +529,6 @@ function Dashboard() {
 }
 
 
-function LegendDot({ color, label, dashed }: { color: string; label: string; dashed?: boolean }) {
-  return (
-    <span className="inline-flex items-center gap-1.5 opacity-75">
-      <span
-        className="h-[3px] w-4 rounded-full"
-        style={dashed
-          ? { backgroundImage: `repeating-linear-gradient(90deg, ${color} 0 4px, transparent 4px 7px)` }
-          : { background: color }}
-      />
-      {label}
-    </span>
-  );
-}
-
-
 function saudacao() {
   const h = new Date().getHours();
   if (h < 12) return "Bom dia";
