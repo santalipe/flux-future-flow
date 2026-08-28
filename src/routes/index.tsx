@@ -205,97 +205,18 @@ function Dashboard() {
           </button>
         </div>
 
-        {/* Saldo acumulado (área) */}
-        <div className="relative -mx-2 mt-4 h-40">
-          <ResponsiveContainer width="100%" height="100%">
-            <ComposedChart data={chartData} margin={{ top: 6, right: 4, bottom: 0, left: 0 }}>
-              <defs>
-                <linearGradient id="heroAccum" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="var(--hero-accum)" stopOpacity={0.38} />
-                  <stop offset="100%" stopColor="var(--hero-accum)" stopOpacity={0} />
-                </linearGradient>
-              </defs>
-              <CartesianGrid stroke="var(--hero-grid)" vertical={false} />
-              <XAxis dataKey="label" hide />
-              <Tooltip content={<BalanceTooltip />} cursor={{ fill: "var(--hero-grid)" }} position={{ y: -90 }} wrapperStyle={{ outline: "none" }} />
-              {goal > 0 && (
-                <ReferenceLine
-                  y={goal}
-                  stroke="var(--hero-line)"
-                  strokeDasharray="6 4"
-                  strokeWidth={1.5}
-                  label={{ value: "meta", position: "center", fill: "var(--hero-line)", fontSize: 9, opacity: 0.9 }}
-                />
-              )}
-              <Area
-                type="monotone"
-                dataKey="acumulado"
-                stroke="var(--hero-accum)"
-                strokeWidth={2.5}
-                fill="url(#heroAccum)"
-                dot={false}
-                activeDot={{ r: 4, stroke: "var(--hero-line)", strokeWidth: 2 }}
-              >
-                <LabelList
-                  dataKey="acumulado"
-                  position="top"
-                  offset={8}
-                  formatter={(v: number) => compactBrl(v)}
-                  style={{ fill: "var(--hero-accum)", fontSize: 9, fontWeight: 600, opacity: 0.85 }}
-                />
-              </Area>
-            </ComposedChart>
-          </ResponsiveContainer>
+        {/* Jornada: saldo acumulado + resultado do mês + faturas */}
+        <div className="relative mt-4">
+          <BalanceProjectionChart data={chartData} goal={goal} />
         </div>
-
-        {/* Saldo do mês (barras +/−) + faturas na mesma linha, eixo direito */}
-        <div className="relative -mx-2 mt-1 h-28">
-          <ResponsiveContainer width="100%" height="100%">
-            <ComposedChart data={chartData} margin={{ top: 16, right: 12, bottom: 0, left: 12 }}>
-              <XAxis
-                dataKey="label"
-                tick={{ fill: "var(--hero-axis)", fontSize: 10 }}
-                axisLine={false}
-                tickLine={false}
-                interval={0}
-              />
-              <YAxis hide domain={["auto", "auto"]} />
-              <Tooltip content={<BalanceTooltip />} cursor={{ fill: "var(--hero-grid)" }} position={{ y: -90 }} wrapperStyle={{ outline: "none" }} />
-              <ReferenceLine y={0} stroke="var(--hero-grid)" />
-              <Bar dataKey="saldoMes" radius={[3, 3, 3, 3]} barSize={10} isAnimationActive={false}>
-                {chartData.map((d, i) => (
-                  <Cell key={i} fill={d.saldoMes >= 0 ? "var(--hero-line)" : "var(--hero-expense)"} fillOpacity={d.saldoMes >= 0 ? 0.9 : 0.75} />
-                ))}
-                <LabelList
-                  dataKey="saldoMes"
-                  position="top"
-                  offset={5}
-                  formatter={(v: number) => compactBrl(v)}
-                  style={{ fill: "var(--hero-axis)", fontSize: 9, fontWeight: 600 }}
-                />
-              </Bar>
-              {chartData.some((d) => d.faturas > 0) && (
-                <Bar dataKey="faturas" radius={[3, 3, 3, 3]} barSize={10} fill="var(--hero-expense)" fillOpacity={0.35} isAnimationActive={false}>
-                  <LabelList
-                    dataKey="faturas"
-                    position="top"
-                    offset={5}
-                    formatter={(v: number) => (v > 0 ? compactBrl(v) : "")}
-                    style={{ fill: "var(--hero-expense)", fontSize: 8, fontWeight: 600, opacity: 0.9 }}
-                  />
-                </Bar>
-              )}
-            </ComposedChart>
-          </ResponsiveContainer>
-        </div>
-
 
         <div className="relative mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[10px]">
-          <LegendDot color="var(--hero-line)" label="Saldo do mês" />
           <LegendDot color="var(--hero-accum)" label="Saldo acumulado" />
+          <LegendDot color="var(--hero-income)" label="Superávit / déficit" />
           {chartData.some((d) => d.faturas > 0) && (
-            <LegendDot color="var(--hero-expense)" label="Faturas cartão" />
+            <LegendDot color="var(--hero-expense)" label="Fatura cartão" />
           )}
+
 
           {goal > 0 && <LegendDot color="var(--hero-line)" label={`Meta ${brlShort(goal)}`} dashed />}
           {editingGoal ? (
