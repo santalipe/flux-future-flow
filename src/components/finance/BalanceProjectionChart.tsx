@@ -149,16 +149,19 @@ export function BalanceProjectionChart({
               dot={(props: { cx?: number; cy?: number; index?: number }) => {
                 const i = props.index ?? 0;
                 const point = data[i];
-                if (!point?.isCurrent || props.cx == null || props.cy == null) {
+                if (props.cx == null || props.cy == null) {
                   return <g key={`d-${i}`} />;
                 }
+                const rOuter = point?.isCurrent ? 7 : 4.5;
+                const rInner = point?.isCurrent ? 3.5 : 2.25;
+                const opacity = point?.isCurrent ? 0.22 : 0.12;
                 return (
                   <g key={`d-${i}`}>
-                    <circle cx={props.cx} cy={props.cy} r={7} fill="var(--hero-accum)" fillOpacity={0.18} />
+                    <circle cx={props.cx} cy={props.cy} r={rOuter} fill="var(--hero-accum)" fillOpacity={opacity} />
                     <circle
                       cx={props.cx}
                       cy={props.cy}
-                      r={3.5}
+                      r={rInner}
                       fill="var(--hero-accum)"
                       stroke="var(--hero-bg)"
                       strokeWidth={2}
