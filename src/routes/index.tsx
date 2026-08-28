@@ -58,6 +58,8 @@ export const Route = createFileRoute("/")({
 
 function Dashboard() {
   const state = useFinance();
+  const brl = useBrl();
+  const brlShort = useBrlShort();
   const navigate = useNavigate();
   const [greeting, setGreeting] = useState("Olá");
   useEffect(() => { setGreeting(saudacao()); }, []);
