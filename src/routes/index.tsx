@@ -253,21 +253,27 @@ function Dashboard() {
 
       {/* Simulação das faturas — mês corrente, todos os cartões */}
       {cardCategories.length > 0 && (
-        <CardProgressCard
-          summary={cardSim}
-          monthLabel={monthNamesLong[Number(simMonth.slice(5, 7)) - 1]?.slice(0, 3).toLowerCase()}
-          className="hover:bg-muted/30"
-          onCardClick={() => navigate({ to: "/cartoes" })}
-          onUsedClick={(e) => {
-            e?.stopPropagation?.();
-            navigate({ to: "/cartoes", search: { action: "usado" } });
-          }}
-          onForecastClick={(e) => {
-            e?.stopPropagation?.();
-            navigate({ to: "/cartoes", search: { action: "previsto" } });
-          }}
-
-        />
+        <>
+          <CardProgressCard
+            summary={cardSim}
+            monthLabel={monthNamesLong[Number(simMonth.slice(5, 7)) - 1]?.slice(0, 3).toLowerCase()}
+            className="hover:bg-muted/30"
+            onCardClick={() => navigate({ to: "/cartoes" })}
+            onUsedClick={(e) => {
+              e?.stopPropagation?.();
+              setCardAction("usado");
+            }}
+            onForecastClick={(e) => {
+              e?.stopPropagation?.();
+              setCardAction("previsto");
+            }}
+          />
+          <CardActionSheet
+            action={cardAction}
+            month={simMonth}
+            onClose={() => setCardAction(null)}
+          />
+        </>
       )}
 
       {/* Próximos lançamentos */}

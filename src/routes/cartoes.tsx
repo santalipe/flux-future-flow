@@ -34,7 +34,7 @@ function CartoesPage() {
   const state = useFinance();
   const navigate = useNavigate();
   const search = Route.useSearch();
-  const { addCardEntry, updateCardEntry, removeCardEntry } = state;
+  const { updateCardEntry, removeCardEntry } = state;
   const cards = useMemo(() => cardCategories(state), [state]);
   const months = useMemo(() => cardMonthOptions(), []);
   const [month, setMonth] = usePersistedState<string>(
