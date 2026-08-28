@@ -123,11 +123,11 @@ export function CardProgressBar({
 }
 
 function Stat({
-  label, value, tone, onSave, onClick, short,
+  label, value, toneColor, onSave, onClick, short,
 }: {
   label: string;
   value: number;
-  tone?: string;
+  toneColor?: string;
   onSave?: (value: number) => void;
   onClick?: (e: MouseEvent<HTMLButtonElement>) => void;
   short?: boolean;
@@ -175,7 +175,7 @@ function Stat({
           {fmt(value, short ?? true)}
         </div>
       ) : (
-        <div className={`mt-0.5 text-sm font-semibold tabular-nums ${tone ?? ""}`}>{fmt(value, short ?? true)}</div>
+        <div className="mt-0.5 text-sm font-semibold tabular-nums" style={toneColor ? { color: toneColor } : undefined}>{fmt(value, short ?? true)}</div>
       )}
     </>
   );
