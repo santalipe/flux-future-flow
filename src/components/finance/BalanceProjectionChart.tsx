@@ -204,7 +204,7 @@ export function BalanceProjectionChart({
 
       {/* 3 — faturas do cartão (camada secundária) */}
       {hasFaturas && (
-        <div className="h-14">
+        <div className="h-16">
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart data={data} margin={{ ...MARGIN, top: 14 }}>
               <XAxis
@@ -223,9 +223,9 @@ export function BalanceProjectionChart({
                 <LabelList
                   dataKey="faturas"
                   position="top"
-                  offset={4}
+                  offset={6}
                   formatter={(v: number) => (v > 0 && showLabelStatic(v) ? compact(v) : "")}
-                  style={{ fill: "var(--hero-expense)", fontSize: 8, fontWeight: 600, opacity: 0.75 }}
+                  style={{ fill: "var(--hero-expense)", fontSize: 8.5, fontWeight: 600, opacity: 0.9 }}
                 />
               </Bar>
             </ComposedChart>
