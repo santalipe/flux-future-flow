@@ -176,27 +176,7 @@ function Dashboard() {
           style={{ background: "var(--hero-accum)" }}
         />
 
-        <div className="relative flex items-center justify-end">
-          <button
-            type="button"
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              void navigate({ to: "/contas" });
-            }}
-            className="press flex items-center gap-1 rounded-full border border-current/20 px-2.5 py-1 text-[11px] opacity-70 hover:opacity-100"
-          >
-            <Pencil className="h-3 w-3" /> editar
-          </button>
-        </div>
-
-        {/* Jornada: saldo acumulado + resultado do mês + faturas */}
-        <div className="relative mt-4">
-          <BalanceProjectionChart data={chartData} goal={goal} />
-        </div>
-
-        <div className="relative mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[10px]">
-          {goal > 0 && <LegendDot color="var(--hero-line)" label={`Meta ${brlShort(goal)}`} dashed />}
+        <div className="relative flex items-center justify-end gap-2">
           {editingGoal ? (
             <input
               autoFocus
@@ -217,11 +197,27 @@ function Dashboard() {
             <button
               type="button"
               onClick={(e) => { e.preventDefault(); e.stopPropagation(); setEditingGoal(true); }}
-              className="press inline-flex items-center gap-1 rounded-full border border-current/20 px-2 py-0.5 opacity-70 hover:opacity-100"
+              className="press inline-flex items-center gap-1 rounded-full border border-current/20 px-2 py-0.5 text-[11px] opacity-70 hover:opacity-100"
             >
               <Pencil className="h-2.5 w-2.5" /> {goal > 0 ? "editar meta" : "definir meta"}
             </button>
           )}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              void navigate({ to: "/contas" });
+            }}
+            className="press flex items-center gap-1 rounded-full border border-current/20 px-2.5 py-1 text-[11px] opacity-70 hover:opacity-100"
+          >
+            <Pencil className="h-3 w-3" /> editar
+          </button>
+        </div>
+
+        {/* Jornada: saldo acumulado + resultado do mês + faturas */}
+        <div className="relative mt-4">
+          <BalanceProjectionChart data={chartData} goal={goal} />
         </div>
 
         <div className="relative mt-5 grid grid-cols-2 items-end gap-3 border-t border-current/15 pt-5">
