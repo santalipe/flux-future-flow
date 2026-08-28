@@ -51,6 +51,8 @@ export function BalanceProjectionChart({
   const compact = useCompactBrl();
   const brl = useBrl();
   const hasFaturas = useMemo(() => data.some((d) => d.faturas > 0), [data]);
+  const maxFatura = useMemo(() => Math.max(0, ...data.map((d) => d.faturas)), [data]);
+  const faturaDomain = useMemo(() => [0, Math.max(maxFatura, goal || 0) * 1.05] as [number, number], [maxFatura, goal]);
   const step = data.length > 6 ? 2 : 1;
   const showLabel = (index: number, isCurrent: boolean) =>
     isCurrent || index === 0 || index === data.length - 1 || index % step === 0;
@@ -84,45 +86,6 @@ export function BalanceProjectionChart({
             <XAxis dataKey="label" hide />
             <YAxis hide domain={["auto", "auto"]} padding={{ top: 34, bottom: 22 }} />
             {tooltip}
-            {goal > 0 && (
-              <Line
-                type="linear"
-                connectNulls
-                dataKey="meta"
-                stroke="var(--hero-line)"
-                strokeWidth={1.25}
-                strokeDasharray="5 5"
-                strokeOpacity={0.5}
-                dot={false}
-                activeDot={false}
-                isAnimationActive={false}
-              >
-                <LabelList
-                  dataKey="meta"
-                  content={(props: LabelProps) => {
-                    const i = props.index ?? 0;
-                    if (i !== Math.floor(data.length / 2) || props.x == null || props.y == null) return null;
-                    return (
-                      <text
-                        key="meta-label"
-                        x={Number(props.x)}
-                        y={Number(props.y) - 6}
-                        textAnchor="middle"
-                        style={{
-                          fill: "var(--hero-line)",
-                          fontSize: 9,
-                          fontWeight: 700,
-                          letterSpacing: "0.14em",
-                          opacity: 0.75,
-                        }}
-                      >
-                        {`META ${compact(Number(props.value ?? 0))}`}
-                      </text>
-                    );
-                  }}
-                />
-              </Line>
-            )}
 
             <Area
               type="monotone"
@@ -221,8 +184,18 @@ export function BalanceProjectionChart({
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart data={data} margin={{ ...MARGIN, top: 16, bottom: 0 }}>
                 <XAxis dataKey="label" hide />
-                <YAxis hide domain={[0, "auto"]} padding={{ top: 12, bottom: 0 }} />
+                <YAxis hide domain={faturaDomain} padding={{ top: 12, bottom: 0 }} />
                 {tooltip}
+                {goal > 0 && (
+                  <ReferenceLine
+                    y={goal}
+                    stroke="var(--hero-line)"
+                    strokeDasharray="5 5"
+                    strokeWidth={1.25}
+                    strokeOpacity={0.5}
+                    isFront={false}
+                  />
+                )}
                 <Bar dataKey="faturas" radius={[3, 3, 3, 3]} barSize={12} isAnimationActive={false}>
                   {data.map((d, i) => (
                     <Cell key={i} fill="var(--hero-expense)" fillOpacity={d.isCurrent ? 0.75 : 0.4} />
