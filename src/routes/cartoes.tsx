@@ -33,6 +33,7 @@ export const Route = createFileRoute("/cartoes")({
 
 function CartoesPage() {
   const state = useFinance();
+  const brl = useBrl();
   const navigate = useNavigate();
   const search = Route.useSearch();
   const { updateCardEntry, removeCardEntry } = state;
