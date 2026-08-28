@@ -285,7 +285,7 @@ function ProjectionTooltip({
         <Row color="var(--hero-accum)" name="Saldo acumulado" value={brl(row.acumulado)} strong />
         <Row
           color={row.saldoMes >= 0 ? "var(--hero-income)" : "var(--hero-expense)"}
-          name={row.saldoMes >= 0 ? "Superávit do mês" : "Déficit do mês"}
+          name="Saldo do mês"
           value={(row.saldoMes > 0 ? "+" : "") + brl(row.saldoMes)}
         />
         {row.faturas > 0 && (
