@@ -26,6 +26,8 @@ import {
   ComposedChart,
   Area,
   Bar,
+  LabelList,
+
   XAxis,
   ReferenceLine,
   CartesianGrid,
