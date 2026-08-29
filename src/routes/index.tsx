@@ -222,7 +222,11 @@ function Dashboard() {
           </div>
         )}
 
-        <div className={`relative grid grid-cols-[1.65fr_1fr] items-end gap-3 border-t border-current/15 pt-5 ${chartCollapsed ? "mt-3" : "mt-5"}`}>
+        <Link
+          to="/evolucao"
+          aria-label="Ver evolução do saldo mês a mês"
+          className={`press relative grid grid-cols-[1.65fr_1fr] items-end gap-3 border-t border-current/15 pt-5 ${chartCollapsed ? "mt-3" : "mt-5"}`}
+        >
           <div>
             <div className="flex items-center gap-1.5">
               <div className="text-[9px] uppercase tracking-[0.12em] opacity-60 whitespace-nowrap leading-none">SALDO ATUAL</div>
