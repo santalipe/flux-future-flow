@@ -277,6 +277,8 @@ function ProjectionTooltip({
       <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground">{label}</div>
       <div className="mt-2 space-y-1.5">
         <Row color="var(--hero-accum)" name="Saldo acumulado" value={brl(row.acumulado)} strong />
+        <Row color="var(--hero-income)" name="Receitas" value={brl(row.receitas)} />
+        <Row color="var(--hero-expense)" name="Despesas" value={brl(row.despesas)} />
         <Row
           color={row.saldoMes >= 0 ? "var(--hero-income)" : "var(--hero-expense)"}
           name="Saldo do mês"

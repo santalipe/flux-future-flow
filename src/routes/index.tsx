@@ -138,8 +138,7 @@ function Dashboard() {
   );
   const [goal, setGoal] = usePersistedState<number>("ora.balanceGoal", 0, (v) => typeof v === "number" && Number.isFinite(v));
   const chartData = useMemo(() => {
-    const n = months.length;
-    return months.map((m, i) => ({
+    return months.map((m) => ({
       label: m.label,
       saldoMes: m.saldoFinal - m.saldoInicial,
       acumulado: m.saldoFinal,
@@ -148,10 +147,9 @@ function Dashboard() {
       faturas: m.transactions
         .filter((t) => t.type === "despesa" && t.categoryId && cardIds.has(t.categoryId))
         .reduce((s, t) => s + t.amount, 0),
-      // trajetória necessária: do saldo atual até a meta no último mês
-      meta: goal > 0
-        ? (months[0]?.saldoInicial ?? 0) + ((goal - (months[0]?.saldoInicial ?? 0)) * (i + 1)) / Math.max(1, n)
-        : null,
+      // meta é constante: mesmo valor em todos os meses
+      meta: goal > 0 ? goal : null,
+
       isCurrent: m.month === now.month,
     }));
   }, [months, cardIds, goal, now.month]);
@@ -169,10 +167,8 @@ function Dashboard() {
   return (
     <AppShell subtitle="Visão geral" title={greeting}>
       {/* Hero saldo — evolução em gráfico */}
-      <Link
-        to={chartCollapsed ? "/evolucao" : "/evolucao"}
-        aria-label="Ver evolução do saldo mês a mês"
-        className="press relative block overflow-hidden rounded-3xl bg-hero text-hero-foreground p-6 shadow-card"
+      <div
+        className="relative block overflow-hidden rounded-3xl bg-hero text-hero-foreground p-6 shadow-card"
       >
         {/* brilho decorativo */}
         <div
@@ -224,7 +220,11 @@ function Dashboard() {
           </div>
         )}
 
-        <div className={`relative grid grid-cols-[1.65fr_1fr] items-end gap-3 border-t border-current/15 pt-5 ${chartCollapsed ? "mt-3" : "mt-5"}`}>
+        <Link
+          to="/evolucao"
+          aria-label="Ver evolução do saldo mês a mês"
+          className={`press relative grid grid-cols-[1.65fr_1fr] items-end gap-3 border-t border-current/15 pt-5 ${chartCollapsed ? "mt-3" : "mt-5"}`}
+        >
           <div>
             <div className="flex items-center gap-1.5">
               <div className="text-[9px] uppercase tracking-[0.12em] opacity-60 whitespace-nowrap leading-none">SALDO ATUAL</div>
@@ -267,9 +267,10 @@ function Dashboard() {
               <span>{delta >= 0 ? "+" : "−"}{Math.abs(deltaPct).toFixed(0)}% até dez.</span>
             </div>
           </div>
-        </div>
+        </Link>
 
-      </Link>
+      </div>
+
 
       {/* Simulação das faturas — mês corrente, todos os cartões */}
       {cardCategories.length > 0 && (
