@@ -7,13 +7,13 @@ import {
   currentBalance,
   monthNamesLong,
   projectMonths,
-  agendaTransactions,
+  agendaItems,
   agendaMonth,
   dayOfISO,
   currentMonthStartISO,
   dueUrgency,
 } from "@/lib/finance/calc";
-import type { DueUrgency } from "@/lib/finance/calc";
+import type { DueUrgency, AgendaItem } from "@/lib/finance/calc";
 import { useBrl, useBrlShort } from "@/lib/finance/money";
 import { DueTag, urgencyRowClass } from "@/components/finance/DueTag";
 import { toggleDoneWithUndo } from "@/lib/finance/undo";
@@ -24,7 +24,7 @@ import { cardMonthOptions, cardSummary, nextMonthKey } from "@/lib/finance/cards
 import { usePersistedState } from "@/lib/use-persisted-state";
 import { CardProgressCard } from "@/components/finance/CardProgressCard";
 import { CardActionSheet } from "@/components/finance/CardActionSheet";
-import { CalendarDays, Pencil, TrendingUp, TrendingDown, Trash2, ChevronDown, ChevronUp, AlertCircle, Clock } from "lucide-react";
+import { CalendarDays, Pencil, TrendingUp, TrendingDown, Trash2, ChevronDown, ChevronUp, AlertCircle, Clock, CreditCard } from "lucide-react";
 import { SwipeRow } from "@/components/finance/SwipeRow";
 import { DaySheet } from "@/components/finance/DaySheet";
 import { TransactionSheet } from "@/components/finance/TransactionSheet";
@@ -68,7 +68,7 @@ function Dashboard() {
     () => Array.from({ length: 12 - now.month }, (_, i) => now.month + i),
     [now.month],
   );
-  const upcoming = useMemo(() => agendaTransactions(state, 12), [state]);
+  const upcoming = useMemo(() => agendaItems(state, 12), [state]);
   const monthStart = useMemo(() => currentMonthStartISO(), []);
   const [editing, setEditing] = useState<Transaction | null>(null);
   const [dayEditing, setDayEditing] = useState<Transaction | null>(null);
@@ -81,7 +81,9 @@ function Dashboard() {
   const hiddenUrgency = useMemo(() => {
     const order: DueUrgency[] = ["late", "today", "tomorrow"];
     let found: DueUrgency = null;
-    for (const t of collapsedAgenda) {
+    for (const item of collapsedAgenda) {
+      if (item.kind !== "transaction") continue;
+      const t = item.value;
       if (t.done) continue;
       const u = dueUrgency(t.date);
       if (u === "late") return "late";

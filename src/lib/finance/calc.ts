@@ -1,4 +1,4 @@
-import type { FinanceState, Transaction } from "./types";
+import type { CardEntry, FinanceState, Transaction } from "./types";
 
 const BUSINESS_TIME_ZONE = "America/Sao_Paulo";
 
@@ -225,6 +225,33 @@ export function agendaTransactions(state: FinanceState, limit = 5) {
   const to = isoDate(year, month, 31);
   return pendingTransactions(state)
     .filter((t) => t.type !== "transferencia" && t.date <= to)
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .slice(0, limit);
+}
+
+export type AgendaItem =
+  | { kind: "transaction"; date: string; value: Transaction }
+  | { kind: "card"; date: string; value: CardEntry };
+
+/**
+ * Itens da agenda: lançamentos pendentes + lançamentos de fatura de cartão
+ * (usados ou previstos) do mês da agenda, ordenados por data.
+ */
+export function agendaItems(state: FinanceState, limit = 12): AgendaItem[] {
+  const { year, month } = agendaMonth();
+  const to = isoDate(year, month, 31);
+  const agendaKey = isoDate(year, month, 1).slice(0, 7);
+
+  const txs = pendingTransactions(state)
+    .filter((t) => t.type !== "transferencia" && t.date <= to)
+    .map((t): AgendaItem => ({ kind: "transaction", date: t.date, value: t }));
+
+  const cardIds = new Set(state.categories.filter((c) => c.isCard).map((c) => c.id));
+  const entries = state.cardEntries
+    .filter((e) => e.month === agendaKey && cardIds.has(e.cardId))
+    .map((e): AgendaItem => ({ kind: "card", date: `${e.month}-01`, value: e }));
+
+  return [...txs, ...entries]
     .sort((a, b) => a.date.localeCompare(b.date))
     .slice(0, limit);
 }
