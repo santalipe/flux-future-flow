@@ -1,4 +1,4 @@
-import type { FinanceState, Transaction } from "./types";
+import type { CardEntry, FinanceState, Transaction } from "./types";
 
 const BUSINESS_TIME_ZONE = "America/Sao_Paulo";
 
