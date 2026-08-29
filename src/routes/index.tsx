@@ -269,9 +269,10 @@ function Dashboard() {
               <span>{delta >= 0 ? "+" : "−"}{Math.abs(deltaPct).toFixed(0)}% até dez.</span>
             </div>
           </div>
-        </div>
+        </Link>
 
-      </Link>
+      </div>
+
 
       {/* Simulação das faturas — mês corrente, todos os cartões */}
       {cardCategories.length > 0 && (
