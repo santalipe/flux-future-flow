@@ -148,10 +148,9 @@ function Dashboard() {
       faturas: m.transactions
         .filter((t) => t.type === "despesa" && t.categoryId && cardIds.has(t.categoryId))
         .reduce((s, t) => s + t.amount, 0),
-      // trajetória necessária: do saldo atual até a meta no último mês
-      meta: goal > 0
-        ? (months[0]?.saldoInicial ?? 0) + ((goal - (months[0]?.saldoInicial ?? 0)) * (i + 1)) / Math.max(1, n)
-        : null,
+      // meta é constante: mesmo valor em todos os meses
+      meta: goal > 0 ? goal : null,
+
       isCurrent: m.month === now.month,
     }));
   }, [months, cardIds, goal, now.month]);
