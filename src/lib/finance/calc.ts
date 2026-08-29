@@ -229,6 +229,33 @@ export function agendaTransactions(state: FinanceState, limit = 5) {
     .slice(0, limit);
 }
 
+export type AgendaItem =
+  | { kind: "transaction"; date: string; value: Transaction }
+  | { kind: "card"; date: string; value: CardEntry };
+
+/**
+ * Itens da agenda: lançamentos pendentes + lançamentos de fatura de cartão
+ * (usados ou previstos) do mês da agenda, ordenados por data.
+ */
+export function agendaItems(state: FinanceState, limit = 12): AgendaItem[] {
+  const { year, month } = agendaMonth();
+  const to = isoDate(year, month, 31);
+  const agendaKey = isoDate(year, month, 1).slice(0, 7);
+
+  const txs = pendingTransactions(state)
+    .filter((t) => t.type !== "transferencia" && t.date <= to)
+    .map((t): AgendaItem => ({ kind: "transaction", date: t.date, value: t }));
+
+  const cardIds = new Set(state.categories.filter((c) => c.isCard).map((c) => c.id));
+  const entries = state.cardEntries
+    .filter((e) => e.month === agendaKey && cardIds.has(e.cardId))
+    .map((e): AgendaItem => ({ kind: "card", date: `${e.month}-01`, value: e }));
+
+  return [...txs, ...entries]
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .slice(0, limit);
+}
+
 /** Dia (1-31) de uma data ISO. */
 export const dayOfISO = (date: string) => Number(date.slice(8, 10)) || 1;
 
