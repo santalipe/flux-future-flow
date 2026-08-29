@@ -68,7 +68,7 @@ function Dashboard() {
     () => Array.from({ length: 12 - now.month }, (_, i) => now.month + i),
     [now.month],
   );
-  const upcoming = useMemo(() => agendaTransactions(state, 12), [state]);
+  const upcoming = useMemo(() => agendaItems(state, 12), [state]);
   const monthStart = useMemo(() => currentMonthStartISO(), []);
   const [editing, setEditing] = useState<Transaction | null>(null);
   const [dayEditing, setDayEditing] = useState<Transaction | null>(null);
@@ -81,7 +81,9 @@ function Dashboard() {
   const hiddenUrgency = useMemo(() => {
     const order: DueUrgency[] = ["late", "today", "tomorrow"];
     let found: DueUrgency = null;
-    for (const t of collapsedAgenda) {
+    for (const item of collapsedAgenda) {
+      if (item.kind !== "transaction") continue;
+      const t = item.value;
       if (t.done) continue;
       const u = dueUrgency(t.date);
       if (u === "late") return "late";
