@@ -138,8 +138,7 @@ function Dashboard() {
   );
   const [goal, setGoal] = usePersistedState<number>("ora.balanceGoal", 0, (v) => typeof v === "number" && Number.isFinite(v));
   const chartData = useMemo(() => {
-    const n = months.length;
-    return months.map((m, i) => ({
+    return months.map((m) => ({
       label: m.label,
       saldoMes: m.saldoFinal - m.saldoInicial,
       acumulado: m.saldoFinal,
