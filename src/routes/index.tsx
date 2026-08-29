@@ -7,13 +7,13 @@ import {
   currentBalance,
   monthNamesLong,
   projectMonths,
-  agendaTransactions,
+  agendaItems,
   agendaMonth,
   dayOfISO,
   currentMonthStartISO,
   dueUrgency,
 } from "@/lib/finance/calc";
-import type { DueUrgency } from "@/lib/finance/calc";
+import type { DueUrgency, AgendaItem } from "@/lib/finance/calc";
 import { useBrl, useBrlShort } from "@/lib/finance/money";
 import { DueTag, urgencyRowClass } from "@/components/finance/DueTag";
 import { toggleDoneWithUndo } from "@/lib/finance/undo";
