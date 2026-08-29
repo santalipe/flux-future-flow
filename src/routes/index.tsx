@@ -169,10 +169,8 @@ function Dashboard() {
   return (
     <AppShell subtitle="Visão geral" title={greeting}>
       {/* Hero saldo — evolução em gráfico */}
-      <Link
-        to={chartCollapsed ? "/evolucao" : "/evolucao"}
-        aria-label="Ver evolução do saldo mês a mês"
-        className="press relative block overflow-hidden rounded-3xl bg-hero text-hero-foreground p-6 shadow-card"
+      <div
+        className="relative block overflow-hidden rounded-3xl bg-hero text-hero-foreground p-6 shadow-card"
       >
         {/* brilho decorativo */}
         <div
