@@ -13,7 +13,7 @@ export function DaySheet({
   transaction: Transaction | null;
   onClose: () => void;
 }) {
-  const { updateTransaction } = useFinance();
+  const { updateTransactionScope } = useFinance();
   const [day, setDay] = useState(1);
 
   useEffect(() => {
@@ -27,7 +27,12 @@ export function DaySheet({
   const max = daysInMonth(year, month);
 
   function save() {
-    updateTransaction(transaction!.id, { date: isoDate(year, month, Math.min(day, max)) });
+    // Aplica o novo dia neste lançamento e em todos os meses futuros do mesmo item.
+    updateTransactionScope(
+      transaction!.id,
+      { date: isoDate(year, month, Math.min(day, max)) },
+      "future",
+    );
     onClose();
   }
 
@@ -56,7 +61,10 @@ export function DaySheet({
             </button>
           ))}
         </div>
-        <Button className="mt-5 w-full h-12 rounded-2xl" onClick={save}>
+        <p className="mt-4 text-xs text-muted-foreground">
+          O dia será aplicado também nos meses futuros deste mesmo lançamento.
+        </p>
+        <Button className="mt-3 w-full h-12 rounded-2xl" onClick={save}>
           Salvar dia {day}
         </Button>
       </SheetContent>
