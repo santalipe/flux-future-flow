@@ -27,7 +27,12 @@ export function DaySheet({
   const max = daysInMonth(year, month);
 
   function save() {
-    updateTransaction(transaction!.id, { date: isoDate(year, month, Math.min(day, max)) });
+    // Aplica o novo dia neste lançamento e em todos os meses futuros do mesmo item.
+    updateTransactionScope(
+      transaction!.id,
+      { date: isoDate(year, month, Math.min(day, max)) },
+      "future",
+    );
     onClose();
   }
 
