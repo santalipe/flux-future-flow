@@ -431,7 +431,12 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
               // Mantém a data original de cada ocorrência: só o dia acompanha a edição.
               const { date, ...rest } = patch;
               const next = { ...t, ...rest };
-              if (date) next.date = `${t.date.slice(0, 8)}${date.slice(8, 10)}`;
+              if (date) {
+                const y = Number(t.date.slice(0, 4));
+                const m = Number(t.date.slice(5, 7)) - 1;
+                const d = Math.min(Number(date.slice(8, 10)) || 1, daysInMonth(y, m));
+                next.date = isoDate(y, m, d);
+              }
               return next;
             }),
           };
