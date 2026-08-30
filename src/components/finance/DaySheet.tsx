@@ -61,7 +61,10 @@ export function DaySheet({
             </button>
           ))}
         </div>
-        <Button className="mt-5 w-full h-12 rounded-2xl" onClick={save}>
+        <p className="mt-4 text-xs text-muted-foreground">
+          O dia será aplicado também nos meses futuros deste mesmo lançamento.
+        </p>
+        <Button className="mt-3 w-full h-12 rounded-2xl" onClick={save}>
           Salvar dia {day}
         </Button>
       </SheetContent>
