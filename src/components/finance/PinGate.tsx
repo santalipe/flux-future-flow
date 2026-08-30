@@ -171,17 +171,19 @@ export function UnlockScreen({ onUnlocked }: { onUnlocked: () => void }) {
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
+  const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"];
 
   return (
-    <div className="min-h-dvh bg-background grid place-items-center px-8 py-10">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[radial-gradient(60%_60%_at_50%_0%,color-mix(in_oklab,var(--primary)_18%,transparent),transparent)]" />
-      <div className="relative w-full max-w-[19rem] flex flex-col items-center gap-8">
+    <div className="relative flex min-h-dvh flex-col bg-background px-5 pb-[max(1.75rem,env(safe-area-inset-bottom))] pt-16">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-[radial-gradient(60%_60%_at_50%_0%,color-mix(in_oklab,var(--primary)_18%,transparent),transparent)]" />
+
+      {/* Cabeçalho + pontos do PIN */}
+      <div className="relative flex flex-1 flex-col items-center justify-center gap-8">
         <div className="flex flex-col items-center gap-3">
           <div className="grid h-12 w-12 place-items-center rounded-full bg-muted/60">
             <Lock className="h-5 w-5 text-muted-foreground" />
           </div>
-          <div className="text-center space-y-1">
+          <div className="space-y-1 text-center">
             <h1 className="text-lg font-semibold tracking-tight">Acesso protegido</h1>
             <p className="text-xs text-muted-foreground">
               {error ? "PIN incorreto. Tente novamente." : "Digite seu PIN"}
@@ -189,7 +191,6 @@ export function UnlockScreen({ onUnlocked }: { onUnlocked: () => void }) {
           </div>
         </div>
 
-        {/* Pontos do PIN */}
         <div className={cn("flex items-center gap-3.5", shake && "animate-[shake_0.4s_ease]")}>
           {Array.from({ length: PIN_LENGTH }).map((_, i) => (
             <span
@@ -203,31 +204,43 @@ export function UnlockScreen({ onUnlocked }: { onUnlocked: () => void }) {
             />
           ))}
         </div>
+      </div>
 
-        {/* Teclado numérico na tela */}
-        <div className="grid w-full grid-cols-3 gap-x-6 gap-y-4">
+      {/* Teclado numérico: todos os dígitos em uma única linha, na base da tela */}
+      <div className="relative w-full">
+        <div className="mb-4 flex items-center justify-center gap-4">
+          {bioReady && (
+            <button
+              type="button"
+              onClick={() => void biometricUnlock()}
+              disabled={busy}
+              className="flex items-center gap-2 rounded-full border border-border/60 bg-card/60 px-4 py-2 text-xs font-medium text-muted-foreground transition-all active:scale-95 disabled:opacity-40"
+            >
+              <ScanFace className="h-4 w-4" />
+              Face ID
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setPin((p) => p.slice(0, -1))}
+            disabled={busy || !pin}
+            className="flex items-center gap-2 rounded-full border border-border/60 bg-card/60 px-4 py-2 text-xs font-medium text-muted-foreground transition-all active:scale-95 disabled:opacity-30"
+          >
+            <Delete className="h-4 w-4" />
+            Apagar
+          </button>
+        </div>
+
+        <div className="flex w-full items-center justify-between gap-[2px] rounded-2xl border border-border/50 bg-card/50 p-1.5 backdrop-blur-sm">
           {keys.map((k) => (
             <KeyButton key={k} onPress={() => push(k)} disabled={busy}>
               {k}
             </KeyButton>
           ))}
-          {bioReady ? (
-            <KeyButton onPress={() => void biometricUnlock()} disabled={busy} ghost>
-              <ScanFace className="h-6 w-6" />
-            </KeyButton>
-          ) : (
-            <span />
-          )}
-          <KeyButton onPress={() => push("0")} disabled={busy}>
-            0
-          </KeyButton>
-          <KeyButton onPress={() => setPin((p) => p.slice(0, -1))} disabled={busy || !pin} ghost>
-            <Delete className="h-5 w-5" />
-          </KeyButton>
         </div>
 
         {canEnroll && (
-          <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+          <p className="mt-4 flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground">
             <Fingerprint className="h-3.5 w-3.5" />
             Face ID será ativado após este acesso
           </p>
