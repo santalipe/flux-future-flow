@@ -312,7 +312,60 @@ function Dashboard() {
             <li className="px-5 text-sm text-muted-foreground py-3">Nada pendente neste mês.</li>
           )}
           {(() => {
-            const renderItem = (t: Transaction) => {
+            const renderItem = (item: AgendaItem) => {
+              if (item.kind === "card") {
+                const e = item.value;
+                const cat = state.categories.find((c) => c.id === e.cardId);
+                return (
+                  <SwipeRow
+                    key={`card-${e.id}`}
+                    done={e.status === "usado"}
+                    onSwipeRight={() => state.updateCardEntry(e.id, { status: e.status === "usado" ? "previsto" : "usado" })}
+                    actions={
+                      <>
+                        <button
+                          onClick={() => navigate({ to: "/cartoes" })}
+                          aria-label="Ver faturas"
+                          className="h-9 w-9 grid place-items-center rounded-full bg-muted"
+                        >
+                          <CreditCard className="h-4 w-4 text-muted-foreground" />
+                        </button>
+                        <button
+                          onClick={() => state.removeCardEntry(e.id)}
+                          aria-label="Excluir"
+                          className="h-9 w-9 grid place-items-center rounded-full bg-expense-soft"
+                        >
+                          <Trash2 className="h-4 w-4 text-expense" />
+                        </button>
+                      </>
+                    }
+                  >
+                    <div className="flex items-center gap-3 py-3 px-5">
+                      <div
+                        className="h-9 w-9 shrink-0 rounded-full grid place-items-center"
+                        style={{ background: (cat?.color ?? "#94a3b8") + "22", color: cat?.color ?? "#64748b" }}
+                      >
+                        <CreditCard className="h-4 w-4" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center min-w-0">
+                          <span className="text-sm font-medium truncate">{e.description}</span>
+                          <span
+                            className={`ml-1.5 shrink-0 rounded-full px-1.5 py-[1px] text-[10px] font-semibold tracking-wide ${
+                              e.status === "usado" ? "bg-expense-soft text-expense" : "bg-muted text-muted-foreground"
+                            }`}
+                          >
+                            {e.status === "usado" ? "usado" : "previsto"}
+                          </span>
+                        </div>
+                        <div className="text-xs text-muted-foreground truncate">{cat?.name ?? "Cartão"}</div>
+                      </div>
+                      <div className="text-sm font-semibold tabular-nums text-expense">−{brl(e.amount)}</div>
+                    </div>
+                  </SwipeRow>
+                );
+              }
+              const t = item.value;
               const acc = state.accounts.find((a) => a.id === t.accountId);
               const cat = state.categories.find((c) => c.id === t.categoryId);
               const sign = t.type === "receita" ? "+" : t.type === "despesa" ? "−" : "";
