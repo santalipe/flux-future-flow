@@ -13,7 +13,7 @@ export function DaySheet({
   transaction: Transaction | null;
   onClose: () => void;
 }) {
-  const { updateTransaction } = useFinance();
+  const { updateTransactionScope } = useFinance();
   const [day, setDay] = useState(1);
 
   useEffect(() => {
