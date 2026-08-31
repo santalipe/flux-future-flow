@@ -254,12 +254,10 @@ function KeyButton({
   children,
   onPress,
   disabled,
-  ghost,
 }: {
   children: ReactNode;
   onPress: () => void;
   disabled?: boolean;
-  ghost?: boolean;
 }) {
   return (
     <button
@@ -267,11 +265,8 @@ function KeyButton({
       onClick={onPress}
       disabled={disabled}
       className={cn(
-        "mx-auto grid h-16 w-16 select-none place-items-center rounded-full text-2xl font-light",
-        "transition-all duration-150 active:scale-95 disabled:opacity-40",
-        ghost
-          ? "text-muted-foreground active:bg-muted/60"
-          : "bg-muted/50 text-foreground active:bg-muted",
+        "grid h-12 flex-1 select-none place-items-center rounded-xl text-[17px] font-medium tabular-nums",
+        "bg-muted/40 text-foreground transition-all duration-150 active:scale-90 active:bg-foreground active:text-background disabled:opacity-40",
       )}
     >
       {children}
