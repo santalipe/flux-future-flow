@@ -314,7 +314,7 @@ function Dashboard() {
           </div>
         </Link>
         <ul className="divide-y">
-          {upcoming.length === 0 && (
+          {upcoming.length === 0 && cardAgendaCount === 0 && (
             <li className="px-5 text-sm text-muted-foreground py-3">Nada pendente neste mês.</li>
           )}
           {(() => {
@@ -384,6 +384,25 @@ function Dashboard() {
               <>
                 {visibleAgenda.map(renderItem)}
                 {agendaExpanded && collapsedAgenda.map(renderItem)}
+                {cardAgendaCount > 0 && (
+                  <li>
+                    <button
+                      onClick={() => navigate({ to: "/cartoes" })}
+                      className="press flex w-full items-center gap-3 px-5 py-3 hover:bg-muted/30"
+                    >
+                      <div className="h-9 w-9 shrink-0 rounded-full grid place-items-center bg-muted text-muted-foreground">
+                        <CreditCard className="h-4 w-4" />
+                      </div>
+                      <div className="min-w-0 flex-1 text-left">
+                        <div className="text-sm font-medium">Faturas dos cartões</div>
+                        <div className="text-xs text-muted-foreground">
+                          {cardAgendaCount} {cardAgendaCount === 1 ? "item" : "itens"} · toque para ver
+                        </div>
+                      </div>
+                      <div className="text-sm font-semibold tabular-nums text-expense">−{brl(cardAgendaTotal)}</div>
+                    </button>
+                  </li>
+                )}
                 {collapsedAgenda.length > 0 && (
                   <li className="px-5 py-2">
                     <button
