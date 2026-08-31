@@ -5,6 +5,7 @@ import { usePrivacy } from "@/lib/finance/privacy";
 import { Eye, EyeOff, Home as HomeIcon, Lock, Moon, Sun, SunMoon } from "lucide-react";
 
 import { QuickAddFab } from "@/components/finance/QuickAddFab";
+import { FloatingCalculator } from "@/components/finance/FloatingCalculator";
 import { DataMenu } from "@/components/finance/DataMenu";
 
 export function AppShell({
@@ -36,7 +37,12 @@ export function AppShell({
         paddingRight: "max(env(safe-area-inset-right), 0px)",
       }}
     >
-      <div className={`mx-auto ${wide ? "max-w-5xl pl-3" : "max-w-md"}`}>
+      {/* Em paisagem/desktop o conteúdo ancora à esquerda, deixando a lateral direita livre para a calculadora flutuante */}
+      <div
+        className={`mx-auto landscape:mx-0 landscape:pl-[max(env(safe-area-inset-left),20px)] landscape:pr-20 lg:mx-0 lg:pl-10 lg:pr-24 ${
+          wide ? "max-w-5xl pl-3" : "max-w-md landscape:max-w-lg lg:max-w-xl"
+        }`}
+      >
 
         <header className="px-5 pt-[max(env(safe-area-inset-top),20px)] pb-2 flex items-end justify-between gap-3">
           <div className="min-w-0">
@@ -104,6 +110,7 @@ export function AppShell({
         </Link>
       )}
       <QuickAddFab />
+      <FloatingCalculator />
     </div>
 
   );
