@@ -102,7 +102,8 @@ export function FloatingCalculator() {
     });
   }, []);
 
-  const keys = useMemo(
+  type Key = { label: string; onPress: () => void; tone?: string; span?: boolean };
+  const keys = useMemo<Key[]>(
     () =>
       [
         { label: "C", onPress: clear, tone: "text-expense", span: false },
@@ -123,8 +124,8 @@ export function FloatingCalculator() {
         { label: "+", onPress: () => pressOp("+"), tone: "text-info" },
         { label: "0", onPress: () => pressDigit("0"), span: true },
         { label: ",", onPress: () => pressDigit(",") },
-        { label: "=", onPress: pressEqual, tone: "bg-primary text-primary-foreground", span: false },
-      ] as const,
+        { label: "=", onPress: pressEqual, tone: "bg-primary text-primary-foreground" },
+      ],
     [clear, toggleSign, percent, pressOp, pressDigit, pressEqual]
   );
 
