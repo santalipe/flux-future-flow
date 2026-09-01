@@ -41,7 +41,9 @@ export interface CardSummary {
 }
 
 export function cardCategories(state: FinanceState): Category[] {
-  return state.categories.filter((c) => c.isCard);
+  return state.categories
+    .filter((c) => c.isCard)
+    .sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
 }
 
 /** Fatura lançada (despesas oficiais) de um cartão no mês. */

@@ -32,6 +32,10 @@ export interface Category {
   color: string;
   icon?: string;
   isCard?: boolean;
+  /** Cartões: dia de vencimento da fatura. */
+  dueDay?: number;
+  /** Cartões: ordem de exibição. */
+  order?: number;
 }
 
 export interface Scenario {
