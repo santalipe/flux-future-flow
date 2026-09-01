@@ -1,7 +1,67 @@
-import { useCallback, useMemo, useRef, useState } from "react";
-import { Calculator, Delete, X } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Calculator, Delete, History, X } from "lucide-react";
 
 type Op = "+" | "-" | "×" | "÷";
+
+type CalcState = {
+  open: boolean;
+  display: string;
+  acc: number | null;
+  op: Op | null;
+  fresh: boolean;
+  history: string[];
+};
+
+const STORAGE_KEY = "calc-session-v1";
+
+const initialState: CalcState = {
+  open: false,
+  display: "0",
+  acc: null,
+  op: null,
+  fresh: true,
+  history: [],
+};
+
+// Estado vive fora do componente: sobrevive à troca de páginas.
+let state: CalcState = initialState;
+let hydrated = false;
+const listeners = new Set<() => void>();
+
+function hydrate() {
+  if (hydrated || typeof window === "undefined") return;
+  hydrated = true;
+  try {
+    const raw = window.sessionStorage.getItem(STORAGE_KEY);
+    if (raw) state = { ...initialState, ...(JSON.parse(raw) as CalcState) };
+  } catch {
+    /* ignora storage indisponível */
+  }
+}
+
+function setState(patch: Partial<CalcState>) {
+  state = { ...state, ...patch };
+  try {
+    window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    /* ignora storage indisponível */
+  }
+  listeners.forEach((l) => l());
+}
+
+function useCalcState() {
+  hydrate();
+  const [, force] = useState(0);
+  useEffect(() => {
+    const l = () => force((n) => n + 1);
+    listeners.add(l);
+    l();
+    return () => {
+      listeners.delete(l);
+    };
+  }, []);
+  return state;
+}
 
 function fmt(n: number): string {
   if (!Number.isFinite(n)) return "Erro";
@@ -12,120 +72,135 @@ function fmt(n: number): string {
   return dec !== undefined ? `${intFmt},${dec}` : intFmt;
 }
 
+const toNumber = (s: string) => Number(s.replace(/\./g, "").replace(",", ".")) || 0;
+
+function apply(a: number, b: number, o: Op): number {
+  switch (o) {
+    case "+": return a + b;
+    case "-": return a - b;
+    case "×": return a * b;
+    case "÷": return b === 0 ? NaN : a / b;
+  }
+}
+
 export function FloatingCalculator() {
-  const [open, setOpen] = useState(false);
-  const [display, setDisplay] = useState("0");
-  const [acc, setAcc] = useState<number | null>(null);
-  const [op, setOp] = useState<Op | null>(null);
-  const [fresh, setFresh] = useState(true); // próximo dígito substitui o display
-  const displayRef = useRef(display);
-  displayRef.current = display;
-
-  const toNumber = (s: string) => Number(s.replace(/\./g, "").replace(",", ".")) || 0;
-  const toStr = (n: number) => fmt(n);
-
-  const apply = useCallback(
-    (a: number, b: number, o: Op): number => {
-      switch (o) {
-        case "+": return a + b;
-        case "-": return a - b;
-        case "×": return a * b;
-        case "÷": return b === 0 ? NaN : a / b;
-      }
-    },
-    []
-  );
+  const { open, display, acc, op, fresh, history } = useCalcState();
+  const [showHistory, setShowHistory] = useState(false);
 
   const pressDigit = useCallback((d: string) => {
-    setDisplay((cur) => {
-      if (fresh || cur === "0" || cur === "Erro") {
-        setFresh(false);
-        return d === "," ? "0," : d;
-      }
-      if (d === "," && cur.includes(",")) return cur;
-      if (cur.replace("-", "").replace(",", "").length >= 12) return cur;
-      return cur + d;
-    });
-  }, [fresh]);
+    const cur = state.display;
+    if (state.fresh || cur === "0" || cur === "Erro") {
+      setState({ display: d === "," ? "0," : d, fresh: false });
+      return;
+    }
+    if (d === "," && cur.includes(",")) return;
+    if (cur.replace("-", "").replace(",", "").length >= 12) return;
+    setState({ display: cur + d });
+  }, []);
 
-  const pressOp = useCallback(
-    (o: Op) => {
-      const cur = toNumber(displayRef.current);
-      if (acc !== null && op && !fresh) {
-        const r = apply(acc, cur, op);
-        setAcc(Number.isNaN(r) ? null : r);
-        setDisplay(Number.isNaN(r) ? "Erro" : toStr(r));
-      } else {
-        setAcc(cur);
-      }
-      setOp(o);
-      setFresh(true);
-    },
-    [acc, op, fresh, apply]
-  );
+  const pressOp = useCallback((o: Op) => {
+    const cur = toNumber(state.display);
+    if (state.acc !== null && state.op && !state.fresh) {
+      const r = apply(state.acc, cur, state.op);
+      setState({
+        acc: Number.isNaN(r) ? null : r,
+        display: Number.isNaN(r) ? "Erro" : fmt(r),
+        op: o,
+        fresh: true,
+      });
+      return;
+    }
+    setState({ acc: cur, op: o, fresh: true });
+  }, []);
 
   const pressEqual = useCallback(() => {
-    if (acc === null || !op) return;
-    const r = apply(acc, toNumber(displayRef.current), op);
-    setDisplay(Number.isNaN(r) ? "Erro" : toStr(r));
-    setAcc(null);
-    setOp(null);
-    setFresh(true);
-  }, [acc, op, apply]);
+    if (state.acc === null || !state.op) return;
+    const b = toNumber(state.display);
+    const r = apply(state.acc, b, state.op);
+    const line = `${fmt(state.acc)} ${state.op} ${fmt(b)} = ${Number.isNaN(r) ? "Erro" : fmt(r)}`;
+    setState({
+      display: Number.isNaN(r) ? "Erro" : fmt(r),
+      acc: null,
+      op: null,
+      fresh: true,
+      history: [line, ...state.history].slice(0, 30),
+    });
+  }, []);
 
   const clear = useCallback(() => {
-    setDisplay("0");
-    setAcc(null);
-    setOp(null);
-    setFresh(true);
+    setState({ display: "0", acc: null, op: null, fresh: true });
   }, []);
 
   const backspace = useCallback(() => {
-    setDisplay((cur) => {
-      if (fresh || cur === "Erro") return "0";
-      const next = cur.slice(0, -1);
-      return next === "" || next === "-" ? "0" : next;
-    });
-  }, [fresh]);
+    const cur = state.display;
+    if (state.fresh || cur === "Erro") {
+      setState({ display: "0" });
+      return;
+    }
+    const next = cur.slice(0, -1);
+    setState({ display: next === "" || next === "-" ? "0" : next });
+  }, []);
 
   const toggleSign = useCallback(() => {
-    setDisplay((cur) => {
-      if (cur === "0" || cur === "Erro") return cur;
-      return cur.startsWith("-") ? cur.slice(1) : `-${cur}`;
-    });
+    const cur = state.display;
+    if (cur === "0" || cur === "Erro") return;
+    setState({ display: cur.startsWith("-") ? cur.slice(1) : `-${cur}` });
   }, []);
 
   const percent = useCallback(() => {
-    setDisplay((cur) => {
-      const n = toNumber(cur) / 100;
-      return toStr(n);
-    });
+    setState({ display: fmt(toNumber(state.display) / 100) });
   }, []);
+
+  // Teclado físico (desktop) — ativo enquanto a calculadora está aberta
+  const openRef = useRef(open);
+  openRef.current = open;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!openRef.current) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+      const k = e.key;
+      if (/^[0-9]$/.test(k)) pressDigit(k);
+      else if (k === "," || k === ".") pressDigit(",");
+      else if (k === "+") pressOp("+");
+      else if (k === "-") pressOp("-");
+      else if (k === "*" || k === "x" || k === "X") pressOp("×");
+      else if (k === "/") pressOp("÷");
+      else if (k === "Enter" || k === "=") pressEqual();
+      else if (k === "Backspace") backspace();
+      else if (k === "Escape") setState({ open: false });
+      else if (k === "Delete" || k === "c" || k === "C") clear();
+      else if (k === "%") percent();
+      else return;
+      e.preventDefault();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [pressDigit, pressOp, pressEqual, backspace, clear, percent]);
 
   type Key = { label: string; onPress: () => void; tone?: string; span?: boolean };
   const keys = useMemo<Key[]>(
-    () =>
-      [
-        { label: "C", onPress: clear, tone: "text-expense", span: false },
-        { label: "±", onPress: toggleSign, tone: "text-muted-foreground", span: false },
-        { label: "%", onPress: percent, tone: "text-muted-foreground", span: false },
-        { label: "÷", onPress: () => pressOp("÷"), tone: "text-info", span: false },
-        { label: "7", onPress: () => pressDigit("7") },
-        { label: "8", onPress: () => pressDigit("8") },
-        { label: "9", onPress: () => pressDigit("9") },
-        { label: "×", onPress: () => pressOp("×"), tone: "text-info" },
-        { label: "4", onPress: () => pressDigit("4") },
-        { label: "5", onPress: () => pressDigit("5") },
-        { label: "6", onPress: () => pressDigit("6") },
-        { label: "-", onPress: () => pressOp("-"), tone: "text-info" },
-        { label: "1", onPress: () => pressDigit("1") },
-        { label: "2", onPress: () => pressDigit("2") },
-        { label: "3", onPress: () => pressDigit("3") },
-        { label: "+", onPress: () => pressOp("+"), tone: "text-info" },
-        { label: "0", onPress: () => pressDigit("0"), span: true },
-        { label: ",", onPress: () => pressDigit(",") },
-        { label: "=", onPress: pressEqual, tone: "bg-primary text-primary-foreground" },
-      ],
+    () => [
+      { label: "C", onPress: clear, tone: "text-expense" },
+      { label: "±", onPress: toggleSign, tone: "text-muted-foreground" },
+      { label: "%", onPress: percent, tone: "text-muted-foreground" },
+      { label: "÷", onPress: () => pressOp("÷"), tone: "text-info" },
+      { label: "7", onPress: () => pressDigit("7") },
+      { label: "8", onPress: () => pressDigit("8") },
+      { label: "9", onPress: () => pressDigit("9") },
+      { label: "×", onPress: () => pressOp("×"), tone: "text-info" },
+      { label: "4", onPress: () => pressDigit("4") },
+      { label: "5", onPress: () => pressDigit("5") },
+      { label: "6", onPress: () => pressDigit("6") },
+      { label: "-", onPress: () => pressOp("-"), tone: "text-info" },
+      { label: "1", onPress: () => pressDigit("1") },
+      { label: "2", onPress: () => pressDigit("2") },
+      { label: "3", onPress: () => pressDigit("3") },
+      { label: "+", onPress: () => pressOp("+"), tone: "text-info" },
+      { label: "0", onPress: () => pressDigit("0"), span: true },
+      { label: ",", onPress: () => pressDigit(",") },
+      { label: "=", onPress: pressEqual, tone: "bg-primary text-primary-foreground" },
+    ],
     [clear, toggleSign, percent, pressOp, pressDigit, pressEqual]
   );
 
@@ -136,15 +211,15 @@ export function FloatingCalculator() {
         type="button"
         aria-label={open ? "Fechar calculadora" : "Abrir calculadora"}
         title="Calculadora"
-        onClick={() => setOpen((v) => !v)}
-        className="press fixed z-40 hidden landscape:grid lg:grid right-[max(env(safe-area-inset-right),16px)] top-1/2 -translate-y-1/2 h-11 w-11 place-items-center rounded-full border bg-card/90 text-muted-foreground shadow-card backdrop-blur hover:text-foreground"
+        onClick={() => setState({ open: !state.open })}
+        className="press fixed z-40 hidden landscape:grid lg:grid right-[calc(max(env(safe-area-inset-right),16px)+56px)] lg:right-[max(env(safe-area-inset-right),20px)] top-1/2 -translate-y-1/2 h-11 w-11 place-items-center rounded-full border bg-card/90 text-muted-foreground shadow-card backdrop-blur hover:text-foreground"
       >
         <Calculator className="h-5 w-5" />
       </button>
 
       {open && (
         <div
-          className="fixed z-50 hidden landscape:block lg:block right-[max(env(safe-area-inset-right),16px)] top-1/2 -translate-y-1/2 animate-in fade-in slide-in-from-right-4 duration-200"
+          className="fixed z-50 hidden landscape:block lg:block right-[calc(max(env(safe-area-inset-right),16px)+56px)] lg:right-[max(env(safe-area-inset-right),20px)] top-1/2 -translate-y-1/2 animate-in fade-in slide-in-from-right-4 duration-200"
           role="dialog"
           aria-label="Calculadora"
         >
@@ -156,6 +231,16 @@ export function FloatingCalculator() {
               <div className="flex items-center gap-1">
                 <button
                   type="button"
+                  aria-label="Histórico"
+                  onClick={() => setShowHistory((v) => !v)}
+                  className={`press grid h-7 w-7 place-items-center rounded-full hover:text-foreground ${
+                    showHistory ? "text-foreground" : "text-muted-foreground"
+                  }`}
+                >
+                  <History className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
                   aria-label="Apagar"
                   onClick={backspace}
                   className="press grid h-7 w-7 place-items-center rounded-full text-muted-foreground hover:text-foreground"
@@ -165,13 +250,47 @@ export function FloatingCalculator() {
                 <button
                   type="button"
                   aria-label="Fechar"
-                  onClick={() => setOpen(false)}
+                  onClick={() => setState({ open: false })}
                   className="press grid h-7 w-7 place-items-center rounded-full text-muted-foreground hover:text-foreground"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
             </div>
+
+            {showHistory && (
+              <div className="mb-2 max-h-32 overflow-y-auto rounded-2xl bg-muted/40 px-3 py-2">
+                {history.length === 0 ? (
+                  <p className="text-[11px] text-muted-foreground">Sem contas nesta sessão.</p>
+                ) : (
+                  <ul className="space-y-1">
+                    {history.map((h, i) => (
+                      <li key={`${i}-${h}`}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const res = h.split("=").pop()!.trim();
+                            setState({ display: res, acc: null, op: null, fresh: true });
+                          }}
+                          className="w-full truncate text-right text-[11px] tabular-nums text-muted-foreground hover:text-foreground"
+                        >
+                          {h}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {history.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setState({ history: [] })}
+                    className="mt-1 w-full text-right text-[10px] uppercase tracking-wider text-muted-foreground hover:text-foreground"
+                  >
+                    Limpar
+                  </button>
+                )}
+              </div>
+            )}
 
             <div className="mb-3 rounded-2xl bg-muted/60 px-3 py-2.5 text-right">
               <div className="h-4 text-[11px] text-muted-foreground tabular-nums">
@@ -189,7 +308,7 @@ export function FloatingCalculator() {
                   type="button"
                   onClick={k.onPress}
                   className={`press grid h-11 place-items-center rounded-2xl text-[15px] font-medium transition-colors ${
-                    "span" in k && k.span ? "col-span-2" : ""
+                    k.span ? "col-span-2" : ""
                   } ${
                     k.tone?.includes("bg-primary")
                       ? "bg-primary text-primary-foreground shadow-sm"
@@ -200,6 +319,9 @@ export function FloatingCalculator() {
                 </button>
               ))}
             </div>
+            <p className="mt-2 hidden px-1 text-[10px] text-muted-foreground lg:block">
+              Teclado: números, + - * / , Enter, Backspace, Esc
+            </p>
           </div>
         </div>
       )}
