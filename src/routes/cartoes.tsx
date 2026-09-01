@@ -1,15 +1,20 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { Check, Clock, Trash2 } from "lucide-react";
+import {
+  ArrowDown, ArrowUp, Check, Clock, Pencil, Plus, Settings2, Trash2, X,
+} from "lucide-react";
 import { usePersistedState } from "@/lib/use-persisted-state";
 import { AppShell } from "@/components/finance/AppShell";
 import { CardProgressBar, CardProgressCard } from "@/components/finance/CardProgressCard";
 import { CardActionSheet, setCardUsedTotal } from "@/components/finance/CardActionSheet";
 import { useFinance } from "@/lib/finance/store";
-import { centsToNumber, maskCents, monthNamesLong, numberToCents, onlyDigits } from "@/lib/finance/calc";
+import {
+  centsToNumber, currentDateParts, daysInMonth, isoDate, maskCents, monthNamesLong,
+  monthOfISO, numberToCents, onlyDigits, yearOfISO,
+} from "@/lib/finance/calc";
 import { useBrl } from "@/lib/finance/money";
-import { cardCategories, cardMonthOptions, cardSummary, nextMonthKey, plannedInvoice } from "@/lib/finance/cards";
-import type { CardEntry } from "@/lib/finance/types";
+import { cardCategories, cardMonthOptions, cardSummary, nextMonthKey } from "@/lib/finance/cards";
+import type { CardEntry, Category, Transaction } from "@/lib/finance/types";
 
 export const Route = createFileRoute("/cartoes")({
   validateSearch: (search: Record<string, unknown>): { action?: "usado" | "previsto" } => ({
@@ -21,9 +26,9 @@ export const Route = createFileRoute("/cartoes")({
   head: () => ({
     meta: [
       { title: "Simulação de cartões · Ora" },
-      { name: "description", content: "Acompanhe quanto já foi usado da fatura de cada cartão e simule os gastos que ainda faltam no mês." },
+      { name: "description", content: "Acompanhe quanto já foi usado da fatura de cada cartão, edite a fatura projetada de cada mês e simule os gastos que ainda faltam." },
       { property: "og:title", content: "Simulação de cartões · Ora" },
-      { property: "og:description", content: "Quanto já foi usado da fatura e quanto ainda deve ser gasto, por cartão e por mês." },
+      { property: "og:description", content: "Fatura projetada, valor já usado e simulação dos gastos, por cartão e por mês." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -31,14 +36,25 @@ export const Route = createFileRoute("/cartoes")({
   component: CartoesPage,
 });
 
+const DEFAULT_DUE_DAY = 10;
+
 function CartoesPage() {
   const state = useFinance();
   const brl = useBrl();
   const navigate = useNavigate();
   const search = Route.useSearch();
-  const { updateCardEntry, removeCardEntry } = state;
+  const {
+    accounts, transactions, updateCardEntry, removeCardEntry,
+    addTransaction, updateTransaction, updateTransactionsByCategory, removeTransactions,
+    addCategory, updateCategory, removeCategory,
+  } = state;
   const cards = useMemo(() => cardCategories(state), [state]);
   const months = useMemo(() => cardMonthOptions(), []);
+  const { year, month: firstMonth } = useMemo(() => currentDateParts(), []);
+  const monthIdxs = useMemo(
+    () => Array.from({ length: 12 - firstMonth }, (_, i) => firstMonth + i),
+    [firstMonth],
+  );
   const [month, setMonth] = usePersistedState<string>(
     "ora.cardMonth",
     (() => {
@@ -49,6 +65,7 @@ function CartoesPage() {
     (v) => typeof v === "string" && cardMonthOptions().some((m) => m.key === v),
   );
   const [filter, setFilter] = useState<string>("all");
+  const [managing, setManaging] = useState(false);
   const [action, setAction] = useState<"usado" | "previsto" | null>(search.action ?? null);
 
   useEffect(() => {
@@ -68,12 +85,80 @@ function CartoesPage() {
     [cards, state, month],
   );
 
+  /** Faturas projetadas (despesas oficiais) por mês, do cartão selecionado ou de todos. */
+  const monthGroups = useMemo(() => {
+    const ids = activeFilter === "all" ? cards.map((c) => c.id) : [activeFilter];
+    const idSet = new Set(ids);
+    return monthIdxs.map((m) => {
+      const items = transactions.filter((t) =>
+        t.type === "despesa"
+        && !t.scenarioId
+        && t.categoryId
+        && idSet.has(t.categoryId)
+        && yearOfISO(t.date) === year
+        && monthOfISO(t.date) === m);
+      return { month: m, items, total: items.reduce((s, t) => s + t.amount, 0) };
+    });
+  }, [transactions, cards, activeFilter, monthIdxs, year]);
+
+  function accountForCard(card: Category) {
+    const key = card.name.toLowerCase().replace("cartão ", "");
+    return accounts.find((a) => a.name.toLowerCase().includes(key))?.id ?? accounts[0]?.id ?? "";
+  }
+
+  /** Define a fatura projetada de um mês para o cartão selecionado. */
+  function setPlanned(monthIdx: number, amount: number, items: Transaction[]) {
+    const card = cards.find((c) => c.id === activeFilter);
+    if (!card) return;
+    const day = Math.min(card.dueDay ?? DEFAULT_DUE_DAY, daysInMonth(year, monthIdx));
+    const date = isoDate(year, monthIdx, day);
+    if (amount <= 0) {
+      if (items.length) removeTransactions(items.map((t) => t.id));
+      return;
+    }
+    if (items[0]) {
+      updateTransaction(items[0].id, { amount, date });
+      if (items.length > 1) removeTransactions(items.slice(1).map((t) => t.id));
+      return;
+    }
+    const accountId = accountForCard(card);
+    if (!accountId) return;
+    addTransaction({
+      type: "despesa",
+      description: `Fatura ${card.name.replace("Cartão ", "")}`,
+      amount,
+      date,
+      categoryId: card.id,
+      accountId,
+    });
+  }
+
+  /** Ao mudar o vencimento, realinha as faturas já lançadas do cartão. */
+  function applyDueDay(cardId: string, dueDay: number) {
+    updateCategory(cardId, { dueDay });
+    transactions
+      .filter((t) => t.categoryId === cardId && t.type === "despesa" && !t.scenarioId)
+      .forEach((t) => {
+        const y = yearOfISO(t.date);
+        const m = monthOfISO(t.date);
+        updateTransaction(t.id, { date: isoDate(y, m, Math.min(dueDay, daysInMonth(y, m))) });
+      });
+  }
+
+  function move(cardId: string, dir: -1 | 1) {
+    const i = cards.findIndex((c) => c.id === cardId);
+    const j = i + dir;
+    if (i < 0 || j < 0 || j >= cards.length) return;
+    const next = [...cards];
+    [next[i], next[j]] = [next[j], next[i]];
+    next.forEach((c, idx) => updateCategory(c.id, { order: idx }));
+  }
+
   /** Ajusta o total "já usado" de um cartão via lançamento manual. */
   const setUsedFor = (cardId: string, value: number) => setCardUsedTotal(state, month, cardId, value);
 
-
   return (
-    <AppShell title="Cartões" subtitle="Simulação de faturas">
+    <AppShell title="Cartões" subtitle="Faturas e simulação">
       {/* filtros de mês */}
       <div className="flex gap-2 overflow-x-auto -mx-4 px-4 no-scrollbar">
         {months.map((m) => (
@@ -111,7 +196,7 @@ function CartoesPage() {
                 active ? "bg-foreground text-background border-transparent" : "bg-card text-foreground"
               }`}
             >
-                            <span
+              <span
                 className="h-2.5 w-2.5 rounded-full"
                 style={{ background: active ? "currentColor" : "var(--muted-foreground)" }}
               />
@@ -123,7 +208,7 @@ function CartoesPage() {
 
       {cards.length === 0 ? (
         <div className="rounded-3xl border bg-card p-6 text-sm text-muted-foreground">
-          Cadastre um cartão na aba Faturas para começar a simular.
+          Nenhum cartão cadastrado. Use “gerenciar cartões” no fim da página para adicionar.
         </div>
       ) : (
         <>
@@ -136,7 +221,6 @@ function CartoesPage() {
             onUsedClick={activeFilter === "all" ? () => setAction("usado") : undefined}
             onForecastClick={() => setAction("previsto")}
           />
-
 
           {activeFilter === "all" && (
             <section className="rounded-3xl border bg-card p-5 shadow-soft">
@@ -166,6 +250,25 @@ function CartoesPage() {
             </section>
           )}
 
+          {/* Fatura projetada mês a mês */}
+          <MonthsTable
+            title={activeFilter === "all"
+              ? "Fatura projetada · todos os cartões"
+              : `Fatura projetada · ${summary.card?.name.replace("Cartão ", "") ?? ""}`}
+            groups={monthGroups}
+            editable={activeFilter !== "all"}
+            currentMonthKey={month}
+            year={year}
+            onSelectMonth={setMonth}
+            onSet={setPlanned}
+            onClear={removeTransactions}
+          />
+          {activeFilter === "all" && (
+            <p className="px-1 text-xs text-muted-foreground">
+              Selecione um cartão acima para editar as faturas projetadas.
+            </p>
+          )}
+
           <EntriesList
             entries={summary.entries}
             cardName={(id) => cards.find((c) => c.id === id)?.name.replace("Cartão ", "") ?? ""}
@@ -177,13 +280,48 @@ function CartoesPage() {
           />
 
           <p className="px-1 text-xs text-muted-foreground">
-            Esta simulação é só acompanhamento: não altera a projeção do saldo. A fatura prevista vem
-            do valor lançado na aba Faturas
-            {activeFilter !== "all" && summary.card
-              ? ` (${brl(plannedInvoice(state, summary.card.id, month))} neste mês)`
-              : ""}.
+            A simulação de gastos é só acompanhamento. A fatura projetada acima é o que entra na
+            projeção do saldo, no dia de vencimento definido em cada cartão.
           </p>
         </>
+      )}
+
+      <div className="pt-2">
+        <button
+          onClick={() => setManaging((v) => !v)}
+          className={`press inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
+            managing ? "bg-foreground text-background border-foreground" : "bg-card text-foreground"
+          }`}
+        >
+          <Settings2 className="h-3.5 w-3.5" />
+          {managing ? "concluir" : "gerenciar cartões"}
+        </button>
+      </div>
+
+      {managing && (
+        <ManageCards
+          cards={cards}
+          onRename={(id, name) => {
+            updateCategory(id, { name });
+            updateTransactionsByCategory(id, {
+              description: `Fatura ${name.replace("Cartão ", "")}`,
+            });
+          }}
+          onChangeColor={(id, color) => updateCategory(id, { color })}
+          onChangeDueDay={applyDueDay}
+          onMove={move}
+          onDelete={(id) => {
+            removeCategory(id);
+            if (filter === id) setFilter("all");
+          }}
+          onCreate={(name) => {
+            const color = `#${Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, "0")}`;
+            addCategory({
+              name, kind: "despesa", color, isCard: true,
+              dueDay: DEFAULT_DUE_DAY, order: cards.length,
+            });
+          }}
+        />
       )}
 
       <CardActionSheet
@@ -196,8 +334,121 @@ function CartoesPage() {
   );
 }
 
+function MonthsTable({
+  title, groups, editable, currentMonthKey, year, onSelectMonth, onSet, onClear,
+}: {
+  title: string;
+  groups: { month: number; items: Transaction[]; total: number }[];
+  editable: boolean;
+  currentMonthKey: string;
+  year: number;
+  onSelectMonth: (key: string) => void;
+  onSet: (month: number, amount: number, items: Transaction[]) => void;
+  onClear: (ids: string[]) => void;
+}) {
+  const brl = useBrl();
+  const total = groups.reduce((s, g) => s + g.total, 0);
+  return (
+    <section className="rounded-2xl border bg-card shadow-soft overflow-hidden">
+      <header className="px-4 py-3 bg-muted/40 text-xs uppercase tracking-wider text-muted-foreground font-medium">
+        {title}
+      </header>
+      <table className="w-full text-sm">
+        <tbody className="divide-y">
+          {groups.map((g) => (
+            <MonthRow
+              key={g.month}
+              group={g}
+              editable={editable}
+              selected={currentMonthKey === `${year}-${String(g.month + 1).padStart(2, "0")}`}
+              onSelect={() => onSelectMonth(`${year}-${String(g.month + 1).padStart(2, "0")}`)}
+              onSet={onSet}
+              onClear={onClear}
+            />
+          ))}
+        </tbody>
+        <tfoot>
+          <tr className="border-t bg-muted/30 font-semibold">
+            <td className="px-4 py-3">Total</td>
+            <td className="px-4 py-3 text-right tabular-nums text-expense">{brl(total)}</td>
+            <td />
+          </tr>
+        </tfoot>
+      </table>
+    </section>
+  );
+}
 
+function MonthRow({
+  group, editable, selected, onSelect, onSet, onClear,
+}: {
+  group: { month: number; items: Transaction[]; total: number };
+  editable: boolean;
+  selected: boolean;
+  onSelect: () => void;
+  onSet: (month: number, amount: number, items: Transaction[]) => void;
+  onClear: (ids: string[]) => void;
+}) {
+  const brl = useBrl();
+  const [editing, setEditing] = useState(false);
+  const [value, setValue] = useState("");
 
+  function start() {
+    if (!editable) return;
+    setValue(group.total ? numberToCents(group.total) : "");
+    setEditing(true);
+  }
+  function commit() {
+    onSet(group.month, centsToNumber(value), group.items);
+    setEditing(false);
+  }
+
+  return (
+    <tr className={selected ? "bg-muted/25" : "hover:bg-muted/20"}>
+      <td className="px-4 py-3 capitalize">
+        <button onClick={onSelect} className="press text-left">{monthNamesLong[group.month]}</button>
+      </td>
+      <td className="px-4 py-2 text-right">
+        {editing ? (
+          <input
+            autoFocus
+            inputMode="numeric"
+            value={value ? `R$ ${maskCents(value)}` : ""}
+            onChange={(e) => setValue(onlyDigits(e.target.value))}
+            onBlur={commit}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") commit();
+              if (e.key === "Escape") setEditing(false);
+            }}
+            placeholder="R$ 0,00"
+            className="w-32 rounded-lg border bg-background px-2 py-1.5 text-right text-sm font-semibold tabular-nums focus:outline-none"
+          />
+        ) : (
+          <button
+            onClick={start}
+            disabled={!editable}
+            className={`tabular-nums font-semibold disabled:cursor-default ${
+              group.total ? "text-expense" : "text-muted-foreground font-normal"
+            }`}
+          >
+            {group.total ? brl(group.total) : "—"}
+          </button>
+        )}
+      </td>
+      <td className="pr-3 py-2 text-right w-10">
+        {editable && group.total > 0 && !editing && (
+          <button
+            onClick={() => onClear(group.items.map((t) => t.id))}
+            className="h-8 w-8 grid place-items-center rounded-full hover:bg-expense-soft"
+            aria-label="Excluir"
+          >
+            <Trash2 className="h-3.5 w-3.5 text-expense" />
+          </button>
+        )}
+      </td>
+    </tr>
+  );
+}
 
 function EntriesList({
   entries, showCard, cardName, onToggle, onAmount, onRemove,
@@ -257,24 +508,191 @@ function EntryRow({
       </button>
       <div className="min-w-0 flex-1">
         <div className="truncate text-sm font-medium">{entry.description}</div>
-        <div className="text-[11px] text-muted-foreground truncate">
-          {used ? "já usado" : "previsto"}{label ? ` · ${label}` : ""}
-        </div>
+        {label && <div className="text-[11px] text-muted-foreground">{label}</div>}
       </div>
       <input
         inputMode="numeric"
-        value={maskCents(digits)}
-        onChange={(ev) => setDigits(onlyDigits(ev.target.value))}
-        onBlur={() => onAmount(centsToNumber(digits))}
-        className="w-28 shrink-0 rounded-xl border bg-background px-2 py-1.5 text-right text-sm tabular-nums outline-none focus:ring-2 focus:ring-ring"
+        value={digits ? `R$ ${maskCents(digits)}` : ""}
+        onChange={(e) => setDigits(onlyDigits(e.target.value))}
+        onBlur={() => {
+          const v = centsToNumber(digits);
+          if (v !== entry.amount) onAmount(v);
+        }}
+        className="w-28 shrink-0 rounded-lg border bg-background px-2 py-1.5 text-right text-sm font-semibold tabular-nums focus:outline-none"
       />
       <button
         onClick={onRemove}
         aria-label="Excluir"
-        className="press grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted-foreground hover:text-expense"
+        className="press grid h-8 w-8 shrink-0 place-items-center rounded-full hover:bg-expense-soft"
       >
-        <Trash2 className="h-4 w-4" />
+        <Trash2 className="h-3.5 w-3.5 text-expense" />
       </button>
     </div>
+  );
+}
+
+function ManageCards({
+  cards, onRename, onChangeColor, onChangeDueDay, onMove, onDelete, onCreate,
+}: {
+  cards: Category[];
+  onRename: (id: string, name: string) => void;
+  onChangeColor: (id: string, color: string) => void;
+  onChangeDueDay: (id: string, day: number) => void;
+  onMove: (id: string, dir: -1 | 1) => void;
+  onDelete: (id: string) => void;
+  onCreate: (name: string) => void;
+}) {
+  const [newName, setNewName] = useState("");
+  return (
+    <section className="rounded-3xl border bg-card shadow-soft overflow-hidden">
+      <header className="px-4 py-3 bg-muted/40 text-sm font-semibold">Cartões</header>
+      <ul className="divide-y">
+        {cards.map((c, i) => (
+          <CardRow
+            key={c.id}
+            card={c}
+            first={i === 0}
+            last={i === cards.length - 1}
+            onRename={onRename}
+            onChangeColor={onChangeColor}
+            onChangeDueDay={onChangeDueDay}
+            onMove={onMove}
+            onDelete={onDelete}
+          />
+        ))}
+        {cards.length === 0 && (
+          <li className="px-4 py-3 text-xs text-muted-foreground">Nenhum cartão ainda.</li>
+        )}
+      </ul>
+      <div className="flex items-center gap-2 px-3 py-2 border-t">
+        <input
+          value={newName}
+          onChange={(e) => setNewName(e.target.value)}
+          placeholder="Novo cartão (ex.: Cartão XP)"
+          className="flex-1 min-w-0 rounded-lg border bg-background px-2 py-1.5 text-sm focus:outline-none"
+        />
+        <button
+          onClick={() => {
+            const n = newName.trim();
+            if (!n) return;
+            onCreate(n);
+            setNewName("");
+          }}
+          className="inline-flex items-center gap-1 rounded-full bg-foreground text-background px-3 py-1.5 text-xs font-medium"
+        >
+          <Plus className="h-3.5 w-3.5" /> adicionar
+        </button>
+      </div>
+    </section>
+  );
+}
+
+function CardRow({
+  card, first, last, onRename, onChangeColor, onChangeDueDay, onMove, onDelete,
+}: {
+  card: Category;
+  first: boolean;
+  last: boolean;
+  onRename: (id: string, name: string) => void;
+  onChangeColor: (id: string, color: string) => void;
+  onChangeDueDay: (id: string, day: number) => void;
+  onMove: (id: string, dir: -1 | 1) => void;
+  onDelete: (id: string) => void;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [name, setName] = useState(card.name);
+
+  function commit() {
+    const n = name.trim();
+    if (n && n !== card.name) onRename(card.id, n);
+    setEditing(false);
+  }
+
+  return (
+    <li className="px-4 py-3 space-y-2">
+      <div className="flex items-center gap-3">
+        <label
+          className="relative h-6 w-6 rounded-full shrink-0 cursor-pointer ring-1 ring-black/10"
+          style={{ background: card.color }}
+          aria-label="Cor do cartão"
+        >
+          <input
+            type="color"
+            value={card.color}
+            onChange={(e) => onChangeColor(card.id, e.target.value)}
+            className="sr-only"
+          />
+        </label>
+        {editing ? (
+          <input
+            autoFocus
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && commit()}
+            className="flex-1 min-w-0 rounded-lg border bg-background px-2 py-1.5 text-sm focus:outline-none"
+          />
+        ) : (
+          <div className="flex-1 min-w-0 text-sm font-medium truncate">{card.name}</div>
+        )}
+        {editing ? (
+          <>
+            <button onClick={commit} className="h-8 w-8 grid place-items-center rounded-full hover:bg-muted" aria-label="Salvar">
+              <Check className="h-4 w-4 text-income" />
+            </button>
+            <button
+              onClick={() => { setName(card.name); setEditing(false); }}
+              className="h-8 w-8 grid place-items-center rounded-full hover:bg-muted" aria-label="Cancelar"
+            >
+              <X className="h-4 w-4 text-muted-foreground" />
+            </button>
+          </>
+        ) : (
+          <>
+            <button
+              onClick={() => onMove(card.id, -1)}
+              disabled={first}
+              className="h-8 w-8 grid place-items-center rounded-full hover:bg-muted disabled:opacity-25"
+              aria-label="Mover para cima"
+            >
+              <ArrowUp className="h-3.5 w-3.5 text-muted-foreground" />
+            </button>
+            <button
+              onClick={() => onMove(card.id, 1)}
+              disabled={last}
+              className="h-8 w-8 grid place-items-center rounded-full hover:bg-muted disabled:opacity-25"
+              aria-label="Mover para baixo"
+            >
+              <ArrowDown className="h-3.5 w-3.5 text-muted-foreground" />
+            </button>
+            <button onClick={() => setEditing(true)} className="h-8 w-8 grid place-items-center rounded-full hover:bg-muted" aria-label="Renomear">
+              <Pencil className="h-3.5 w-3.5 text-muted-foreground" />
+            </button>
+            <button
+              onClick={() => {
+                if (confirm(`Excluir "${card.name}"? Todas as faturas lançadas serão removidas.`)) {
+                  onDelete(card.id);
+                }
+              }}
+              className="h-8 w-8 grid place-items-center rounded-full hover:bg-expense-soft" aria-label="Excluir"
+            >
+              <Trash2 className="h-3.5 w-3.5 text-expense" />
+            </button>
+          </>
+        )}
+      </div>
+      <div className="flex items-center gap-2 pl-9">
+        <span className="text-[11px] uppercase tracking-wider text-muted-foreground">Vencimento</span>
+        <select
+          value={card.dueDay ?? DEFAULT_DUE_DAY}
+          onChange={(e) => onChangeDueDay(card.id, Number(e.target.value))}
+          aria-label="Dia de vencimento"
+          className="rounded-lg border bg-background px-2 py-1 text-sm tabular-nums"
+        >
+          {Array.from({ length: 28 }, (_, i) => i + 1).map((d) => (
+            <option key={d} value={d}>dia {d}</option>
+          ))}
+        </select>
+      </div>
+    </li>
   );
 }
