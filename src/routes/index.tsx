@@ -456,60 +456,8 @@ function Dashboard() {
       )}
 
 
-      {/* Faturas dos cartões — próximo mês */}
-      {cardCategories.length > 0 && (
-        <Link
-          to="/faturas"
-          className="press block rounded-3xl border bg-card p-5 shadow-soft hover:bg-muted/30"
-        >
-          <div className="flex items-center justify-between">
-            <div>
-              <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">
-                Cartões
-              </div>
-              <div className="text-base font-semibold">
-                Faturas de {nextMonthName ? nextMonthName.toLowerCase() : "—"}
-              </div>
-            </div>
-            <div className="text-sm font-semibold tabular-nums text-expense">
-              {brl(cardsTotal)}
-            </div>
-          </div>
-          <div className="mt-3 flex gap-2 overflow-x-auto -mx-5 px-5 no-scrollbar">
-            {invMonthOptions.map((m) => (
-              <button
-                key={m}
-                type="button"
-                onClick={(e) => { e.preventDefault(); e.stopPropagation(); setInvMonth(m); }}
-                className={`shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-medium capitalize transition-all ${
-                  invMonth === m ? "bg-foreground text-background border-transparent" : "bg-muted/50 text-muted-foreground"
-                }`}
-              >
-                {monthNamesLong[m].slice(0, 3).toLowerCase()}
-              </button>
-            ))}
-          </div>
-          <ul className="mt-3 space-y-2">
-            {cardInvoices.map(({ category, total }) => (
-              <li key={category.id} className="flex items-center justify-between">
-                <div className="flex items-center gap-3 min-w-0">
-                  <span
-                    className="h-8 w-8 rounded-full shrink-0"
-                    style={{ background: category.color }}
-                  />
-                  <span className="text-sm font-medium truncate">{category.name}</span>
-                </div>
-                <span className="text-sm font-semibold tabular-nums">{brl(total)}</span>
-              </li>
-            ))}
-          </ul>
-          {!nextMonth && (
-            <div className="mt-3 text-xs text-muted-foreground">
-              Sem projeção de fatura para o próximo mês.
-            </div>
-          )}
-        </Link>
-      )}
+
+
 
       {/* Categorias */}
       <Link
