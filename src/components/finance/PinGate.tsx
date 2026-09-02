@@ -171,7 +171,7 @@ export function UnlockScreen({ onUnlocked }: { onUnlocked: () => void }) {
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"];
+  
 
   return (
     <div className="relative flex min-h-dvh flex-col bg-background px-5 pb-[max(1.75rem,env(safe-area-inset-bottom))] pt-16">
