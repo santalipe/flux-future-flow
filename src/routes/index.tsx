@@ -106,36 +106,11 @@ function Dashboard() {
   );
   const cardSim = useMemo(() => cardSummary(state, simMonth, "all"), [state, simMonth]);
 
-  // Cartões: faturas por cartão, com mês selecionável e persistido
-  const [invMonth, setInvMonth] = usePersistedState<number>(
-    "ora.invMonth",
-    Math.min(now.month + 1, 11),
-    (v) => typeof v === "number" && v >= now.month && v <= 11,
+  const cardCategories = useMemo(
+    () => state.categories.filter((c) => c.isCard),
+    [state.categories],
   );
-  const invMonthOptions = useMemo(
-    () => Array.from({ length: 12 - now.month }, (_, i) => now.month + i),
-    [now.month],
-  );
-  const { cardCategories, cardInvoices, cardsTotal, nextMonth, nextMonthName } = useMemo(() => {
-    const cards = state.categories.filter((c) => c.isCard);
-    const idx = invMonth;
-    const target = months.find((m) => m.month === idx);
-    const invoices = cards.map((c) => ({
-      category: c,
-      total: target
-        ? target.transactions
-            .filter((t) => t.type === "despesa" && t.categoryId === c.id)
-            .reduce((s, t) => s + t.amount, 0)
-        : 0,
-    }));
-    return {
-      cardCategories: cards,
-      cardInvoices: invoices,
-      cardsTotal: invoices.reduce((s, c) => s + c.total, 0),
-      nextMonth: target,
-      nextMonthName: idx <= 11 ? monthNamesLong[idx] : null,
-    };
-  }, [state.categories, months, invMonth]);
+
 
   const finalBalance = months[months.length - 1]?.saldoFinal ?? balance;
   const delta = finalBalance - balance;
