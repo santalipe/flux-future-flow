@@ -171,7 +171,7 @@ export function UnlockScreen({ onUnlocked }: { onUnlocked: () => void }) {
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"];
+  
 
   return (
     <div className="relative flex min-h-dvh flex-col bg-background px-5 pb-[max(1.75rem,env(safe-area-inset-bottom))] pt-16">
@@ -206,41 +206,43 @@ export function UnlockScreen({ onUnlocked }: { onUnlocked: () => void }) {
         </div>
       </div>
 
-      {/* Teclado numérico: todos os dígitos em uma única linha, na base da tela */}
-      <div className="relative w-full">
-        <div className="mb-4 flex items-center justify-center gap-4">
-          {bioReady && (
-            <button
-              type="button"
-              onClick={() => void biometricUnlock()}
-              disabled={busy}
-              className="flex items-center gap-2 rounded-full border border-border/60 bg-card/60 px-4 py-2 text-xs font-medium text-muted-foreground transition-all active:scale-95 disabled:opacity-40"
-            >
-              <ScanFace className="h-4 w-4" />
-              Face ID
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={() => setPin((p) => p.slice(0, -1))}
-            disabled={busy || !pin}
-            className="flex items-center gap-2 rounded-full border border-border/60 bg-card/60 px-4 py-2 text-xs font-medium text-muted-foreground transition-all active:scale-95 disabled:opacity-30"
-          >
-            <Delete className="h-4 w-4" />
-            Apagar
-          </button>
-        </div>
-
-        <div className="flex w-full items-center justify-between gap-[2px] rounded-2xl border border-border/50 bg-card/50 p-1.5 backdrop-blur-sm">
-          {keys.map((k) => (
+      {/* Teclado numérico tradicional 3×4 */}
+      <div className="relative w-full max-w-xs">
+        <div className="grid grid-cols-3 gap-2.5">
+          {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((k) => (
             <KeyButton key={k} onPress={() => push(k)} disabled={busy}>
               {k}
             </KeyButton>
           ))}
+          <button
+            type="button"
+            onClick={() => void biometricUnlock()}
+            disabled={busy || !bioReady}
+            className={cn(
+              "grid h-14 select-none place-items-center rounded-2xl text-sm font-medium",
+              "border border-border/60 bg-card/60 text-muted-foreground transition-all duration-150 active:scale-90 active:bg-foreground active:text-background disabled:opacity-30",
+            )}
+          >
+            <ScanFace className="h-5 w-5" />
+          </button>
+          <KeyButton onPress={() => push("0")} disabled={busy}>
+            0
+          </KeyButton>
+          <button
+            type="button"
+            onClick={() => setPin((p) => p.slice(0, -1))}
+            disabled={busy || !pin}
+            className={cn(
+              "grid h-14 select-none place-items-center rounded-2xl text-sm font-medium",
+              "border border-border/60 bg-card/60 text-muted-foreground transition-all duration-150 active:scale-90 active:bg-foreground active:text-background disabled:opacity-30",
+            )}
+          >
+            <Delete className="h-5 w-5" />
+          </button>
         </div>
 
         {canEnroll && (
-          <p className="mt-4 flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground">
+          <p className="mt-5 flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground">
             <Fingerprint className="h-3.5 w-3.5" />
             Face ID será ativado após este acesso
           </p>
@@ -265,8 +267,8 @@ function KeyButton({
       onClick={onPress}
       disabled={disabled}
       className={cn(
-        "grid h-12 flex-1 select-none place-items-center rounded-xl text-[17px] font-medium tabular-nums",
-        "bg-muted/40 text-foreground transition-all duration-150 active:scale-90 active:bg-foreground active:text-background disabled:opacity-40",
+        "grid h-14 select-none place-items-center rounded-2xl text-[22px] font-medium tabular-nums",
+        "bg-card/60 text-foreground shadow-sm border border-border/40 transition-all duration-150 active:scale-90 active:bg-foreground active:text-background disabled:opacity-40",
       )}
     >
       {children}
