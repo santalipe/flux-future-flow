@@ -59,6 +59,14 @@ function Lancamentos() {
   );
   const matrix = viewPref === "auto" ? landscape : viewPref === "matrix";
 
+  const toggleView = () => {
+    if (viewPref === "auto") {
+      setViewPref(matrix ? "list" : "matrix");
+    } else {
+      setViewPref("auto");
+    }
+  };
+
   // Estado derivado da URL: status=concluida/pendente
   const statusFilter = search.status;
   useEffect(() => {
@@ -133,10 +141,24 @@ function Lancamentos() {
       action={
         <button
           type="button"
-          onClick={() => setViewPref(matrix ? "list" : "matrix")}
-          aria-label={matrix ? "Ver como lista" : "Ver como tabela mês a mês"}
-          title={matrix ? "Ver como lista" : "Ver como tabela mês a mês"}
-          className="press flex h-9 w-9 items-center justify-center rounded-full border bg-card text-muted-foreground hover:text-foreground"
+          onClick={toggleView}
+          aria-label={
+            viewPref === "auto"
+              ? `Automático: ${matrix ? "tabela" : "lista"}`
+              : viewPref === "matrix"
+                ? "Travado em tabela"
+                : "Travado em lista"
+          }
+          title={
+            viewPref === "auto"
+              ? `Automático (${matrix ? "tabela" : "lista"}) — clique para travar`
+              : viewPref === "matrix"
+                ? "Travado em tabela — clique para automático"
+                : "Travado em lista — clique para automático"
+          }
+          className={`press flex h-9 w-9 items-center justify-center rounded-full border bg-card transition-colors ${
+            viewPref === "auto" ? "text-muted-foreground hover:text-foreground" : "text-foreground"
+          }`}
         >
           {matrix ? <LayoutList className="h-4 w-4" /> : <Table2 className="h-4 w-4" />}
         </button>
