@@ -20,7 +20,7 @@ import { toggleDoneWithUndo } from "@/lib/finance/undo";
 
 import { Cell, Pie, PieChart, ResponsiveContainer } from "recharts";
 import { BalanceProjectionChart } from "@/components/finance/BalanceProjectionChart";
-import { cardMonthOptions, cardSummary, nextMonthKey } from "@/lib/finance/cards";
+import { cardCategories, cardMonthOptions, cardSummary, nextMonthKey } from "@/lib/finance/cards";
 import { usePersistedState } from "@/lib/use-persisted-state";
 import { CardProgressCard } from "@/components/finance/CardProgressCard";
 import { CardActionSheet } from "@/components/finance/CardActionSheet";
@@ -106,10 +106,7 @@ function Dashboard() {
   );
   const cardSim = useMemo(() => cardSummary(state, simMonth, "all"), [state, simMonth]);
 
-  const cardCategories = useMemo(
-    () => state.categories.filter((c) => c.isCard),
-    [state.categories],
-  );
+  const cardCats = useMemo(() => cardCategories(state), [state]);
 
 
   const finalBalance = months[months.length - 1]?.saldoFinal ?? balance;
@@ -256,7 +253,7 @@ function Dashboard() {
 
 
       {/* Simulação das faturas — mês corrente, todos os cartões */}
-      {cardCategories.length > 0 && (
+      {cardCats.length > 0 && (
         <>
           <CardProgressCard
             summary={cardSim}
