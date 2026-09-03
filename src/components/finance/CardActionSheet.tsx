@@ -61,14 +61,13 @@ export function CardActionSheet({
               Ajuste quanto já foi usado da fatura de{" "}
               {monthNamesLong[Number(month.slice(5, 7)) - 1]?.toLowerCase()}.
             </p>
-            {perCard.map(({ card, s }, i) => (
+            {perCard.map(({ card, s }) => (
               <UsedRow
                 key={card.id}
                 name={card.name.replace("Cartão ", "")}
                 color={card.color}
                 value={s.used}
                 planned={s.planned}
-                autoFocus={i === 0}
                 onSave={(v) => setCardUsedTotal(state, month, card.id, v)}
               />
             ))}
@@ -91,13 +90,12 @@ export function CardActionSheet({
 }
 
 function UsedRow({
-  name, color, value, planned, autoFocus, onSave,
+  name, color, value, planned, onSave,
 }: {
   name: string;
   color?: string;
   value: number;
   planned: number;
-  autoFocus?: boolean;
   onSave: (v: number) => void;
 }) {
   const brl = useBrl();
@@ -112,12 +110,6 @@ function UsedRow({
       </div>
       <input
         inputMode="numeric"
-        ref={(el) => {
-          if (el && autoFocus && !el.dataset.focused) {
-            el.dataset.focused = "1";
-            window.setTimeout(() => el.focus({ preventScroll: true }), 350);
-          }
-        }}
         onFocus={(e) => { setDigits(""); scrollFieldIntoView(e.currentTarget); }}
         value={digits ? maskCents(digits) : ""}
         placeholder="R$ 0,00"
