@@ -172,13 +172,13 @@ export function TransactionsMatrix({ items }: { items: Transaction[] }) {
   }
 
   const colClass = "min-w-[84px] px-2 text-right tabular-nums";
-  const lastColClass = `${colClass} pr-5`;
+  const lastColClass = `${colClass} pr-6`;
   const firstColClass = "sticky left-0 z-10 w-[160px] min-w-[160px] max-w-[160px] px-3";
   const headFirstColClass = "sticky left-0 top-0 z-40 w-[160px] min-w-[160px] max-w-[160px] pl-5 pr-3";
 
   return (
     <div className="rounded-3xl border bg-card shadow-soft overflow-hidden">
-      <div className="max-h-[78vh] overflow-auto">
+      <div className="max-h-[78vh] overflow-auto pr-3">
         <table className="w-full border-separate border-spacing-0 text-[12px] table-fixed">
           <thead>
             <tr className="text-[10px] uppercase tracking-wide text-muted-foreground">
