@@ -5,7 +5,7 @@ import { MANUAL_USED_LABEL } from "@/components/finance/CardProgressCard";
 import { useFinance } from "@/lib/finance/store";
 import { centsToNumber, maskCents, monthNamesLong, numberToCents, onlyDigits } from "@/lib/finance/calc";
 import { useBrl } from "@/lib/finance/money";
-import { cardSummary } from "@/lib/finance/cards";
+import { cardCategories, cardSummary } from "@/lib/finance/cards";
 import { useKeyboardInset, scrollFieldIntoView } from "@/lib/use-keyboard-inset";
 
 type FinanceState = ReturnType<typeof useFinance>;
@@ -39,7 +39,7 @@ export function CardActionSheet({
   const state = useFinance();
   const brl = useBrl();
   const kb = useKeyboardInset();
-  const cards = state.categories.filter((c) => c.isCard);
+  const cards = cardCategories(state);
   const perCard = cards.map((c) => ({ card: c, s: cardSummary(state, month, c.id) }));
 
   return (

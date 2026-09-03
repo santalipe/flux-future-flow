@@ -106,10 +106,7 @@ function Dashboard() {
   );
   const cardSim = useMemo(() => cardSummary(state, simMonth, "all"), [state, simMonth]);
 
-  const cardCategories = useMemo(
-    () => state.categories.filter((c) => c.isCard),
-    [state.categories],
-  );
+  const cardCats = useMemo(() => cardCategories(state), [state]);
 
 
   const finalBalance = months[months.length - 1]?.saldoFinal ?? balance;
