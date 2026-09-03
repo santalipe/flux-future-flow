@@ -59,6 +59,14 @@ function Lancamentos() {
   );
   const matrix = viewPref === "auto" ? landscape : viewPref === "matrix";
 
+  const toggleView = () => {
+    if (viewPref === "auto") {
+      setViewPref(matrix ? "list" : "matrix");
+    } else {
+      setViewPref("auto");
+    }
+  };
+
   // Estado derivado da URL: status=concluida/pendente
   const statusFilter = search.status;
   useEffect(() => {
