@@ -99,11 +99,12 @@ function Dashboard() {
   }, [collapsedAgenda]);
 
   // Simulação da fatura do mês atual, que é paga no mês seguinte (soma dos cartões)
-  const [simMonth] = usePersistedState<string>(
+  const [simMonth, setSimMonth] = usePersistedState<string>(
     "ora.cardMonth",
     nextMonthKey(),
     (v) => typeof v === "string" && cardMonthOptions().some((m) => m.key === v),
   );
+  const simMonthOptions = useMemo(() => cardMonthOptions(), []);
   const cardSim = useMemo(() => cardSummary(state, simMonth, "all"), [state, simMonth]);
 
   const cardCats = useMemo(() => cardCategories(state), [state]);
