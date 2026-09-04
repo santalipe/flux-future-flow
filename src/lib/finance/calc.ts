@@ -15,8 +15,11 @@ export function currentDateParts(date = new Date()) {
   return { year: pick("year"), month: pick("month") - 1, day: pick("day") };
 }
 
+/** Aceita mês fora de 0-11 (normaliza o ano). */
 export function isoDate(year: number, month: number, day: number) {
-  return `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+  const y = year + Math.floor(month / 12);
+  const m = ((month % 12) + 12) % 12;
+  return `${y}-${String(m + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
 
 /** Mês (0-11) de uma data ISO, sem criar objetos Date. */
@@ -27,6 +30,37 @@ export function monthOfISO(date: string) {
 export function yearOfISO(date: string) {
   return Number(date.slice(0, 4));
 }
+
+// ===== Horizonte de projeção: do mês atual até dezembro de 2027 =====
+export const HORIZON_END_YEAR = 2027;
+export const HORIZON_END_MONTH = 11;
+
+/** Índice de mês relativo ao ano base — pode passar de 11. */
+export const relMonth = (year: number, month: number, baseYear: number) =>
+  (year - baseYear) * 12 + month;
+
+/** Converte um índice relativo em { year, month } reais. */
+export const splitRelMonth = (baseYear: number, m: number) => ({
+  year: baseYear + Math.floor(m / 12),
+  month: ((m % 12) + 12) % 12,
+});
+
+export const relMonthOfISO = (date: string, baseYear: number) =>
+  relMonth(yearOfISO(date), monthOfISO(date), baseYear);
+
+/** Último índice relativo da projeção (dezembro de 2027). */
+export function horizonEndRel(baseYear = currentDateParts().year) {
+  return relMonth(HORIZON_END_YEAR, HORIZON_END_MONTH, baseYear);
+}
+
+/** Rótulo de um índice relativo: "set" no ano base, "set 27" nos próximos. */
+export function monthLabelRel(m: number, baseYear = currentDateParts().year, long = false) {
+  const { year, month } = splitRelMonth(baseYear, m);
+  const name = (long ? monthNamesLong : monthNames)[month] ?? "";
+  const suffix = year === baseYear ? "" : ` ${String(year).slice(2)}`;
+  return `${name.toLowerCase()}${suffix}`;
+}
+
 
 const brlFull = new Intl.NumberFormat("pt-BR", {
   style: "currency",
@@ -95,6 +129,8 @@ export function currentMonthStartISO() {
 export interface MonthSummary {
   year: number;
   month: number; // 0-11
+  /** Índice relativo ao ano atual (pode passar de 11 nos anos seguintes). */
+  rel: number;
   label: string;
   saldoInicial: number;
   receitas: number;
@@ -111,28 +147,31 @@ export function currentBalance(state: FinanceState): number {
 }
 
 /**
- * Projeção do mês atual até dezembro. O dia do lançamento é irrelevante:
+ * Projeção do mês atual até dezembro de 2027. O dia do lançamento é irrelevante:
  * todo lançamento do mês corrente em diante conta como projeção, e meses
  * encerrados simplesmente saem da linha do tempo (o saldo é atualizado à mão).
  */
 export function projectMonths(state: FinanceState): MonthSummary[] {
   const now = currentDateParts();
-  const { year } = now;
-  const startMonth = now.month;
-  const buckets: Transaction[][] = Array.from({ length: 12 }, () => []);
+  const baseYear = now.year;
+  const startRel = now.month;
+  const endRel = horizonEndRel(baseYear);
+  const buckets = new Map<number, Transaction[]>();
 
   for (const t of pendingTransactions(state)) {
-    if (yearOfISO(t.date) !== year) continue;
-    const month = monthOfISO(t.date);
-    if (month < startMonth || month > 11) continue;
-    buckets[month].push(t);
+    const rel = relMonthOfISO(t.date, baseYear);
+    if (rel < startRel || rel > endRel) continue;
+    const list = buckets.get(rel);
+    if (list) list.push(t);
+    else buckets.set(rel, [t]);
   }
 
   const months: MonthSummary[] = [];
   let runningBalance = currentBalance(state);
 
-  for (let m = startMonth; m <= 11; m++) {
-    const monthTxs = buckets[m].sort((a, b) => a.description.localeCompare(b.description));
+  for (let rel = startRel; rel <= endRel; rel++) {
+    const monthTxs = (buckets.get(rel) ?? []).sort((a, b) =>
+      a.description.localeCompare(b.description));
     let receitas = 0, despesas = 0, investimentos = 0;
     for (const t of monthTxs) {
       const amount = safe(t.amount);
@@ -142,10 +181,12 @@ export function projectMonths(state: FinanceState): MonthSummary[] {
     }
     const saldoInicial = runningBalance;
     const saldoFinal = saldoInicial + receitas - despesas - investimentos;
+    const { year, month } = splitRelMonth(baseYear, rel);
     months.push({
       year,
-      month: m,
-      label: monthNames[m],
+      month,
+      rel,
+      label: year === baseYear ? monthNames[month] : `${monthNames[month]}/${String(year).slice(2)}`,
       saldoInicial,
       receitas,
       despesas,
@@ -160,6 +201,7 @@ export function projectMonths(state: FinanceState): MonthSummary[] {
   return months;
 }
 
+
 /** Máscara de moeda em tempo real: dígitos -> "1.234,56" */
 export const onlyDigits = (s: string) => s.replace(/\D/g, "").slice(0, 12);
 export const maskCents = (digits: string) =>
@@ -172,7 +214,7 @@ export const numberToCents = (n: number) => String(Math.round(Math.abs(safe(n)) 
 
 /**
  * Despesas por categoria. Sem `month`, considera do mês atual em diante;
- * com `month` (0-11), apenas aquele mês do ano corrente.
+ * com `month` (índice relativo ao ano atual), apenas aquele mês.
  */
 export function categoryBreakdown(state: FinanceState, month?: number | null) {
   const cutoff = currentMonthStartISO();
@@ -181,7 +223,7 @@ export function categoryBreakdown(state: FinanceState, month?: number | null) {
   for (const t of activeTransactions(state)) {
     if (t.type !== "despesa") continue;
     if (typeof month === "number") {
-      if (yearOfISO(t.date) !== year || monthOfISO(t.date) !== month) continue;
+      if (relMonthOfISO(t.date, year) !== month) continue;
     } else if (t.date < cutoff) continue;
     const key = t.categoryId ?? "cat-outros";
     map.set(key, (map.get(key) ?? 0) + safe(t.amount));

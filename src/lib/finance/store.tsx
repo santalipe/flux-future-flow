@@ -16,7 +16,7 @@ import type {
   Scenario,
   Transaction,
 } from "./types";
-import { currentDateParts, daysInMonth, isoDate } from "./calc";
+import { currentDateParts, daysInMonth, horizonEndRel, isoDate } from "./calc";
 import {
   fetchWorkspaceState,
   resolveWorkspaceId,
@@ -362,12 +362,13 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
         const list: Transaction[] = [];
 
         if (recurrence === "monthly") {
-          const count = Math.min(recurrenceMonths ?? 12 - month, 12 - month);
+          const room = horizonEndRel(year) - month + 1;
+          const count = Math.min(recurrenceMonths ?? room, room);
           for (let i = 0; i < Math.max(1, count); i++) {
             list.push({ ...t, amount, id: uid(), groupId: group, date: at(month + i) });
           }
         } else if (installments && installments > 1) {
-          const count = Math.min(installments, 12 - month);
+          const count = Math.min(installments, horizonEndRel(year) - month + 1);
           const per = Math.round((amount / installments) * 100) / 100;
           for (let i = 0; i < count; i++) {
             list.push({
@@ -453,7 +454,8 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
             s.transactions.filter((t) => t.groupId === group).map((t) => t.date.slice(0, 7)),
           );
           // `months` conta o mês base; sem valor, repete até dezembro.
-          const total = Math.max(1, Math.min(months ?? 12 - month, 12 - month));
+          const room = horizonEndRel(year) - month + 1;
+          const total = Math.max(1, Math.min(months ?? room, room));
           const extra: Transaction[] = [];
           for (let m = month + 1; m < month + total; m++) {
             const iso = isoDate(year, m, 1).slice(0, 8) + day;

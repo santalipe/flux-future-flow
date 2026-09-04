@@ -1,5 +1,5 @@
 import type { CardEntry, Category, FinanceState } from "./types";
-import { currentDateParts } from "./calc";
+import { currentDateParts, horizonEndRel, splitRelMonth } from "./calc";
 
 export const monthKey = (year: number, month: number) =>
   `${year}-${String(month + 1).padStart(2, "0")}`;
@@ -15,14 +15,15 @@ export const nextMonthKey = () => {
   return month === 11 ? monthKey(year + 1, 0) : monthKey(year, month + 1);
 };
 
-/** Meses do ano corrente a partir do mês atual. */
+/** Meses do mês atual até dezembro de 2027. */
 export function cardMonthOptions() {
   const { year, month } = currentDateParts();
-  return Array.from({ length: 12 - month }, (_, i) => ({
-    key: monthKey(year, month + i),
-    month: month + i,
-    year,
-  }));
+  const end = horizonEndRel(year);
+  return Array.from({ length: Math.max(1, end - month + 1) }, (_, i) => {
+    const rel = month + i;
+    const real = splitRelMonth(year, rel);
+    return { key: monthKey(real.year, real.month), month: real.month, year: real.year, rel };
+  });
 }
 
 export interface CardSummary {
