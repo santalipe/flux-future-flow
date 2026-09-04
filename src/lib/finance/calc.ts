@@ -15,8 +15,11 @@ export function currentDateParts(date = new Date()) {
   return { year: pick("year"), month: pick("month") - 1, day: pick("day") };
 }
 
+/** Aceita mês fora de 0-11 (normaliza o ano). */
 export function isoDate(year: number, month: number, day: number) {
-  return `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+  const y = year + Math.floor(month / 12);
+  const m = ((month % 12) + 12) % 12;
+  return `${y}-${String(m + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
 
 /** Mês (0-11) de uma data ISO, sem criar objetos Date. */
@@ -27,6 +30,37 @@ export function monthOfISO(date: string) {
 export function yearOfISO(date: string) {
   return Number(date.slice(0, 4));
 }
+
+// ===== Horizonte de projeção: do mês atual até dezembro de 2027 =====
+export const HORIZON_END_YEAR = 2027;
+export const HORIZON_END_MONTH = 11;
+
+/** Índice de mês relativo ao ano base — pode passar de 11. */
+export const relMonth = (year: number, month: number, baseYear: number) =>
+  (year - baseYear) * 12 + month;
+
+/** Converte um índice relativo em { year, month } reais. */
+export const splitRelMonth = (baseYear: number, m: number) => ({
+  year: baseYear + Math.floor(m / 12),
+  month: ((m % 12) + 12) % 12,
+});
+
+export const relMonthOfISO = (date: string, baseYear: number) =>
+  relMonth(yearOfISO(date), monthOfISO(date), baseYear);
+
+/** Último índice relativo da projeção (dezembro de 2027). */
+export function horizonEndRel(baseYear = currentDateParts().year) {
+  return relMonth(HORIZON_END_YEAR, HORIZON_END_MONTH, baseYear);
+}
+
+/** Rótulo de um índice relativo: "set" no ano base, "set 27" nos próximos. */
+export function monthLabelRel(m: number, baseYear = currentDateParts().year, long = false) {
+  const { year, month } = splitRelMonth(baseYear, m);
+  const name = (long ? monthNamesLong : monthNames)[month] ?? "";
+  const suffix = year === baseYear ? "" : ` ${String(year).slice(2)}`;
+  return `${name.toLowerCase()}${suffix}`;
+}
+
 
 const brlFull = new Intl.NumberFormat("pt-BR", {
   style: "currency",
