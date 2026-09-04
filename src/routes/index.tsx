@@ -99,14 +99,23 @@ function Dashboard() {
   }, [collapsedAgenda]);
 
   // Simulação da fatura do mês atual, que é paga no mês seguinte (soma dos cartões)
-  const [simMonth] = usePersistedState<string>(
+  const [simMonth, setSimMonth] = usePersistedState<string>(
     "ora.cardMonth",
     nextMonthKey(),
     (v) => typeof v === "string" && cardMonthOptions().some((m) => m.key === v),
   );
+  const simMonthOptions = useMemo(() => cardMonthOptions(), []);
   const cardSim = useMemo(() => cardSummary(state, simMonth, "all"), [state, simMonth]);
 
   const cardCats = useMemo(() => cardCategories(state), [state]);
+  const cardInvoices = useMemo(
+    () => cardCats.map((card) => {
+      const s = cardSummary(state, simMonth, card.id);
+      return { card, value: s.planned > 0 ? s.planned : s.simulated, simulated: s.simulated };
+    }),
+    [cardCats, state, simMonth],
+  );
+  const simTotal = useMemo(() => cardInvoices.reduce((s, i) => s + i.value, 0), [cardInvoices]);
 
 
   const finalBalance = months[months.length - 1]?.saldoFinal ?? balance;
@@ -428,8 +437,59 @@ function Dashboard() {
       )}
 
 
+      {/* Faturas dos cartões — mês sincronizado com a página de cartões */}
+      {cardCats.length > 0 && (
+        <Link
+          to="/cartoes"
+          aria-label="Ver simulação das faturas"
+          className="press block rounded-3xl border bg-card p-5 shadow-soft hover:bg-muted/30"
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Cartões</div>
+              <div className="text-base font-semibold capitalize">
+                Faturas de {monthNamesLong[Number(simMonth.slice(5, 7)) - 1]?.toLowerCase() ?? "—"}
+              </div>
+            </div>
+            <div className="text-right">
+              <div className="text-sm font-semibold tabular-nums text-expense">{brl(simTotal)}</div>
+              <div className="text-[10px] uppercase tracking-wider text-muted-foreground">total previsto</div>
+            </div>
+          </div>
 
+          <div className="mt-3 flex gap-2 overflow-x-auto -mx-5 px-5 no-scrollbar">
+            {simMonthOptions.map((m) => (
+              <button
+                key={m.key}
+                type="button"
+                onClick={(e) => { e.preventDefault(); e.stopPropagation(); setSimMonth(m.key); }}
+                className={`shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-medium capitalize transition-all ${
+                  simMonth === m.key ? "bg-foreground text-background border-transparent" : "bg-muted/50 text-muted-foreground"
+                }`}
+              >
+                {monthNamesLong[m.month].slice(0, 3).toLowerCase()}
+              </button>
+            ))}
+          </div>
 
+          <ul className="mt-3 space-y-2">
+            {cardInvoices.map(({ card, value, simulated }) => (
+              <li key={card.id} className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className="h-8 w-8 rounded-full shrink-0" style={{ background: card.color }} />
+                  <div className="min-w-0">
+                    <div className="text-sm font-medium truncate">{card.name}</div>
+                    <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                      simulado {brl(simulated)}
+                    </div>
+                  </div>
+                </div>
+                <span className="text-sm font-semibold tabular-nums">{brl(value)}</span>
+              </li>
+            ))}
+          </ul>
+        </Link>
+      )}
 
       {/* Categorias */}
       <Link
