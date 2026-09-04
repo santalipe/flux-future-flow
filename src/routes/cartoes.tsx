@@ -9,11 +9,11 @@ import { CardProgressBar, CardProgressCard } from "@/components/finance/CardProg
 import { CardActionSheet, setCardUsedTotal } from "@/components/finance/CardActionSheet";
 import { useFinance } from "@/lib/finance/store";
 import {
-  centsToNumber, currentDateParts, daysInMonth, isoDate, maskCents, monthNamesLong,
-  monthOfISO, numberToCents, onlyDigits, yearOfISO,
+  centsToNumber, currentDateParts, daysInMonth, horizonEndRel, isoDate, maskCents,
+  monthLabelRel, monthOfISO, numberToCents, onlyDigits, relMonthOfISO, splitRelMonth, yearOfISO,
 } from "@/lib/finance/calc";
 import { useBrl } from "@/lib/finance/money";
-import { cardCategories, cardMonthOptions, cardSummary, nextMonthKey } from "@/lib/finance/cards";
+import { cardCategories, cardMonthOptions, cardSummary, monthKey, nextMonthKey } from "@/lib/finance/cards";
 import type { CardEntry, Category, Transaction } from "@/lib/finance/types";
 
 export const Route = createFileRoute("/cartoes")({
@@ -52,8 +52,11 @@ function CartoesPage() {
   const months = useMemo(() => cardMonthOptions(), []);
   const { year, month: firstMonth } = useMemo(() => currentDateParts(), []);
   const monthIdxs = useMemo(
-    () => Array.from({ length: 12 - firstMonth }, (_, i) => firstMonth + i),
-    [firstMonth],
+    () => {
+      const end = horizonEndRel(year);
+      return Array.from({ length: Math.max(1, end - firstMonth + 1) }, (_, i) => firstMonth + i);
+    },
+    [firstMonth, year],
   );
   const [month, setMonth] = usePersistedState<string>(
     "ora.cardMonth",
@@ -95,8 +98,7 @@ function CartoesPage() {
         && !t.scenarioId
         && t.categoryId
         && idSet.has(t.categoryId)
-        && yearOfISO(t.date) === year
-        && monthOfISO(t.date) === m);
+        && relMonthOfISO(t.date, year) === m);
       return { month: m, items, total: items.reduce((s, t) => s + t.amount, 0) };
     });
   }, [transactions, cards, activeFilter, monthIdxs, year]);
@@ -110,8 +112,9 @@ function CartoesPage() {
   function setPlanned(monthIdx: number, amount: number, items: Transaction[]) {
     const card = cards.find((c) => c.id === activeFilter);
     if (!card) return;
-    const day = Math.min(card.dueDay ?? DEFAULT_DUE_DAY, daysInMonth(year, monthIdx));
-    const date = isoDate(year, monthIdx, day);
+    const real = splitRelMonth(year, monthIdx);
+    const day = Math.min(card.dueDay ?? DEFAULT_DUE_DAY, daysInMonth(real.year, real.month));
+    const date = isoDate(real.year, real.month, day);
     if (amount <= 0) {
       if (items.length) removeTransactions(items.map((t) => t.id));
       return;
@@ -171,7 +174,7 @@ function CartoesPage() {
                 : "bg-muted/50 text-muted-foreground"
             }`}
           >
-            {monthNamesLong[m.month].slice(0, 3).toLowerCase()}
+            {monthLabelRel(m.rel, year)}
           </button>
         ))}
       </div>
@@ -360,8 +363,8 @@ function MonthsTable({
               key={g.month}
               group={g}
               editable={editable}
-              selected={currentMonthKey === `${year}-${String(g.month + 1).padStart(2, "0")}`}
-              onSelect={() => onSelectMonth(`${year}-${String(g.month + 1).padStart(2, "0")}`)}
+              selected={currentMonthKey === relKey(year, g.month)}
+              onSelect={() => onSelectMonth(relKey(year, g.month))}
               onSet={onSet}
               onClear={onClear}
             />
@@ -406,7 +409,7 @@ function MonthRow({
   return (
     <tr className={selected ? "bg-muted/25" : "hover:bg-muted/20"}>
       <td className="px-4 py-3 capitalize">
-        <button onClick={onSelect} className="press text-left">{monthNamesLong[group.month]}</button>
+        <button onClick={onSelect} className="press text-left capitalize">{monthLabelRel(group.month, baseYear, true)}</button>
       </td>
       <td className="px-4 py-2 text-right">
         {editing ? (
