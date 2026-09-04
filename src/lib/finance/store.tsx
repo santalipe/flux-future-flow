@@ -16,7 +16,7 @@ import type {
   Scenario,
   Transaction,
 } from "./types";
-import { currentDateParts, daysInMonth, isoDate } from "./calc";
+import { currentDateParts, daysInMonth, horizonEndRel, isoDate } from "./calc";
 import {
   fetchWorkspaceState,
   resolveWorkspaceId,

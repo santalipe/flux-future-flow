@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 
 import { toast } from "sonner";
-import { centsToNumber, currentDateParts, dayOfISO, daysInMonth, isoDate, maskCents, monthNamesLong, onlyDigits } from "@/lib/finance/calc";
+import { centsToNumber, currentDateParts, dayOfISO, daysInMonth, horizonEndRel, isoDate, maskCents, monthLabelRel, onlyDigits, relMonth, splitRelMonth } from "@/lib/finance/calc";
 
 const types: { value: TxType; label: string; color: string }[] = [
   { value: "receita", label: "Receita", color: "bg-income-soft text-income" },
@@ -52,13 +52,21 @@ export function TransactionSheet({
   const now = currentDateParts();
   const [month, setMonth] = useState(now.month);
   const [day, setDay] = useState(now.day);
-  const editYear = edit ? Number(edit.date.slice(0, 4)) : now.year;
-  const maxDay = daysInMonth(editYear, month);
+  // `month` é índice relativo ao ano atual: 12 = janeiro do ano seguinte.
+  const real = splitRelMonth(now.year, month);
+  const maxDay = daysInMonth(real.year, real.month);
   const safeDay = Math.min(Math.max(day, 1), maxDay);
-  const date = isoDate(editYear, month, safeDay);
-  const baseMonth = edit ? Math.min(Number(edit.date.slice(5, 7)) - 1, now.month) : now.month;
-  const monthOptions = Array.from({ length: 12 - baseMonth }, (_, i) => baseMonth + i);
-  const maxRec = 12 - month;
+  const date = isoDate(real.year, real.month, safeDay);
+  const editRel = edit
+    ? relMonth(Number(edit.date.slice(0, 4)), Number(edit.date.slice(5, 7)) - 1, now.year)
+    : now.month;
+  const baseMonth = edit ? Math.min(editRel, now.month) : now.month;
+  const horizonEnd = horizonEndRel(now.year);
+  const monthOptions = Array.from(
+    { length: Math.max(1, horizonEnd - baseMonth + 1) },
+    (_, i) => baseMonth + i,
+  );
+  const maxRec = horizonEnd - month + 1;
 
   const [accountId, setAccountId] = useState(accounts[0]?.id ?? "");
   const [toAccountId, setToAccountId] = useState(accounts[1]?.id ?? "");
@@ -88,7 +96,7 @@ export function TransactionSheet({
     setType(edit.type);
     setDescription(edit.description);
     setAmount(String(Math.round(edit.amount * 100)));
-    setMonth(Number(edit.date.slice(5, 7)) - 1);
+    setMonth(relMonth(Number(edit.date.slice(0, 4)), Number(edit.date.slice(5, 7)) - 1, now.year));
     setDay(dayOfISO(edit.date));
     setAccountId(edit.accountId);
     if (edit.toAccountId) setToAccountId(edit.toAccountId);
