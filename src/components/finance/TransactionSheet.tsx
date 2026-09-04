@@ -320,7 +320,7 @@ export function TransactionSheet({
                 className="w-full h-10 rounded-md border bg-background px-3 text-sm capitalize"
               >
                 {monthOptions.map((m) => (
-                  <option key={m} value={m}>{monthNamesLong[m]}</option>
+                  <option key={m} value={m} className="capitalize">{monthLabelRel(m, now.year, true)}</option>
                 ))}
               </select>
             </div>
@@ -465,7 +465,7 @@ export function TransactionSheet({
                 <div className="text-sm font-medium">Recorrente mensal</div>
                 <div className="text-xs text-muted-foreground">
                   {recMonths === "all"
-                    ? `Repete até dezembro (${maxRec}x)`
+                    ? `Repete até dezembro de 2027 (${maxRec}x)`
                     : `Repete por ${recMonths} meses`}
                 </div>
               </div>
