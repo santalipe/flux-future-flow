@@ -129,6 +129,8 @@ export function currentMonthStartISO() {
 export interface MonthSummary {
   year: number;
   month: number; // 0-11
+  /** Índice relativo ao ano atual (pode passar de 11 nos anos seguintes). */
+  rel: number;
   label: string;
   saldoInicial: number;
   receitas: number;
@@ -212,7 +214,7 @@ export const numberToCents = (n: number) => String(Math.round(Math.abs(safe(n)) 
 
 /**
  * Despesas por categoria. Sem `month`, considera do mês atual em diante;
- * com `month` (0-11), apenas aquele mês do ano corrente.
+ * com `month` (índice relativo ao ano atual), apenas aquele mês.
  */
 export function categoryBreakdown(state: FinanceState, month?: number | null) {
   const cutoff = currentMonthStartISO();
@@ -221,7 +223,7 @@ export function categoryBreakdown(state: FinanceState, month?: number | null) {
   for (const t of activeTransactions(state)) {
     if (t.type !== "despesa") continue;
     if (typeof month === "number") {
-      if (yearOfISO(t.date) !== year || monthOfISO(t.date) !== month) continue;
+      if (relMonthOfISO(t.date, year) !== month) continue;
     } else if (t.date < cutoff) continue;
     const key = t.categoryId ?? "cat-outros";
     map.set(key, (map.get(key) ?? 0) + safe(t.amount));
