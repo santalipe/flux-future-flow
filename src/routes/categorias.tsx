@@ -5,7 +5,7 @@ import { Check, CreditCard, Pencil, Plus, Settings2, Trash2, X } from "lucide-re
 import { AppShell } from "@/components/finance/AppShell";
 import { useFinance } from "@/lib/finance/store";
 import { usePersistedState } from "@/lib/use-persisted-state";
-import { activeTransactions, categoryBreakdown, currentDateParts, monthNamesLong, monthOfISO, yearOfISO } from "@/lib/finance/calc";
+import { activeTransactions, categoryBreakdown, currentDateParts, horizonEndRel, monthLabelRel, relMonthOfISO } from "@/lib/finance/calc";
 import { useBrl } from "@/lib/finance/money";
 import type { Category } from "@/lib/finance/types";
 
@@ -31,13 +31,16 @@ function CategoriasPage() {
   const [month, setMonth] = usePersistedState<number | "all">(
     "ora.catMonth",
     now.month,
-    (v) => v === "all" || (typeof v === "number" && v >= now.month && v <= 11),
+    (v) => v === "all" || (typeof v === "number" && v >= now.month && v <= horizonEndRel(now.year)),
   );
   const [managing, setManaging] = useState(false);
 
   const monthOptions = useMemo(
-    () => Array.from({ length: 12 - now.month }, (_, i) => now.month + i),
-    [now.month],
+    () => {
+      const end = horizonEndRel(now.year);
+      return Array.from({ length: Math.max(1, end - now.month + 1) }, (_, i) => now.month + i);
+    },
+    [now.month, now.year],
   );
 
   const breakdown = useMemo(
@@ -51,8 +54,8 @@ function CategoriasPage() {
     const map = new Map<string, { description: string; amount: number; monthIdx: number }[]>();
     for (const t of activeTransactions(state)) {
       if (t.type !== "despesa") continue;
-      if (yearOfISO(t.date) !== now.year) continue;
-      const m = monthOfISO(t.date);
+      const m = relMonthOfISO(t.date, now.year);
+      if (m > horizonEndRel(now.year)) continue;
       if (month === "all" ? m < now.month : m !== month) continue;
       const key = t.categoryId ?? "cat-outros";
       if (!map.has(key)) map.set(key, []);
@@ -74,7 +77,7 @@ function CategoriasPage() {
               month === m ? "bg-foreground text-background border-transparent" : "bg-card text-muted-foreground"
             }`}
           >
-            {monthNamesLong[m].slice(0, 3).toLowerCase()}
+            {monthLabelRel(m, now.year)}
           </button>
         ))}
         <button
@@ -94,7 +97,7 @@ function CategoriasPage() {
             <div className="text-2xl font-semibold tabular-nums text-expense">{brl(total)}</div>
           </div>
           <div className="text-[10px] uppercase tracking-wider text-muted-foreground text-right">
-            {month === "all" ? "todos os meses" : monthNamesLong[month].toLowerCase()}
+            {month === "all" ? "todos os meses" : monthLabelRel(month, now.year, true)}
           </div>
         </div>
 
@@ -157,7 +160,7 @@ function CategoriasPage() {
                             <li key={i} className="flex items-center gap-2 text-xs">
                               <span className="truncate flex-1 min-w-0">{d.description}</span>
                               <span className="text-muted-foreground capitalize whitespace-nowrap">
-                                {monthNamesLong[d.monthIdx].slice(0, 3).toLowerCase()}
+                                {monthLabelRel(d.monthIdx, now.year)}
                               </span>
                               <span className="tabular-nums font-medium whitespace-nowrap">{brl(d.amount)}</span>
                             </li>
