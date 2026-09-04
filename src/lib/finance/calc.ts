@@ -145,28 +145,31 @@ export function currentBalance(state: FinanceState): number {
 }
 
 /**
- * Projeção do mês atual até dezembro. O dia do lançamento é irrelevante:
+ * Projeção do mês atual até dezembro de 2027. O dia do lançamento é irrelevante:
  * todo lançamento do mês corrente em diante conta como projeção, e meses
  * encerrados simplesmente saem da linha do tempo (o saldo é atualizado à mão).
  */
 export function projectMonths(state: FinanceState): MonthSummary[] {
   const now = currentDateParts();
-  const { year } = now;
-  const startMonth = now.month;
-  const buckets: Transaction[][] = Array.from({ length: 12 }, () => []);
+  const baseYear = now.year;
+  const startRel = now.month;
+  const endRel = horizonEndRel(baseYear);
+  const buckets = new Map<number, Transaction[]>();
 
   for (const t of pendingTransactions(state)) {
-    if (yearOfISO(t.date) !== year) continue;
-    const month = monthOfISO(t.date);
-    if (month < startMonth || month > 11) continue;
-    buckets[month].push(t);
+    const rel = relMonthOfISO(t.date, baseYear);
+    if (rel < startRel || rel > endRel) continue;
+    const list = buckets.get(rel);
+    if (list) list.push(t);
+    else buckets.set(rel, [t]);
   }
 
   const months: MonthSummary[] = [];
   let runningBalance = currentBalance(state);
 
-  for (let m = startMonth; m <= 11; m++) {
-    const monthTxs = buckets[m].sort((a, b) => a.description.localeCompare(b.description));
+  for (let rel = startRel; rel <= endRel; rel++) {
+    const monthTxs = (buckets.get(rel) ?? []).sort((a, b) =>
+      a.description.localeCompare(b.description));
     let receitas = 0, despesas = 0, investimentos = 0;
     for (const t of monthTxs) {
       const amount = safe(t.amount);
@@ -176,10 +179,12 @@ export function projectMonths(state: FinanceState): MonthSummary[] {
     }
     const saldoInicial = runningBalance;
     const saldoFinal = saldoInicial + receitas - despesas - investimentos;
+    const { year, month } = splitRelMonth(baseYear, rel);
     months.push({
       year,
-      month: m,
-      label: monthNames[m],
+      month,
+      rel,
+      label: year === baseYear ? monthNames[month] : `${monthNames[month]}/${String(year).slice(2)}`,
       saldoInicial,
       receitas,
       despesas,
@@ -193,6 +198,7 @@ export function projectMonths(state: FinanceState): MonthSummary[] {
 
   return months;
 }
+
 
 /** Máscara de moeda em tempo real: dígitos -> "1.234,56" */
 export const onlyDigits = (s: string) => s.replace(/\D/g, "").slice(0, 12);
