@@ -4,6 +4,8 @@ import { useFinance } from "@/lib/finance/store";
 import {
   categoryBreakdown,
   currentDateParts,
+  horizonEndRel,
+  monthLabelRel,
   currentBalance,
   monthNamesLong,
   projectMonths,
@@ -57,17 +59,17 @@ function Dashboard() {
   const [catMonth, setCatMonth] = usePersistedState<number | "all">(
     "ora.catMonth",
     now.month,
-    (v) => v === "all" || (typeof v === "number" && v >= now.month && v <= 11),
+    (v) => v === "all" || (typeof v === "number" && v >= now.month && v <= horizonEndRel(now.year)),
   );
   const cat = useMemo(
     () => categoryBreakdown(state, catMonth === "all" ? null : catMonth).slice(0, 5),
     [state, catMonth],
   );
   const catTotal = useMemo(() => cat.reduce((s, c) => s + c.value, 0), [cat]);
-  const catMonthOptions = useMemo(
-    () => Array.from({ length: 12 - now.month }, (_, i) => now.month + i),
-    [now.month],
-  );
+  const catMonthOptions = useMemo(() => {
+    const end = horizonEndRel(now.year);
+    return Array.from({ length: Math.max(1, end - now.month + 1) }, (_, i) => now.month + i);
+  }, [now.month, now.year]);
   const agendaAll = useMemo(() => agendaItems(state, Infinity), [state]);
   const upcoming = useMemo(() => agendaAll.filter((i) => i.kind === "transaction"), [agendaAll]);
   const cardAgendaTotal = useMemo(
@@ -350,7 +352,7 @@ function Dashboard() {
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center min-w-0">
                         <span className="text-sm font-medium truncate">{t.description}</span>
-                        <DueTag urgency={urgency} suffix={late ? `· ${monthNamesLong[mIdx]?.slice(0, 3).toLowerCase()}` : undefined} />
+                        <DueTag urgency={urgency} suffix={late ? `· ${monthLabelRel(mIdx, now.year)}` : undefined} />
                       </div>
                       <div className="text-xs text-muted-foreground truncate">
                         dia {dayOfISO(t.date)} · {acc?.name}
@@ -467,7 +469,7 @@ function Dashboard() {
                   simMonth === m.key ? "bg-foreground text-background border-transparent" : "bg-muted/50 text-muted-foreground"
                 }`}
               >
-                {monthNamesLong[m.month].slice(0, 3).toLowerCase()}
+                {monthLabelRel(m.rel, now.year)}
               </button>
             ))}
           </div>
@@ -505,7 +507,7 @@ function Dashboard() {
           <div className="text-right">
             <div className="text-sm font-semibold tabular-nums text-expense">{brl(catTotal)}</div>
             <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
-              {catMonth === "all" ? "todos os meses" : monthNamesLong[catMonth].toLowerCase()}
+              {catMonth === "all" ? "todos os meses" : monthLabelRel(catMonth, now.year, true)}
             </div>
           </div>
         </div>
@@ -519,7 +521,7 @@ function Dashboard() {
                 catMonth === m ? "bg-foreground text-background border-transparent" : "bg-muted/50 text-muted-foreground"
               }`}
             >
-              {monthNamesLong[m].slice(0, 3).toLowerCase()}
+              {monthLabelRel(m, now.year)}
             </button>
           ))}
           <button
