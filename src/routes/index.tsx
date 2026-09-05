@@ -6,6 +6,7 @@ import {
   currentDateParts,
   horizonEndRel,
   monthLabelRel,
+  relMonthOfISO,
   currentBalance,
   monthNamesLong,
   projectMonths,
@@ -309,7 +310,7 @@ function Dashboard() {
               const sign = t.type === "receita" ? "+" : t.type === "despesa" ? "−" : "";
               const tone = t.type === "receita" ? "text-income" : t.type === "despesa" ? "text-expense" : "text-foreground";
               const late = t.date < monthStart;
-              const mIdx = Number(t.date.slice(5, 7)) - 1;
+              const mIdx = relMonthOfISO(t.date, now.year);
               const urgency = t.done ? null : dueUrgency(t.date);
               return (
                 <SwipeRow
@@ -450,7 +451,7 @@ function Dashboard() {
             <div>
               <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Cartões</div>
               <div className="text-base font-semibold capitalize">
-                Faturas de {monthNamesLong[Number(simMonth.slice(5, 7)) - 1]?.toLowerCase() ?? "—"}
+                Faturas de {monthLabelRel(Number(simMonth.slice(0, 4)) * 0 + relMonthOfISO(`${simMonth}-01`, now.year), now.year, true)}
               </div>
             </div>
             <div className="text-right">
