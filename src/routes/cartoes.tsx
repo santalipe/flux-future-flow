@@ -38,6 +38,12 @@ export const Route = createFileRoute("/cartoes")({
 
 const DEFAULT_DUE_DAY = 10;
 
+/** Chave "YYYY-MM" de um mês relativo ao ano base. */
+const relKey = (baseYear: number, rel: number) => {
+  const { year, month } = splitRelMonth(baseYear, rel);
+  return monthKey(year, month);
+};
+
 function CartoesPage() {
   const state = useFinance();
   const brl = useBrl();
@@ -362,6 +368,7 @@ function MonthsTable({
             <MonthRow
               key={g.month}
               group={g}
+              baseYear={year}
               editable={editable}
               selected={currentMonthKey === relKey(year, g.month)}
               onSelect={() => onSelectMonth(relKey(year, g.month))}
@@ -383,10 +390,11 @@ function MonthsTable({
 }
 
 function MonthRow({
-  group, editable, selected, onSelect, onSet, onClear,
+  group, editable, selected, baseYear, onSelect, onSet, onClear,
 }: {
   group: { month: number; items: Transaction[]; total: number };
   editable: boolean;
+  baseYear: number;
   selected: boolean;
   onSelect: () => void;
   onSet: (month: number, amount: number, items: Transaction[]) => void;

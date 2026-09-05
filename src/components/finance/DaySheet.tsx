@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { useFinance } from "@/lib/finance/store";
-import { dayOfISO, daysInMonth, isoDate, monthNamesLong, todayISO } from "@/lib/finance/calc";
+import { dayOfISO, daysInMonth, horizonEndRel, isoDate, monthNamesLong, todayISO } from "@/lib/finance/calc";
 import type { Transaction } from "@/lib/finance/types";
 
 const WEEKDAYS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
@@ -18,16 +18,25 @@ export function DaySheet({
 }) {
   const { updateTransactionScope } = useFinance();
   const [day, setDay] = useState(1);
-  const [month, setMonth] = useState(0);
+  const [ym, setYm] = useState<[number, number]>([0, 0]);
 
   useEffect(() => {
     if (!transaction) return;
     setDay(dayOfISO(transaction.date));
-    setMonth(Number(transaction.date.slice(5, 7)) - 1);
+    setYm([Number(transaction.date.slice(0, 4)), Number(transaction.date.slice(5, 7)) - 1]);
   }, [transaction]);
 
-  const year = transaction ? Number(transaction.date.slice(0, 4)) : 0;
+  const [year, month] = ym;
+  const minAbs = transaction ? Number(transaction.date.slice(0, 4)) * 12 : 0;
+  const maxAbs = transaction
+    ? minAbs + horizonEndRel(Number(transaction.date.slice(0, 4)))
+    : 0;
+  const abs = year * 12 + month;
   const max = transaction ? daysInMonth(year, month) : 31;
+  const shift = (n: number) => {
+    const next = abs + n;
+    setYm([Math.floor(next / 12), next % 12]);
+  };
 
   const cells = useMemo(() => {
     if (!transaction) return [] as Array<number | null>;
@@ -61,8 +70,8 @@ export function DaySheet({
           <button
             type="button"
             aria-label="Mês anterior"
-            disabled={month === 0}
-            onClick={() => setMonth((m) => Math.max(0, m - 1))}
+            disabled={abs <= minAbs}
+            onClick={() => shift(-1)}
             className="flex h-9 w-9 items-center justify-center rounded-full border bg-card text-muted-foreground transition-colors hover:bg-muted/50 disabled:opacity-30"
           >
             <ChevronLeft className="h-4 w-4" />
@@ -74,8 +83,8 @@ export function DaySheet({
           <button
             type="button"
             aria-label="Próximo mês"
-            disabled={month === 11}
-            onClick={() => setMonth((m) => Math.min(11, m + 1))}
+            disabled={abs >= maxAbs}
+            onClick={() => shift(1)}
             className="flex h-9 w-9 items-center justify-center rounded-full border bg-card text-muted-foreground transition-colors hover:bg-muted/50 disabled:opacity-30"
           >
             <ChevronRight className="h-4 w-4" />

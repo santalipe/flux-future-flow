@@ -479,7 +479,7 @@ export function TransactionSheet({
                   onChange={(e) => setRecMonths(e.target.value)}
                   className="h-10 rounded-md border bg-background px-3 text-sm tabular-nums"
                 >
-                  <option value="all">Até dezembro</option>
+                  <option value="all">Até dez/2027</option>
                   {Array.from({ length: maxRec }, (_, i) => i + 1).map((n) => (
                     <option key={n} value={String(n)}>{n}x</option>
                   ))}

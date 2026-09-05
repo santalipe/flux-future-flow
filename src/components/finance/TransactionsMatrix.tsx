@@ -4,6 +4,8 @@ import { useFinance } from "@/lib/finance/store";
 import { usePersistedState } from "@/lib/use-persisted-state";
 import {
   currentDateParts,
+  horizonEndRel,
+  splitRelMonth,
   daysInMonth,
   isoDate,
   monthNames,
@@ -60,7 +62,10 @@ export function TransactionsMatrix({ items }: { items: Transaction[] }) {
   const months = useMemo(() => {
     const { year, month } = currentDateParts();
     const set = new Set<string>();
-    for (let m = month; m < 12; m++) set.add(`${year}-${String(m + 1).padStart(2, "0")}`);
+    for (let rel = month; rel <= horizonEndRel(year); rel++) {
+      const real = splitRelMonth(year, rel);
+      set.add(`${real.year}-${String(real.month + 1).padStart(2, "0")}`);
+    }
     for (const t of items) set.add(t.date.slice(0, 7));
     return [...set].sort();
   }, [items]);

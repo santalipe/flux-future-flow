@@ -4,6 +4,9 @@ import { useFinance } from "@/lib/finance/store";
 import {
   categoryBreakdown,
   currentDateParts,
+  horizonEndRel,
+  monthLabelRel,
+  relMonthOfISO,
   currentBalance,
   monthNamesLong,
   projectMonths,
@@ -36,9 +39,9 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Início · Ora" },
-      { name: "description", content: "Sua visão geral: saldo atual, faturas dos cartões e projeção do saldo até dezembro." },
+      { name: "description", content: "Sua visão geral: saldo atual, faturas dos cartões e projeção do saldo até dezembro de 2027." },
       { property: "og:title", content: "Início · Ora" },
-      { property: "og:description", content: "Saldo atual, faturas dos cartões e projeção do saldo até dezembro." },
+      { property: "og:description", content: "Saldo atual, faturas dos cartões e projeção do saldo até dezembro de 2027." },
     ],
   }),
   component: Dashboard,
@@ -57,17 +60,17 @@ function Dashboard() {
   const [catMonth, setCatMonth] = usePersistedState<number | "all">(
     "ora.catMonth",
     now.month,
-    (v) => v === "all" || (typeof v === "number" && v >= now.month && v <= 11),
+    (v) => v === "all" || (typeof v === "number" && v >= now.month && v <= horizonEndRel(now.year)),
   );
   const cat = useMemo(
     () => categoryBreakdown(state, catMonth === "all" ? null : catMonth).slice(0, 5),
     [state, catMonth],
   );
   const catTotal = useMemo(() => cat.reduce((s, c) => s + c.value, 0), [cat]);
-  const catMonthOptions = useMemo(
-    () => Array.from({ length: 12 - now.month }, (_, i) => now.month + i),
-    [now.month],
-  );
+  const catMonthOptions = useMemo(() => {
+    const end = horizonEndRel(now.year);
+    return Array.from({ length: Math.max(1, end - now.month + 1) }, (_, i) => now.month + i);
+  }, [now.month, now.year]);
   const agendaAll = useMemo(() => agendaItems(state, Infinity), [state]);
   const upcoming = useMemo(() => agendaAll.filter((i) => i.kind === "transaction"), [agendaAll]);
   const cardAgendaTotal = useMemo(
@@ -307,7 +310,7 @@ function Dashboard() {
               const sign = t.type === "receita" ? "+" : t.type === "despesa" ? "−" : "";
               const tone = t.type === "receita" ? "text-income" : t.type === "despesa" ? "text-expense" : "text-foreground";
               const late = t.date < monthStart;
-              const mIdx = Number(t.date.slice(5, 7)) - 1;
+              const mIdx = relMonthOfISO(t.date, now.year);
               const urgency = t.done ? null : dueUrgency(t.date);
               return (
                 <SwipeRow
@@ -350,7 +353,7 @@ function Dashboard() {
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center min-w-0">
                         <span className="text-sm font-medium truncate">{t.description}</span>
-                        <DueTag urgency={urgency} suffix={late ? `· ${monthNamesLong[mIdx]?.slice(0, 3).toLowerCase()}` : undefined} />
+                        <DueTag urgency={urgency} suffix={late ? `· ${monthLabelRel(mIdx, now.year)}` : undefined} />
                       </div>
                       <div className="text-xs text-muted-foreground truncate">
                         dia {dayOfISO(t.date)} · {acc?.name}
@@ -448,7 +451,7 @@ function Dashboard() {
             <div>
               <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Cartões</div>
               <div className="text-base font-semibold capitalize">
-                Faturas de {monthNamesLong[Number(simMonth.slice(5, 7)) - 1]?.toLowerCase() ?? "—"}
+                Faturas de {monthLabelRel(Number(simMonth.slice(0, 4)) * 0 + relMonthOfISO(`${simMonth}-01`, now.year), now.year, true)}
               </div>
             </div>
             <div className="text-right">
@@ -467,7 +470,7 @@ function Dashboard() {
                   simMonth === m.key ? "bg-foreground text-background border-transparent" : "bg-muted/50 text-muted-foreground"
                 }`}
               >
-                {monthNamesLong[m.month].slice(0, 3).toLowerCase()}
+                {monthLabelRel(m.rel, now.year)}
               </button>
             ))}
           </div>
@@ -505,7 +508,7 @@ function Dashboard() {
           <div className="text-right">
             <div className="text-sm font-semibold tabular-nums text-expense">{brl(catTotal)}</div>
             <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
-              {catMonth === "all" ? "todos os meses" : monthNamesLong[catMonth].toLowerCase()}
+              {catMonth === "all" ? "todos os meses" : monthLabelRel(catMonth, now.year, true)}
             </div>
           </div>
         </div>
@@ -519,7 +522,7 @@ function Dashboard() {
                 catMonth === m ? "bg-foreground text-background border-transparent" : "bg-muted/50 text-muted-foreground"
               }`}
             >
-              {monthNamesLong[m].slice(0, 3).toLowerCase()}
+              {monthLabelRel(m, now.year)}
             </button>
           ))}
           <button
