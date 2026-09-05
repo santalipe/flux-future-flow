@@ -1,0 +1,185 @@
+import { useState } from "react";
+import { ChevronDown } from "lucide-react";
+import { useFinance } from "@/lib/finance/store";
+import {
+  centsToNumber, daysInMonth, isoDate, maskCents, monthLabelRel, numberToCents, onlyDigits,
+} from "@/lib/finance/calc";
+import { useBrl } from "@/lib/finance/money";
+import { cardCategories, cardMonthOptions, cardSummary, plannedInvoice } from "@/lib/finance/cards";
+import type { Category } from "@/lib/finance/types";
+
+const DEFAULT_DUE_DAY = 10;
+
+/** Bloco colapsável com o valor da fatura de cada cartão no mês, editável. */
+export function CardInvoicesPanel({
+  month,
+  onMonthChange,
+  baseYear,
+  open,
+  onToggle,
+}: {
+  month: string;
+  onMonthChange: (key: string) => void;
+  baseYear: number;
+  open: boolean;
+  onToggle: () => void;
+}) {
+  const state = useFinance();
+  const brl = useBrl();
+  const cards = cardCategories(state);
+  const monthOptions = cardMonthOptions();
+  const rows = cards.map((card) => ({
+    card,
+    value: plannedInvoice(state, card.id, month),
+    simulated: cardSummary(state, month, card.id).simulated,
+  }));
+  const total = rows.reduce((s, r) => s + r.value, 0);
+
+  /** Define o valor da fatura do cartão no mês (cria, atualiza ou remove o lançamento). */
+  function setInvoice(card: Category, amount: number) {
+    const items = state.transactions.filter((t) =>
+      t.type === "despesa" && !t.scenarioId && t.categoryId === card.id
+      && t.date.slice(0, 7) === month);
+    const year = Number(month.slice(0, 4));
+    const m = Number(month.slice(5, 7)) - 1;
+    const date = isoDate(year, m, Math.min(card.dueDay ?? DEFAULT_DUE_DAY, daysInMonth(year, m)));
+    if (amount <= 0) {
+      if (items.length) state.removeTransactions(items.map((t) => t.id));
+      return;
+    }
+    if (items[0]) {
+      state.updateTransaction(items[0].id, { amount, date });
+      if (items.length > 1) state.removeTransactions(items.slice(1).map((t) => t.id));
+      return;
+    }
+    const key = card.name.toLowerCase().replace("cartão ", "");
+    const accountId = state.accounts.find((a) => a.name.toLowerCase().includes(key))?.id
+      ?? state.accounts[0]?.id;
+    if (!accountId) return;
+    state.addTransaction({
+      type: "despesa",
+      description: `Fatura ${card.name.replace("Cartão ", "")}`,
+      amount,
+      date,
+      categoryId: card.id,
+      accountId,
+    });
+  }
+
+  const rel = (Number(month.slice(0, 4)) - baseYear) * 12 + Number(month.slice(5, 7)) - 1;
+
+  return (
+    <div className="border-t">
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={open}
+        className="press flex w-full items-center justify-between gap-3 px-5 py-3.5 text-left hover:bg-muted/30"
+      >
+        <div>
+          <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">
+            Valor das faturas
+          </div>
+          <div className="text-sm font-semibold capitalize">
+            {monthLabelRel(rel, baseYear, true)}
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="text-sm font-semibold tabular-nums text-expense">{brl(total)}</span>
+          <ChevronDown
+            className={`h-4 w-4 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`}
+          />
+        </div>
+      </button>
+
+      {open && (
+        <div className="px-5 pb-5">
+          <div className="flex gap-2 overflow-x-auto -mx-5 px-5 no-scrollbar">
+            {monthOptions.map((m) => (
+              <button
+                key={m.key}
+                type="button"
+                onClick={() => onMonthChange(m.key)}
+                className={`shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-medium capitalize transition-all ${
+                  month === m.key
+                    ? "bg-foreground text-background border-transparent"
+                    : "bg-muted/50 text-muted-foreground"
+                }`}
+              >
+                {monthLabelRel(m.rel, baseYear)}
+              </button>
+            ))}
+          </div>
+
+          <ul className="mt-3 space-y-2">
+            {rows.map(({ card, value, simulated }) => (
+              <InvoiceRow
+                key={`${card.id}-${month}`}
+                card={card}
+                value={value}
+                simulated={simulated}
+                onSave={(v) => setInvoice(card, v)}
+              />
+            ))}
+          </ul>
+          <p className="mt-3 text-[11px] text-muted-foreground">
+            Toque no valor para editar. A alteração vale também na página de cartões.
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function InvoiceRow({
+  card, value, simulated, onSave,
+}: {
+  card: Category;
+  value: number;
+  simulated: number;
+  onSave: (v: number) => void;
+}) {
+  const brl = useBrl();
+  const [editing, setEditing] = useState(false);
+  const [digits, setDigits] = useState("");
+
+  const start = () => { setDigits(value > 0 ? numberToCents(value) : ""); setEditing(true); };
+  const commit = () => { onSave(centsToNumber(digits)); setEditing(false); };
+
+  return (
+    <li className="flex items-center justify-between gap-3">
+      <div className="flex min-w-0 items-center gap-3">
+        <span className="h-8 w-8 shrink-0 rounded-full" style={{ background: card.color }} />
+        <div className="min-w-0">
+          <div className="truncate text-sm font-medium">{card.name}</div>
+          <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
+            simulado {brl(simulated)}
+          </div>
+        </div>
+      </div>
+      {editing ? (
+        <input
+          autoFocus
+          inputMode="numeric"
+          value={digits ? `R$ ${maskCents(digits)}` : ""}
+          placeholder="R$ 0,00"
+          onChange={(e) => setDigits(onlyDigits(e.target.value))}
+          onBlur={commit}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") commit();
+            if (e.key === "Escape") setEditing(false);
+          }}
+          className="w-32 shrink-0 rounded-lg border bg-background px-2 py-1.5 text-right text-sm font-semibold tabular-nums outline-none focus:ring-2 focus:ring-ring"
+        />
+      ) : (
+        <button
+          type="button"
+          onClick={start}
+          className="press shrink-0 text-sm font-semibold tabular-nums underline decoration-dotted decoration-muted-foreground/50 underline-offset-4"
+        >
+          {value > 0 ? brl(value) : "—"}
+        </button>
+      )}
+    </li>
+  );
+}
