@@ -75,7 +75,7 @@ function seedTransactions(): Transaction[] {
   const { year, month } = currentDateParts();
   const groups = seedPlan.map(() => uid());
   const txs: Transaction[] = [];
-  for (let m = month; m <= 11; m++) {
+  for (let m = month; m <= horizonEndRel(year); m++) {
     seedPlan.forEach((tpl, i) => {
       txs.push({ ...tpl, id: uid(), groupId: groups[i], date: isoDate(year, m, 1) });
     });
