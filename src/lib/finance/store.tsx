@@ -191,7 +191,7 @@ function saveLocal(state: FinanceState) {
   }
 }
 
-/** Um lançamento nunca passa de dezembro do ano corrente. */
+/** Um lançamento nunca passa de dezembro de 2027. */
 const clampMonth = (month: number) => Math.min(11, Math.max(0, month));
 
 export type SyncStatus = "loading" | "saving" | "synced" | "error";
@@ -453,7 +453,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
           const taken = new Set(
             s.transactions.filter((t) => t.groupId === group).map((t) => t.date.slice(0, 7)),
           );
-          // `months` conta o mês base; sem valor, repete até dezembro.
+          // `months` conta o mês base; sem valor, repete até dezembro de 2027.
           const room = horizonEndRel(year) - month + 1;
           const total = Math.max(1, Math.min(months ?? room, room));
           const extra: Transaction[] = [];

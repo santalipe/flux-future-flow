@@ -84,7 +84,7 @@ export function ScenariosPanel() {
 
       <div className="rounded-3xl bg-hero text-hero-foreground p-6 shadow-card">
         <div className="flex items-center gap-2 text-xs uppercase tracking-wider opacity-70">
-          <Sparkles className="h-3.5 w-3.5" /> Impacto em dezembro
+          <Sparkles className="h-3.5 w-3.5" /> Impacto em dezembro de 2027
         </div>
         <div className="mt-2 text-4xl font-semibold tracking-tight tabular-nums">
           {diff >= 0 ? "+" : ""}{brl(diff)}

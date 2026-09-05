@@ -39,9 +39,9 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Início · Ora" },
-      { name: "description", content: "Sua visão geral: saldo atual, faturas dos cartões e projeção do saldo até dezembro." },
+      { name: "description", content: "Sua visão geral: saldo atual, faturas dos cartões e projeção do saldo até dezembro de 2027." },
       { property: "og:title", content: "Início · Ora" },
-      { property: "og:description", content: "Saldo atual, faturas dos cartões e projeção do saldo até dezembro." },
+      { property: "og:description", content: "Saldo atual, faturas dos cartões e projeção do saldo até dezembro de 2027." },
     ],
   }),
   component: Dashboard,
