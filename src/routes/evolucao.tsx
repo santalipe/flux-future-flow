@@ -12,12 +12,12 @@ export const Route = createFileRoute("/evolucao")({
       { title: "Evolução do saldo · Ora" },
       {
         name: "description",
-        content: "Receitas, despesas, saldo mensal e saldo acumulado mês a mês até dezembro.",
+        content: "Receitas, despesas, saldo mensal e saldo acumulado mês a mês até dezembro de 2027.",
       },
       { property: "og:title", content: "Evolução do saldo · Ora" },
       {
         property: "og:description",
-        content: "Receitas, despesas, saldo mensal e saldo acumulado mês a mês até dezembro.",
+        content: "Receitas, despesas, saldo mensal e saldo acumulado mês a mês até dezembro de 2027.",
       },
     ],
   }),
@@ -65,7 +65,7 @@ function EvolucaoPage() {
             {months.map((m) => {
               const monthly = m.saldoFinal - m.saldoInicial;
               return (
-                <tr key={m.month} className="transition-colors hover:bg-muted/30">
+                <tr key={m.rel} className="transition-colors hover:bg-muted/30">
                   <td className="py-2.5 font-medium text-muted-foreground">{m.label}</td>
                   <td className="py-2.5 text-right tabular-nums text-income">{brlShort(m.receitas)}</td>
                   <td className="py-2.5 text-right tabular-nums text-expense">{brlShort(m.despesas)}</td>
