@@ -81,6 +81,11 @@ function CartoesPage() {
     false,
     (v) => typeof v === "boolean",
   );
+  const [perCardOpen, setPerCardOpen] = usePersistedState<boolean>(
+    "ora.cardPerCardOpen",
+    false,
+    (v) => typeof v === "boolean",
+  );
 
   useEffect(() => {
     if (search.action) setAction(search.action);
@@ -237,13 +242,37 @@ function CartoesPage() {
           />
 
           {activeFilter === "all" && (
-            <section className="rounded-3xl border bg-card p-5 shadow-soft">
-              <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">
-                Por cartão
-              </div>
-              <ul className="mt-3 space-y-3.5">
-                {perCard.map(({ card, s }) => (
-                  <li key={card.id}>
+            <section className="rounded-3xl border bg-card shadow-soft overflow-hidden">
+              <button
+                type="button"
+                onClick={() => setPerCardOpen((v) => !v)}
+                aria-expanded={perCardOpen}
+                className="press flex w-full items-center justify-between gap-3 px-5 py-4 bg-muted/40 text-left"
+              >
+                <span className="text-xs uppercase tracking-wider text-muted-foreground font-medium">
+                  Por cartão
+                </span>
+                <ChevronDown
+                  className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${perCardOpen ? "rotate-180" : ""}`}
+                />
+              </button>
+              <ul className="divide-y">
+                <li className="px-5 py-4">
+                  <button
+                    onClick={() => setFilter("all")}
+                    className="press w-full text-left"
+                  >
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="text-sm font-semibold truncate">Total</span>
+                      <span className="text-xs tabular-nums text-muted-foreground whitespace-nowrap">
+                        {brl(summary.simulated)} <span className="opacity-60">/ {brl(summary.planned)}</span>
+                      </span>
+                    </div>
+                    <CardProgressBar summary={summary} />
+                  </button>
+                </li>
+                {perCardOpen && perCard.map(({ card, s }) => (
+                  <li key={card.id} className="px-5 py-4">
                     <button
                       onClick={() => setFilter(card.id)}
                       className="press w-full text-left"
