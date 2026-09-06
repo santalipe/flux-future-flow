@@ -81,6 +81,11 @@ function CartoesPage() {
     false,
     (v) => typeof v === "boolean",
   );
+  const [perCardOpen, setPerCardOpen] = usePersistedState<boolean>(
+    "ora.cardPerCardOpen",
+    false,
+    (v) => typeof v === "boolean",
+  );
 
   useEffect(() => {
     if (search.action) setAction(search.action);
