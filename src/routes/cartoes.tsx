@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import {
-  ArrowDown, ArrowUp, Check, Clock, Pencil, Plus, Settings2, Trash2, X,
+  ArrowDown, ArrowUp, Check, ChevronDown, Clock, Pencil, Plus, Settings2, Trash2, X,
 } from "lucide-react";
 import { usePersistedState } from "@/lib/use-persisted-state";
 import { AppShell } from "@/components/finance/AppShell";
@@ -76,6 +76,11 @@ function CartoesPage() {
   const [filter, setFilter] = useState<string>("all");
   const [managing, setManaging] = useState(false);
   const [action, setAction] = useState<"usado" | "previsto" | null>(search.action ?? null);
+  const [plannedOpen, setPlannedOpen] = usePersistedState<boolean>(
+    "ora.cardPlannedOpen",
+    false,
+    (v) => typeof v === "boolean",
+  );
 
   useEffect(() => {
     if (search.action) setAction(search.action);
@@ -259,25 +264,6 @@ function CartoesPage() {
             </section>
           )}
 
-          {/* Fatura projetada mês a mês */}
-          <MonthsTable
-            title={activeFilter === "all"
-              ? "Fatura projetada · todos os cartões"
-              : `Fatura projetada · ${summary.card?.name.replace("Cartão ", "") ?? ""}`}
-            groups={monthGroups}
-            editable={activeFilter !== "all"}
-            currentMonthKey={month}
-            year={year}
-            onSelectMonth={setMonth}
-            onSet={setPlanned}
-            onClear={removeTransactions}
-          />
-          {activeFilter === "all" && (
-            <p className="px-1 text-xs text-muted-foreground">
-              Selecione um cartão acima para editar as faturas projetadas.
-            </p>
-          )}
-
           <EntriesList
             entries={summary.entries}
             cardName={(id) => cards.find((c) => c.id === id)?.name.replace("Cartão ", "") ?? ""}
@@ -288,8 +274,29 @@ function CartoesPage() {
             onRemove={removeCardEntry}
           />
 
+          {/* Fatura projetada mês a mês — colapsado, no fim */}
+          <MonthsTable
+            title={activeFilter === "all"
+              ? "Fatura projetada · todos os cartões"
+              : `Fatura projetada · ${summary.card?.name.replace("Cartão ", "") ?? ""}`}
+            groups={monthGroups}
+            editable={activeFilter !== "all"}
+            currentMonthKey={month}
+            year={year}
+            open={plannedOpen}
+            onToggleOpen={() => setPlannedOpen((v) => !v)}
+            onSelectMonth={setMonth}
+            onSet={setPlanned}
+            onClear={removeTransactions}
+          />
+          {plannedOpen && activeFilter === "all" && (
+            <p className="px-1 text-xs text-muted-foreground">
+              Selecione um cartão acima para editar as faturas projetadas.
+            </p>
+          )}
+
           <p className="px-1 text-xs text-muted-foreground">
-            A simulação de gastos é só acompanhamento. A fatura projetada acima é o que entra na
+            A simulação de gastos é só acompanhamento. A fatura projetada é o que entra na
             projeção do saldo, no dia de vencimento definido em cada cartão.
           </p>
         </>
@@ -344,47 +351,52 @@ function CartoesPage() {
 }
 
 function MonthsTable({
-  title, groups, editable, currentMonthKey, year, onSelectMonth, onSet, onClear,
+  title, groups, editable, currentMonthKey, year, open, onToggleOpen, onSelectMonth, onSet, onClear,
 }: {
   title: string;
   groups: { month: number; items: Transaction[]; total: number }[];
   editable: boolean;
   currentMonthKey: string;
   year: number;
+  open: boolean;
+  onToggleOpen: () => void;
   onSelectMonth: (key: string) => void;
   onSet: (month: number, amount: number, items: Transaction[]) => void;
   onClear: (ids: string[]) => void;
 }) {
-  const brl = useBrl();
-  const total = groups.reduce((s, g) => s + g.total, 0);
   return (
     <section className="rounded-2xl border bg-card shadow-soft overflow-hidden">
-      <header className="px-4 py-3 bg-muted/40 text-xs uppercase tracking-wider text-muted-foreground font-medium">
-        {title}
-      </header>
-      <table className="w-full text-sm">
-        <tbody className="divide-y">
-          {groups.map((g) => (
-            <MonthRow
-              key={g.month}
-              group={g}
-              baseYear={year}
-              editable={editable}
-              selected={currentMonthKey === relKey(year, g.month)}
-              onSelect={() => onSelectMonth(relKey(year, g.month))}
-              onSet={onSet}
-              onClear={onClear}
-            />
-          ))}
-        </tbody>
-        <tfoot>
-          <tr className="border-t bg-muted/30 font-semibold">
-            <td className="px-4 py-3">Total</td>
-            <td className="px-4 py-3 text-right tabular-nums text-expense">{brl(total)}</td>
-            <td />
-          </tr>
-        </tfoot>
-      </table>
+      <button
+        type="button"
+        onClick={onToggleOpen}
+        aria-expanded={open}
+        className="press flex w-full items-center justify-between gap-3 px-4 py-3 bg-muted/40 text-left"
+      >
+        <span className="text-xs uppercase tracking-wider text-muted-foreground font-medium">
+          {title}
+        </span>
+        <ChevronDown
+          className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`}
+        />
+      </button>
+      {open && (
+        <table className="w-full text-sm">
+          <tbody className="divide-y">
+            {groups.map((g) => (
+              <MonthRow
+                key={g.month}
+                group={g}
+                baseYear={year}
+                editable={editable}
+                selected={currentMonthKey === relKey(year, g.month)}
+                onSelect={() => onSelectMonth(relKey(year, g.month))}
+                onSet={onSet}
+                onClear={onClear}
+              />
+            ))}
+          </tbody>
+        </table>
+      )}
     </section>
   );
 }
