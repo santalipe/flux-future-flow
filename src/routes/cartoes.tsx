@@ -259,25 +259,6 @@ function CartoesPage() {
             </section>
           )}
 
-          {/* Fatura projetada mês a mês */}
-          <MonthsTable
-            title={activeFilter === "all"
-              ? "Fatura projetada · todos os cartões"
-              : `Fatura projetada · ${summary.card?.name.replace("Cartão ", "") ?? ""}`}
-            groups={monthGroups}
-            editable={activeFilter !== "all"}
-            currentMonthKey={month}
-            year={year}
-            onSelectMonth={setMonth}
-            onSet={setPlanned}
-            onClear={removeTransactions}
-          />
-          {activeFilter === "all" && (
-            <p className="px-1 text-xs text-muted-foreground">
-              Selecione um cartão acima para editar as faturas projetadas.
-            </p>
-          )}
-
           <EntriesList
             entries={summary.entries}
             cardName={(id) => cards.find((c) => c.id === id)?.name.replace("Cartão ", "") ?? ""}
@@ -288,8 +269,29 @@ function CartoesPage() {
             onRemove={removeCardEntry}
           />
 
+          {/* Fatura projetada mês a mês — colapsado, no fim */}
+          <MonthsTable
+            title={activeFilter === "all"
+              ? "Fatura projetada · todos os cartões"
+              : `Fatura projetada · ${summary.card?.name.replace("Cartão ", "") ?? ""}`}
+            groups={monthGroups}
+            editable={activeFilter !== "all"}
+            currentMonthKey={month}
+            year={year}
+            open={plannedOpen}
+            onToggleOpen={() => setPlannedOpen((v) => !v)}
+            onSelectMonth={setMonth}
+            onSet={setPlanned}
+            onClear={removeTransactions}
+          />
+          {plannedOpen && activeFilter === "all" && (
+            <p className="px-1 text-xs text-muted-foreground">
+              Selecione um cartão acima para editar as faturas projetadas.
+            </p>
+          )}
+
           <p className="px-1 text-xs text-muted-foreground">
-            A simulação de gastos é só acompanhamento. A fatura projetada acima é o que entra na
+            A simulação de gastos é só acompanhamento. A fatura projetada é o que entra na
             projeção do saldo, no dia de vencimento definido em cada cartão.
           </p>
         </>
