@@ -247,7 +247,7 @@ function CartoesPage() {
                 type="button"
                 onClick={() => setPerCardOpen((v) => !v)}
                 aria-expanded={perCardOpen}
-                className="press flex w-full items-center justify-between gap-3 px-5 py-4 bg-muted/40 text-left"
+                className="press flex w-full items-center justify-between gap-3 px-5 py-4 text-left"
               >
                 <span className="text-xs uppercase tracking-wider text-muted-foreground font-medium">
                   Por cartão
@@ -256,40 +256,28 @@ function CartoesPage() {
                   className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${perCardOpen ? "rotate-180" : ""}`}
                 />
               </button>
-              <ul className="divide-y">
-                <li className="px-5 py-4">
-                  <button
-                    onClick={() => setFilter("all")}
-                    className="press w-full text-left"
-                  >
-                    <div className="flex items-baseline justify-between gap-2">
-                      <span className="text-sm font-semibold truncate">Total</span>
-                      <span className="text-xs tabular-nums text-muted-foreground whitespace-nowrap">
-                        {brl(summary.simulated)} <span className="opacity-60">/ {brl(summary.planned)}</span>
-                      </span>
-                    </div>
-                    <CardProgressBar summary={summary} />
-                  </button>
-                </li>
-                {perCardOpen && perCard.map(({ card, s }) => (
-                  <li key={card.id} className="px-5 py-4">
-                    <button
-                      onClick={() => setFilter(card.id)}
-                      className="press w-full text-left"
-                    >
-                      <div className="flex items-baseline justify-between gap-2">
-                        <span className="text-sm font-medium truncate">
-                          {card.name.replace("Cartão ", "")}
-                        </span>
-                        <span className="text-xs tabular-nums text-muted-foreground whitespace-nowrap">
-                          {brl(s.simulated)} <span className="opacity-60">/ {brl(s.planned)}</span>
-                        </span>
-                      </div>
-                      <CardProgressBar summary={s} />
-                    </button>
-                  </li>
-                ))}
-              </ul>
+              {perCardOpen && (
+                <ul className="divide-y">
+                  {perCard.map(({ card, s }) => (
+                    <li key={card.id} className="px-5 py-4">
+                      <button
+                        onClick={() => setFilter(card.id)}
+                        className="press w-full text-left"
+                      >
+                        <div className="flex items-baseline justify-between gap-2">
+                          <span className="text-sm font-medium truncate">
+                            {card.name.replace("Cartão ", "")}
+                          </span>
+                          <span className="text-xs tabular-nums text-muted-foreground whitespace-nowrap">
+                            {brl(s.simulated)} <span className="opacity-60">/ {brl(s.planned)}</span>
+                          </span>
+                        </div>
+                        <CardProgressBar summary={s} />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </section>
           )}
 
