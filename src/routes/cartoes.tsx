@@ -76,6 +76,11 @@ function CartoesPage() {
   const [filter, setFilter] = useState<string>("all");
   const [managing, setManaging] = useState(false);
   const [action, setAction] = useState<"usado" | "previsto" | null>(search.action ?? null);
+  const [plannedOpen, setPlannedOpen] = usePersistedState<boolean>(
+    "ora.cardPlannedOpen",
+    false,
+    (v) => typeof v === "boolean",
+  );
 
   useEffect(() => {
     if (search.action) setAction(search.action);
