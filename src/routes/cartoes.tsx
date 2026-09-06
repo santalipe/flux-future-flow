@@ -351,47 +351,52 @@ function CartoesPage() {
 }
 
 function MonthsTable({
-  title, groups, editable, currentMonthKey, year, onSelectMonth, onSet, onClear,
+  title, groups, editable, currentMonthKey, year, open, onToggleOpen, onSelectMonth, onSet, onClear,
 }: {
   title: string;
   groups: { month: number; items: Transaction[]; total: number }[];
   editable: boolean;
   currentMonthKey: string;
   year: number;
+  open: boolean;
+  onToggleOpen: () => void;
   onSelectMonth: (key: string) => void;
   onSet: (month: number, amount: number, items: Transaction[]) => void;
   onClear: (ids: string[]) => void;
 }) {
-  const brl = useBrl();
-  const total = groups.reduce((s, g) => s + g.total, 0);
   return (
     <section className="rounded-2xl border bg-card shadow-soft overflow-hidden">
-      <header className="px-4 py-3 bg-muted/40 text-xs uppercase tracking-wider text-muted-foreground font-medium">
-        {title}
-      </header>
-      <table className="w-full text-sm">
-        <tbody className="divide-y">
-          {groups.map((g) => (
-            <MonthRow
-              key={g.month}
-              group={g}
-              baseYear={year}
-              editable={editable}
-              selected={currentMonthKey === relKey(year, g.month)}
-              onSelect={() => onSelectMonth(relKey(year, g.month))}
-              onSet={onSet}
-              onClear={onClear}
-            />
-          ))}
-        </tbody>
-        <tfoot>
-          <tr className="border-t bg-muted/30 font-semibold">
-            <td className="px-4 py-3">Total</td>
-            <td className="px-4 py-3 text-right tabular-nums text-expense">{brl(total)}</td>
-            <td />
-          </tr>
-        </tfoot>
-      </table>
+      <button
+        type="button"
+        onClick={onToggleOpen}
+        aria-expanded={open}
+        className="press flex w-full items-center justify-between gap-3 px-4 py-3 bg-muted/40 text-left"
+      >
+        <span className="text-xs uppercase tracking-wider text-muted-foreground font-medium">
+          {title}
+        </span>
+        <ChevronDown
+          className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`}
+        />
+      </button>
+      {open && (
+        <table className="w-full text-sm">
+          <tbody className="divide-y">
+            {groups.map((g) => (
+              <MonthRow
+                key={g.month}
+                group={g}
+                baseYear={year}
+                editable={editable}
+                selected={currentMonthKey === relKey(year, g.month)}
+                onSelect={() => onSelectMonth(relKey(year, g.month))}
+                onSet={onSet}
+                onClear={onClear}
+              />
+            ))}
+          </tbody>
+        </table>
+      )}
     </section>
   );
 }
