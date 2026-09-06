@@ -142,11 +142,17 @@ function Dashboard() {
 
   const [editingGoal, setEditingGoal] = useState(false);
   const [cardAction, setCardAction] = useState<"usado" | "previsto" | null>(null);
+  const [invoicesOpen, setInvoicesOpen] = usePersistedState<boolean>(
+    "ora.homeInvoicesOpen",
+    false,
+    (v) => typeof v === "boolean",
+  );
   const [chartCollapsed, setChartCollapsed] = usePersistedState<boolean>(
     "ora.chartCollapsed",
     false,
     (v) => typeof v === "boolean",
   );
+
 
   return (
     <AppShell subtitle="Visão geral" title={greeting}>
