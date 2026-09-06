@@ -27,6 +27,7 @@ import { cardCategories, cardMonthOptions, cardSummary, nextMonthKey } from "@/l
 import { usePersistedState } from "@/lib/use-persisted-state";
 import { CardProgressCard } from "@/components/finance/CardProgressCard";
 import { CardActionSheet } from "@/components/finance/CardActionSheet";
+import { CardInvoicesPanel } from "@/components/finance/CardInvoicesPanel";
 import { CalendarDays, Pencil, TrendingUp, TrendingDown, Trash2, ChevronDown, ChevronUp, AlertCircle, Clock, CreditCard } from "lucide-react";
 import { SwipeRow } from "@/components/finance/SwipeRow";
 import { DaySheet } from "@/components/finance/DaySheet";
@@ -107,18 +108,10 @@ function Dashboard() {
     nextMonthKey(),
     (v) => typeof v === "string" && cardMonthOptions().some((m) => m.key === v),
   );
-  const simMonthOptions = useMemo(() => cardMonthOptions(), []);
   const cardSim = useMemo(() => cardSummary(state, simMonth, "all"), [state, simMonth]);
 
   const cardCats = useMemo(() => cardCategories(state), [state]);
-  const cardInvoices = useMemo(
-    () => cardCats.map((card) => {
-      const s = cardSummary(state, simMonth, card.id);
-      return { card, value: s.planned > 0 ? s.planned : s.simulated, simulated: s.simulated };
-    }),
-    [cardCats, state, simMonth],
-  );
-  const simTotal = useMemo(() => cardInvoices.reduce((s, i) => s + i.value, 0), [cardInvoices]);
+
 
 
   const finalBalance = months[months.length - 1]?.saldoFinal ?? balance;
@@ -150,11 +143,17 @@ function Dashboard() {
 
   const [editingGoal, setEditingGoal] = useState(false);
   const [cardAction, setCardAction] = useState<"usado" | "previsto" | null>(null);
+  const [invoicesOpen, setInvoicesOpen] = usePersistedState<boolean>(
+    "ora.homeInvoicesOpen",
+    false,
+    (v) => typeof v === "boolean",
+  );
   const [chartCollapsed, setChartCollapsed] = usePersistedState<boolean>(
     "ora.chartCollapsed",
     false,
     (v) => typeof v === "boolean",
   );
+
 
   return (
     <AppShell subtitle="Visão geral" title={greeting}>
