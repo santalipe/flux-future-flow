@@ -595,6 +595,7 @@ function EntriesList({
                     <EntryRow
                       key={e.id}
                       entry={e}
+                      seriesCount={cardEntrySeriesCount(e, allEntries)}
                       label={showCard ? cardName(e.cardId) : null}
                       onToggle={() => onToggle(e)}
                       onEdit={() => setEditing(e)}
@@ -619,9 +620,10 @@ function EntriesList({
 }
 
 function EntryRow({
-  entry, label, onToggle, onEdit, onRemove,
+  entry, seriesCount, label, onToggle, onEdit, onRemove,
 }: {
   entry: CardEntry;
+  seriesCount: number;
   label: string | null;
   onToggle: () => void;
   onEdit: () => void;
@@ -630,7 +632,7 @@ function EntryRow({
   const brl = useBrl();
   const used = entry.status === "usado";
   const [confirming, setConfirming] = useState(false);
-  const hasGroup = !!entry.groupId;
+  const hasGroup = seriesCount > 1;
   const remove = (scope: "one" | "future" | "all") => {
     onRemove(scope);
     setConfirming(false);
