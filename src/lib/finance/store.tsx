@@ -603,18 +603,17 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
         mutate((s) => {
           const base = s.cardEntries.find((e) => e.id === id);
           if (!base) return s;
-          if (scope === "one" || !base.groupId) {
+          if (scope === "one") {
             return {
               ...s,
               cardEntries: s.cardEntries.map((e) => (e.id === id ? { ...e, ...patch } : e)),
             };
           }
-          const inGroup = (e: CardEntry) =>
-            e.groupId === base.groupId && (scope === "all" || e.month >= base.month);
+          const ids = new Set(cardEntrySeries(base, s.cardEntries, scope).map((e) => e.id));
           return {
             ...s,
             cardEntries: s.cardEntries.map((e) => {
-              if (!inGroup(e)) return e;
+              if (!ids.has(e.id)) return e;
               const { month, ...rest } = patch;
               return e.id === id ? { ...e, ...patch } : { ...e, ...rest };
             }),
