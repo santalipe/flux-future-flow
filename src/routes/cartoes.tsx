@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import {
-  ArrowDown, ArrowUp, Check, ChevronDown, Clock, Pencil, Plus, Settings2, Trash2, X,
+  ArrowDown, ArrowUp, Check, ChevronDown, Pencil, Plus, Settings2, Trash2, X,
 } from "lucide-react";
 import { usePersistedState } from "@/lib/use-persisted-state";
 import { AppShell } from "@/components/finance/AppShell";
@@ -65,8 +65,7 @@ function CartoesPage() {
   const navigate = useNavigate();
   const search = Route.useSearch();
   const {
-    accounts, transactions, updateCardEntry,
-    updateCardEntryScope, removeCardEntries, restoreCardEntries,
+    accounts, transactions, updateCardEntryScope, removeCardEntries, restoreCardEntries,
     addTransaction, updateTransaction, updateTransactionsByCategory, removeTransactions,
     addCategory, updateCategory, removeCategory,
   } = state;
@@ -312,8 +311,6 @@ function CartoesPage() {
             categories={state.categories}
             cardName={(id) => cards.find((c) => c.id === id)?.name.replace("Cartão ", "") ?? ""}
             showCard={activeFilter === "all"}
-            onToggle={(e) =>
-              updateCardEntry(e.id, { status: e.status === "usado" ? "previsto" : "usado" })}
             onUpdate={(e, patch, scope) => updateCardEntryScope(e.id, patch, scope)}
             onRemove={(e, scope) => {
               const targets = cardEntrySeries(e, state.cardEntries, scope);
@@ -522,14 +519,13 @@ function MonthRow({
 }
 
 function EntriesList({
-  entries, allEntries, categories, showCard, cardName, onToggle, onUpdate, onRemove,
+  entries, allEntries, categories, showCard, cardName, onUpdate, onRemove,
 }: {
   entries: CardEntry[];
   allEntries: CardEntry[];
   categories: Category[];
   showCard: boolean;
   cardName: (id: string) => string;
-  onToggle: (e: CardEntry) => void;
   onUpdate: (entry: CardEntry, patch: Partial<CardEntry>, scope: "one" | "future" | "all") => void;
   onRemove: (entry: CardEntry, scope: "one" | "future" | "all") => void;
 }) {
@@ -597,7 +593,7 @@ function EntriesList({
               </button>
               {open && (
                 <>
-                  <span className="grid grid-cols-4 gap-2 px-4 pb-2 pt-1 tabular-nums">
+                  <span className="grid grid-cols-4 gap-2 bg-muted/30 px-4 pb-3 pt-1 tabular-nums">
                     <CategoryMetric label="Prev. inicial" value={brl(g.planned)} />
                     <CategoryMetric label="Usado" value={brl(g.used)} tone={gaugeColor(g.planned > 0 ? (g.used / g.planned) * 100 : (g.used > 0 ? 100 : 0))} />
                     <CategoryMetric label="Prev. a usar" value={brl(g.remaining)} />
@@ -610,7 +606,6 @@ function EntriesList({
                       entry={e}
                       seriesCount={cardEntrySeriesCount(e, allEntries)}
                       label={showCard ? cardName(e.cardId) : null}
-                      onToggle={() => onToggle(e)}
                       onEdit={() => setEditing(e)}
                       onRemove={(scope) => onRemove(e, scope)}
                     />
@@ -645,17 +640,15 @@ function CategoryMetric({ label, value, tone }: { label: string; value: string; 
 }
 
 function EntryRow({
-  entry, seriesCount, label, onToggle, onEdit, onRemove,
+  entry, seriesCount, label, onEdit, onRemove,
 }: {
   entry: CardEntry;
   seriesCount: number;
   label: string | null;
-  onToggle: () => void;
   onEdit: () => void;
   onRemove: (scope: "one" | "future" | "all") => void;
 }) {
   const brl = useBrl();
-  const used = entry.status === "usado";
   const [confirming, setConfirming] = useState(false);
   const hasGroup = seriesCount > 1;
   const remove = (scope: "one" | "future" | "all") => {
@@ -688,14 +681,12 @@ function EntryRow({
       >
         <div className="flex items-center gap-2 px-4 py-3">
           <button
-            onClick={onToggle}
-            aria-label={used ? "Marcar como previsto" : "Marcar como já usado"}
-            className="press grid h-8 w-8 shrink-0 place-items-center rounded-full"
-            style={used
-              ? { background: "var(--gauge-ok)", color: "var(--background)" }
-              : { border: "1.5px dashed var(--muted-foreground)", color: "var(--muted-foreground)" }}
+            type="button"
+            onClick={() => remove("one")}
+            aria-label="Excluir somente desta fatura"
+            className="press grid h-8 w-8 shrink-0 place-items-center rounded-full bg-expense-soft text-expense"
           >
-            {used ? <Check className="h-4 w-4" /> : <Clock className="h-3.5 w-3.5" />}
+            <Trash2 className="h-3.5 w-3.5" />
           </button>
           <button type="button" onClick={onEdit} className="min-w-0 flex-1 text-left">
             <div className="truncate text-sm font-medium">{entry.description}</div>
