@@ -5,7 +5,7 @@ import {
 } from "lucide-react";
 import { usePersistedState } from "@/lib/use-persisted-state";
 import { AppShell } from "@/components/finance/AppShell";
-import { CardProgressBar, CardProgressCard, MANUAL_USED_LABEL } from "@/components/finance/CardProgressCard";
+import { CardProgressBar, CardProgressCard, MANUAL_USED_LABEL, gaugeColor } from "@/components/finance/CardProgressCard";
 import { CardCategorySelect } from "@/components/finance/CardCategorySelect";
 import { CardActionSheet, setCardUsedTotal } from "@/components/finance/CardActionSheet";
 
@@ -546,20 +546,23 @@ function EntriesList({
     [entries],
   );
   const groups = useMemo(() => {
-    const map = new Map<string, { key: string; title: string; total: number; items: CardEntry[] }>();
+    const map = new Map<string, {
+      key: string; title: string; planned: number; used: number; total: number; items: CardEntry[];
+    }>();
     for (const e of listed) {
       const cat = e.categoryId ? categories.find((c) => c.id === e.categoryId) : undefined;
       const key = cat?.id ?? "uncategorized";
       const title = cat?.name ?? "Sem categoria";
-      const prev = map.get(key);
-      if (prev) {
-        prev.total += e.amount;
-        prev.items.push(e);
-      } else {
-        map.set(key, { key, title, total: e.amount, items: [e] });
-      }
+      const g = map.get(key) ?? { key, title, planned: 0, used: 0, total: 0, items: [] };
+      if (e.status === "usado") g.used += e.amount;
+      else g.planned += e.amount;
+      g.items.push(e);
+      map.set(key, g);
     }
-    return [...map.values()].sort((a, b) => b.total - a.total || a.title.localeCompare(b.title));
+    const list = [...map.values()];
+    // já usado consome o previsto: o total da categoria é o maior dos dois
+    for (const g of list) g.total = Math.max(g.planned, g.used);
+    return list.sort((a, b) => b.total - a.total || a.title.localeCompare(b.title));
   }, [categories, listed]);
 
   if (listed.length === 0) {
@@ -587,7 +590,26 @@ function EntriesList({
                   <ChevronDown className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${open ? "" : "-rotate-90"}`} />
                   <span className="truncate text-xs font-semibold uppercase tracking-wide text-muted-foreground">{g.title}</span>
                 </span>
-                <span className="text-xs font-semibold tabular-nums">{brl(g.total)}</span>
+                <span className="flex shrink-0 items-baseline gap-1.5 text-xs tabular-nums">
+                  <span className="font-semibold">{brl(g.planned)}</span>
+                  {g.used > 0 && (
+                    <>
+                      <span className="text-muted-foreground">·</span>
+                      <span style={{ color: gaugeColor(g.planned > 0 ? (g.used / g.planned) * 100 : 100) }}>
+                        {brl(g.used)}
+                      </span>
+                      <span
+                        className="rounded-full px-1.5 py-0.5 text-[10px] font-semibold"
+                        style={{
+                          color: gaugeColor(g.planned > 0 ? (g.used / g.planned) * 100 : 100),
+                          background: "var(--muted)",
+                        }}
+                      >
+                        {g.planned > 0 ? Math.round((g.used / g.planned) * 100) : 100}%
+                      </span>
+                    </>
+                  )}
+                </span>
               </button>
               {open && (
                 <ul className="divide-y">
