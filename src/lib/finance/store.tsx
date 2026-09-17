@@ -214,7 +214,9 @@ interface FinanceActions {
   toggleTransactionDone: (id: string) => void;
   updateTransactionsByCategory: (categoryId: string, patch: Partial<Transaction>) => void;
   removeTransaction: (id: string) => void;
+  removeTransactionScope: (id: string, scope: "one" | "future" | "all") => void;
   removeTransactions: (ids: string[]) => void;
+  restoreTransactions: (items: Transaction[]) => void;
   addAccount: (a: Omit<Account, "id">) => void;
   updateAccount: (id: string, patch: Partial<Account>) => void;
   removeAccount: (id: string) => void;
@@ -227,7 +229,15 @@ interface FinanceActions {
   removeScenario: (id: string) => void;
   addCardEntry: (e: Omit<CardEntry, "id">) => void;
   updateCardEntry: (id: string, patch: Partial<CardEntry>) => void;
+  updateCardEntryScope: (
+    id: string,
+    patch: Partial<CardEntry>,
+    scope: "one" | "future" | "all",
+  ) => void;
   removeCardEntry: (id: string) => void;
+  removeCardEntryScope: (id: string, scope: "one" | "future" | "all") => void;
+  removeCardEntries: (ids: string[]) => void;
+  restoreCardEntries: (items: CardEntry[]) => void;
   replaceState: (next: FinanceState) => void;
   reset: () => void;
 
@@ -510,10 +520,30 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
 
       removeTransaction: (id) =>
         mutate((s) => ({ ...s, transactions: s.transactions.filter((t) => t.id !== id) })),
+      removeTransactionScope: (id, scope) =>
+        mutate((s) => {
+          const base = s.transactions.find((t) => t.id === id);
+          if (!base) return s;
+          const shouldRemove = (t: Transaction) => {
+            if (t.id === id) return true;
+            if (!base.groupId || t.groupId !== base.groupId) return false;
+            if (scope === "all") return true;
+            if (scope === "future") return t.date >= base.date;
+            return false;
+          };
+          return { ...s, transactions: s.transactions.filter((t) => !shouldRemove(t)) };
+        }),
       removeTransactions: (ids) => {
         if (ids.length === 0) return;
         const set = new Set(ids);
         mutate((s) => ({ ...s, transactions: s.transactions.filter((t) => !set.has(t.id)) }));
+      },
+      restoreTransactions: (items) => {
+        if (items.length === 0) return;
+        mutate((s) => {
+          const existing = new Set(s.transactions.map((t) => t.id));
+          return { ...s, transactions: [...s.transactions, ...items.filter((t) => !existing.has(t.id))] };
+        });
       },
       addAccount: (a) => mutate((s) => ({ ...s, accounts: [...s.accounts, { ...a, id: uid() }] })),
       updateAccount: (id, patch) =>
@@ -539,7 +569,9 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
           ...s,
           categories: s.categories.filter((c) => c.id !== id),
           transactions: s.transactions.filter((t) => t.categoryId !== id),
-          cardEntries: s.cardEntries.filter((e) => e.cardId !== id),
+          cardEntries: s.cardEntries
+            .filter((e) => e.cardId !== id)
+            .map((e) => (e.categoryId === id ? { ...e, categoryId: undefined } : e)),
         })),
       addScenario: (sc) =>
         mutate((s) => ({ ...s, scenarios: [...s.scenarios, { ...sc, id: uid(), enabled: false }] })),
@@ -567,8 +599,54 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
           ...s,
           cardEntries: s.cardEntries.map((e) => (e.id === id ? { ...e, ...patch } : e)),
         })),
+      updateCardEntryScope: (id, patch, scope) =>
+        mutate((s) => {
+          const base = s.cardEntries.find((e) => e.id === id);
+          if (!base) return s;
+          if (scope === "one" || !base.groupId) {
+            return {
+              ...s,
+              cardEntries: s.cardEntries.map((e) => (e.id === id ? { ...e, ...patch } : e)),
+            };
+          }
+          const inGroup = (e: CardEntry) =>
+            e.groupId === base.groupId && (scope === "all" || e.month >= base.month);
+          return {
+            ...s,
+            cardEntries: s.cardEntries.map((e) => {
+              if (!inGroup(e)) return e;
+              const { month, ...rest } = patch;
+              return e.id === id ? { ...e, ...patch } : { ...e, ...rest };
+            }),
+          };
+        }),
       removeCardEntry: (id) =>
         mutate((s) => ({ ...s, cardEntries: s.cardEntries.filter((e) => e.id !== id) })),
+      removeCardEntryScope: (id, scope) =>
+        mutate((s) => {
+          const base = s.cardEntries.find((e) => e.id === id);
+          if (!base) return s;
+          const shouldRemove = (e: CardEntry) => {
+            if (e.id === id) return true;
+            if (!base.groupId || e.groupId !== base.groupId) return false;
+            if (scope === "all") return true;
+            if (scope === "future") return e.month >= base.month;
+            return false;
+          };
+          return { ...s, cardEntries: s.cardEntries.filter((e) => !shouldRemove(e)) };
+        }),
+      removeCardEntries: (ids) => {
+        if (ids.length === 0) return;
+        const set = new Set(ids);
+        mutate((s) => ({ ...s, cardEntries: s.cardEntries.filter((e) => !set.has(e.id)) }));
+      },
+      restoreCardEntries: (items) => {
+        if (items.length === 0) return;
+        mutate((s) => {
+          const existing = new Set(s.cardEntries.map((e) => e.id));
+          return { ...s, cardEntries: [...s.cardEntries, ...items.filter((e) => !existing.has(e.id))] };
+        });
+      },
       replaceState: (next) => mutate(() => normalizeState(next)),
       reset: () => mutate(() => getDefaultState()),
 

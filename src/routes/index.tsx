@@ -20,6 +20,7 @@ import type { DueUrgency, AgendaItem } from "@/lib/finance/calc";
 import { useBrl, useBrlShort } from "@/lib/finance/money";
 import { DueTag, urgencyRowClass } from "@/components/finance/DueTag";
 import { toggleDoneWithUndo } from "@/lib/finance/undo";
+import { TransactionDeleteButton } from "@/components/finance/TransactionDeleteAction";
 
 import { Cell, Pie, PieChart, ResponsiveContainer } from "recharts";
 import { BalanceProjectionChart } from "@/components/finance/BalanceProjectionChart";
@@ -28,7 +29,7 @@ import { usePersistedState } from "@/lib/use-persisted-state";
 import { CardProgressCard } from "@/components/finance/CardProgressCard";
 import { CardActionSheet } from "@/components/finance/CardActionSheet";
 import { CardInvoicesPanel } from "@/components/finance/CardInvoicesPanel";
-import { CalendarDays, Pencil, TrendingUp, TrendingDown, Trash2, ChevronDown, ChevronUp, AlertCircle, Clock, CreditCard } from "lucide-react";
+import { CalendarDays, Pencil, TrendingUp, TrendingDown, ChevronDown, ChevronUp, AlertCircle, Clock } from "lucide-react";
 import { SwipeRow } from "@/components/finance/SwipeRow";
 import { DaySheet } from "@/components/finance/DaySheet";
 import { TransactionSheet } from "@/components/finance/TransactionSheet";
@@ -74,11 +75,6 @@ function Dashboard() {
   }, [now.month, now.year]);
   const agendaAll = useMemo(() => agendaItems(state, Infinity), [state]);
   const upcoming = useMemo(() => agendaAll.filter((i) => i.kind === "transaction"), [agendaAll]);
-  const cardAgendaTotal = useMemo(
-    () => agendaAll.reduce((s, i) => (i.kind === "card" ? s + i.value.amount : s), 0),
-    [agendaAll],
-  );
-  const cardAgendaCount = useMemo(() => agendaAll.filter((i) => i.kind === "card").length, [agendaAll]);
   const monthStart = useMemo(() => currentMonthStartISO(), []);
   const [editing, setEditing] = useState<Transaction | null>(null);
   const [dayEditing, setDayEditing] = useState<Transaction | null>(null);
@@ -307,7 +303,7 @@ function Dashboard() {
           </div>
         </Link>
         <ul className="divide-y">
-          {upcoming.length === 0 && cardAgendaCount === 0 && (
+          {upcoming.length === 0 && (
             <li className="px-5 text-sm text-muted-foreground py-3">Nada pendente neste mês.</li>
           )}
           {(() => {
@@ -342,13 +338,7 @@ function Dashboard() {
                       >
                         <Pencil className="h-4 w-4 text-muted-foreground" />
                       </button>
-                      <button
-                        onClick={() => state.removeTransaction(t.id)}
-                        aria-label="Excluir"
-                        className="h-9 w-9 grid place-items-center rounded-full bg-expense-soft"
-                      >
-                        <Trash2 className="h-4 w-4 text-expense" />
-                      </button>
+                      <TransactionDeleteButton transaction={t} />
                     </>
                   }
                 >
@@ -377,25 +367,6 @@ function Dashboard() {
               <>
                 {visibleAgenda.map(renderItem)}
                 {agendaExpanded && collapsedAgenda.map(renderItem)}
-                {cardAgendaCount > 0 && (
-                  <li>
-                    <button
-                      onClick={() => navigate({ to: "/cartoes" })}
-                      className="press flex w-full items-center gap-3 px-5 py-3 hover:bg-muted/30"
-                    >
-                      <div className="h-9 w-9 shrink-0 rounded-full grid place-items-center bg-muted text-muted-foreground">
-                        <CreditCard className="h-4 w-4" />
-                      </div>
-                      <div className="min-w-0 flex-1 text-left">
-                        <div className="text-sm font-medium">Faturas dos cartões</div>
-                        <div className="text-xs text-muted-foreground">
-                          {cardAgendaCount} {cardAgendaCount === 1 ? "item" : "itens"} · toque para ver
-                        </div>
-                      </div>
-                      <div className="text-sm font-semibold tabular-nums text-expense">−{brl(cardAgendaTotal)}</div>
-                    </button>
-                  </li>
-                )}
                 {collapsedAgenda.length > 0 && (
                   <li className="px-5 py-2">
                     <button

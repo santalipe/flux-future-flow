@@ -1,17 +1,20 @@
 import { useMemo, useState } from "react";
 import { Plus, TrendingDown, TrendingUp, CreditCard } from "lucide-react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { TransactionSheet } from "@/components/finance/TransactionSheet";
-import { CardEntryForm } from "@/components/finance/CardEntryForm";
+import { CardActionSheet } from "@/components/finance/CardActionSheet";
 import { useFinance } from "@/lib/finance/store";
-import { cardCategories, nextMonthKey } from "@/lib/finance/cards";
-import { monthNamesLong } from "@/lib/finance/calc";
+import { cardCategories, cardMonthOptions, nextMonthKey } from "@/lib/finance/cards";
+import { usePersistedState } from "@/lib/use-persisted-state";
 import type { TxType } from "@/lib/finance/types";
 
 export function QuickAddFab() {
   const state = useFinance();
   const cards = useMemo(() => cardCategories(state), [state]);
-  const month = useMemo(() => nextMonthKey(), []);
+  const [month] = usePersistedState<string>(
+    "ora.cardMonth",
+    nextMonthKey(),
+    (v) => typeof v === "string" && cardMonthOptions().some((m) => m.key === v),
+  );
 
   const [chooser, setChooser] = useState(false);
   const [txType, setTxType] = useState<TxType | null>(null);
@@ -92,24 +95,11 @@ export function QuickAddFab() {
         />
       )}
 
-      <Dialog open={cardOpen} onOpenChange={setCardOpen}>
-        <DialogContent className="max-w-md rounded-3xl">
-          <DialogHeader>
-            <DialogTitle>
-              Lançar na fatura de {monthNamesLong[Number(month.slice(5, 7)) - 1]?.toLowerCase() ?? ""}
-            </DialogTitle>
-          </DialogHeader>
-          {cards.length > 0 && (
-            <CardEntryForm
-              cards={cards.map((c) => ({ id: c.id, name: c.name }))}
-              defaultCardId={cards[0]!.id}
-              month={month}
-              onAdd={(entries) => entries.forEach(state.addCardEntry)}
-              onDone={() => setCardOpen(false)}
-            />
-          )}
-        </DialogContent>
-      </Dialog>
+      <CardActionSheet
+        action={cardOpen ? "previsto" : null}
+        month={month}
+        onClose={() => setCardOpen(false)}
+      />
     </>
   );
 }

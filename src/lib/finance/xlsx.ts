@@ -49,6 +49,8 @@ export function buildWorkbook(state: FinanceState): XLSX.WorkBook {
     Tipo: c.kind,
     Cor: c.color,
     "É cartão": c.isCard ? "SIM" : "",
+    Vencimento: c.dueDay ?? "",
+    Ordem: c.order ?? "",
   }));
 
   const accName = new Map(state.accounts.map((a) => [a.id, a.name]));
@@ -80,6 +82,9 @@ export function buildWorkbook(state: FinanceState): XLSX.WorkBook {
     Descrição: e.description,
     Valor: e.amount,
     Status: e.status,
+    "Categoria ID": e.categoryId ?? "",
+    Categoria: e.categoryId ? (catName.get(e.categoryId) ?? "") : "",
+    Série: e.groupId ?? "",
   }));
 
   const scenarios = state.scenarios.map((s) => ({
@@ -99,13 +104,16 @@ export function buildWorkbook(state: FinanceState): XLSX.WorkBook {
   };
 
   add(SHEETS.accounts, accounts, ["ID", "Nome", "Saldo inicial", "Cor", "Tipo"]);
-  add(SHEETS.categories, categories, ["ID", "Nome", "Tipo", "Cor", "É cartão"]);
+  add(SHEETS.categories, categories, ["ID", "Nome", "Tipo", "Cor", "É cartão", "Vencimento", "Ordem"]);
   add(SHEETS.transactions, transactions, [
     "ID", "Tipo", "Descrição", "Valor", "Data", "Categoria ID", "Categoria",
     "Conta ID", "Conta", "Conta destino ID", "Concluído", "Concluído em",
     "Série", "Cenário", "Observação",
   ]);
-  add(SHEETS.cardEntries, cardEntries, ["ID", "Cartão ID", "Cartão", "Mês", "Descrição", "Valor", "Status"]);
+  add(SHEETS.cardEntries, cardEntries, [
+    "ID", "Cartão ID", "Cartão", "Mês", "Descrição", "Valor", "Status",
+    "Categoria ID", "Categoria", "Série",
+  ]);
   add(SHEETS.scenarios, scenarios, ["ID", "Nome", "Ativo", "Cor", "Descrição"]);
 
   return wb;
@@ -163,6 +171,8 @@ export async function parseXlsxToState(file: File, current: FinanceState): Promi
         : "despesa"),
       color: str(r["Cor"]) || "#94a3b8",
       ...(bool(r["É cartão"]) ? { isCard: true } : {}),
+      ...(num(r["Vencimento"]) ? { dueDay: Math.max(1, Math.min(28, Math.round(num(r["Vencimento"])))) } : {}),
+      ...(str(r["Ordem"]) ? { order: Math.max(0, Math.round(num(r["Ordem"]))) } : {}),
     }));
 
   const accById = new Map(accounts.map((a) => [a.id, a]));
@@ -211,6 +221,8 @@ export async function parseXlsxToState(file: File, current: FinanceState): Promi
       description: str(r["Descrição"]),
       amount: num(r["Valor"]),
       status: (str(r["Status"]) === "usado" ? "usado" : "previsto") as "usado" | "previsto",
+      ...(resolveCat(r["Categoria ID"], r["Categoria"]) ? { categoryId: resolveCat(r["Categoria ID"], r["Categoria"]) } : {}),
+      ...(str(r["Série"]) ? { groupId: str(r["Série"]) } : {}),
     }))
     .filter((e) => e.cardId && /^\d{4}-\d{2}$/.test(e.month));
 

@@ -102,6 +102,7 @@ function Contas() {
                     inputMode="numeric"
                     className="pl-9 tabular-nums"
                     value={initial ? maskCents(initial) : ""}
+                    onFocus={() => setInitial("")}
                     onChange={(e) => setInitial(onlyDigits(e.target.value))}
                     placeholder="0,00"
                   />
@@ -224,7 +225,7 @@ function Contas() {
                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">R$</span>
                 <Input
                   autoFocus
-                  onFocus={(e) => { e.currentTarget.select(); scrollFieldIntoView(e.currentTarget); }}
+                  onFocus={(e) => { setEditValue(""); scrollFieldIntoView(e.currentTarget); }}
                   inputMode="numeric"
                   className="pl-9 tabular-nums"
                   value={maskCents(editValue)}

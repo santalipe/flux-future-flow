@@ -50,10 +50,12 @@ export interface Scenario {
 export interface CardEntry {
   id: string;
   cardId: string; // Category.id com isCard
+  categoryId?: string; // categoria do item comprado no cartão
   month: string; // "YYYY-MM"
   description: string;
   amount: number;
   status: "usado" | "previsto";
+  groupId?: string; // para parcelas / repetições mensais
 }
 
 export interface FinanceState {

@@ -135,7 +135,7 @@ function RootComponent() {
         <PrivacyProvider>
           <FinanceProvider>
             <Outlet />
-            <Toaster position="top-center" richColors />
+            <Toaster position="bottom-center" richColors />
           </FinanceProvider>
         </PrivacyProvider>
       </PinGate>

@@ -140,7 +140,7 @@ export function TransactionsMatrix({ items }: { items: Transaction[] }) {
     const list = row.cells[month] ?? [];
     if (list.length > 1) return;
     setEditing({ row: row.key, month });
-    setDraft(list[0] ? String(Math.round(list[0].amount)) : "");
+    setDraft("");
   }
 
   function commit(row: Row, month: string) {
@@ -245,7 +245,7 @@ export function TransactionsMatrix({ items }: { items: Transaction[] }) {
                         {isEditing ? (
                           <input
                             autoFocus
-                            onFocus={(e) => e.currentTarget.select()}
+                            onFocus={() => setDraft("")}
                             inputMode="numeric"
                             value={draft}
                             onChange={(e) => setDraft(e.target.value.replace(/\D/g, ""))}
