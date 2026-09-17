@@ -104,7 +104,7 @@ export function AppShell({
           to="/"
           aria-label="Voltar para a tela inicial"
           title="Início"
-          className="press fixed left-[max(env(safe-area-inset-left),20px)] bottom-[max(env(safe-area-inset-bottom),20px)] z-40 flex h-9 w-9 items-center justify-center rounded-full border border-accent bg-accent text-accent-foreground shadow-card hover:bg-accent/80"
+          className="press fixed left-[max(env(safe-area-inset-left),20px)] bottom-[max(env(safe-area-inset-bottom),20px)] z-40 flex h-9 w-9 items-center justify-center rounded-full border border-home-accent bg-home-accent text-home-accent-foreground shadow-[0_4px_14px_oklch(0.55_0.23_263/0.45)] hover:bg-home-accent/90"
         >
           <HomeIcon className="h-4 w-4" />
         </Link>
