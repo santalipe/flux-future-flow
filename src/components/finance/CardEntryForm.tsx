@@ -52,7 +52,7 @@ export function CardEntryForm({
   const amount = centsToNumber(digits);
   const selectedIndex = Math.max(0, monthOptions.findIndex((m) => m.key === selectedMonth));
   const maxCount = Math.max(1, monthOptions.length - selectedIndex);
-  const times = mode === "unico" ? 1 : Math.max(2, Math.min(maxCount, count));
+  const times = mode === "unico" ? 1 : Math.max(1, Math.min(maxCount, count));
   const perMonth = mode === "parcelado" ? Math.round((amount / times) * 100) / 100 : amount;
 
   const submit = () => {
@@ -168,7 +168,7 @@ export function CardEntryForm({
             </span>
             <div className="flex items-center gap-2">
               <button
-                onClick={() => setCount((c) => Math.max(2, c - 1))}
+                onClick={() => setCount((c) => Math.max(1, c - 1))}
                 className="press h-7 w-7 rounded-full border bg-background text-sm"
               >
                 −
@@ -176,7 +176,7 @@ export function CardEntryForm({
               <input
                 inputMode="numeric"
                 value={String(times)}
-                onChange={(e) => setCount(Math.max(2, Math.min(48, Number(onlyDigits(e.target.value)) || 2)))}
+                onChange={(e) => setCount(Math.max(1, Math.min(maxCount, Number(onlyDigits(e.target.value)) || 1)))}
                 className="w-12 rounded-lg border bg-background py-1 text-center text-sm tabular-nums outline-none"
               />
               <button

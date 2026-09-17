@@ -66,10 +66,11 @@ export function cardSummary(
   const cards = cardCategories(state);
   const ids = cardId === "all" ? cards.map((c) => c.id) : [cardId];
   const idSet = new Set(ids);
+  const cardOrder = new Map(cards.map((c, i) => [c.id, i]));
   const planned = ids.reduce((s, id) => s + plannedInvoice(state, id, month), 0);
   const entries = state.cardEntries
     .filter((e) => e.month === month && idSet.has(e.cardId))
-    .sort((a, b) => b.amount - a.amount);
+    .sort((a, b) => (cardOrder.get(a.cardId) ?? 999) - (cardOrder.get(b.cardId) ?? 999) || b.amount - a.amount);
   const used = entries.filter((e) => e.status === "usado").reduce((s, e) => s + e.amount, 0);
   const forecast = entries.filter((e) => e.status === "previsto").reduce((s, e) => s + e.amount, 0);
   const simulated = used + forecast;
