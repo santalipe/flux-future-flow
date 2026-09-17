@@ -12,3 +12,4 @@
 - [ ] Evolução: adicionar título à tabela.
 - [ ] Inicial: remover item consolidado “Faturas dos cartões” da Agenda.
 - [x] Cartões: descontar o usado do previsto restante e manter os quatro indicadores visíveis nos agrupadores.
+- [x] Cartões: excluir só da fatura atual pelo botão à esquerda e integrar o detalhamento visualmente ao cabeçalho.
