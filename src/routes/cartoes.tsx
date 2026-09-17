@@ -767,7 +767,6 @@ function CardEntryEditSheet({
             placeholder="Descrição"
           />
           <input
-            autoFocus
             inputMode="numeric"
             value={digits ? `R$ ${maskCents(digits)}` : ""}
             onFocus={() => setDigits("")}
