@@ -7,6 +7,18 @@ import { usePersistedState } from "@/lib/use-persisted-state";
 import { AppShell } from "@/components/finance/AppShell";
 import { CardProgressBar, CardProgressCard } from "@/components/finance/CardProgressCard";
 import { CardActionSheet, setCardUsedTotal } from "@/components/finance/CardActionSheet";
+import { SwipeRow } from "@/components/finance/SwipeRow";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
 import { useFinance } from "@/lib/finance/store";
 import {
   centsToNumber, currentDateParts, daysInMonth, horizonEndRel, isoDate, maskCents,
@@ -14,6 +26,7 @@ import {
 } from "@/lib/finance/calc";
 import { useBrl } from "@/lib/finance/money";
 import { cardCategories, cardMonthOptions, cardSummary, monthKey, nextMonthKey } from "@/lib/finance/cards";
+import { removeCardEntriesWithUndo } from "@/lib/finance/undo";
 import type { CardEntry, Category, Transaction } from "@/lib/finance/types";
 
 export const Route = createFileRoute("/cartoes")({
@@ -50,7 +63,8 @@ function CartoesPage() {
   const navigate = useNavigate();
   const search = Route.useSearch();
   const {
-    accounts, transactions, updateCardEntry, removeCardEntry,
+    accounts, transactions, updateCardEntry,
+    updateCardEntryScope, removeCardEntries, restoreCardEntries,
     addTransaction, updateTransaction, updateTransactionsByCategory, removeTransactions,
     addCategory, updateCategory, removeCategory,
   } = state;
@@ -217,7 +231,7 @@ function CartoesPage() {
             >
               <span
                 className="h-2.5 w-2.5 rounded-full"
-                style={{ background: active ? "currentColor" : "var(--muted-foreground)" }}
+                style={{ background: c.color }}
               />
               {c.name.replace("Cartão ", "")}
             </button>
@@ -283,12 +297,17 @@ function CartoesPage() {
 
           <EntriesList
             entries={summary.entries}
+            allEntries={state.cardEntries}
+            categories={state.categories}
             cardName={(id) => cards.find((c) => c.id === id)?.name.replace("Cartão ", "") ?? ""}
             showCard={activeFilter === "all"}
             onToggle={(e) =>
               updateCardEntry(e.id, { status: e.status === "usado" ? "previsto" : "usado" })}
-            onAmount={(id, amount) => updateCardEntry(id, { amount })}
-            onRemove={removeCardEntry}
+            onUpdate={(e, patch, scope) => updateCardEntryScope(e.id, patch, scope)}
+            onRemove={(e, scope) => {
+              const targets = cardEntryScopeItems(e, state.cardEntries, scope);
+              removeCardEntriesWithUndo(targets, removeCardEntries, restoreCardEntries);
+            }}
           />
 
           {/* Fatura projetada mês a mês — colapsado, no fim */}
@@ -435,7 +454,7 @@ function MonthRow({
 
   function start() {
     if (!editable) return;
-    setValue(group.total ? numberToCents(group.total) : "");
+    setValue("");
     setEditing(true);
   }
   function commit() {
@@ -454,6 +473,7 @@ function MonthRow({
             autoFocus
             inputMode="numeric"
             value={value ? `R$ ${maskCents(value)}` : ""}
+            onFocus={() => setValue("")}
             onChange={(e) => setValue(onlyDigits(e.target.value))}
             onBlur={commit}
             onKeyDown={(e) => {
@@ -491,15 +511,40 @@ function MonthRow({
 }
 
 function EntriesList({
-  entries, showCard, cardName, onToggle, onAmount, onRemove,
+  entries, allEntries, categories, showCard, cardName, onToggle, onUpdate, onRemove,
 }: {
   entries: CardEntry[];
+  allEntries: CardEntry[];
+  categories: Category[];
   showCard: boolean;
   cardName: (id: string) => string;
   onToggle: (e: CardEntry) => void;
-  onAmount: (id: string, amount: number) => void;
-  onRemove: (id: string) => void;
+  onUpdate: (entry: CardEntry, patch: Partial<CardEntry>, scope: "one" | "future" | "all") => void;
+  onRemove: (entry: CardEntry, scope: "one" | "future" | "all") => void;
 }) {
+  const [editing, setEditing] = useState<CardEntry | null>(null);
+  const [openGroups, setOpenGroups] = usePersistedState<Record<string, boolean>>(
+    "ora.cardEntryGroupsOpen",
+    {},
+    (v) => !!v && typeof v === "object",
+  );
+  const groups = useMemo(() => {
+    const map = new Map<string, { key: string; title: string; total: number; items: CardEntry[] }>();
+    for (const e of entries) {
+      const cat = e.categoryId ? categories.find((c) => c.id === e.categoryId) : undefined;
+      const key = cat?.id ?? "uncategorized";
+      const title = cat?.name ?? "Sem categoria";
+      const prev = map.get(key);
+      if (prev) {
+        prev.total += e.amount;
+        prev.items.push(e);
+      } else {
+        map.set(key, { key, title, total: e.amount, items: [e] });
+      }
+    }
+    return [...map.values()].sort((a, b) => b.total - a.total || a.title.localeCompare(b.title));
+  }, [categories, entries]);
+
   if (entries.length === 0) {
     return (
       <div className="rounded-3xl border bg-card p-5 text-sm text-muted-foreground">
@@ -508,66 +553,257 @@ function EntriesList({
     );
   }
   return (
-    <section className="rounded-3xl border bg-card shadow-soft overflow-hidden divide-y">
-      {entries.map((e) => (
-        <EntryRow
-          key={e.id}
-          entry={e}
-          label={showCard ? cardName(e.cardId) : null}
-          onToggle={() => onToggle(e)}
-          onAmount={(v) => onAmount(e.id, v)}
-          onRemove={() => onRemove(e.id)}
-        />
-      ))}
-    </section>
+    <>
+      <section className="rounded-3xl border bg-card shadow-soft overflow-hidden divide-y">
+        {groups.map((g) => {
+          const open = openGroups[g.key] ?? true;
+          return (
+            <div key={g.key}>
+              <button
+                type="button"
+                onClick={() => setOpenGroups((p) => ({ ...p, [g.key]: !open }))}
+                aria-expanded={open}
+                className="press flex w-full items-center justify-between gap-3 bg-muted/30 px-4 py-2.5 text-left"
+              >
+                <span className="flex min-w-0 items-center gap-2">
+                  <ChevronDown className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${open ? "" : "-rotate-90"}`} />
+                  <span className="truncate text-xs font-semibold uppercase tracking-wide text-muted-foreground">{g.title}</span>
+                </span>
+                <span className="text-xs font-semibold tabular-nums text-muted-foreground">{g.items.length}</span>
+              </button>
+              {open && (
+                <ul className="divide-y">
+                  {g.items.map((e) => (
+                    <EntryRow
+                      key={e.id}
+                      entry={e}
+                      label={showCard ? cardName(e.cardId) : null}
+                      onToggle={() => onToggle(e)}
+                      onEdit={() => setEditing(e)}
+                      onRemove={(scope) => onRemove(e, scope)}
+                    />
+                  ))}
+                </ul>
+              )}
+            </div>
+          );
+        })}
+      </section>
+      <CardEntryEditSheet
+        entry={editing}
+        entries={allEntries}
+        categories={categories.filter((c) => !c.isCard && (c.kind === "despesa" || c.kind === "both"))}
+        onUpdate={onUpdate}
+        onClose={() => setEditing(null)}
+      />
+    </>
   );
 }
 
 function EntryRow({
-  entry, label, onToggle, onAmount, onRemove,
+  entry, label, onToggle, onEdit, onRemove,
 }: {
   entry: CardEntry;
   label: string | null;
   onToggle: () => void;
-  onAmount: (v: number) => void;
-  onRemove: () => void;
+  onEdit: () => void;
+  onRemove: (scope: "one" | "future" | "all") => void;
 }) {
-  const [digits, setDigits] = useState(() => numberToCents(entry.amount));
+  const brl = useBrl();
   const used = entry.status === "usado";
+  const [confirming, setConfirming] = useState(false);
+  const hasGroup = !!entry.groupId;
+  const remove = (scope: "one" | "future" | "all") => {
+    onRemove(scope);
+    setConfirming(false);
+  };
   return (
-    <div className="flex items-center gap-2 px-4 py-3">
-      <button
-        onClick={onToggle}
-        aria-label={used ? "Marcar como previsto" : "Marcar como já usado"}
-        className="press grid h-8 w-8 shrink-0 place-items-center rounded-full"
-        style={used
-          ? { background: "var(--gauge-ok)", color: "var(--background)" }
-          : { border: "1.5px dashed var(--muted-foreground)", color: "var(--muted-foreground)" }}
+    <>
+      <SwipeRow
+        actions={
+          <>
+            <button
+              type="button"
+              onClick={onEdit}
+              aria-label="Editar"
+              className="h-9 w-9 grid place-items-center rounded-full bg-muted"
+            >
+              <Pencil className="h-4 w-4 text-muted-foreground" />
+            </button>
+            <button
+              type="button"
+              onClick={() => (hasGroup ? setConfirming(true) : remove("one"))}
+              aria-label="Excluir"
+              className="h-9 w-9 grid place-items-center rounded-full bg-expense-soft"
+            >
+              <Trash2 className="h-4 w-4 text-expense" />
+            </button>
+          </>
+        }
       >
-        {used ? <Check className="h-4 w-4" /> : <Clock className="h-3.5 w-3.5" />}
-      </button>
-      <div className="min-w-0 flex-1">
-        <div className="truncate text-sm font-medium">{entry.description}</div>
-        {label && <div className="text-[11px] text-muted-foreground">{label}</div>}
-      </div>
-      <input
-        inputMode="numeric"
-        value={digits ? `R$ ${maskCents(digits)}` : ""}
-        onChange={(e) => setDigits(onlyDigits(e.target.value))}
-        onBlur={() => {
-          const v = centsToNumber(digits);
-          if (v !== entry.amount) onAmount(v);
-        }}
-        className="w-28 shrink-0 rounded-lg border bg-background px-2 py-1.5 text-right text-sm font-semibold tabular-nums focus:outline-none"
-      />
-      <button
-        onClick={onRemove}
-        aria-label="Excluir"
-        className="press grid h-8 w-8 shrink-0 place-items-center rounded-full hover:bg-expense-soft"
-      >
-        <Trash2 className="h-3.5 w-3.5 text-expense" />
-      </button>
-    </div>
+        <div className="flex items-center gap-2 px-4 py-3">
+          <button
+            onClick={onToggle}
+            aria-label={used ? "Marcar como previsto" : "Marcar como já usado"}
+            className="press grid h-8 w-8 shrink-0 place-items-center rounded-full"
+            style={used
+              ? { background: "var(--gauge-ok)", color: "var(--background)" }
+              : { border: "1.5px dashed var(--muted-foreground)", color: "var(--muted-foreground)" }}
+          >
+            {used ? <Check className="h-4 w-4" /> : <Clock className="h-3.5 w-3.5" />}
+          </button>
+          <button type="button" onClick={onEdit} className="min-w-0 flex-1 text-left">
+            <div className="truncate text-sm font-medium">{entry.description}</div>
+            {label && <div className="text-[11px] text-muted-foreground">{label}</div>}
+          </button>
+          <button
+            type="button"
+            onClick={onEdit}
+            className="w-28 shrink-0 text-right text-sm font-semibold tabular-nums underline decoration-dotted decoration-muted-foreground/50 underline-offset-4"
+          >
+            {brl(entry.amount)}
+          </button>
+        </div>
+      </SwipeRow>
+      <AlertDialog open={confirming} onOpenChange={setConfirming}>
+        <AlertDialogContent className="max-w-sm rounded-3xl">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Excluir item</AlertDialogTitle>
+            <AlertDialogDescription>
+              Aplicar também nas próximas faturas deste mesmo item?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="grid gap-2">
+            <Button variant="outline" className="h-11 rounded-2xl justify-start" onClick={() => remove("one")}>Só este</Button>
+            <Button variant="outline" className="h-11 rounded-2xl justify-start" onClick={() => remove("future")}>Este e próximos</Button>
+            <Button variant="destructive" className="h-11 rounded-2xl justify-start" onClick={() => remove("all")}>Todos da série</Button>
+          </div>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="rounded-2xl">Cancelar</AlertDialogCancel>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
+  );
+}
+
+function cardEntryScopeItems(entry: CardEntry, entries: CardEntry[], scope: "one" | "future" | "all") {
+  if (!entry.groupId || scope === "one") return [entry];
+  return entries.filter((e) => {
+    if (e.groupId !== entry.groupId) return false;
+    if (scope === "all") return true;
+    return e.month >= entry.month;
+  });
+}
+
+function CardEntryEditSheet({
+  entry, entries, categories, onUpdate, onClose,
+}: {
+  entry: CardEntry | null;
+  entries: CardEntry[];
+  categories: Category[];
+  onUpdate: (entry: CardEntry, patch: Partial<CardEntry>, scope: "one" | "future" | "all") => void;
+  onClose: () => void;
+}) {
+  const [description, setDescription] = useState("");
+  const [digits, setDigits] = useState("");
+  const [status, setStatus] = useState<CardEntry["status"]>("previsto");
+  const [categoryId, setCategoryId] = useState("");
+  const [scope, setScope] = useState<"one" | "future" | "all">("future");
+
+  useEffect(() => {
+    if (!entry) return;
+    setDescription(entry.description);
+    setDigits(numberToCents(entry.amount));
+    setStatus(entry.status);
+    setCategoryId(entry.categoryId ?? "");
+    setScope("future");
+  }, [entry]);
+
+  if (!entry) return null;
+  const groupCount = entry.groupId ? entries.filter((e) => e.groupId === entry.groupId).length : 0;
+  const hasGroup = groupCount > 1;
+
+  const save = () => {
+    const amount = centsToNumber(digits);
+    if (!description.trim() || amount <= 0) return;
+    onUpdate(
+      entry,
+      { description: description.trim(), amount, status, categoryId: categoryId || undefined },
+      hasGroup ? scope : "one",
+    );
+    onClose();
+  };
+
+  return (
+    <Sheet open onOpenChange={(o) => { if (!o) onClose(); }}>
+      <SheetContent side="bottom" className="rounded-t-3xl max-h-[85dvh] overflow-y-auto">
+        <SheetHeader>
+          <SheetTitle>Editar item da fatura</SheetTitle>
+        </SheetHeader>
+        <div className="mt-4 space-y-3">
+          <input
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            className="w-full rounded-2xl border bg-background px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-ring"
+            placeholder="Descrição"
+          />
+          <input
+            autoFocus
+            inputMode="numeric"
+            value={digits ? `R$ ${maskCents(digits)}` : ""}
+            onFocus={() => setDigits("")}
+            onChange={(e) => setDigits(onlyDigits(e.target.value))}
+            className="w-full rounded-2xl border bg-background px-4 py-2.5 text-sm font-semibold tabular-nums outline-none focus:ring-2 focus:ring-ring"
+            placeholder="R$ 0,00"
+          />
+          <div className="grid grid-cols-2 gap-2">
+            {(["usado", "previsto"] as const).map((s) => (
+              <button
+                key={s}
+                type="button"
+                onClick={() => setStatus(s)}
+                className={`press rounded-full border px-3 py-2 text-xs font-medium transition-colors ${
+                  status === s ? "bg-foreground text-background border-transparent" : "bg-muted/40 text-muted-foreground"
+                }`}
+              >
+                {s === "usado" ? "já usado" : "previsto"}
+              </button>
+            ))}
+          </div>
+          <select
+            value={categoryId}
+            onChange={(e) => setCategoryId(e.target.value)}
+            className="w-full rounded-2xl border bg-background px-3 py-2.5 text-sm outline-none"
+          >
+            <option value="">Sem categoria</option>
+            {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
+          {hasGroup && (
+            <div className="rounded-2xl bg-muted/60 p-3 space-y-2">
+              <div className="text-sm font-medium">Aplicar alteração em</div>
+              <div className="grid grid-cols-3 gap-2">
+                {([
+                  ["one", "Só este"], ["future", "Este e próximos"], ["all", "Todos"],
+                ] as const).map(([v, label]) => (
+                  <button
+                    key={v}
+                    type="button"
+                    onClick={() => setScope(v)}
+                    className={`rounded-xl px-2 py-2 text-[11px] font-medium transition-all ${
+                      scope === v ? "bg-foreground text-background" : "bg-muted text-muted-foreground"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+          <Button onClick={save} className="h-12 w-full rounded-2xl">Salvar alterações</Button>
+        </div>
+      </SheetContent>
+    </Sheet>
   );
 }
 

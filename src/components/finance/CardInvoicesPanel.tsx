@@ -143,7 +143,7 @@ function InvoiceRow({
   const [editing, setEditing] = useState(false);
   const [digits, setDigits] = useState("");
 
-  const start = () => { setDigits(value > 0 ? numberToCents(value) : ""); setEditing(true); };
+  const start = () => { setDigits(""); setEditing(true); };
   const commit = () => { onSave(centsToNumber(digits)); setEditing(false); };
 
   return (
@@ -163,6 +163,7 @@ function InvoiceRow({
           inputMode="numeric"
           value={digits ? `R$ ${maskCents(digits)}` : ""}
           placeholder="R$ 0,00"
+          onFocus={() => setDigits("")}
           onChange={(e) => setDigits(onlyDigits(e.target.value))}
           onBlur={commit}
           onKeyDown={(e) => {

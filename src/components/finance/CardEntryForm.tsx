@@ -1,15 +1,21 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Plus } from "lucide-react";
 import {
   centsToNumber, maskCents, monthNamesLong, onlyDigits,
 } from "@/lib/finance/calc";
 import { useBrl } from "@/lib/finance/money";
-import { addMonthsKey } from "@/lib/finance/cards";
+import { addMonthsKey, cardMonthOptions } from "@/lib/finance/cards";
+import { useFinance } from "@/lib/finance/store";
 import type { CardEntry } from "@/lib/finance/types";
 
 export type NewCardEntry = Omit<CardEntry, "id">;
 
 type Mode = "unico" | "parcelado" | "mensal";
+
+const groupId = () =>
+  typeof crypto !== "undefined" && "randomUUID" in crypto
+    ? crypto.randomUUID()
+    : `card-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 
 export function CardEntryForm({
   cards, defaultCardId, month, onAdd, onDone, defaultStatus = "usado",
@@ -21,13 +27,25 @@ export function CardEntryForm({
   onDone?: () => void;
   defaultStatus?: CardEntry["status"];
 }) {
+  const { categories } = useFinance();
   const brl = useBrl();
   const [description, setDescription] = useState("");
   const [digits, setDigits] = useState("");
   const [status, setStatus] = useState<CardEntry["status"]>(defaultStatus);
   const [cardId, setCardId] = useState(defaultCardId);
+  const [selectedMonth, setSelectedMonth] = useState(month);
+  const [categoryId, setCategoryId] = useState("");
   const [mode, setMode] = useState<Mode>("unico");
   const [count, setCount] = useState(2);
+
+  useEffect(() => setSelectedMonth(month), [month]);
+  useEffect(() => setCardId(defaultCardId), [defaultCardId]);
+
+  const monthOptions = useMemo(() => cardMonthOptions(), []);
+  const itemCategories = useMemo(
+    () => categories.filter((c) => !c.isCard && (c.kind === "despesa" || c.kind === "both")),
+    [categories],
+  );
 
 
   const effectiveCard = cards.some((c) => c.id === cardId) ? cardId : defaultCardId;
@@ -37,18 +55,22 @@ export function CardEntryForm({
 
   const submit = () => {
     const base = description.trim() || (status === "usado" ? "Gasto" : "Previsto");
+    const series = times > 1 ? groupId() : undefined;
     const entries: NewCardEntry[] = Array.from({ length: times }, (_, i) => ({
       cardId: effectiveCard,
-      month: addMonthsKey(month, i),
+      month: addMonthsKey(selectedMonth, i),
       description: mode === "parcelado" ? `${base} ${i + 1}/${times}` : base,
       amount: perMonth,
+      categoryId: categoryId || undefined,
       // parcelas/repetições futuras entram como previsto
       status: i === 0 ? status : "previsto",
+      groupId: series,
     }));
     onAdd(entries);
     setDescription("");
     setDigits("");
     setMode("unico");
+    setCategoryId("");
     onDone?.();
   };
 
@@ -75,6 +97,32 @@ export function CardEntryForm({
         >
           {cards.map((c) => (
             <option key={c.id} value={c.id}>{c.name.replace("Cartão ", "")}</option>
+          ))}
+        </select>
+      </div>
+
+      <div className="grid grid-cols-2 gap-2">
+        <select
+          value={selectedMonth}
+          onChange={(e) => setSelectedMonth(e.target.value)}
+          className="min-w-0 rounded-2xl border bg-background px-3 py-2.5 text-sm capitalize outline-none"
+          aria-label="Fatura"
+        >
+          {monthOptions.map((m) => (
+            <option key={m.key} value={m.key} className="capitalize">
+              {monthNamesLong[m.month]?.toLowerCase()} {m.year}
+            </option>
+          ))}
+        </select>
+        <select
+          value={categoryId}
+          onChange={(e) => setCategoryId(e.target.value)}
+          className="min-w-0 rounded-2xl border bg-background px-3 py-2.5 text-sm outline-none"
+          aria-label="Categoria"
+        >
+          <option value="">Sem categoria</option>
+          {itemCategories.map((c) => (
+            <option key={c.id} value={c.id}>{c.name}</option>
           ))}
         </select>
       </div>
@@ -137,8 +185,8 @@ export function CardEntryForm({
             </div>
           </div>
           <div className="text-[11px] text-muted-foreground">
-            {times}× de {brl(perMonth)} · {monthNamesLong[Number(month.slice(5, 7)) - 1]?.toLowerCase()} a{" "}
-            {monthNamesLong[Number(addMonthsKey(month, times - 1).slice(5, 7)) - 1]?.toLowerCase()}
+            {times}× de {brl(perMonth)} · {monthNamesLong[Number(selectedMonth.slice(5, 7)) - 1]?.toLowerCase()} a{" "}
+            {monthNamesLong[Number(addMonthsKey(selectedMonth, times - 1).slice(5, 7)) - 1]?.toLowerCase()}
           </div>
         </div>
       )}

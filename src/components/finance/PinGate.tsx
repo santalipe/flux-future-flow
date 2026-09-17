@@ -207,7 +207,7 @@ export function UnlockScreen({ onUnlocked }: { onUnlocked: () => void }) {
       </div>
 
       {/* Teclado numérico tradicional 3×4 */}
-      <div className="relative w-full max-w-xs">
+      <div className="relative mx-auto w-full max-w-xs">
         <div className="grid grid-cols-3 gap-2.5">
           {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((k) => (
             <KeyButton key={k} onPress={() => push(k)} disabled={busy}>

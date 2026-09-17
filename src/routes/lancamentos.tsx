@@ -10,10 +10,11 @@ import { activeTransactions, currentMonthStartISO, dueUrgency, monthNames, month
 import { useBrl, useBrlShort } from "@/lib/finance/money";
 import { DueTag, urgencyRowClass } from "@/components/finance/DueTag";
 import { toggleDoneWithUndo } from "@/lib/finance/undo";
+import { TransactionDeleteButton } from "@/components/finance/TransactionDeleteAction";
 
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
-import { CalendarDays, Check, ChevronDown, LayoutList, Pencil, Search, Table2, Trash2 } from "lucide-react";
+import { CalendarDays, Check, ChevronDown, LayoutList, Pencil, Search, Table2 } from "lucide-react";
 import { DaySheet } from "@/components/finance/DaySheet";
 import { TransactionsMatrix } from "@/components/finance/TransactionsMatrix";
 import { useIsLandscape } from "@/lib/use-orientation";
@@ -47,7 +48,7 @@ function Lancamentos() {
   const search = useSearch({ from: "/lancamentos" });
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState(search.filter);
-  const { removeTransaction, toggleTransactionDone } = state;
+  const { toggleTransactionDone } = state;
   const [showDone, setShowDone] = usePersistedState("ora.showDone", true);
   const [showPast, setShowPast] = usePersistedState("ora.showPast", false);
   const [openMonths, setOpenMonths] = useState<Record<string, boolean>>({});
@@ -106,7 +107,6 @@ function Lancamentos() {
       map.get(key)!.push(t);
     }
     const rank = (t: Transaction) => (t.type === "receita" ? 0 : t.type === "despesa" ? 1 : 2);
-    let acc = 0;
     return [...map.entries()]
       .sort((a, b) => a[0].localeCompare(b[0]))
       .map(([key, items]) => {
@@ -116,8 +116,7 @@ function Lancamentos() {
         const counted = countDone ? sorted : sorted.filter((t) => !t.done);
         const totalIn = counted.filter((t) => t.type === "receita").reduce((s, t) => s + t.amount, 0);
         const totalOut = counted.filter((t) => t.type === "despesa").reduce((s, t) => s + t.amount, 0);
-        acc += totalIn - totalOut;
-        return { key, items: sorted, totalIn, totalOut, net: totalIn - totalOut, acc };
+        return { key, items: sorted, totalIn, totalOut, net: totalIn - totalOut };
       });
   }, [list, countDone]);
 
@@ -211,7 +210,7 @@ function Lancamentos() {
         </div>
       )}
 
-      {!matrix && grouped.map(({ key, items, totalIn, totalOut, net, acc }) => {
+      {!matrix && grouped.map(({ key, items, totalIn, totalOut, net }) => {
         const label =
           filter === "Todos"
             ? (monthNames[Number(key.slice(5, 7)) - 1] ?? key)
@@ -243,7 +242,6 @@ function Lancamentos() {
                     <span className={net >= 0 ? "font-semibold text-income" : "font-semibold text-expense"}>
                       {brlShort(net)}
                     </span>
-                    <span className="font-semibold text-foreground">{brlShort(acc)}</span>
                   </>
                 )}
               </div>
@@ -278,14 +276,7 @@ function Lancamentos() {
                         >
                           <Pencil className="h-4 w-4 text-muted-foreground" />
                         </button>
-                        <button
-
-                          onClick={() => removeTransaction(t.id)}
-                          aria-label="Excluir"
-                          className="h-9 w-9 grid place-items-center rounded-full bg-expense-soft"
-                        >
-                          <Trash2 className="h-4 w-4 text-expense" />
-                        </button>
+                        <TransactionDeleteButton transaction={t} />
                       </>
                     }
                   >
