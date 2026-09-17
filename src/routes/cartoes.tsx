@@ -27,7 +27,7 @@ import {
   monthLabelRel, monthOfISO, numberToCents, onlyDigits, relMonthOfISO, splitRelMonth, yearOfISO,
 } from "@/lib/finance/calc";
 import { useBrl } from "@/lib/finance/money";
-import { cardCategories, cardMonthOptions, cardSummary, monthKey, nextMonthKey } from "@/lib/finance/cards";
+import { cardCategories, cardEntrySeries, cardEntrySeriesCount, cardMonthOptions, cardSummary, monthKey, nextMonthKey } from "@/lib/finance/cards";
 import { removeCardEntriesWithUndo } from "@/lib/finance/undo";
 import type { CardEntry, Category, Transaction } from "@/lib/finance/types";
 
@@ -316,7 +316,7 @@ function CartoesPage() {
               updateCardEntry(e.id, { status: e.status === "usado" ? "previsto" : "usado" })}
             onUpdate={(e, patch, scope) => updateCardEntryScope(e.id, patch, scope)}
             onRemove={(e, scope) => {
-              const targets = cardEntryScopeItems(e, state.cardEntries, scope);
+              const targets = cardEntrySeries(e, state.cardEntries, scope);
               removeCardEntriesWithUndo(targets, removeCardEntries, restoreCardEntries);
             }}
           />
@@ -705,15 +705,6 @@ function EntryRow({
   );
 }
 
-function cardEntryScopeItems(entry: CardEntry, entries: CardEntry[], scope: "one" | "future" | "all") {
-  if (!entry.groupId || scope === "one") return [entry];
-  return entries.filter((e) => {
-    if (e.groupId !== entry.groupId) return false;
-    if (scope === "all") return true;
-    return e.month >= entry.month;
-  });
-}
-
 function CardEntryEditSheet({
   entry, entries, categories, onUpdate, onClose,
 }: {
@@ -739,8 +730,7 @@ function CardEntryEditSheet({
   }, [entry]);
 
   if (!entry) return null;
-  const groupCount = entry.groupId ? entries.filter((e) => e.groupId === entry.groupId).length : 0;
-  const hasGroup = groupCount > 1;
+  const hasGroup = cardEntrySeriesCount(entry, entries) > 1;
 
   const save = () => {
     const amount = centsToNumber(digits);
