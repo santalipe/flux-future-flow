@@ -547,21 +547,24 @@ function EntriesList({
   );
   const groups = useMemo(() => {
     const map = new Map<string, {
-      key: string; title: string; planned: number; used: number; total: number; items: CardEntry[];
+      key: string; title: string; planned: number; used: number; remaining: number; total: number; items: CardEntry[];
     }>();
     for (const e of listed) {
       const cat = e.categoryId ? categories.find((c) => c.id === e.categoryId) : undefined;
       const key = cat?.id ?? "uncategorized";
       const title = cat?.name ?? "Sem categoria";
-      const g = map.get(key) ?? { key, title, planned: 0, used: 0, total: 0, items: [] };
+      const g = map.get(key) ?? { key, title, planned: 0, used: 0, remaining: 0, total: 0, items: [] };
       if (e.status === "usado") g.used += e.amount;
       else g.planned += e.amount;
       g.items.push(e);
       map.set(key, g);
     }
     const list = [...map.values()];
-    // já usado consome o previsto: o total da categoria é o maior dos dois
-    for (const g of list) g.total = Math.max(g.planned, g.used);
+    // O já usado consome o previsto inicial; só a diferença permanece a usar.
+    for (const g of list) {
+      g.remaining = Math.max(0, g.planned - g.used);
+      g.total = Math.max(g.planned, g.used);
+    }
     return list.sort((a, b) => b.total - a.total || a.title.localeCompare(b.title));
   }, [categories, listed]);
 
@@ -584,31 +587,17 @@ function EntriesList({
                 type="button"
                 onClick={() => setOpenGroups((p) => ({ ...p, [g.key]: !open }))}
                 aria-expanded={open}
-                className="press flex w-full items-center justify-between gap-3 bg-muted/30 px-4 py-2.5 text-left"
+                className="press w-full bg-muted/30 px-4 py-3 text-left"
               >
                 <span className="flex min-w-0 items-center gap-2">
                   <ChevronDown className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${open ? "" : "-rotate-90"}`} />
-                  <span className="truncate text-xs font-semibold uppercase tracking-wide text-muted-foreground">{g.title}</span>
+                  <span className="text-sm font-semibold text-foreground">{g.title}</span>
                 </span>
-                <span className="flex shrink-0 items-baseline gap-1.5 text-xs tabular-nums">
-                  <span className="font-semibold">{brl(g.planned)}</span>
-                  {g.used > 0 && (
-                    <>
-                      <span className="text-muted-foreground">·</span>
-                      <span style={{ color: gaugeColor(g.planned > 0 ? (g.used / g.planned) * 100 : 100) }}>
-                        {brl(g.used)}
-                      </span>
-                      <span
-                        className="rounded-full px-1.5 py-0.5 text-[10px] font-semibold"
-                        style={{
-                          color: gaugeColor(g.planned > 0 ? (g.used / g.planned) * 100 : 100),
-                          background: "var(--muted)",
-                        }}
-                      >
-                        {g.planned > 0 ? Math.round((g.used / g.planned) * 100) : 100}%
-                      </span>
-                    </>
-                  )}
+                <span className="mt-2 grid grid-cols-4 gap-2 pl-6 tabular-nums">
+                  <CategoryMetric label="Prev. inicial" value={brl(g.planned)} />
+                  <CategoryMetric label="Usado" value={brl(g.used)} tone={gaugeColor(g.planned > 0 ? (g.used / g.planned) * 100 : (g.used > 0 ? 100 : 0))} />
+                  <CategoryMetric label="Prev. a usar" value={brl(g.remaining)} />
+                  <CategoryMetric label="Atingimento" value={`${g.planned > 0 ? Math.round((g.used / g.planned) * 100) : (g.used > 0 ? 100 : 0)}%`} tone={gaugeColor(g.planned > 0 ? (g.used / g.planned) * 100 : (g.used > 0 ? 100 : 0))} />
                 </span>
               </button>
               {open && (
@@ -638,6 +627,17 @@ function EntriesList({
         onClose={() => setEditing(null)}
       />
     </>
+  );
+}
+
+function CategoryMetric({ label, value, tone }: { label: string; value: string; tone?: string }) {
+  return (
+    <span className="min-w-0">
+      <span className="block text-[9px] leading-tight text-muted-foreground">{label}</span>
+      <span className="mt-0.5 block truncate text-[11px] font-semibold leading-tight" style={tone ? { color: tone } : undefined}>
+        {value}
+      </span>
+    </span>
   );
 }
 
