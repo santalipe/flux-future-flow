@@ -17,6 +17,7 @@ import type {
   Transaction,
 } from "./types";
 import { currentDateParts, daysInMonth, horizonEndRel, isoDate } from "./calc";
+import { cardEntrySeries } from "./cards";
 import {
   fetchWorkspaceState,
   resolveWorkspaceId,
