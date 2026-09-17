@@ -5,8 +5,10 @@ import {
 } from "lucide-react";
 import { usePersistedState } from "@/lib/use-persisted-state";
 import { AppShell } from "@/components/finance/AppShell";
-import { CardProgressBar, CardProgressCard } from "@/components/finance/CardProgressCard";
+import { CardProgressBar, CardProgressCard, MANUAL_USED_LABEL } from "@/components/finance/CardProgressCard";
+import { CardCategorySelect } from "@/components/finance/CardCategorySelect";
 import { CardActionSheet, setCardUsedTotal } from "@/components/finance/CardActionSheet";
+
 import { SwipeRow } from "@/components/finance/SwipeRow";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import {
@@ -225,18 +227,27 @@ function CartoesPage() {
             <button
               key={c.id}
               onClick={() => setFilter(c.id)}
-              className={`press shrink-0 flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
-                active ? "bg-foreground text-background border-transparent" : "bg-card text-foreground"
-              }`}
+              className={`press shrink-0 flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors ${active ? "border-transparent" : "bg-card text-foreground"}`}
+              style={active
+                ? {
+                    background: c.color,
+                    borderColor: c.color,
+                    color: "#fff",
+                    boxShadow: `0 4px 14px ${c.color}59`,
+                  }
+                : undefined}
             >
               <span
                 className="h-2.5 w-2.5 rounded-full"
-                style={{ background: c.color }}
+                style={active
+                  ? { background: "#fff", boxShadow: "0 0 0 2px rgba(255,255,255,0.35)" }
+                  : { background: c.color }}
               />
               {c.name.replace("Cartão ", "")}
             </button>
           );
         })}
+
       </div>
 
       {cards.length === 0 ? (
@@ -522,15 +533,21 @@ function EntriesList({
   onUpdate: (entry: CardEntry, patch: Partial<CardEntry>, scope: "one" | "future" | "all") => void;
   onRemove: (entry: CardEntry, scope: "one" | "future" | "all") => void;
 }) {
+  const brl = useBrl();
   const [editing, setEditing] = useState<CardEntry | null>(null);
   const [openGroups, setOpenGroups] = usePersistedState<Record<string, boolean>>(
     "ora.cardEntryGroupsOpen",
     {},
     (v) => !!v && typeof v === "object",
   );
+  /** O "valor atual da fatura" é editado no card de cima, não é um item da lista. */
+  const listed = useMemo(
+    () => entries.filter((e) => e.description !== MANUAL_USED_LABEL),
+    [entries],
+  );
   const groups = useMemo(() => {
     const map = new Map<string, { key: string; title: string; total: number; items: CardEntry[] }>();
-    for (const e of entries) {
+    for (const e of listed) {
       const cat = e.categoryId ? categories.find((c) => c.id === e.categoryId) : undefined;
       const key = cat?.id ?? "uncategorized";
       const title = cat?.name ?? "Sem categoria";
@@ -543,15 +560,16 @@ function EntriesList({
       }
     }
     return [...map.values()].sort((a, b) => b.total - a.total || a.title.localeCompare(b.title));
-  }, [categories, entries]);
+  }, [categories, listed]);
 
-  if (entries.length === 0) {
+  if (listed.length === 0) {
     return (
       <div className="rounded-3xl border bg-card p-5 text-sm text-muted-foreground">
         Nenhum gasto lançado neste mês.
       </div>
     );
   }
+
   return (
     <>
       <section className="rounded-3xl border bg-card shadow-soft overflow-hidden divide-y">
@@ -569,7 +587,7 @@ function EntriesList({
                   <ChevronDown className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${open ? "" : "-rotate-90"}`} />
                   <span className="truncate text-xs font-semibold uppercase tracking-wide text-muted-foreground">{g.title}</span>
                 </span>
-                <span className="text-xs font-semibold tabular-nums text-muted-foreground">{g.items.length}</span>
+                <span className="text-xs font-semibold tabular-nums">{brl(g.total)}</span>
               </button>
               {open && (
                 <ul className="divide-y">
@@ -771,14 +789,8 @@ function CardEntryEditSheet({
               </button>
             ))}
           </div>
-          <select
-            value={categoryId}
-            onChange={(e) => setCategoryId(e.target.value)}
-            className="w-full rounded-2xl border bg-background px-3 py-2.5 text-sm outline-none"
-          >
-            <option value="">Sem categoria</option>
-            {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
+          <CardCategorySelect value={categoryId} onChange={setCategoryId} />
+
           {hasGroup && (
             <div className="rounded-2xl bg-muted/60 p-3 space-y-2">
               <div className="text-sm font-medium">Aplicar alteração em</div>
