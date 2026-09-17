@@ -225,18 +225,27 @@ function CartoesPage() {
             <button
               key={c.id}
               onClick={() => setFilter(c.id)}
-              className={`press shrink-0 flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
-                active ? "bg-foreground text-background border-transparent" : "bg-card text-foreground"
-              }`}
+              className="press shrink-0 flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors"
+              style={active
+                ? {
+                    background: c.color,
+                    borderColor: c.color,
+                    color: "#fff",
+                    boxShadow: `0 4px 14px ${c.color}59`,
+                  }
+                : undefined}
             >
               <span
                 className="h-2.5 w-2.5 rounded-full"
-                style={{ background: c.color }}
+                style={active
+                  ? { background: "#fff", boxShadow: "0 0 0 2px rgba(255,255,255,0.35)" }
+                  : { background: c.color }}
               />
               {c.name.replace("Cartão ", "")}
             </button>
           );
         })}
+
       </div>
 
       {cards.length === 0 ? (
