@@ -578,7 +578,7 @@ function EntriesList({
                   <ChevronDown className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${open ? "" : "-rotate-90"}`} />
                   <span className="truncate text-xs font-semibold uppercase tracking-wide text-muted-foreground">{g.title}</span>
                 </span>
-                <span className="text-xs font-semibold tabular-nums text-muted-foreground">{g.items.length}</span>
+                <span className="text-xs font-semibold tabular-nums">{brl(g.total)}</span>
               </button>
               {open && (
                 <ul className="divide-y">
