@@ -225,7 +225,7 @@ function CartoesPage() {
             <button
               key={c.id}
               onClick={() => setFilter(c.id)}
-              className="press shrink-0 flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors"
+              className={`press shrink-0 flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors ${active ? "border-transparent" : "bg-card text-foreground"}`}
               style={active
                 ? {
                     background: c.color,
