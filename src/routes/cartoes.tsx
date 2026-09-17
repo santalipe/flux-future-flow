@@ -690,7 +690,7 @@ function EntryRow({
           <AlertDialogHeader>
             <AlertDialogTitle>Excluir item</AlertDialogTitle>
             <AlertDialogDescription>
-              Aplicar também nas próximas faturas deste mesmo item?
+              Aplicar também nos itens com o mesmo nome nas próximas faturas?
             </AlertDialogDescription>
           </AlertDialogHeader>
           <div className="grid gap-2">
@@ -785,6 +785,7 @@ function CardEntryEditSheet({
           {hasGroup && (
             <div className="rounded-2xl bg-muted/60 p-3 space-y-2">
               <div className="text-sm font-medium">Aplicar alteração em</div>
+              <p className="text-[11px] text-muted-foreground">Itens com o mesmo nome neste cartão.</p>
               <div className="grid grid-cols-3 gap-2">
                 {([
                   ["one", "Só este"], ["future", "Este e próximos"], ["all", "Todos"],
