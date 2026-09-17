@@ -1,6 +1,9 @@
 import type { CardEntry, Category, FinanceState } from "./types";
 import { currentDateParts, horizonEndRel, splitRelMonth } from "./calc";
 
+/** Descrição reservada do valor de fatura lançado direto no cartão. */
+export const MANUAL_USED_LABEL = "Valor atual da fatura";
+
 export const monthKey = (year: number, month: number) =>
   `${year}-${String(month + 1).padStart(2, "0")}`;
 
@@ -32,6 +35,8 @@ export interface CardSummary {
   planned: number;
   used: number;
   forecast: number;
+  /** % de atingimento do previsto pelo já usado */
+  attainmentPct: number;
   /** used + forecast */
   simulated: number;
   /** planned - simulated (positivo = folga) */
@@ -73,7 +78,25 @@ export function cardSummary(
     .sort((a, b) => (cardOrder.get(a.cardId) ?? 999) - (cardOrder.get(b.cardId) ?? 999) || b.amount - a.amount);
   const used = entries.filter((e) => e.status === "usado").reduce((s, e) => s + e.amount, 0);
   const forecast = entries.filter((e) => e.status === "previsto").reduce((s, e) => s + e.amount, 0);
-  const simulated = used + forecast;
+  /**
+   * Itens já usados consomem o previsto da mesma categoria: não somam ao total.
+   * O "valor atual da fatura" (lançado direto no cartão) continua somando.
+   */
+  const buckets = new Map<string, { prev: number; used: number; manual: boolean }>();
+  for (const e of entries) {
+    const manual = e.description === MANUAL_USED_LABEL;
+    const key = manual
+      ? `manual:${e.cardId}`
+      : `cat:${e.cardId}:${e.categoryId ?? "none"}`;
+    const b = buckets.get(key) ?? { prev: 0, used: 0, manual };
+    if (e.status === "usado") b.used += e.amount;
+    else b.prev += e.amount;
+    buckets.set(key, b);
+  }
+  const simulated = [...buckets.values()].reduce(
+    (s, b) => s + (b.manual ? b.prev + b.used : Math.max(b.prev, b.used)),
+    0,
+  );
   const base = planned > 0 ? planned : simulated;
   return {
     card: cardId === "all" ? null : (cards.find((c) => c.id === cardId) ?? null),
@@ -82,6 +105,7 @@ export function cardSummary(
     forecast,
     simulated,
     remaining: planned - simulated,
+    attainmentPct: forecast > 0 ? (used / forecast) * 100 : 0,
     usedPct: base > 0 ? (used / base) * 100 : 0,
     simulatedPct: base > 0 ? (simulated / base) * 100 : 0,
     entries,
