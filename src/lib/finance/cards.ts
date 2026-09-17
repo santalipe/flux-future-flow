@@ -77,7 +77,7 @@ export function cardSummary(
     .filter((e) => e.month === month && idSet.has(e.cardId))
     .sort((a, b) => (cardOrder.get(a.cardId) ?? 999) - (cardOrder.get(b.cardId) ?? 999) || b.amount - a.amount);
   const used = entries.filter((e) => e.status === "usado").reduce((s, e) => s + e.amount, 0);
-  const forecast = entries.filter((e) => e.status === "previsto").reduce((s, e) => s + e.amount, 0);
+  const initialForecast = entries.filter((e) => e.status === "previsto").reduce((s, e) => s + e.amount, 0);
   /**
    * Itens já usados consomem o previsto da mesma categoria: não somam ao total.
    * O "valor atual da fatura" (lançado direto no cartão) continua somando.
@@ -97,6 +97,10 @@ export function cardSummary(
     (s, b) => s + (b.manual ? b.prev + b.used : Math.max(b.prev, b.used)),
     0,
   );
+  const forecast = [...buckets.values()].reduce(
+    (s, b) => s + (b.manual ? b.prev : Math.max(0, b.prev - b.used)),
+    0,
+  );
   const base = planned > 0 ? planned : simulated;
   return {
     card: cardId === "all" ? null : (cards.find((c) => c.id === cardId) ?? null),
@@ -105,7 +109,7 @@ export function cardSummary(
     forecast,
     simulated,
     remaining: planned - simulated,
-    attainmentPct: forecast > 0 ? (used / forecast) * 100 : 0,
+    attainmentPct: initialForecast > 0 ? (used / initialForecast) * 100 : (used > 0 ? 100 : 0),
     usedPct: base > 0 ? (used / base) * 100 : 0,
     simulatedPct: base > 0 ? (simulated / base) * 100 : 0,
     entries,

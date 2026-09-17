@@ -11,3 +11,4 @@
 - [ ] Lançamentos: remover saldo acumulado dos totais mensais no filtro Todos.
 - [ ] Evolução: adicionar título à tabela.
 - [ ] Inicial: remover item consolidado “Faturas dos cartões” da Agenda.
+- [x] Cartões: descontar o usado do previsto restante e manter os quatro indicadores visíveis nos agrupadores.
