@@ -5,8 +5,10 @@ import {
 } from "@/lib/finance/calc";
 import { useBrl } from "@/lib/finance/money";
 import { addMonthsKey, cardMonthOptions } from "@/lib/finance/cards";
+import { CardCategorySelect } from "@/components/finance/CardCategorySelect";
 import { useFinance } from "@/lib/finance/store";
 import type { CardEntry } from "@/lib/finance/types";
+
 
 export type NewCardEntry = Omit<CardEntry, "id">;
 
