@@ -591,17 +591,19 @@ function EntriesList({
               >
                 <span className="flex min-w-0 items-center gap-2">
                   <ChevronDown className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${open ? "" : "-rotate-90"}`} />
-                  <span className="text-sm font-semibold text-foreground">{g.title}</span>
-                </span>
-                <span className="mt-2 grid grid-cols-4 gap-2 pl-6 tabular-nums">
-                  <CategoryMetric label="Prev. inicial" value={brl(g.planned)} />
-                  <CategoryMetric label="Usado" value={brl(g.used)} tone={gaugeColor(g.planned > 0 ? (g.used / g.planned) * 100 : (g.used > 0 ? 100 : 0))} />
-                  <CategoryMetric label="Prev. a usar" value={brl(g.remaining)} />
-                  <CategoryMetric label="Atingimento" value={`${g.planned > 0 ? Math.round((g.used / g.planned) * 100) : (g.used > 0 ? 100 : 0)}%`} tone={gaugeColor(g.planned > 0 ? (g.used / g.planned) * 100 : (g.used > 0 ? 100 : 0))} />
+                  <span className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground">{g.title}</span>
+                  <span className="shrink-0 text-sm font-semibold tabular-nums">{brl(g.remaining)}</span>
                 </span>
               </button>
               {open && (
-                <ul className="divide-y">
+                <>
+                  <span className="grid grid-cols-4 gap-2 px-4 pb-2 pt-1 tabular-nums">
+                    <CategoryMetric label="Prev. inicial" value={brl(g.planned)} />
+                    <CategoryMetric label="Usado" value={brl(g.used)} tone={gaugeColor(g.planned > 0 ? (g.used / g.planned) * 100 : (g.used > 0 ? 100 : 0))} />
+                    <CategoryMetric label="Prev. a usar" value={brl(g.remaining)} />
+                    <CategoryMetric label="Atingimento" value={`${g.planned > 0 ? Math.round((g.used / g.planned) * 100) : (g.used > 0 ? 100 : 0)}%`} tone={gaugeColor(g.planned > 0 ? (g.used / g.planned) * 100 : (g.used > 0 ? 100 : 0))} />
+                  </span>
+                  <ul className="divide-y">
                   {g.items.map((e) => (
                     <EntryRow
                       key={e.id}
@@ -613,7 +615,8 @@ function EntriesList({
                       onRemove={(scope) => onRemove(e, scope)}
                     />
                   ))}
-                </ul>
+                  </ul>
+                </>
               )}
             </div>
           );
