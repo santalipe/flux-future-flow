@@ -74,24 +74,38 @@ export function BalanceProjectionChart({
 
   return (
     <div className="relative -mx-1">
-      {/* saldo de cada mês — linha única, alinhada às colunas do gráfico */}
+      {/* saldo de cada mês — legenda vertical, alinhada às colunas do gráfico */}
       <div
-        className="flex items-end"
-        style={{ paddingLeft: MARGIN.left, paddingRight: MARGIN.right }}
+        className="flex items-start"
+        style={{ paddingLeft: MARGIN.left, paddingRight: MARGIN.right, height: 88 }}
       >
         {data.map((d, i) => (
-          <div
-            key={`m-${i}`}
-            className="min-w-0 flex-1 truncate text-center tabular-nums"
-            style={{
-              color: d.saldoMes >= 0 ? "var(--hero-income)" : "var(--hero-expense)",
-              fontSize: monthFont,
-              fontWeight: d.isCurrent ? 700 : 600,
-              opacity: d.isCurrent ? 1 : 0.85,
-              lineHeight: 1.2,
-            }}
-          >
-            {(d.saldoMes > 0 ? "↑" : d.saldoMes < 0 ? "↓" : "") + compact(d.saldoMes)}
+          <div key={`m-${i}`} className="flex min-w-0 flex-1 flex-col items-center gap-0.5">
+            <span
+              className="tabular-nums"
+              style={{
+                color: d.saldoMes >= 0 ? "var(--hero-income)" : "var(--hero-expense)",
+                fontSize: monthFont,
+                fontWeight: d.isCurrent ? 700 : 600,
+                opacity: d.isCurrent ? 1 : 0.85,
+                lineHeight: 1,
+              }}
+            >
+              {d.saldoMes > 0 ? "↑" : d.saldoMes < 0 ? "↓" : ""}
+            </span>
+            <span
+              className="tabular-nums"
+              style={{
+                writingMode: "vertical-rl",
+                color: d.saldoMes >= 0 ? "var(--hero-income)" : "var(--hero-expense)",
+                fontSize: monthFont,
+                fontWeight: d.isCurrent ? 700 : 600,
+                opacity: d.isCurrent ? 1 : 0.85,
+                whiteSpace: "nowrap",
+              }}
+            >
+              {compact(d.saldoMes)}
+            </span>
           </div>
         ))}
       </div>
@@ -208,15 +222,8 @@ export function BalanceProjectionChart({
         <div className="mt-1">
           <div className="h-24">
             <ResponsiveContainer width="100%" height="100%">
-              <ComposedChart data={data} margin={{ ...MARGIN, top: 16, bottom: 18 }}>
-                <XAxis
-                  dataKey="label"
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fill: "var(--hero-fg)", fontSize: 9, fontWeight: 500, opacity: 0.55 }}
-                  interval={0}
-                  dy={6}
-                />
+              <ComposedChart data={data} margin={{ ...MARGIN, top: 16, bottom: 2 }}>
+                <XAxis dataKey="label" hide />
                 <YAxis hide domain={faturaDomain} padding={{ top: 10, bottom: 0 }} />
                 {tooltip}
                 <Bar dataKey="faturas" radius={[3, 3, 3, 3]} barSize={18} isAnimationActive={false}>
@@ -247,6 +254,28 @@ export function BalanceProjectionChart({
                 </Bar>
               </ComposedChart>
             </ResponsiveContainer>
+          </div>
+          {/* legenda dos meses na vertical, alinhada às colunas das barras */}
+          <div
+            className="flex items-start"
+            style={{ paddingLeft: MARGIN.left, paddingRight: MARGIN.right }}
+          >
+            {data.map((d, i) => (
+              <div key={`x-${i}`} className="flex min-w-0 flex-1 justify-center">
+                <span
+                  style={{
+                    writingMode: "vertical-rl",
+                    color: "var(--hero-fg)",
+                    fontSize: 9,
+                    fontWeight: 500,
+                    opacity: 0.55,
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {d.label}
+                </span>
+              </div>
+            ))}
           </div>
         </div>
       )}

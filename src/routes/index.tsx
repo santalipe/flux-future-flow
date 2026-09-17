@@ -146,117 +146,13 @@ function Dashboard() {
   );
   const [chartCollapsed, setChartCollapsed] = usePersistedState<boolean>(
     "ora.chartCollapsed",
-    false,
+    true,
     (v) => typeof v === "boolean",
   );
 
 
   return (
     <AppShell subtitle="Visão geral" title={greeting}>
-      {/* Hero saldo — evolução em gráfico */}
-      <div
-        className="relative block overflow-hidden rounded-3xl bg-hero text-hero-foreground p-6 shadow-card"
-      >
-        {/* brilho decorativo */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -top-24 -right-16 h-56 w-56 rounded-full opacity-20 blur-3xl"
-          style={{ background: "var(--hero-accum)" }}
-        />
-
-        <div className="relative flex items-center justify-end gap-2">
-          {editingGoal ? (
-            <input
-              autoFocus
-              type="tel"
-              inputMode="numeric"
-              defaultValue={goal > 0 ? String(Math.round(goal)) : ""}
-              placeholder="Meta em R$"
-              onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
-              onBlur={(e) => {
-                const v = Number(e.target.value.replace(/\D/g, ""));
-                setGoal(Number.isFinite(v) ? v : 0);
-                setEditingGoal(false);
-              }}
-              onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }}
-              className="h-6 w-24 rounded-full border border-current/20 bg-transparent px-2 text-[10px] outline-none tabular-nums"
-            />
-          ) : (
-            <button
-              type="button"
-              onClick={(e) => { e.preventDefault(); e.stopPropagation(); setEditingGoal(true); }}
-              className="press inline-flex items-center gap-1 rounded-full border border-current/20 px-2 py-0.5 text-[11px] opacity-70 hover:opacity-100"
-            >
-              <Pencil className="h-2.5 w-2.5" /> {goal > 0 ? "editar meta" : "definir meta"}
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={(e) => { e.preventDefault(); e.stopPropagation(); setChartCollapsed((v) => !v); }}
-            aria-label={chartCollapsed ? "Expandir gráfico" : "Ocultar gráfico"}
-            className="press inline-flex items-center justify-center rounded-full border border-current/20 p-1.5 text-[11px] opacity-70 hover:opacity-100"
-          >
-            {chartCollapsed ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronUp className="h-3.5 w-3.5" />}
-          </button>
-        </div>
-
-        {/* Jornada: saldo acumulado + resultado do mês + faturas */}
-        {!chartCollapsed && (
-          <div className="relative mt-4">
-            <BalanceProjectionChart data={chartData} goal={goal} />
-          </div>
-        )}
-
-        <Link
-          to="/evolucao"
-          aria-label="Ver evolução do saldo mês a mês"
-          className={`press relative grid grid-cols-[1.65fr_1fr] items-end gap-3 border-t border-current/15 pt-5 ${chartCollapsed ? "mt-3" : "mt-5"}`}
-        >
-          <div>
-            <div className="flex items-center gap-1.5">
-              <div className="text-[9px] uppercase tracking-[0.12em] opacity-60 whitespace-nowrap leading-none">SALDO ATUAL</div>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  void navigate({ to: "/contas" });
-                }}
-                className="press flex w-fit shrink-0 items-center gap-1 rounded-full border border-current/20 px-1.5 py-0.5 text-[8px] opacity-70 hover:opacity-100 whitespace-nowrap"
-              >
-                <Pencil className="h-2 w-2 shrink-0" /> editar
-              </button>
-            </div>
-            <div className="mt-1.5 text-2xl font-semibold tracking-tight tabular-nums">{brlShort(balance)}</div>
-            <div
-              className="mt-1.5 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold tabular-nums"
-              style={{
-                color: delta >= 0 ? "var(--hero-income)" : "var(--hero-expense)",
-                borderColor: delta >= 0 ? "color-mix(in oklab, var(--hero-income) 35%, transparent)" : "color-mix(in oklab, var(--hero-expense) 35%, transparent)",
-                background: delta >= 0 ? "color-mix(in oklab, var(--hero-income) 12%, transparent)" : "color-mix(in oklab, var(--hero-expense) 12%, transparent)",
-              }}
-            >
-              {delta >= 0 ? <TrendingUp className="h-2.5 w-2.5" /> : <TrendingDown className="h-2.5 w-2.5" />}
-              {delta >= 0 ? "+" : "−"}{brlShort(Math.abs(delta))}
-            </div>
-          </div>
-          <div className="text-right">
-            <div className="text-[10px] uppercase tracking-[0.16em] opacity-60 whitespace-nowrap leading-none">SALDO PROJETADO</div>
-            <div className="mt-1.5 text-2xl font-semibold tracking-tight tabular-nums">{brlShort(finalBalance)}</div>
-            <div
-              className="mt-1.5 inline-flex items-center justify-end gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold tabular-nums"
-              style={{
-                color: delta >= 0 ? "var(--hero-income)" : "var(--hero-expense)",
-                borderColor: delta >= 0 ? "color-mix(in oklab, var(--hero-income) 35%, transparent)" : "color-mix(in oklab, var(--hero-expense) 35%, transparent)",
-                background: delta >= 0 ? "color-mix(in oklab, var(--hero-income) 12%, transparent)" : "color-mix(in oklab, var(--hero-expense) 12%, transparent)",
-              }}
-            >
-              <span>{delta >= 0 ? "+" : "−"}{Math.abs(deltaPct).toFixed(0)}% até dez.</span>
-            </div>
-          </div>
-        </Link>
-
-      </div>
 
 
       {/* Simulação das faturas — mês corrente, todos os cartões */}
@@ -495,6 +391,110 @@ function Dashboard() {
           toque para detalhar
         </div>
       </Link>
+
+      {/* Projeção do saldo — último card: big numbers em cima, gráfico colapsável abaixo */}
+      <div
+        className="relative block overflow-hidden rounded-3xl bg-hero text-hero-foreground p-6 shadow-card"
+      >
+        {/* brilho decorativo */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -top-24 -right-16 h-56 w-56 rounded-full opacity-20 blur-3xl"
+          style={{ background: "var(--hero-accum)" }}
+        />
+
+        <div className="relative flex items-center justify-end gap-2">
+          {editingGoal ? (
+            <input
+              autoFocus
+              type="tel"
+              inputMode="numeric"
+              defaultValue={goal > 0 ? String(Math.round(goal)) : ""}
+              placeholder="Meta em R$"
+              onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
+              onBlur={(e) => {
+                const v = Number(e.target.value.replace(/\D/g, ""));
+                setGoal(Number.isFinite(v) ? v : 0);
+                setEditingGoal(false);
+              }}
+              onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }}
+              className="h-6 w-24 rounded-full border border-current/20 bg-transparent px-2 text-[10px] outline-none tabular-nums"
+            />
+          ) : (
+            <button
+              type="button"
+              onClick={(e) => { e.preventDefault(); e.stopPropagation(); setEditingGoal(true); }}
+              className="press inline-flex items-center gap-1 rounded-full border border-current/20 px-2 py-0.5 text-[11px] opacity-70 hover:opacity-100"
+            >
+              <Pencil className="h-2.5 w-2.5" /> {goal > 0 ? "editar meta" : "definir meta"}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={(e) => { e.preventDefault(); e.stopPropagation(); setChartCollapsed((v) => !v); }}
+            aria-label={chartCollapsed ? "Expandir gráfico" : "Ocultar gráfico"}
+            className="press inline-flex items-center justify-center rounded-full border border-current/20 p-1.5 text-[11px] opacity-70 hover:opacity-100"
+          >
+            {chartCollapsed ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronUp className="h-3.5 w-3.5" />}
+          </button>
+        </div>
+
+        <Link
+          to="/evolucao"
+          aria-label="Ver evolução do saldo mês a mês"
+          className="press relative grid grid-cols-[1.65fr_1fr] items-end gap-3 pt-3"
+        >
+          <div>
+            <div className="flex items-center gap-1.5">
+              <div className="text-[9px] uppercase tracking-[0.12em] opacity-60 whitespace-nowrap leading-none">SALDO ATUAL</div>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  void navigate({ to: "/contas" });
+                }}
+                className="press flex w-fit shrink-0 items-center gap-1 rounded-full border border-current/20 px-1.5 py-0.5 text-[8px] opacity-70 hover:opacity-100 whitespace-nowrap"
+              >
+                <Pencil className="h-2 w-2 shrink-0" /> editar
+              </button>
+            </div>
+            <div className="mt-1.5 text-2xl font-semibold tracking-tight tabular-nums">{brlShort(balance)}</div>
+            <div
+              className="mt-1.5 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold tabular-nums"
+              style={{
+                color: delta >= 0 ? "var(--hero-income)" : "var(--hero-expense)",
+                borderColor: delta >= 0 ? "color-mix(in oklab, var(--hero-income) 35%, transparent)" : "color-mix(in oklab, var(--hero-expense) 35%, transparent)",
+                background: delta >= 0 ? "color-mix(in oklab, var(--hero-income) 12%, transparent)" : "color-mix(in oklab, var(--hero-expense) 12%, transparent)",
+              }}
+            >
+              {delta >= 0 ? <TrendingUp className="h-2.5 w-2.5" /> : <TrendingDown className="h-2.5 w-2.5" />}
+              {delta >= 0 ? "+" : "−"}{brlShort(Math.abs(delta))}
+            </div>
+          </div>
+          <div className="text-right">
+            <div className="text-[10px] uppercase tracking-[0.16em] opacity-60 whitespace-nowrap leading-none">SALDO PROJETADO</div>
+            <div className="mt-1.5 text-2xl font-semibold tracking-tight tabular-nums">{brlShort(finalBalance)}</div>
+            <div
+              className="mt-1.5 inline-flex items-center justify-end gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold tabular-nums"
+              style={{
+                color: delta >= 0 ? "var(--hero-income)" : "var(--hero-expense)",
+                borderColor: delta >= 0 ? "color-mix(in oklab, var(--hero-income) 35%, transparent)" : "color-mix(in oklab, var(--hero-expense) 35%, transparent)",
+                background: delta >= 0 ? "color-mix(in oklab, var(--hero-income) 12%, transparent)" : "color-mix(in oklab, var(--hero-expense) 12%, transparent)",
+              }}
+            >
+              <span>{delta >= 0 ? "+" : "−"}{Math.abs(deltaPct).toFixed(0)}% até dez.</span>
+            </div>
+          </div>
+        </Link>
+
+        {/* gráfico colapsável abaixo dos big numbers */}
+        {!chartCollapsed && (
+          <div className="relative mt-5 border-t border-current/15 pt-4">
+            <BalanceProjectionChart data={chartData} goal={goal} />
+          </div>
+        )}
+      </div>
 
     </AppShell>
   );
