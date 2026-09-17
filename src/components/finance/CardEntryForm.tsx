@@ -50,7 +50,9 @@ export function CardEntryForm({
 
   const effectiveCard = cards.some((c) => c.id === cardId) ? cardId : defaultCardId;
   const amount = centsToNumber(digits);
-  const times = mode === "unico" ? 1 : Math.max(2, Math.min(48, count));
+  const selectedIndex = Math.max(0, monthOptions.findIndex((m) => m.key === selectedMonth));
+  const maxCount = Math.max(1, monthOptions.length - selectedIndex);
+  const times = mode === "unico" ? 1 : Math.max(2, Math.min(maxCount, count));
   const perMonth = mode === "parcelado" ? Math.round((amount / times) * 100) / 100 : amount;
 
   const submit = () => {
@@ -86,6 +88,7 @@ export function CardEntryForm({
         <input
           inputMode="numeric"
           value={digits ? maskCents(digits) : ""}
+          onFocus={() => setDigits("")}
           onChange={(e) => setDigits(onlyDigits(e.target.value))}
           placeholder="R$ 0,00"
           className="flex-1 min-w-0 rounded-2xl border bg-background px-4 py-2.5 text-sm tabular-nums outline-none focus:ring-2 focus:ring-ring"
@@ -177,7 +180,7 @@ export function CardEntryForm({
                 className="w-12 rounded-lg border bg-background py-1 text-center text-sm tabular-nums outline-none"
               />
               <button
-                onClick={() => setCount((c) => Math.min(48, c + 1))}
+                onClick={() => setCount((c) => Math.min(maxCount, c + 1))}
                 className="press h-7 w-7 rounded-full border bg-background text-sm"
               >
                 +

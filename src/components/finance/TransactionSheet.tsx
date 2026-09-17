@@ -10,6 +10,7 @@ import { Switch } from "@/components/ui/switch";
 
 import { toast } from "sonner";
 import { centsToNumber, currentDateParts, dayOfISO, daysInMonth, horizonEndRel, isoDate, maskCents, monthLabelRel, onlyDigits, relMonth, splitRelMonth } from "@/lib/finance/calc";
+import { scrollFieldIntoView } from "@/lib/use-keyboard-inset";
 
 const types: { value: TxType; label: string; color: string }[] = [
   { value: "receita", label: "Receita", color: "bg-income-soft text-income" },
@@ -262,6 +263,7 @@ export function TransactionSheet({
                 inputMode="numeric"
                 placeholder="0,00"
                 value={amount ? maskCents(amount) : ""}
+                onFocus={(e) => { setAmount(""); scrollFieldIntoView(e.currentTarget); }}
                 onChange={(e) => setAmount(onlyDigits(e.target.value))}
                 className="text-2xl h-14 font-semibold pl-12 tabular-nums"
               />
