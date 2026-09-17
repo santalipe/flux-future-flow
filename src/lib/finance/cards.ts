@@ -94,3 +94,26 @@ export function addMonthsKey(key: string, n: number): string {
   const month = Number(key.slice(5, 7)) - 1 + n;
   return monthKey(year + Math.floor(month / 12), ((month % 12) + 12) % 12);
 }
+
+/** Itens "da mesma série": mesmo grupo (parcelas/recorrência) ou mesmo nome no mesmo cartão. */
+const normDesc = (s: string) => s.trim().toLowerCase();
+
+export function cardEntrySeries(
+  base: CardEntry,
+  entries: CardEntry[],
+  scope: "one" | "future" | "all",
+): CardEntry[] {
+  if (scope === "one") return [base];
+  return entries.filter((e) => {
+    if (e.id === base.id) return true;
+    const related =
+      (!!base.groupId && e.groupId === base.groupId) ||
+      (e.cardId === base.cardId && normDesc(e.description) === normDesc(base.description));
+    if (!related) return false;
+    return scope === "all" || e.month >= base.month;
+  });
+}
+
+export function cardEntrySeriesCount(base: CardEntry, entries: CardEntry[]): number {
+  return cardEntrySeries(base, entries, "all").length;
+}

@@ -27,7 +27,7 @@ import {
   monthLabelRel, monthOfISO, numberToCents, onlyDigits, relMonthOfISO, splitRelMonth, yearOfISO,
 } from "@/lib/finance/calc";
 import { useBrl } from "@/lib/finance/money";
-import { cardCategories, cardMonthOptions, cardSummary, monthKey, nextMonthKey } from "@/lib/finance/cards";
+import { cardCategories, cardEntrySeries, cardEntrySeriesCount, cardMonthOptions, cardSummary, monthKey, nextMonthKey } from "@/lib/finance/cards";
 import { removeCardEntriesWithUndo } from "@/lib/finance/undo";
 import type { CardEntry, Category, Transaction } from "@/lib/finance/types";
 
@@ -316,7 +316,7 @@ function CartoesPage() {
               updateCardEntry(e.id, { status: e.status === "usado" ? "previsto" : "usado" })}
             onUpdate={(e, patch, scope) => updateCardEntryScope(e.id, patch, scope)}
             onRemove={(e, scope) => {
-              const targets = cardEntryScopeItems(e, state.cardEntries, scope);
+              const targets = cardEntrySeries(e, state.cardEntries, scope);
               removeCardEntriesWithUndo(targets, removeCardEntries, restoreCardEntries);
             }}
           />
@@ -595,6 +595,7 @@ function EntriesList({
                     <EntryRow
                       key={e.id}
                       entry={e}
+                      seriesCount={cardEntrySeriesCount(e, allEntries)}
                       label={showCard ? cardName(e.cardId) : null}
                       onToggle={() => onToggle(e)}
                       onEdit={() => setEditing(e)}
@@ -619,9 +620,10 @@ function EntriesList({
 }
 
 function EntryRow({
-  entry, label, onToggle, onEdit, onRemove,
+  entry, seriesCount, label, onToggle, onEdit, onRemove,
 }: {
   entry: CardEntry;
+  seriesCount: number;
   label: string | null;
   onToggle: () => void;
   onEdit: () => void;
@@ -630,7 +632,7 @@ function EntryRow({
   const brl = useBrl();
   const used = entry.status === "usado";
   const [confirming, setConfirming] = useState(false);
-  const hasGroup = !!entry.groupId;
+  const hasGroup = seriesCount > 1;
   const remove = (scope: "one" | "future" | "all") => {
     onRemove(scope);
     setConfirming(false);
@@ -688,7 +690,7 @@ function EntryRow({
           <AlertDialogHeader>
             <AlertDialogTitle>Excluir item</AlertDialogTitle>
             <AlertDialogDescription>
-              Aplicar também nas próximas faturas deste mesmo item?
+              Aplicar também nos itens com o mesmo nome nas próximas faturas?
             </AlertDialogDescription>
           </AlertDialogHeader>
           <div className="grid gap-2">
@@ -703,15 +705,6 @@ function EntryRow({
       </AlertDialog>
     </>
   );
-}
-
-function cardEntryScopeItems(entry: CardEntry, entries: CardEntry[], scope: "one" | "future" | "all") {
-  if (!entry.groupId || scope === "one") return [entry];
-  return entries.filter((e) => {
-    if (e.groupId !== entry.groupId) return false;
-    if (scope === "all") return true;
-    return e.month >= entry.month;
-  });
 }
 
 function CardEntryEditSheet({
@@ -739,8 +732,7 @@ function CardEntryEditSheet({
   }, [entry]);
 
   if (!entry) return null;
-  const groupCount = entry.groupId ? entries.filter((e) => e.groupId === entry.groupId).length : 0;
-  const hasGroup = groupCount > 1;
+  const hasGroup = cardEntrySeriesCount(entry, entries) > 1;
 
   const save = () => {
     const amount = centsToNumber(digits);
@@ -793,6 +785,7 @@ function CardEntryEditSheet({
           {hasGroup && (
             <div className="rounded-2xl bg-muted/60 p-3 space-y-2">
               <div className="text-sm font-medium">Aplicar alteração em</div>
+              <p className="text-[11px] text-muted-foreground">Itens com o mesmo nome neste cartão.</p>
               <div className="grid grid-cols-3 gap-2">
                 {([
                   ["one", "Só este"], ["future", "Este e próximos"], ["all", "Todos"],
