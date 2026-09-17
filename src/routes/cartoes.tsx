@@ -615,7 +615,8 @@ function EntriesList({
                       onRemove={(scope) => onRemove(e, scope)}
                     />
                   ))}
-                </ul>
+                  </ul>
+                </>
               )}
             </div>
           );
