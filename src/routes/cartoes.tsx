@@ -531,15 +531,21 @@ function EntriesList({
   onUpdate: (entry: CardEntry, patch: Partial<CardEntry>, scope: "one" | "future" | "all") => void;
   onRemove: (entry: CardEntry, scope: "one" | "future" | "all") => void;
 }) {
+  const brl = useBrl();
   const [editing, setEditing] = useState<CardEntry | null>(null);
   const [openGroups, setOpenGroups] = usePersistedState<Record<string, boolean>>(
     "ora.cardEntryGroupsOpen",
     {},
     (v) => !!v && typeof v === "object",
   );
+  /** O "valor atual da fatura" é editado no card de cima, não é um item da lista. */
+  const listed = useMemo(
+    () => entries.filter((e) => e.description !== MANUAL_USED_LABEL),
+    [entries],
+  );
   const groups = useMemo(() => {
     const map = new Map<string, { key: string; title: string; total: number; items: CardEntry[] }>();
-    for (const e of entries) {
+    for (const e of listed) {
       const cat = e.categoryId ? categories.find((c) => c.id === e.categoryId) : undefined;
       const key = cat?.id ?? "uncategorized";
       const title = cat?.name ?? "Sem categoria";
@@ -552,15 +558,16 @@ function EntriesList({
       }
     }
     return [...map.values()].sort((a, b) => b.total - a.total || a.title.localeCompare(b.title));
-  }, [categories, entries]);
+  }, [categories, listed]);
 
-  if (entries.length === 0) {
+  if (listed.length === 0) {
     return (
       <div className="rounded-3xl border bg-card p-5 text-sm text-muted-foreground">
         Nenhum gasto lançado neste mês.
       </div>
     );
   }
+
   return (
     <>
       <section className="rounded-3xl border bg-card shadow-soft overflow-hidden divide-y">
