@@ -20,10 +20,10 @@ import type { Transaction, TxType } from "@/lib/finance/types";
 type GroupKey = "receita" | "despesa" | "fatura" | "investimento";
 
 const GROUPS: { key: GroupKey; label: string; tint: string }[] = [
-  { key: "receita", label: "Receitas", tint: "bg-income/10" },
-  { key: "despesa", label: "Despesas", tint: "bg-expense/10" },
-  { key: "fatura", label: "Faturas", tint: "bg-primary/10" },
-  { key: "investimento", label: "Investimentos", tint: "bg-accent" },
+  { key: "receita", label: "Receitas", tint: "bg-tint-income" },
+  { key: "despesa", label: "Despesas", tint: "bg-tint-expense" },
+  { key: "fatura", label: "Faturas", tint: "bg-tint-fatura" },
+  { key: "investimento", label: "Investimentos", tint: "bg-tint-invest" },
 ];
 
 interface Row {
