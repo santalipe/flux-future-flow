@@ -8,8 +8,10 @@ import { removeCardEntriesWithUndo } from "@/lib/finance/undo";
 import { SwipeRow } from "@/components/finance/SwipeRow";
 import { CardActionSheet } from "@/components/finance/CardActionSheet";
 import {
-  AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle,
+  AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
+  AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
 import type { CardEntry } from "@/lib/finance/types";
 
 /** Bloco colapsável com os itens previstos dos cartões no mês. */
