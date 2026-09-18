@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronDown, Trash2 } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 
 import { useFinance } from "@/lib/finance/store";
 import { monthLabelRel } from "@/lib/finance/calc";
@@ -113,10 +113,10 @@ export function CardInvoicesPanel({
                       <button
                         type="button"
                         onClick={() => (seriesCount > 1 ? setConfirming(e) : remove(e, "one"))}
-                        aria-label={`Excluir ${e.description}`}
-                        className="press grid h-6 w-6 shrink-0 place-items-center rounded-full text-muted-foreground/40 transition-colors hover:bg-muted/40 hover:text-expense"
+                        aria-label={`Concluído ${e.description}`}
+                        className="press grid h-6 w-6 shrink-0 place-items-center rounded-full text-muted-foreground/40 transition-colors hover:bg-muted/40 hover:text-income"
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
+                        <Check className="h-3.5 w-3.5" />
                       </button>
                       <div className="min-w-0">
                         <div className="truncate text-[13px] text-muted-foreground">{e.description}</div>
@@ -142,7 +142,7 @@ export function CardInvoicesPanel({
         <AlertDialogContent className="max-w-sm rounded-3xl">
 
           <AlertDialogHeader>
-            <AlertDialogTitle>Excluir item</AlertDialogTitle>
+            <AlertDialogTitle>Concluir item</AlertDialogTitle>
             <AlertDialogDescription>
               Aplicar também nos itens com o mesmo nome nas próximas faturas?
             </AlertDialogDescription>
