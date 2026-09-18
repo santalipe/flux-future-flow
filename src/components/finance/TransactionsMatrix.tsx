@@ -351,8 +351,76 @@ export function TransactionsMatrix({ items }: { items: Transaction[] }) {
         </table>
       </div>
       <p className="px-4 py-2 text-[10px] text-muted-foreground">
-        Toque em um valor para editar. Célula vazia cria o lançamento naquele mês.
+        Toque em um valor para editar só aquele mês. Deslize o nome para a esquerda para editar ou excluir a linha.
       </p>
+      {rowEditing && (
+        <TransactionSheet
+          edit={rowEditing}
+          open
+          onOpenChange={(v) => !v && setRowEditing(null)}
+        />
+      )}
     </div>
   );
 }
+
+/**
+ * Rótulo da linha com ações reveladas ao deslizar da direita para a esquerda.
+ */
+function RowLabel({ actions, children }: { actions: ReactNode; children: ReactNode }) {
+  const WIDTH = 80;
+  const [offset, setOffset] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const start = useRef<{ x: number; y: number; base: number } | null>(null);
+  const axis = useRef<"none" | "x" | "y">("none");
+
+  if (!actions) return <>{children}</>;
+
+  return (
+    <div className="relative overflow-hidden">
+      <div
+        className="absolute inset-y-0 right-0 flex items-center justify-end gap-1 pr-1"
+        style={{ width: WIDTH }}
+        onClick={() => setOffset(0)}
+      >
+        {actions}
+      </div>
+      <div
+        onPointerDown={(e) => {
+          if (e.pointerType === "mouse") return;
+          start.current = { x: e.clientX, y: e.clientY, base: offset };
+          axis.current = "none";
+          setDragging(true);
+        }}
+        onPointerMove={(e) => {
+          if (!start.current) return;
+          const dx = e.clientX - start.current.x;
+          const dy = e.clientY - start.current.y;
+          if (axis.current === "none") {
+            if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+            axis.current = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+          }
+          if (axis.current !== "x") return;
+          setOffset(Math.max(-WIDTH, Math.min(0, start.current.base + dx)));
+        }}
+        onPointerUp={() => {
+          if (!start.current) return;
+          const released = offset;
+          start.current = null;
+          setDragging(false);
+          setOffset(released < -WIDTH / 2 ? -WIDTH : 0);
+        }}
+        onPointerCancel={() => {
+          start.current = null;
+          setDragging(false);
+          setOffset(0);
+        }}
+        className={`relative bg-card ${dragging ? "" : "transition-transform duration-200 ease-out"}`}
+        style={{ transform: `translateX(${offset}px)`, touchAction: "pan-y" }}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
+
