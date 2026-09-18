@@ -137,13 +137,8 @@ export function CardInvoicesPanel({
         </div>
       )}
 
-      <CardActionSheet
-        action={adding ? "previsto" : null}
-        month={month}
-        onClose={() => setAdding(false)}
-      />
-
       <AlertDialog open={confirming !== null} onOpenChange={(o) => { if (!o) setConfirming(null); }}>
+
         <AlertDialogContent className="max-w-sm rounded-3xl">
           <AlertDialogHeader>
             <AlertDialogTitle>Excluir item</AlertDialogTitle>
