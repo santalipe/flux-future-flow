@@ -196,7 +196,7 @@ export function TransactionsMatrix({ items }: { items: Transaction[] }) {
     <div className="rounded-3xl border bg-card shadow-soft overflow-hidden">
       <div className="max-h-[78vh] overflow-auto pr-3">
         <table
-          className="w-full border-separate border-spacing-0 text-[12px] table-fixed"
+          className="w-full border-separate border-spacing-0 text-[10px] uppercase tracking-wide table-fixed"
           style={{ minWidth: tableMinWidth }}
         >
           <colgroup>
