@@ -20,10 +20,10 @@ import type { Transaction, TxType } from "@/lib/finance/types";
 type GroupKey = "receita" | "despesa" | "fatura" | "investimento";
 
 const GROUPS: { key: GroupKey; label: string; tint: string }[] = [
-  { key: "receita", label: "Receitas", tint: "bg-income/10" },
-  { key: "despesa", label: "Despesas", tint: "bg-expense/10" },
-  { key: "fatura", label: "Faturas", tint: "bg-primary/10" },
-  { key: "investimento", label: "Investimentos", tint: "bg-accent" },
+  { key: "receita", label: "Receitas", tint: "bg-tint-income" },
+  { key: "despesa", label: "Despesas", tint: "bg-tint-expense" },
+  { key: "fatura", label: "Faturas", tint: "bg-tint-fatura" },
+  { key: "investimento", label: "Investimentos", tint: "bg-tint-invest" },
 ];
 
 interface Row {
@@ -330,8 +330,8 @@ export function TransactionsMatrix({
 
           {isAll && (
             <tfoot>
-              <tr className="border-t bg-muted/30">
-                <td className={`${firstColClass} bg-muted/30 py-1.5 text-[10px] font-semibold uppercase tracking-wide border-t`}>
+              <tr className="border-t bg-tint-footer">
+                <td className={`${firstColClass} bg-tint-footer py-1.5 text-[10px] font-semibold uppercase tracking-wide border-t`}>
                   Saldo do mês
                 </td>
                 {footer.rows.map((r) => (
@@ -346,8 +346,8 @@ export function TransactionsMatrix({
                   {brlShort(footer.totalIn - footer.totalOut)}
                 </td>
               </tr>
-              <tr className="bg-muted/30">
-                <td className={`${firstColClass} bg-muted/30 py-1.5 text-[10px] font-semibold uppercase tracking-wide`}>
+              <tr className="bg-tint-footer">
+                <td className={`${firstColClass} bg-tint-footer py-1.5 text-[10px] font-semibold uppercase tracking-wide`}>
                   Acumulado
                 </td>
                 {footer.rows.map((r) => (

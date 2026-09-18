@@ -52,6 +52,11 @@
   --color-income-soft: var(--income-soft);
   --color-expense: var(--expense);
   --color-expense-soft: var(--expense-soft);
+  --color-tint-income: var(--tint-income);
+  --color-tint-expense: var(--tint-expense);
+  --color-tint-fatura: var(--tint-fatura);
+  --color-tint-invest: var(--tint-invest);
+  --color-tint-footer: var(--tint-footer);
   --color-info: var(--info);
   --color-info-soft: var(--info-soft);
   --color-investment: var(--investment);
@@ -101,6 +106,12 @@
   --income-soft: oklch(0.95 0.05 155);
   --expense: oklch(0.62 0.2 25);
   --expense-soft: oklch(0.96 0.04 25);
+  /* Fundos sólidos (sem transparência) dos cabeçalhos de grupo e rodapé da matriz */
+  --tint-income: color-mix(in oklab, var(--income) 12%, var(--card));
+  --tint-expense: color-mix(in oklab, var(--expense) 12%, var(--card));
+  --tint-fatura: color-mix(in oklab, var(--primary) 12%, var(--card));
+  --tint-invest: var(--accent);
+  --tint-footer: color-mix(in oklab, var(--muted) 35%, var(--card));
   /* Cores de atingimento (progresso) — legíveis nos dois temas */
   --gauge-ok: oklch(0.6 0.13 155);
   --gauge-warn: oklch(0.72 0.13 85);
