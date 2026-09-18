@@ -52,6 +52,7 @@ export function UnlockScreen({ onUnlocked }: { onUnlocked: () => void }) {
   const [shake, setShake] = useState(false);
   const [bioReady, setBioReady] = useState(false);
   const [canEnroll, setCanEnroll] = useState(false);
+  const bioBusy = useRef(false);
   const submitting = useRef(false);
 
   useEffect(() => {
@@ -131,9 +132,11 @@ export function UnlockScreen({ onUnlocked }: { onUnlocked: () => void }) {
   }
 
   async function biometricUnlock() {
+    if (bioBusy.current) return;
     const id = localStorage.getItem(BIO_CRED_KEY);
     const saved = localStorage.getItem(BIO_PIN_KEY);
     if (!id || !saved) return;
+    bioBusy.current = true;
     setBusy(true);
     try {
       const assertion = await navigator.credentials.get({
@@ -149,9 +152,55 @@ export function UnlockScreen({ onUnlocked }: { onUnlocked: () => void }) {
     } catch {
       /* cancelado */
     } finally {
+      bioBusy.current = false;
       setBusy(false);
     }
   }
+
+  // Tenta o Face ID sozinho ao abrir a tela (modo condicional do Safari).
+  useEffect(() => {
+    if (!bioReady) return;
+    let alive = true;
+    void (async () => {
+      try {
+        const conditional =
+          (await window.PublicKeyCredential.isConditionalMediationAvailable?.()) ?? false;
+        if (!conditional) return;
+        const id = localStorage.getItem(BIO_CRED_KEY);
+        const saved = localStorage.getItem(BIO_PIN_KEY);
+        if (!id || !saved) return;
+        const assertion = await navigator.credentials.get({
+          mediation: "conditional",
+          publicKey: {
+            challenge: crypto.getRandomValues(new Uint8Array(32)),
+            allowCredentials: [{ type: "public-key", id: b64ToBuf(id) }],
+            userVerification: "required",
+            timeout: 60_000,
+          },
+        });
+        if (assertion && alive) await submit(atob(saved));
+      } catch {
+        /* sem suporte ou cancelado — segue no toque manual */
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bioReady]);
+
+  // Reforço: o primeiro toque em área livre já dispara o Face ID nativo
+  // (o iOS exige um gesto do usuário para abrir o leitor).
+  useEffect(() => {
+    if (!bioReady) return;
+    const onTap = (e: PointerEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target?.closest("button")) return;
+      void biometricUnlock();
+    };
+    document.addEventListener("pointerdown", onTap);
+    return () => document.removeEventListener("pointerdown", onTap);
+  });
 
   function push(digit: string) {
     if (busy || pin.length >= PIN_LENGTH) return;
@@ -188,8 +237,14 @@ export function UnlockScreen({ onUnlocked }: { onUnlocked: () => void }) {
             <p className="text-xs text-muted-foreground">
               {error ? "PIN incorreto. Tente novamente." : "Digite seu PIN"}
             </p>
-          </div>
         </div>
+
+        {bioReady && (
+          <p className="text-[11px] text-muted-foreground">
+            Toque na tela para abrir com o Face ID
+          </p>
+        )}
+      </div>
 
         <div className={cn("flex items-center gap-3.5", shake && "animate-[shake_0.4s_ease]")}>
           {Array.from({ length: PIN_LENGTH }).map((_, i) => (
