@@ -194,17 +194,24 @@ export function TransactionsMatrix({ items }: { items: Transaction[] }) {
           className="w-full border-separate border-spacing-0 text-[12px] table-fixed"
           style={{ minWidth: tableMinWidth }}
         >
+          <colgroup>
+            <col style={{ width: 160 }} />
+            {months.map((m) => (
+              <col key={m} style={{ width: 92 }} />
+            ))}
+            <col style={{ width: 92 }} />
+          </colgroup>
           <thead>
             <tr className="text-[10px] uppercase tracking-wide text-muted-foreground">
               <th className={`${headFirstColClass} bg-card py-2 text-left font-medium`}>
                 Lançamento
               </th>
               {months.map((m) => (
-                <th key={m} className={`${colClass} sticky top-0 z-30 bg-card py-2 font-medium`}>
+                <th key={m} className={`${colClass} ${padClass} sticky top-0 z-30 bg-card py-2 font-medium`}>
                   {monthNames[Number(m.slice(5, 7)) - 1]}
                 </th>
               ))}
-              <th className={`${lastColClass} sticky top-0 z-30 bg-card py-2 font-semibold text-foreground`}>
+              <th className={`${lastColClass} ${padClass} sticky top-0 z-30 bg-card py-2 font-semibold text-foreground`}>
                 Total
               </th>
             </tr>
