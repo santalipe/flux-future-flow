@@ -191,7 +191,7 @@ export function TransactionsMatrix({
   const colClass = "w-[92px] min-w-[92px] max-w-[92px] text-right tabular-nums";
   const padClass = "pr-2";
   const lastColClass = colClass;
-  const firstColClass = "sticky left-0 z-10 w-[160px] min-w-[160px] max-w-[160px] px-3";
+  const firstColClass = "sticky left-0 z-10 w-[160px] min-w-[160px] max-w-[160px] pl-5 pr-3";
   const headFirstColClass = "sticky left-0 top-0 z-40 w-[160px] min-w-[160px] max-w-[160px] pl-5 pr-3";
 
   // Largura mínima = coluna de rótulo + uma coluna por mês + coluna Total.
