@@ -25,7 +25,6 @@ export function CardInvoicesPanel({
   onToggle: () => void;
 }) {
   const state = useFinance();
-  const brl = useBrl();
   const cards = cardCategories(state);
   const monthOptions = cardMonthOptions();
   const rows = cards.map((card) => {
@@ -33,7 +32,6 @@ export function CardInvoicesPanel({
     const simulated = cardSummary(state, month, card.id).simulated;
     return { card, value: planned, available: planned - simulated };
   });
-  const total = rows.reduce((s, r) => s + r.value, 0);
 
   /** Define o valor da fatura do cartão no mês (cria, atualiza ou remove o lançamento). */
   function setInvoice(card: Category, amount: number) {
