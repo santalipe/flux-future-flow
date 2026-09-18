@@ -98,7 +98,7 @@ export function CardInvoicesPanel({
 
       {open && (
         <div className="px-5 pb-5">
-          <ul className="space-y-2">
+          <ul className="space-y-3.5">
             {rows.map(({ card, value, available }) => (
               <InvoiceRow
                 key={`${card.id}-${month}`}
