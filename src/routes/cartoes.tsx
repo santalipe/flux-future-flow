@@ -61,8 +61,8 @@ function CartoesPage() {
   const navigate = useNavigate();
   const search = Route.useSearch();
   const {
-    accounts, transactions, updateCardEntryScope, removeCardEntries, restoreCardEntries,
-    addTransaction, updateTransaction, updateTransactionsByCategory, removeTransactions,
+    transactions, updateCardEntryScope, removeCardEntries, restoreCardEntries,
+    updateTransaction, updateTransactionsByCategory,
     addCategory, updateCategory, removeCategory,
   } = state;
   const cards = useMemo(() => cardCategories(state), [state]);
