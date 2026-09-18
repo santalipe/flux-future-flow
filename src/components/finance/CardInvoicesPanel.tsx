@@ -7,11 +7,10 @@ import { useBrl } from "@/lib/finance/money";
 import { cardCategories, cardEntrySeries, cardEntrySeriesCount, cardMonthOptions } from "@/lib/finance/cards";
 import { removeCardEntriesWithUndo } from "@/lib/finance/undo";
 import {
-
   AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
-
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+
 import { Button } from "@/components/ui/button";
 import type { CardEntry } from "@/lib/finance/types";
 
@@ -38,8 +37,8 @@ export function CardInvoicesPanel({
   const [confirming, setConfirming] = useState<CardEntry | null>(null);
 
   const cards = cardCategories(state);
-
   const cardOrder = new Map(cards.map((c, i) => [c.id, i]));
+
   const cardById = new Map(cards.map((c) => [c.id, c]));
 
   const items = state.cardEntries
@@ -104,8 +103,8 @@ export function CardInvoicesPanel({
         <div className="px-5 pb-5">
           <ul className="space-y-0.5">
             {items.map((e) => {
-
               const card = cardById.get(e.cardId);
+
               const seriesCount = cardEntrySeriesCount(e, state.cardEntries);
               return (
                 <li key={e.id}>
@@ -140,8 +139,8 @@ export function CardInvoicesPanel({
       )}
 
       <AlertDialog open={confirming !== null} onOpenChange={(o) => { if (!o) setConfirming(null); }}>
-
         <AlertDialogContent className="max-w-sm rounded-3xl">
+
           <AlertDialogHeader>
             <AlertDialogTitle>Excluir item</AlertDialogTitle>
             <AlertDialogDescription>
