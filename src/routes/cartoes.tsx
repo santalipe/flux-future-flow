@@ -154,6 +154,7 @@ function CartoesPage() {
 
           {/* Valor das faturas por cartão no mês — mesmo painel colapsado da tela inicial */}
           <CardInvoicesPanel
+            minimal
             month={month}
             onMonthChange={setMonth}
             baseYear={year}
