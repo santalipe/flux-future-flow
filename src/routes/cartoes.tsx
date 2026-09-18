@@ -67,14 +67,7 @@ function CartoesPage() {
   } = state;
   const cards = useMemo(() => cardCategories(state), [state]);
   const months = useMemo(() => cardMonthOptions(), []);
-  const { year, month: firstMonth } = useMemo(() => currentDateParts(), []);
-  const monthIdxs = useMemo(
-    () => {
-      const end = horizonEndRel(year);
-      return Array.from({ length: Math.max(1, end - firstMonth + 1) }, (_, i) => firstMonth + i);
-    },
-    [firstMonth, year],
-  );
+  const { year } = useMemo(() => currentDateParts(), []);
   const [month, setMonth] = usePersistedState<string>(
     "ora.cardMonth",
     (() => {
@@ -114,54 +107,6 @@ function CartoesPage() {
     () => cards.map((c) => ({ card: c, s: cardSummary(state, month, c.id) })),
     [cards, state, month],
   );
-
-  /** Faturas projetadas (despesas oficiais) por mês, do cartão selecionado ou de todos. */
-  const monthGroups = useMemo(() => {
-    const ids = activeFilter === "all" ? cards.map((c) => c.id) : [activeFilter];
-    const idSet = new Set(ids);
-    return monthIdxs.map((m) => {
-      const items = transactions.filter((t) =>
-        t.type === "despesa"
-        && !t.scenarioId
-        && t.categoryId
-        && idSet.has(t.categoryId)
-        && relMonthOfISO(t.date, year) === m);
-      return { month: m, items, total: items.reduce((s, t) => s + t.amount, 0) };
-    });
-  }, [transactions, cards, activeFilter, monthIdxs, year]);
-
-  function accountForCard(card: Category) {
-    const key = card.name.toLowerCase().replace("cartão ", "");
-    return accounts.find((a) => a.name.toLowerCase().includes(key))?.id ?? accounts[0]?.id ?? "";
-  }
-
-  /** Define a fatura projetada de um mês para o cartão selecionado. */
-  function setPlanned(monthIdx: number, amount: number, items: Transaction[]) {
-    const card = cards.find((c) => c.id === activeFilter);
-    if (!card) return;
-    const real = splitRelMonth(year, monthIdx);
-    const day = Math.min(card.dueDay ?? DEFAULT_DUE_DAY, daysInMonth(real.year, real.month));
-    const date = isoDate(real.year, real.month, day);
-    if (amount <= 0) {
-      if (items.length) removeTransactions(items.map((t) => t.id));
-      return;
-    }
-    if (items[0]) {
-      updateTransaction(items[0].id, { amount, date });
-      if (items.length > 1) removeTransactions(items.slice(1).map((t) => t.id));
-      return;
-    }
-    const accountId = accountForCard(card);
-    if (!accountId) return;
-    addTransaction({
-      type: "despesa",
-      description: `Fatura ${card.name.replace("Cartão ", "")}`,
-      amount,
-      date,
-      categoryId: card.id,
-      accountId,
-    });
-  }
 
   /** Ao mudar o vencimento, realinha as faturas já lançadas do cartão. */
   function applyDueDay(cardId: string, dueDay: number) {
