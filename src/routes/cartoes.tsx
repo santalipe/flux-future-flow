@@ -25,13 +25,13 @@ import {
 import { Button } from "@/components/ui/button";
 import { useFinance } from "@/lib/finance/store";
 import {
-  centsToNumber, currentDateParts, daysInMonth, horizonEndRel, isoDate, maskCents,
-  monthLabelRel, monthOfISO, numberToCents, onlyDigits, relMonthOfISO, splitRelMonth, yearOfISO,
+  centsToNumber, currentDateParts, daysInMonth, isoDate, maskCents,
+  monthLabelRel, monthOfISO, numberToCents, onlyDigits, yearOfISO,
 } from "@/lib/finance/calc";
 import { useBrl } from "@/lib/finance/money";
-import { cardCategories, cardEntrySeries, cardEntrySeriesCount, cardMonthOptions, cardSummary, monthKey, nextMonthKey } from "@/lib/finance/cards";
+import { cardCategories, cardEntrySeries, cardEntrySeriesCount, cardMonthOptions, cardSummary, nextMonthKey } from "@/lib/finance/cards";
 import { removeCardEntriesWithUndo } from "@/lib/finance/undo";
-import type { CardEntry, Category, Transaction } from "@/lib/finance/types";
+import type { CardEntry, Category } from "@/lib/finance/types";
 
 export const Route = createFileRoute("/cartoes")({
   validateSearch: (search: Record<string, unknown>): { action?: "usado" | "previsto" } => ({
