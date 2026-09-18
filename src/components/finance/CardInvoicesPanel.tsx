@@ -67,7 +67,7 @@ export function CardInvoicesPanel({
   return (
     <div className="border-t">
       <div className="flex items-center gap-2 px-5 py-3">
-        <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto no-scrollbar">
+        <div className="-my-2 flex min-w-0 flex-1 gap-2 overflow-x-auto px-1 py-2 no-scrollbar">
           {monthOptions.map((m) => (
             <button
               key={m.key}
