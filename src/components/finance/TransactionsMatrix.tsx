@@ -426,8 +426,14 @@ function RowLabel({ actions, children }: { actions: ReactNode; children: ReactNo
         onPointerUp={() => {
           if (!start.current) return;
           const released = offset;
+          const wasTap = axis.current === "none";
           start.current = null;
           setDragging(false);
+          if (wasTap) {
+            // toque simples: alterna os botões (facilita em telas pequenas)
+            setOffset(released === 0 ? -WIDTH : 0);
+            return;
+          }
           setOffset(released < -WIDTH / 3 ? -WIDTH : 0);
         }}
         onPointerCancel={() => {
