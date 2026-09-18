@@ -8,22 +8,17 @@ import type { ReactNode } from "react";
  */
 export function FilterDock({ children }: { children: ReactNode }) {
   return (
-    <>
-      {/* espaço reservado no fim da página */}
-      <div aria-hidden className="h-28" />
-      <div
-        className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center landscape:justify-start"
-        style={{ paddingBottom: "calc(max(env(safe-area-inset-bottom), 12px) + 64px)" }}
-      >
-        <div className="pointer-events-auto w-full max-w-md px-4 landscape:ml-0 landscape:max-w-lg landscape:pl-[max(env(safe-area-inset-left),20px)] landscape:pr-28 lg:max-w-xl lg:pl-12 lg:pr-28">
-          <div className="space-y-2 rounded-3xl border bg-background/80 p-2 shadow-lg backdrop-blur-xl">
-            {children}
-          </div>
-        </div>
+    <div
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-5"
+      style={{ paddingBottom: "calc(max(env(safe-area-inset-bottom), 20px) + 72px)" }}
+    >
+      <div className="pointer-events-auto rounded-3xl border bg-background/80 p-2 shadow-lg backdrop-blur-xl">
+        <div className="space-y-2">{children}</div>
       </div>
-    </>
+    </div>
   );
 }
+
 
 /** Uma linha rolável de botões dentro do dock. */
 export function FilterDockRow({ children }: { children: ReactNode }) {
