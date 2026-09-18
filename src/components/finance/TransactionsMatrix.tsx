@@ -396,6 +396,11 @@ function RowLabel({ actions, children }: { actions: ReactNode; children: ReactNo
       <div
         onPointerDown={(e) => {
           if (e.pointerType === "mouse") return;
+          try {
+            e.currentTarget.setPointerCapture(e.pointerId);
+          } catch {
+            /* noop */
+          }
           start.current = { x: e.clientX, y: e.clientY, base: offset };
           axis.current = "none";
           setDragging(true);
@@ -405,8 +410,15 @@ function RowLabel({ actions, children }: { actions: ReactNode; children: ReactNo
           const dx = e.clientX - start.current.x;
           const dy = e.clientY - start.current.y;
           if (axis.current === "none") {
-            if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
-            axis.current = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+            if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+            // trava no eixo horizontal com folga: exige intenção clara de swipe lateral
+            axis.current = Math.abs(dx) > Math.abs(dy) * 1.2 ? "x" : "y";
+            if (axis.current === "y") {
+              // gesto vertical: libera para a rolagem da página
+              start.current = null;
+              setDragging(false);
+              return;
+            }
           }
           if (axis.current !== "x") return;
           setOffset(Math.max(-WIDTH, Math.min(0, start.current.base + dx)));
@@ -416,12 +428,15 @@ function RowLabel({ actions, children }: { actions: ReactNode; children: ReactNo
           const released = offset;
           start.current = null;
           setDragging(false);
-          setOffset(released < -WIDTH / 2 ? -WIDTH : 0);
+          setOffset(released < -WIDTH / 3 ? -WIDTH : 0);
         }}
         onPointerCancel={() => {
+          if (!start.current) return;
+          const released = offset;
           start.current = null;
           setDragging(false);
-          setOffset(0);
+          // não zera no meio do gesto: encaixa no estado mais próximo
+          setOffset(released < -WIDTH / 3 ? -WIDTH : 0);
         }}
         className={`relative bg-card ${dragging ? "" : "transition-transform duration-200 ease-out"} sm:group-hover:-translate-x-[80px]`}
         style={{ transform: `translateX(${offset}px)`, touchAction: "pan-y" }}
