@@ -27,12 +27,12 @@ export function CardInvoicesPanel({
   baseYear: number;
   open: boolean;
   onToggle: () => void;
-  const [confirming, setConfirming] = useState<CardEntry | null>(null);
+  /** Sem botões de mês e sem texto — apenas a seta para expandir. */
+  minimal?: boolean;
+}) {
   const state = useFinance();
   const brl = useBrl();
-  const monthOptions = cardMonthOptions();
-  const [adding, setAdding] = useState(false);
-  const [confirming, setConfirming] = useState<CardEntry | null>(null);
+
 
   const cards = cardCategories(state);
   const cardOrder = new Map(cards.map((c, i) => [c.id, i]));
