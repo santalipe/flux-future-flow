@@ -176,15 +176,23 @@ export function TransactionsMatrix({ items }: { items: Transaction[] }) {
     );
   }
 
-  const colClass = "min-w-[84px] px-2 text-right tabular-nums";
+  const colClass = "min-w-[88px] px-2 text-right tabular-nums";
   const lastColClass = `${colClass} pr-6`;
   const firstColClass = "sticky left-0 z-10 w-[160px] min-w-[160px] max-w-[160px] px-3";
   const headFirstColClass = "sticky left-0 top-0 z-40 w-[160px] min-w-[160px] max-w-[160px] pl-5 pr-3";
 
+  // Largura mínima = coluna de rótulo + uma coluna por mês + coluna Total.
+  // Garante que cada coluna tenha espaço suficiente e a tabela role na horizontal,
+  // em vez de comprimir/sobrepor os valores quando há muitos meses.
+  const tableMinWidth = 160 + (months.length + 1) * 92;
+
   return (
     <div className="rounded-3xl border bg-card shadow-soft overflow-hidden">
       <div className="max-h-[78vh] overflow-auto pr-3">
-        <table className="w-full border-separate border-spacing-0 text-[12px] table-fixed">
+        <table
+          className="w-full border-separate border-spacing-0 text-[12px] table-fixed"
+          style={{ minWidth: tableMinWidth }}
+        >
           <thead>
             <tr className="text-[10px] uppercase tracking-wide text-muted-foreground">
               <th className={`${headFirstColClass} bg-card py-2 text-left font-medium`}>
