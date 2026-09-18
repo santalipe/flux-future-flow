@@ -15,7 +15,7 @@ export function FilterDock({ children }: { children: ReactNode }) {
         className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center landscape:justify-start lg:justify-center"
         style={{ paddingBottom: "calc(max(env(safe-area-inset-bottom), 12px) + 64px)" }}
       >
-        <div className="pointer-events-auto w-full max-w-md px-4 landscape:ml-[max(env(safe-area-inset-left),20px)] landscape:max-w-lg landscape:pr-28 lg:ml-[12vw] lg:max-w-xl lg:pl-12 lg:pr-24">
+        <div className="pointer-events-auto w-full max-w-md px-4 landscape:ml-[max(env(safe-area-inset-left),20px)] landscape:max-w-lg landscape:pr-28 lg:ml-[12vw] lg:max-w-xl lg:pl-12 lg:pr-28">
           <div className="space-y-2 rounded-3xl border bg-background/80 p-2 shadow-lg backdrop-blur-xl">
             {children}
           </div>
