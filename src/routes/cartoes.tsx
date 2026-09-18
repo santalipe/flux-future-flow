@@ -338,8 +338,9 @@ function CartoesPage() {
               Selecione um cartão acima para editar as faturas projetadas.
             </p>
           )}
-
+          </>
       )}
+
 
       <div className="pt-2">
         <button
