@@ -6,6 +6,7 @@ import { AppShell } from "@/components/finance/AppShell";
 import { useFinance } from "@/lib/finance/store";
 import { usePersistedState } from "@/lib/use-persisted-state";
 import { activeTransactions, categoryBreakdown, currentDateParts, horizonEndRel, monthLabelRel, relMonthOfISO } from "@/lib/finance/calc";
+import { Switch } from "@/components/ui/switch";
 import { useBrl } from "@/lib/finance/money";
 import type { Category } from "@/lib/finance/types";
 
@@ -34,6 +35,7 @@ function CategoriasPage() {
     (v) => v === "all" || (typeof v === "number" && v >= now.month && v <= horizonEndRel(now.year)),
   );
   const [managing, setManaging] = useState(false);
+  const [showDone, setShowDone] = usePersistedState("ora.catShowDone", false);
 
   const monthOptions = useMemo(
     () => {
@@ -43,26 +45,31 @@ function CategoriasPage() {
     [now.month, now.year],
   );
 
+  const visibleState = useMemo(
+    () => (showDone ? state : { ...state, transactions: state.transactions.filter((t) => !t.done) }),
+    [state, showDone],
+  );
+
   const breakdown = useMemo(
-    () => categoryBreakdown(state, month === "all" ? null : month),
-    [state, month],
+    () => categoryBreakdown(visibleState, month === "all" ? null : month),
+    [visibleState, month],
   );
   const total = breakdown.reduce((s, c) => s + c.value, 0);
 
   // Detalhe: lançamentos que compõem cada categoria no período selecionado
   const items = useMemo(() => {
-    const map = new Map<string, { description: string; amount: number; monthIdx: number }[]>();
-    for (const t of activeTransactions(state)) {
+    const map = new Map<string, { description: string; amount: number; monthIdx: number; done?: boolean }[]>();
+    for (const t of activeTransactions(visibleState)) {
       if (t.type !== "despesa") continue;
       const m = relMonthOfISO(t.date, now.year);
       if (m > horizonEndRel(now.year)) continue;
       if (month === "all" ? m < now.month : m !== month) continue;
       const key = t.categoryId ?? "cat-outros";
       if (!map.has(key)) map.set(key, []);
-      map.get(key)!.push({ description: t.description, amount: t.amount, monthIdx: m });
+      map.get(key)!.push({ description: t.description, amount: t.amount, monthIdx: m, done: t.done });
     }
     return map;
-  }, [state, month, now.month, now.year]);
+  }, [visibleState, month, now.month, now.year]);
 
   const [open, setOpen] = useState<string | null>(null);
 
@@ -88,6 +95,13 @@ function CategoriasPage() {
         >
           todos
         </button>
+      </div>
+
+      <div className="flex items-center rounded-2xl border bg-card px-4 py-2.5 shadow-soft">
+        <label className="flex items-center gap-2 text-[11px] font-medium text-muted-foreground">
+          <Switch checked={showDone} onCheckedChange={setShowDone} aria-label="Exibir concluídos" />
+          Concluídos
+        </label>
       </div>
 
       <section className="rounded-3xl border bg-card p-5 shadow-soft">
@@ -158,7 +172,10 @@ function CategoriasPage() {
                           )}
                           {detail.map((d, i) => (
                             <li key={i} className="flex items-center gap-2 text-xs">
-                              <span className="truncate flex-1 min-w-0">{d.description}</span>
+                              <span className={`truncate flex-1 min-w-0 ${d.done ? "text-muted-foreground line-through decoration-1" : ""}`}>
+                                {d.description}
+                                {d.done && <span className="ml-1 text-income no-underline">· concluído</span>}
+                              </span>
                               <span className="text-muted-foreground capitalize whitespace-nowrap">
                                 {monthLabelRel(d.monthIdx, now.year)}
                               </span>
