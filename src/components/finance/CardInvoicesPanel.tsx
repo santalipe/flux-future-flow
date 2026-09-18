@@ -101,17 +101,8 @@ export function CardInvoicesPanel({
       {open && (
         <div className="px-5 pb-5">
           <ul className="space-y-0.5">
-            <li>
-              <button
-                type="button"
-                onClick={() => setAdding(true)}
-                className="press flex w-full items-center gap-2.5 rounded-xl px-2 py-1.5 text-[13px] text-muted-foreground/80 transition-colors hover:text-muted-foreground"
-              >
-                <Plus className="h-3.5 w-3.5 shrink-0" />
-                <span>Adicionar item previsto</span>
-              </button>
-            </li>
             {items.map((e) => {
+
               const card = cardById.get(e.cardId);
               const seriesCount = cardEntrySeriesCount(e, state.cardEntries);
               return (
