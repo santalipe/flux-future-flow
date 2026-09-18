@@ -9,6 +9,7 @@ import { FilterDock, FilterDockRow } from "@/components/finance/FilterDock";
 import { CardProgressBar, CardProgressCard, MANUAL_USED_LABEL } from "@/components/finance/CardProgressCard";
 import { CardCategorySelect } from "@/components/finance/CardCategorySelect";
 import { CardActionSheet, setCardUsedTotal } from "@/components/finance/CardActionSheet";
+import { CardInvoicesPanel } from "@/components/finance/CardInvoicesPanel";
 
 import { SwipeRow } from "@/components/finance/SwipeRow";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -24,13 +25,13 @@ import {
 import { Button } from "@/components/ui/button";
 import { useFinance } from "@/lib/finance/store";
 import {
-  centsToNumber, currentDateParts, daysInMonth, horizonEndRel, isoDate, maskCents,
-  monthLabelRel, monthOfISO, numberToCents, onlyDigits, relMonthOfISO, splitRelMonth, yearOfISO,
+  centsToNumber, currentDateParts, daysInMonth, isoDate, maskCents,
+  monthLabelRel, monthOfISO, numberToCents, onlyDigits, yearOfISO,
 } from "@/lib/finance/calc";
 import { useBrl } from "@/lib/finance/money";
-import { cardCategories, cardEntrySeries, cardEntrySeriesCount, cardMonthOptions, cardSummary, monthKey, nextMonthKey } from "@/lib/finance/cards";
+import { cardCategories, cardEntrySeries, cardEntrySeriesCount, cardMonthOptions, cardSummary, nextMonthKey } from "@/lib/finance/cards";
 import { removeCardEntriesWithUndo } from "@/lib/finance/undo";
-import type { CardEntry, Category, Transaction } from "@/lib/finance/types";
+import type { CardEntry, Category } from "@/lib/finance/types";
 
 export const Route = createFileRoute("/cartoes")({
   validateSearch: (search: Record<string, unknown>): { action?: "usado" | "previsto" } => ({
@@ -54,32 +55,19 @@ export const Route = createFileRoute("/cartoes")({
 
 const DEFAULT_DUE_DAY = 10;
 
-/** Chave "YYYY-MM" de um mês relativo ao ano base. */
-const relKey = (baseYear: number, rel: number) => {
-  const { year, month } = splitRelMonth(baseYear, rel);
-  return monthKey(year, month);
-};
-
 function CartoesPage() {
   const state = useFinance();
   const brl = useBrl();
   const navigate = useNavigate();
   const search = Route.useSearch();
   const {
-    accounts, transactions, updateCardEntryScope, removeCardEntries, restoreCardEntries,
-    addTransaction, updateTransaction, updateTransactionsByCategory, removeTransactions,
+    transactions, updateCardEntryScope, removeCardEntries, restoreCardEntries,
+    updateTransaction, updateTransactionsByCategory,
     addCategory, updateCategory, removeCategory,
   } = state;
   const cards = useMemo(() => cardCategories(state), [state]);
   const months = useMemo(() => cardMonthOptions(), []);
-  const { year, month: firstMonth } = useMemo(() => currentDateParts(), []);
-  const monthIdxs = useMemo(
-    () => {
-      const end = horizonEndRel(year);
-      return Array.from({ length: Math.max(1, end - firstMonth + 1) }, (_, i) => firstMonth + i);
-    },
-    [firstMonth, year],
-  );
+  const { year } = useMemo(() => currentDateParts(), []);
   const [month, setMonth] = usePersistedState<string>(
     "ora.cardMonth",
     (() => {
@@ -119,54 +107,6 @@ function CartoesPage() {
     () => cards.map((c) => ({ card: c, s: cardSummary(state, month, c.id) })),
     [cards, state, month],
   );
-
-  /** Faturas projetadas (despesas oficiais) por mês, do cartão selecionado ou de todos. */
-  const monthGroups = useMemo(() => {
-    const ids = activeFilter === "all" ? cards.map((c) => c.id) : [activeFilter];
-    const idSet = new Set(ids);
-    return monthIdxs.map((m) => {
-      const items = transactions.filter((t) =>
-        t.type === "despesa"
-        && !t.scenarioId
-        && t.categoryId
-        && idSet.has(t.categoryId)
-        && relMonthOfISO(t.date, year) === m);
-      return { month: m, items, total: items.reduce((s, t) => s + t.amount, 0) };
-    });
-  }, [transactions, cards, activeFilter, monthIdxs, year]);
-
-  function accountForCard(card: Category) {
-    const key = card.name.toLowerCase().replace("cartão ", "");
-    return accounts.find((a) => a.name.toLowerCase().includes(key))?.id ?? accounts[0]?.id ?? "";
-  }
-
-  /** Define a fatura projetada de um mês para o cartão selecionado. */
-  function setPlanned(monthIdx: number, amount: number, items: Transaction[]) {
-    const card = cards.find((c) => c.id === activeFilter);
-    if (!card) return;
-    const real = splitRelMonth(year, monthIdx);
-    const day = Math.min(card.dueDay ?? DEFAULT_DUE_DAY, daysInMonth(real.year, real.month));
-    const date = isoDate(real.year, real.month, day);
-    if (amount <= 0) {
-      if (items.length) removeTransactions(items.map((t) => t.id));
-      return;
-    }
-    if (items[0]) {
-      updateTransaction(items[0].id, { amount, date });
-      if (items.length > 1) removeTransactions(items.slice(1).map((t) => t.id));
-      return;
-    }
-    const accountId = accountForCard(card);
-    if (!accountId) return;
-    addTransaction({
-      type: "despesa",
-      description: `Fatura ${card.name.replace("Cartão ", "")}`,
-      amount,
-      date,
-      categoryId: card.id,
-      accountId,
-    });
-  }
 
   /** Ao mudar o vencimento, realinha as faturas já lançadas do cartão. */
   function applyDueDay(cardId: string, dueDay: number) {
@@ -212,28 +152,15 @@ function CartoesPage() {
             onForecastClick={() => setAction("previsto")}
           />
 
-          {/* Fatura projetada mês a mês — colapsada, junto do primeiro card */}
-          <MonthsTable
-            bare
-            title={activeFilter === "all"
-              ? "Fatura projetada · todos os cartões"
-              : `Fatura projetada · ${summary.card?.name.replace("Cartão ", "") ?? ""}`}
-            groups={monthGroups}
-            editable={activeFilter !== "all"}
-            currentMonthKey={month}
-            year={year}
+          {/* Valor das faturas por cartão no mês — mesmo painel colapsado da tela inicial */}
+          <CardInvoicesPanel
+            month={month}
+            onMonthChange={setMonth}
+            baseYear={year}
             open={plannedOpen}
-            onToggleOpen={() => setPlannedOpen((v) => !v)}
-            onSelectMonth={setMonth}
-            onSet={setPlanned}
-            onClear={removeTransactions}
+            onToggle={() => setPlannedOpen((v) => !v)}
           />
           </div>
-          {plannedOpen && activeFilter === "all" && (
-            <p className="px-1 text-xs text-muted-foreground">
-              Selecione um cartão acima para editar as faturas projetadas.
-            </p>
-          )}
 
           {activeFilter === "all" && (
             <section className="rounded-3xl border bg-card shadow-soft overflow-hidden">
@@ -391,138 +318,6 @@ function CartoesPage() {
         onClose={closeAction}
       />
     </AppShell>
-  );
-}
-
-function MonthsTable({
-  title, groups, editable, currentMonthKey, year, open, onToggleOpen, onSelectMonth, onSet, onClear, bare = false,
-}: {
-  title: string;
-  groups: { month: number; items: Transaction[]; total: number }[];
-  editable: boolean;
-  currentMonthKey: string;
-  year: number;
-  open: boolean;
-  onToggleOpen: () => void;
-  onSelectMonth: (key: string) => void;
-  onSet: (month: number, amount: number, items: Transaction[]) => void;
-  onClear: (ids: string[]) => void;
-  /** Sem card próprio — renderiza só a faixa do botão, para encaixar dentro de outro card. */
-  bare?: boolean;
-}) {
-  const body = (
-    <>
-      <button
-        type="button"
-        onClick={onToggleOpen}
-        aria-expanded={open}
-        className={`press flex w-full items-center justify-between gap-3 px-4 py-3 text-left ${bare ? "bg-muted/30 border-t" : "bg-muted/40"}`}
-      >
-        <span className="text-xs uppercase tracking-wider text-muted-foreground font-medium">
-          {title}
-        </span>
-        <ChevronDown
-          className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`}
-        />
-      </button>
-      {open && (
-        <table className="w-full text-sm">
-          <tbody className="divide-y">
-            {groups.map((g) => (
-              <MonthRow
-                key={g.month}
-                group={g}
-                baseYear={year}
-                editable={editable}
-                selected={currentMonthKey === relKey(year, g.month)}
-                onSelect={() => onSelectMonth(relKey(year, g.month))}
-                onSet={onSet}
-                onClear={onClear}
-              />
-            ))}
-          </tbody>
-        </table>
-      )}
-    </>
-  );
-  if (bare) return <div>{body}</div>;
-  return (
-    <section className="rounded-2xl border bg-card shadow-soft overflow-hidden">
-      {body}
-    </section>
-  );
-}
-
-function MonthRow({
-  group, editable, selected, baseYear, onSelect, onSet, onClear,
-}: {
-  group: { month: number; items: Transaction[]; total: number };
-  editable: boolean;
-  baseYear: number;
-  selected: boolean;
-  onSelect: () => void;
-  onSet: (month: number, amount: number, items: Transaction[]) => void;
-  onClear: (ids: string[]) => void;
-}) {
-  const brl = useBrl();
-  const [editing, setEditing] = useState(false);
-  const [value, setValue] = useState("");
-
-  function start() {
-    if (!editable) return;
-    setValue("");
-    setEditing(true);
-  }
-  function commit() {
-    onSet(group.month, centsToNumber(value), group.items);
-    setEditing(false);
-  }
-
-  return (
-    <tr className={selected ? "bg-muted/25" : "hover:bg-muted/20"}>
-      <td className="px-4 py-3 capitalize">
-        <button onClick={onSelect} className="press text-left capitalize">{monthLabelRel(group.month, baseYear, true)}</button>
-      </td>
-      <td className="px-4 py-2 text-right">
-        {editing ? (
-          <input
-            autoFocus
-            inputMode="numeric"
-            value={value ? `R$ ${maskCents(value)}` : ""}
-            onFocus={() => setValue("")}
-            onChange={(e) => setValue(onlyDigits(e.target.value))}
-            onBlur={commit}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") commit();
-              if (e.key === "Escape") setEditing(false);
-            }}
-            placeholder="R$ 0,00"
-            className="w-32 rounded-lg border bg-background px-2 py-1.5 text-right text-sm font-semibold tabular-nums focus:outline-none"
-          />
-        ) : (
-          <button
-            onClick={start}
-            disabled={!editable}
-            className={`tabular-nums font-semibold disabled:cursor-default ${
-              group.total ? "text-expense" : "text-muted-foreground font-normal"
-            }`}
-          >
-            {group.total ? brl(group.total) : "—"}
-          </button>
-        )}
-      </td>
-      <td className="pr-3 py-2 text-right w-10">
-        {editable && group.total > 0 && !editing && (
-          <button
-            onClick={() => onClear(group.items.map((t) => t.id))}
-            className="h-8 w-8 grid place-items-center rounded-full hover:bg-expense-soft"
-            aria-label="Excluir"
-          >
-            <Trash2 className="h-3.5 w-3.5 text-expense" />
-          </button>
-        )}
-      </td>
-    </tr>
   );
 }
 
