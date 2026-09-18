@@ -32,9 +32,11 @@ export function CardInvoicesPanel({
 }) {
   const state = useFinance();
   const brl = useBrl();
-
+  const monthOptions = cardMonthOptions();
+  const [confirming, setConfirming] = useState<CardEntry | null>(null);
 
   const cards = cardCategories(state);
+
   const cardOrder = new Map(cards.map((c, i) => [c.id, i]));
   const cardById = new Map(cards.map((c) => [c.id, c]));
 
