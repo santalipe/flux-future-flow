@@ -28,11 +28,11 @@ export function CardInvoicesPanel({
   const brl = useBrl();
   const cards = cardCategories(state);
   const monthOptions = cardMonthOptions();
-  const rows = cards.map((card) => ({
-    card,
-    value: plannedInvoice(state, card.id, month),
-    simulated: cardSummary(state, month, card.id).simulated,
-  }));
+  const rows = cards.map((card) => {
+    const planned = plannedInvoice(state, card.id, month);
+    const simulated = cardSummary(state, month, card.id).simulated;
+    return { card, value: planned, available: planned - simulated };
+  });
   const total = rows.reduce((s, r) => s + r.value, 0);
 
   /** Define o valor da fatura do cartão no mês (cria, atualiza ou remove o lançamento). */
@@ -112,12 +112,12 @@ export function CardInvoicesPanel({
           </div>
 
           <ul className="mt-3 space-y-2">
-            {rows.map(({ card, value, simulated }) => (
+            {rows.map(({ card, value, available }) => (
               <InvoiceRow
                 key={`${card.id}-${month}`}
                 card={card}
                 value={value}
-                simulated={simulated}
+                available={available}
                 onSave={(v) => setInvoice(card, v)}
               />
             ))}
@@ -129,11 +129,11 @@ export function CardInvoicesPanel({
 }
 
 function InvoiceRow({
-  card, value, simulated, onSave,
+  card, value, available, onSave,
 }: {
   card: Category;
   value: number;
-  simulated: number;
+  available: number;
   onSave: (v: number) => void;
 }) {
   const brl = useBrl();
@@ -149,8 +149,12 @@ function InvoiceRow({
         <span className="h-8 w-8 shrink-0 rounded-full" style={{ background: card.color }} />
         <div className="min-w-0">
           <div className="truncate text-sm font-medium">{card.name}</div>
-          <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
-            simulado {brl(simulated)}
+          <div
+            className={`text-[10px] uppercase tracking-wider ${
+              available < 0 ? "text-expense" : "text-muted-foreground"
+            }`}
+          >
+            disponível {brl(available)}
           </div>
         </div>
       </div>
