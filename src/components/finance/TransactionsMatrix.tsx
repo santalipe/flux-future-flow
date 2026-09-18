@@ -137,7 +137,9 @@ export function TransactionsMatrix({ items }: { items: Transaction[] }) {
   }, [groups, months]);
 
   const [editing, setEditing] = useState<{ row: string; month: string } | null>(null);
+  const [rowEditing, setRowEditing] = useState<Transaction | null>(null);
   const [draft, setDraft] = useState("");
+
 
   function startEdit(row: Row, month: string) {
     const list = row.cells[month] ?? [];
