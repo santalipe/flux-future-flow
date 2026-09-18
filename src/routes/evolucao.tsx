@@ -52,7 +52,9 @@ function EvolucaoPage() {
 
       <section className="rounded-3xl border bg-card p-5 shadow-soft overflow-hidden">
         <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          Lançamentos Futuros Planejados - Não Concluídos
+          Lançamentos Futuros Planejados
+          <br />
+          Não Concluídos
         </h2>
         <table className="w-full table-fixed text-[11px] leading-tight">
           <thead className="text-[10px] uppercase tracking-wide text-muted-foreground">
