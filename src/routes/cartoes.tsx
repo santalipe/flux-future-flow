@@ -589,11 +589,11 @@ function EntriesList({
               </button>
               {open && (
                 <>
-                  <span className="grid grid-cols-4 gap-2 bg-muted/30 px-4 pb-3 pt-1 tabular-nums">
+                  <span className="grid grid-cols-4 gap-2 bg-muted/30 px-4 pb-3 pt-1 text-center tabular-nums">
                     <CategoryMetric label="Prev. inicial" value={brl(g.planned)} />
-                    <CategoryMetric label="Usado" value={brl(g.used)} tone={gaugeColor(g.planned > 0 ? (g.used / g.planned) * 100 : (g.used > 0 ? 100 : 0))} />
+                    <CategoryMetric label="Usado" value={brl(g.used)} />
                     <CategoryMetric label="Prev. a usar" value={brl(g.remaining)} />
-                    <CategoryMetric label="Atingimento" value={`${g.planned > 0 ? Math.round((g.used / g.planned) * 100) : (g.used > 0 ? 100 : 0)}%`} tone={gaugeColor(g.planned > 0 ? (g.used / g.planned) * 100 : (g.used > 0 ? 100 : 0))} />
+                    <CategoryMetric label="Atingimento" value={`${g.planned > 0 ? Math.round((g.used / g.planned) * 100) : (g.used > 0 ? 100 : 0)}%`} />
                   </span>
                   <ul className="divide-y">
                   {g.items.map((e) => (
@@ -624,11 +624,11 @@ function EntriesList({
   );
 }
 
-function CategoryMetric({ label, value, tone }: { label: string; value: string; tone?: string }) {
+function CategoryMetric({ label, value }: { label: string; value: string }) {
   return (
     <span className="min-w-0">
       <span className="block text-[9px] leading-tight text-muted-foreground">{label}</span>
-      <span className="mt-0.5 block truncate text-[11px] font-semibold leading-tight" style={tone ? { color: tone } : undefined}>
+      <span className="mt-0.5 block truncate text-[11px] font-semibold leading-tight text-muted-foreground">
         {value}
       </span>
     </span>
