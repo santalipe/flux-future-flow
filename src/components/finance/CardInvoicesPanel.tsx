@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { Check, ChevronDown } from "lucide-react";
+import { Check, ChevronDown, Plus } from "lucide-react";
 
 import { useFinance } from "@/lib/finance/store";
 import { monthLabelRel } from "@/lib/finance/calc";
 import { useBrl } from "@/lib/finance/money";
 import { cardCategories, cardEntrySeries, cardEntrySeriesCount, cardMonthOptions } from "@/lib/finance/cards";
 import { removeCardEntriesWithUndo } from "@/lib/finance/undo";
+import { CardEntryForm } from "@/components/finance/CardEntryForm";
 import {
   AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -35,6 +36,7 @@ export function CardInvoicesPanel({
   const brl = useBrl();
   const monthOptions = cardMonthOptions();
   const [confirming, setConfirming] = useState<CardEntry | null>(null);
+  const [adding, setAdding] = useState(false);
 
   const cards = cardCategories(state);
   const cardOrder = new Map(cards.map((c, i) => [c.id, i]));
@@ -101,6 +103,27 @@ export function CardInvoicesPanel({
 
       {open && (
         <div className="px-5 pb-5">
+          {adding ? (
+            <div className="pb-3">
+              <CardEntryForm
+                cards={cards}
+                defaultCardId={cards[0]?.id ?? ""}
+                month={month}
+                defaultStatus="previsto"
+                onAdd={(entries) => entries.forEach((e) => state.addCardEntry(e))}
+                onDone={() => setAdding(false)}
+              />
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setAdding(true)}
+              className="press mb-1 flex items-center gap-1.5 py-1 text-[12px] font-medium text-muted-foreground transition-colors hover:text-foreground"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              Adicionar item previsto
+            </button>
+          )}
           <ul className="space-y-0.5">
             {items.map((e) => {
               const card = cardById.get(e.cardId);
