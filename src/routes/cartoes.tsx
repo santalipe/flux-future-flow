@@ -395,7 +395,7 @@ function CartoesPage() {
 }
 
 function MonthsTable({
-  title, groups, editable, currentMonthKey, year, open, onToggleOpen, onSelectMonth, onSet, onClear,
+  title, groups, editable, currentMonthKey, year, open, onToggleOpen, onSelectMonth, onSet, onClear, bare = false,
 }: {
   title: string;
   groups: { month: number; items: Transaction[]; total: number }[];
@@ -407,14 +407,16 @@ function MonthsTable({
   onSelectMonth: (key: string) => void;
   onSet: (month: number, amount: number, items: Transaction[]) => void;
   onClear: (ids: string[]) => void;
+  /** Sem card próprio — renderiza só a faixa do botão, para encaixar dentro de outro card. */
+  bare?: boolean;
 }) {
-  return (
-    <section className="rounded-2xl border bg-card shadow-soft overflow-hidden">
+  const body = (
+    <>
       <button
         type="button"
         onClick={onToggleOpen}
         aria-expanded={open}
-        className="press flex w-full items-center justify-between gap-3 px-4 py-3 bg-muted/40 text-left"
+        className={`press flex w-full items-center justify-between gap-3 px-4 py-3 text-left ${bare ? "bg-muted/30 border-t" : "bg-muted/40"}`}
       >
         <span className="text-xs uppercase tracking-wider text-muted-foreground font-medium">
           {title}
@@ -441,6 +443,12 @@ function MonthsTable({
           </tbody>
         </table>
       )}
+    </>
+  );
+  if (bare) return <div>{body}</div>;
+  return (
+    <section className="rounded-2xl border bg-card shadow-soft overflow-hidden">
+      {body}
     </section>
   );
 }
