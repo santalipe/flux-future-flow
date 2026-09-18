@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { Cell, Pie, PieChart, ResponsiveContainer } from "recharts";
 import { Check, CreditCard, Pencil, Plus, Settings2, Trash2, X } from "lucide-react";
 import { AppShell } from "@/components/finance/AppShell";
+import { FilterDock, FilterDockRow } from "@/components/finance/FilterDock";
 import { useFinance } from "@/lib/finance/store";
 import { usePersistedState } from "@/lib/use-persisted-state";
 import { activeTransactions, categoryBreakdown, currentDateParts, horizonEndRel, monthLabelRel, relMonthOfISO } from "@/lib/finance/calc";
@@ -75,27 +76,6 @@ function CategoriasPage() {
 
   return (
     <AppShell title="Categorias" subtitle="Gastos detalhados">
-      <div className="flex gap-2 overflow-x-auto -mx-4 px-4 no-scrollbar">
-        {monthOptions.map((m) => (
-          <button
-            key={m}
-            onClick={() => setMonth(m)}
-            className={`press shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-medium capitalize transition-all ${
-              month === m ? "bg-foreground text-background border-transparent" : "bg-card text-muted-foreground"
-            }`}
-          >
-            {monthLabelRel(m, now.year)}
-          </button>
-        ))}
-        <button
-          onClick={() => setMonth("all")}
-          className={`press shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-medium transition-all ${
-            month === "all" ? "bg-foreground text-background border-transparent" : "bg-card text-muted-foreground"
-          }`}
-        >
-          todos
-        </button>
-      </div>
 
       <div className="flex items-center rounded-2xl border bg-card px-4 py-2.5 shadow-soft">
         <label className="flex items-center gap-2 text-[11px] font-medium text-muted-foreground">
@@ -213,6 +193,29 @@ function CategoriasPage() {
           onCreate={addCategory}
         />
       )}
+      <FilterDock>
+        <FilterDockRow>
+          {monthOptions.map((m) => (
+            <button
+              key={m}
+              onClick={() => setMonth(m)}
+              className={`press shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-medium capitalize transition-all ${
+                month === m ? "bg-foreground text-background border-transparent" : "bg-card text-muted-foreground"
+              }`}
+            >
+              {monthLabelRel(m, now.year)}
+            </button>
+          ))}
+          <button
+            onClick={() => setMonth("all")}
+            className={`press shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-medium transition-all ${
+              month === "all" ? "bg-foreground text-background border-transparent" : "bg-card text-muted-foreground"
+            }`}
+          >
+            todos
+          </button>
+        </FilterDockRow>
+      </FilterDock>
     </AppShell>
   );
 }

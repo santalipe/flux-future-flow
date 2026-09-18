@@ -3,6 +3,7 @@ import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
 import { useEffect, useMemo, useState } from "react";
 import { AppShell } from "@/components/finance/AppShell";
+import { FilterDock, FilterDockRow } from "@/components/finance/FilterDock";
 import { TransactionSheet } from "@/components/finance/TransactionSheet";
 import { SwipeRow } from "@/components/finance/SwipeRow";
 import { useFinance } from "@/lib/finance/store";
@@ -172,19 +173,6 @@ function Lancamentos() {
           className="pl-9 h-11 rounded-2xl bg-card"
         />
       </div>
-      <div className="flex gap-2 overflow-x-auto -mx-4 px-4 no-scrollbar">
-        {filters.map((f) => (
-          <button
-            key={f}
-            onClick={() => setFilter(f)}
-            className={`shrink-0 px-4 py-2 rounded-full text-xs font-medium border transition-all ${
-              filter === f ? "bg-foreground text-background border-transparent" : "bg-card text-muted-foreground"
-            }`}
-          >
-            {f}
-          </button>
-        ))}
-      </div>
 
       <div className="flex items-center justify-between gap-3 rounded-2xl border bg-card px-4 py-2.5 shadow-soft">
         <label className={`flex items-center gap-2 text-[11px] font-medium ${statusFilter ? "text-foreground" : "text-muted-foreground"}`}>
@@ -348,6 +336,21 @@ function Lancamentos() {
           onOpenChange={(v) => { if (!v) setEditing(null); }}
         />
       )}
+      <FilterDock>
+        <FilterDockRow>
+          {filters.map((f) => (
+            <button
+              key={f}
+              onClick={() => setFilter(f)}
+              className={`press shrink-0 px-4 py-2 rounded-full text-xs font-medium border transition-all ${
+                filter === f ? "bg-foreground text-background border-transparent" : "bg-card text-muted-foreground"
+              }`}
+            >
+              {f}
+            </button>
+          ))}
+        </FilterDockRow>
+      </FilterDock>
     </AppShell>
   );
 }
