@@ -5,7 +5,7 @@ import {
 } from "lucide-react";
 import { usePersistedState } from "@/lib/use-persisted-state";
 import { AppShell } from "@/components/finance/AppShell";
-import { FilterDock, FilterDockRow } from "@/components/finance/FilterDock";
+import { FilterDock, FilterDockRow, HomeDockButton } from "@/components/finance/FilterDock";
 import { QuickAddTrigger } from "@/components/finance/QuickAddFab";
 import { CardProgressBar, CardProgressCard, MANUAL_USED_LABEL } from "@/components/finance/CardProgressCard";
 import { CardCategorySelect } from "@/components/finance/CardCategorySelect";
@@ -281,6 +281,7 @@ function CartoesPage() {
       {/* filtros flutuantes — fixos na base da tela */}
       <FilterDock>
         <FilterDockRow>
+          <HomeDockButton />
           <QuickAddTrigger dock />
           {months.map((m) => (
             <button
