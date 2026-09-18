@@ -319,7 +319,7 @@ export function TransactionsMatrix({ items }: { items: Transaction[] }) {
             </tbody>
           ))}
 
-          <tfoot className="text-[11px]">
+          <tfoot>
             <tr className="border-t bg-muted/30">
               <td className={`${firstColClass} bg-muted/30 py-1.5 text-[10px] font-semibold uppercase tracking-wide border-t`}>
                 Saldo do mês
