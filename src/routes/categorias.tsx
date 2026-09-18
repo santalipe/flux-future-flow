@@ -76,27 +76,29 @@ function CategoriasPage() {
 
   return (
     <AppShell title="Categorias" subtitle="Gastos detalhados">
-      <div className="flex gap-2 overflow-x-auto -mx-4 px-4 no-scrollbar">
-        {monthOptions.map((m) => (
+      <FilterDock>
+        <FilterDockRow>
+          {monthOptions.map((m) => (
+            <button
+              key={m}
+              onClick={() => setMonth(m)}
+              className={`press shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-medium capitalize transition-all ${
+                month === m ? "bg-foreground text-background border-transparent" : "bg-card text-muted-foreground"
+              }`}
+            >
+              {monthLabelRel(m, now.year)}
+            </button>
+          ))}
           <button
-            key={m}
-            onClick={() => setMonth(m)}
-            className={`press shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-medium capitalize transition-all ${
-              month === m ? "bg-foreground text-background border-transparent" : "bg-card text-muted-foreground"
+            onClick={() => setMonth("all")}
+            className={`press shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-medium transition-all ${
+              month === "all" ? "bg-foreground text-background border-transparent" : "bg-card text-muted-foreground"
             }`}
           >
-            {monthLabelRel(m, now.year)}
+            todos
           </button>
-        ))}
-        <button
-          onClick={() => setMonth("all")}
-          className={`press shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-medium transition-all ${
-            month === "all" ? "bg-foreground text-background border-transparent" : "bg-card text-muted-foreground"
-          }`}
-        >
-          todos
-        </button>
-      </div>
+        </FilterDockRow>
+      </FilterDock>
 
       <div className="flex items-center rounded-2xl border bg-card px-4 py-2.5 shadow-soft">
         <label className="flex items-center gap-2 text-[11px] font-medium text-muted-foreground">
