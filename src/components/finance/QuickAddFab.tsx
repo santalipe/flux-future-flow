@@ -124,7 +124,7 @@ export function QuickAddTrigger({ dock = false }: { dock?: boolean }) {
       aria-label="Novo lançamento"
       title="Novo lançamento"
       onClick={() => setOpen(!open)}
-      className={`press relative grid shrink-0 place-items-center rounded-full border border-home-accent bg-home-accent text-home-accent-foreground shadow-[0_4px_14px_oklch(0.55_0.23_263/0.45)] transition-transform ${
+      className={`press relative grid shrink-0 place-items-center rounded-full border border-home-accent bg-home-accent text-home-accent-foreground transition-transform ${
         dock ? "sticky left-0 z-10 h-10 w-10 ring-4 ring-card" : "h-14 w-14"
       }`}
       style={{ transform: open ? "rotate(45deg)" : "none" }}
