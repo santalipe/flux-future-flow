@@ -201,7 +201,7 @@ export function TransactionsMatrix({
 
   return (
     <div className="rounded-3xl border bg-card shadow-soft overflow-hidden">
-      <div className="max-h-[78vh] overflow-auto pr-3">
+      <div className="no-scrollbar max-h-[78vh] overflow-auto pr-3">
         <table
           className="w-full border-separate border-spacing-0 text-[10px] tracking-wide table-fixed"
           style={{ minWidth: tableMinWidth }}
@@ -361,9 +361,6 @@ export function TransactionsMatrix({
           )}
         </table>
       </div>
-      <p className="px-4 py-2 text-[10px] text-muted-foreground">
-        Toque em um valor para editar só aquele mês. Deslize o nome para a esquerda para editar ou excluir a linha.
-      </p>
       {rowEditing && (
         <TransactionSheet
           edit={rowEditing}
