@@ -245,12 +245,14 @@ export function TransactionsMatrix({
                     {g.label}
                   </button>
                 </td>
-                {months.map((m) => (
+                {isAll && months.map((m) => (
                   <td key={m} className={`${colClass} ${padClass} ${g.tint} py-1.5 text-[10px] font-semibold text-muted-foreground`}>
                     {g.perMonth[m] ? brlShort(g.perMonth[m]!) : "—"}
                   </td>
                 ))}
-                <td className={`${lastColClass} ${padClass} ${g.tint} py-1.5 text-[10px] font-semibold`}>{brlShort(g.total)}</td>
+                {isAll && (
+                  <td className={`${lastColClass} ${padClass} ${g.tint} py-1.5 text-[10px] font-semibold`}>{brlShort(g.total)}</td>
+                )}
               </tr>
               {!collapsed[g.key] && g.rows.map((row) => {
                 const series = Object.values(row.cells)
@@ -326,35 +328,37 @@ export function TransactionsMatrix({
             </tbody>
           ))}
 
-          <tfoot>
-            <tr className="border-t bg-muted/30">
-              <td className={`${firstColClass} bg-muted/30 py-1.5 text-[10px] font-semibold uppercase tracking-wide border-t`}>
-                Saldo do mês
-              </td>
-              {footer.rows.map((r) => (
-                <td
-                  key={r.m}
-                  className={`${colClass} ${padClass} border-t py-1.5 font-semibold ${r.net >= 0 ? "text-income" : "text-expense"}`}
-                >
-                  {brlShort(r.net)}
+          {isAll && (
+            <tfoot>
+              <tr className="border-t bg-muted/30">
+                <td className={`${firstColClass} bg-muted/30 py-1.5 text-[10px] font-semibold uppercase tracking-wide border-t`}>
+                  Saldo do mês
                 </td>
-              ))}
-              <td className={`${lastColClass} ${padClass} border-t py-1.5 font-semibold`}>
-                {brlShort(footer.totalIn - footer.totalOut)}
-              </td>
-            </tr>
-            <tr className="bg-muted/30">
-              <td className={`${firstColClass} bg-muted/30 py-1.5 text-[10px] font-semibold uppercase tracking-wide`}>
-                Acumulado
-              </td>
-              {footer.rows.map((r) => (
-                <td key={r.m} className={`${colClass} ${padClass} py-1.5 font-semibold`}>
-                  {brlShort(r.acc)}
+                {footer.rows.map((r) => (
+                  <td
+                    key={r.m}
+                    className={`${colClass} ${padClass} border-t py-1.5 font-semibold ${r.net >= 0 ? "text-income" : "text-expense"}`}
+                  >
+                    {brlShort(r.net)}
+                  </td>
+                ))}
+                <td className={`${lastColClass} ${padClass} border-t py-1.5 font-semibold`}>
+                  {brlShort(footer.totalIn - footer.totalOut)}
                 </td>
-              ))}
-              <td className={`${lastColClass} ${padClass} py-1.5`} />
-            </tr>
-          </tfoot>
+              </tr>
+              <tr className="bg-muted/30">
+                <td className={`${firstColClass} bg-muted/30 py-1.5 text-[10px] font-semibold uppercase tracking-wide`}>
+                  Acumulado
+                </td>
+                {footer.rows.map((r) => (
+                  <td key={r.m} className={`${colClass} ${padClass} py-1.5 font-semibold`}>
+                    {brlShort(r.acc)}
+                  </td>
+                ))}
+                <td className={`${lastColClass} ${padClass} py-1.5`} />
+              </tr>
+            </tfoot>
+          )}
         </table>
       </div>
       <p className="px-4 py-2 text-[10px] text-muted-foreground">
