@@ -201,7 +201,7 @@ function CategoriasPage() {
             <button
               key={m}
               onClick={() => setMonth(m)}
-              className={`press shrink-0 rounded-full border px-3 py-1 text-[10px] font-medium capitalize transition-all ${
+              className={`press h-10 shrink-0 rounded-full border px-4 text-xs font-medium capitalize transition-all ${
                 month === m ? "bg-foreground text-background border-transparent" : "bg-card text-muted-foreground"
               }`}
             >
@@ -210,7 +210,7 @@ function CategoriasPage() {
           ))}
           <button
             onClick={() => setMonth("all")}
-            className={`press shrink-0 rounded-full border px-3 py-1 text-[10px] font-medium transition-all ${
+            className={`press h-10 shrink-0 rounded-full border px-4 text-xs font-medium transition-all ${
               month === "all" ? "bg-foreground text-background border-transparent" : "bg-card text-muted-foreground"
             }`}
           >

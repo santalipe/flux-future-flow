@@ -256,7 +256,7 @@ function CartoesPage() {
             <button
               key={m.key}
               onClick={() => setMonth(m.key)}
-              className={`press shrink-0 rounded-full border px-3 py-1 text-[10px] font-medium capitalize transition-all ${
+              className={`press h-10 shrink-0 rounded-full border px-4 text-xs font-medium capitalize transition-all ${
                 month === m.key
                   ? "bg-foreground text-background border-transparent"
                   : "bg-muted/50 text-muted-foreground"
@@ -270,7 +270,7 @@ function CartoesPage() {
         <FilterDockRow>
           <button
             onClick={() => setFilter("all")}
-            className={`press shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+            className={`press h-10 shrink-0 rounded-full border px-4 text-xs font-medium transition-colors ${
               activeFilter === "all" ? "bg-foreground text-background border-transparent" : "bg-card"
             }`}
           >
@@ -282,7 +282,7 @@ function CartoesPage() {
               <button
                 key={c.id}
                 onClick={() => setFilter(c.id)}
-                className={`press shrink-0 flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${active ? "border-transparent" : "bg-card text-foreground"}`}
+                className={`press h-10 shrink-0 flex items-center gap-1.5 rounded-full border px-4 text-xs font-medium transition-colors ${active ? "border-transparent" : "bg-card text-foreground"}`}
                 style={active
                   ? {
                       background: c.color,

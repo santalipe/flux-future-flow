@@ -125,11 +125,11 @@ export function QuickAddTrigger({ dock = false }: { dock?: boolean }) {
       title="Novo lançamento"
       onClick={() => setOpen(!open)}
       className={`press relative grid shrink-0 place-items-center rounded-full border border-home-accent bg-home-accent text-home-accent-foreground shadow-[0_4px_14px_oklch(0.55_0.23_263/0.45)] transition-transform ${
-        dock ? "h-9 w-9" : "h-14 w-14"
+        dock ? "sticky left-0 z-10 h-10 w-10 ring-4 ring-card" : "h-14 w-14"
       }`}
       style={{ transform: open ? "rotate(45deg)" : "none" }}
     >
-      <Plus className={dock ? "h-4 w-4" : "h-6 w-6"} strokeWidth={2.4} />
+      <Plus className={dock ? "h-[18px] w-[18px]" : "h-6 w-6"} strokeWidth={2.4} />
     </button>
   );
 
