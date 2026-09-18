@@ -488,6 +488,8 @@ function EntryRow({
   const brl = useBrl();
   const [confirming, setConfirming] = useState(false);
   const hasGroup = seriesCount > 1;
+  /** Check (concluído) apenas para itens já gastos; previstos voltam à lixeira. */
+  const usado = entry.status === "usado";
   const remove = (scope: "one" | "future" | "all") => {
     onRemove(scope);
     setConfirming(false);
@@ -508,10 +510,12 @@ function EntryRow({
             <button
               type="button"
               onClick={() => (hasGroup ? setConfirming(true) : remove("one"))}
-              aria-label="Concluído"
-              className="h-9 w-9 grid place-items-center rounded-full bg-income-soft"
+              aria-label={usado ? "Concluído" : "Excluir"}
+              className={`h-9 w-9 grid place-items-center rounded-full ${usado ? "bg-income-soft" : "bg-expense-soft"}`}
             >
-              <Check className="h-4 w-4 text-income" />
+              {usado
+                ? <Check className="h-4 w-4 text-income" />
+                : <Trash2 className="h-4 w-4 text-expense" />}
             </button>
           </>
         }
@@ -520,10 +524,12 @@ function EntryRow({
           <button
             type="button"
             onClick={() => remove("one")}
-            aria-label="Concluído somente desta fatura"
-            className="press grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted-foreground/40 transition-colors hover:bg-muted/40 hover:text-income"
+            aria-label={usado ? "Concluído somente desta fatura" : "Excluir somente desta fatura"}
+            className={`press grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted-foreground/40 transition-colors hover:bg-muted/40 ${usado ? "hover:text-income" : "hover:text-expense"}`}
           >
-            <Check className="h-3.5 w-3.5" />
+            {usado
+              ? <Check className="h-3.5 w-3.5" />
+              : <Trash2 className="h-3.5 w-3.5" />}
           </button>
           <button type="button" onClick={onEdit} className="min-w-0 flex-1 text-left">
             <div className="truncate text-sm font-medium">{entry.description}</div>
@@ -541,7 +547,7 @@ function EntryRow({
       <AlertDialog open={confirming} onOpenChange={setConfirming}>
         <AlertDialogContent className="max-w-sm rounded-3xl">
           <AlertDialogHeader>
-            <AlertDialogTitle>Concluir item</AlertDialogTitle>
+            <AlertDialogTitle>{usado ? "Concluir item" : "Excluir item"}</AlertDialogTitle>
             <AlertDialogDescription>
               Aplicar também nos itens com o mesmo nome nas próximas faturas?
             </AlertDialogDescription>
