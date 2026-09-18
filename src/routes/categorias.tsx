@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { Cell, Pie, PieChart, ResponsiveContainer } from "recharts";
 import { Check, CreditCard, Pencil, Plus, Settings2, Trash2, X } from "lucide-react";
 import { AppShell } from "@/components/finance/AppShell";
+import { FilterDock, FilterDockRow } from "@/components/finance/FilterDock";
 import { useFinance } from "@/lib/finance/store";
 import { usePersistedState } from "@/lib/use-persisted-state";
 import { activeTransactions, categoryBreakdown, currentDateParts, horizonEndRel, monthLabelRel, relMonthOfISO } from "@/lib/finance/calc";
