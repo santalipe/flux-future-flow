@@ -150,7 +150,7 @@ export function CardInvoicesPanel({
                         )}
                       </div>
                     </div>
-                    <span className="shrink-0 text-[13px] tabular-nums text-foreground">
+                    <span className="grid w-[calc(33.333%-5.33px)] shrink-0 place-items-center text-center text-[13px] tabular-nums text-foreground">
                       {brl(e.amount)}
                     </span>
                   </div>
