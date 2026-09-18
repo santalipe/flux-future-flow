@@ -64,8 +64,6 @@ export function CardInvoicesPanel({
     });
   }
 
-  const rel = (Number(month.slice(0, 4)) - baseYear) * 12 + Number(month.slice(5, 7)) - 1;
-
   return (
     <div className="border-t">
       <div className="flex items-center gap-2 px-5 py-3">
