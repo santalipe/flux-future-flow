@@ -386,7 +386,7 @@ function Dashboard() {
                     <span className="h-2.5 w-2.5 rounded-full shrink-0" style={{ background: c.category?.color }} />
                     <span className="truncate">{c.category?.name ?? "Outros"}</span>
                   </div>
-                  <span className="tabular-nums text-muted-foreground">{brl(c.value)}</span>
+                  <span className="tabular-nums text-xs text-muted-foreground">{brl(c.value)}</span>
                 </li>
               ))}
             </ul>
