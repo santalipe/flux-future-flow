@@ -12,10 +12,10 @@ export function FilterDock({ children }: { children: ReactNode }) {
       {/* espaço reservado no fim da página */}
       <div aria-hidden className="h-28" />
       <div
-        className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center landscape:justify-start lg:justify-center"
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center landscape:justify-start"
         style={{ paddingBottom: "calc(max(env(safe-area-inset-bottom), 12px) + 64px)" }}
       >
-        <div className="pointer-events-auto w-full max-w-md px-3 landscape:ml-[max(env(safe-area-inset-left),20px)] landscape:max-w-lg lg:ml-[12vw] lg:max-w-xl lg:px-8">
+        <div className="pointer-events-auto w-full max-w-md px-4 landscape:ml-0 landscape:max-w-lg landscape:pl-[max(env(safe-area-inset-left),20px)] landscape:pr-28 lg:max-w-xl lg:pl-12 lg:pr-28">
           <div className="space-y-2 rounded-3xl border bg-background/80 p-2 shadow-lg backdrop-blur-xl">
             {children}
           </div>
