@@ -103,6 +103,27 @@ export function CardInvoicesPanel({
 
       {open && (
         <div className="px-5 pb-5">
+          {adding ? (
+            <div className="pb-3">
+              <CardEntryForm
+                cards={cards}
+                defaultCardId={cards[0]?.id ?? ""}
+                month={month}
+                defaultStatus="previsto"
+                onAdd={(entries) => entries.forEach((e) => state.addCardEntry(e))}
+                onDone={() => setAdding(false)}
+              />
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setAdding(true)}
+              className="press mb-1 flex items-center gap-1.5 py-1 text-[12px] font-medium text-muted-foreground transition-colors hover:text-foreground"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              Adicionar item previsto
+            </button>
+          )}
           <ul className="space-y-0.5">
             {items.map((e) => {
               const card = cardById.get(e.cardId);
