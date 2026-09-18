@@ -119,15 +119,15 @@ export function CardInvoicesPanel({
                         <Check className="h-3.5 w-3.5" />
                       </button>
                       <div className="min-w-0">
-                        <div className="truncate text-[13px] text-muted-foreground">{e.description}</div>
+                        <div className="truncate text-[13px] text-foreground">{e.description}</div>
                         {card && (
-                          <div className="truncate text-[10px] tracking-wide text-muted-foreground/60">
+                          <div className="truncate text-[10px] tracking-wide text-foreground">
                             {card.name}
                           </div>
                         )}
                       </div>
                     </div>
-                    <span className="shrink-0 text-[13px] tabular-nums text-muted-foreground">
+                    <span className="shrink-0 text-[13px] tabular-nums text-foreground">
                       {brl(e.amount)}
                     </span>
                   </div>
