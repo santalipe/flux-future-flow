@@ -302,12 +302,12 @@ export function TransactionsMatrix({ items }: { items: Transaction[] }) {
               {footer.rows.map((r) => (
                 <td
                   key={r.m}
-                  className={`${colClass} border-t py-1.5 font-semibold ${r.net >= 0 ? "text-income" : "text-expense"}`}
+                  className={`${colClass} ${padClass} border-t py-1.5 font-semibold ${r.net >= 0 ? "text-income" : "text-expense"}`}
                 >
                   {brlShort(r.net)}
                 </td>
               ))}
-              <td className={`${lastColClass} border-t py-1.5 font-semibold`}>
+              <td className={`${lastColClass} ${padClass} border-t py-1.5 font-semibold`}>
                 {brlShort(footer.totalIn - footer.totalOut)}
               </td>
             </tr>
