@@ -146,11 +146,15 @@ export function QuickAddTrigger({ dock = false }: { dock?: boolean }) {
       {open && origin && createPortal(
         <div className="pointer-events-none fixed inset-0 z-40">
           {actions.map((a, i) => {
-            // leque de 90deg (para cima -> para a esquerda)
+            // leque de 90deg a partir do botão; abre para o lado com espaço
+            // livre (à direita quando o botão está encostado na esquerda).
+            const toRight = origin.x < window.innerWidth / 2;
             const angle = 90 + (i * 90) / Math.max(actions.length - 1, 1);
             const r = 104;
-            const x = -Math.cos((angle * Math.PI) / 180) * r * -1;
+            const dx = Math.cos((angle * Math.PI) / 180) * r;
+            const x = toRight ? -dx : dx;
             const y = -Math.sin((angle * Math.PI) / 180) * r;
+
             return (
               <div
                 key={a.key}
