@@ -200,15 +200,40 @@ function CartoesPage() {
         </div>
       ) : (
         <>
+          <div className="overflow-hidden rounded-3xl border bg-card shadow-card">
           <CardProgressCard
             summary={summary}
             shortValues={false}
+            className="rounded-none border-0 shadow-none"
             onSetUsed={activeFilter === "all"
               ? undefined
               : (value) => setUsedFor(activeFilter, value)}
             onUsedClick={activeFilter === "all" ? () => setAction("usado") : undefined}
             onForecastClick={() => setAction("previsto")}
           />
+
+          {/* Fatura projetada mês a mês — colapsada, junto do primeiro card */}
+          <MonthsTable
+            bare
+            title={activeFilter === "all"
+              ? "Fatura projetada · todos os cartões"
+              : `Fatura projetada · ${summary.card?.name.replace("Cartão ", "") ?? ""}`}
+            groups={monthGroups}
+            editable={activeFilter !== "all"}
+            currentMonthKey={month}
+            year={year}
+            open={plannedOpen}
+            onToggleOpen={() => setPlannedOpen((v) => !v)}
+            onSelectMonth={setMonth}
+            onSet={setPlanned}
+            onClear={removeTransactions}
+          />
+          </div>
+          {plannedOpen && activeFilter === "all" && (
+            <p className="px-1 text-xs text-muted-foreground">
+              Selecione um cartão acima para editar as faturas projetadas.
+            </p>
+          )}
 
           {activeFilter === "all" && (
             <section className="rounded-3xl border bg-card shadow-soft overflow-hidden">
@@ -263,26 +288,6 @@ function CartoesPage() {
             }}
           />
 
-          {/* Fatura projetada mês a mês — colapsado, no fim */}
-          <MonthsTable
-            title={activeFilter === "all"
-              ? "Fatura projetada · todos os cartões"
-              : `Fatura projetada · ${summary.card?.name.replace("Cartão ", "") ?? ""}`}
-            groups={monthGroups}
-            editable={activeFilter !== "all"}
-            currentMonthKey={month}
-            year={year}
-            open={plannedOpen}
-            onToggleOpen={() => setPlannedOpen((v) => !v)}
-            onSelectMonth={setMonth}
-            onSet={setPlanned}
-            onClear={removeTransactions}
-          />
-          {plannedOpen && activeFilter === "all" && (
-            <p className="px-1 text-xs text-muted-foreground">
-              Selecione um cartão acima para editar as faturas projetadas.
-            </p>
-          )}
           </>
       )}
 
