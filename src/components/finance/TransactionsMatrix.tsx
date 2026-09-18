@@ -377,7 +377,7 @@ function RowLabel({ actions, children }: { actions: ReactNode; children: ReactNo
   if (!actions) return <>{children}</>;
 
   return (
-    <div className="relative overflow-hidden">
+    <div className="group relative overflow-hidden">
       <div
         className="absolute inset-y-0 right-0 flex items-center justify-end gap-1 pr-1"
         style={{ width: WIDTH }}
@@ -415,7 +415,7 @@ function RowLabel({ actions, children }: { actions: ReactNode; children: ReactNo
           setDragging(false);
           setOffset(0);
         }}
-        className={`relative bg-card ${dragging ? "" : "transition-transform duration-200 ease-out"}`}
+        className={`relative bg-card ${dragging ? "" : "transition-transform duration-200 ease-out"} sm:group-hover:-translate-x-[80px]`}
         style={{ transform: `translateX(${offset}px)`, touchAction: "pan-y" }}
       >
         {children}
