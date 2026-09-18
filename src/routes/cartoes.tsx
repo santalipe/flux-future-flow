@@ -6,6 +6,7 @@ import {
 import { usePersistedState } from "@/lib/use-persisted-state";
 import { AppShell } from "@/components/finance/AppShell";
 import { FilterDock, FilterDockRow } from "@/components/finance/FilterDock";
+import { QuickAddTrigger } from "@/components/finance/QuickAddFab";
 import { CardProgressBar, CardProgressCard, MANUAL_USED_LABEL } from "@/components/finance/CardProgressCard";
 import { CardCategorySelect } from "@/components/finance/CardCategorySelect";
 import { CardActionSheet, setCardUsedTotal } from "@/components/finance/CardActionSheet";
@@ -250,11 +251,12 @@ function CartoesPage() {
       {/* filtros flutuantes — fixos na base da tela */}
       <FilterDock>
         <FilterDockRow>
+          <QuickAddTrigger dock />
           {months.map((m) => (
             <button
               key={m.key}
               onClick={() => setMonth(m.key)}
-              className={`press shrink-0 rounded-full border px-3.5 py-1.5 text-[11px] font-medium capitalize transition-all ${
+              className={`press shrink-0 rounded-full border px-3 py-1 text-[10px] font-medium capitalize transition-all ${
                 month === m.key
                   ? "bg-foreground text-background border-transparent"
                   : "bg-muted/50 text-muted-foreground"
@@ -268,7 +270,7 @@ function CartoesPage() {
         <FilterDockRow>
           <button
             onClick={() => setFilter("all")}
-            className={`press shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
+            className={`press shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
               activeFilter === "all" ? "bg-foreground text-background border-transparent" : "bg-card"
             }`}
           >
@@ -280,7 +282,7 @@ function CartoesPage() {
               <button
                 key={c.id}
                 onClick={() => setFilter(c.id)}
-                className={`press shrink-0 flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors ${active ? "border-transparent" : "bg-card text-foreground"}`}
+                className={`press shrink-0 flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${active ? "border-transparent" : "bg-card text-foreground"}`}
                 style={active
                   ? {
                       background: c.color,
@@ -291,7 +293,7 @@ function CartoesPage() {
                   : undefined}
               >
                 <span
-                  className="h-2.5 w-2.5 rounded-full"
+                  className="h-2 w-2 rounded-full"
                   style={active
                     ? { background: "#fff", boxShadow: "0 0 0 2px rgba(255,255,255,0.35)" }
                     : { background: c.color }}
@@ -302,11 +304,11 @@ function CartoesPage() {
           })}
           <button
             onClick={() => setManaging((v) => !v)}
-            className={`press shrink-0 inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
+            className={`press shrink-0 inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
               managing ? "bg-foreground text-background border-foreground" : "bg-card text-foreground"
             }`}
           >
-            <Settings2 className="h-3.5 w-3.5" />
+            <Settings2 className="h-3 w-3" />
             {managing ? "concluir" : "gerenciar cartões"}
           </button>
         </FilterDockRow>

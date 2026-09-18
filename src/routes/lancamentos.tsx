@@ -4,6 +4,7 @@ import { z } from "zod";
 import { useEffect, useMemo, useState } from "react";
 import { AppShell } from "@/components/finance/AppShell";
 import { FilterDock, FilterDockRow } from "@/components/finance/FilterDock";
+import { QuickAddTrigger } from "@/components/finance/QuickAddFab";
 import { TransactionSheet } from "@/components/finance/TransactionSheet";
 import { SwipeRow } from "@/components/finance/SwipeRow";
 import { useFinance } from "@/lib/finance/store";
@@ -338,11 +339,12 @@ function Lancamentos() {
       )}
       <FilterDock>
         <FilterDockRow>
+          <QuickAddTrigger dock />
           {filters.map((f) => (
             <button
               key={f}
               onClick={() => setFilter(f)}
-              className={`press shrink-0 px-4 py-2 rounded-full text-xs font-medium border transition-all ${
+              className={`press shrink-0 px-3 py-1 rounded-full text-[11px] font-medium border transition-all ${
                 filter === f ? "bg-foreground text-background border-transparent" : "bg-card text-muted-foreground"
               }`}
             >
