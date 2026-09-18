@@ -176,8 +176,9 @@ export function TransactionsMatrix({ items }: { items: Transaction[] }) {
     );
   }
 
-  const colClass = "min-w-[88px] px-2 text-right tabular-nums";
-  const lastColClass = `${colClass} pr-6`;
+  const colClass = "w-[92px] min-w-[92px] max-w-[92px] text-right tabular-nums";
+  const padClass = "pr-2";
+  const lastColClass = colClass;
   const firstColClass = "sticky left-0 z-10 w-[160px] min-w-[160px] max-w-[160px] px-3";
   const headFirstColClass = "sticky left-0 top-0 z-40 w-[160px] min-w-[160px] max-w-[160px] pl-5 pr-3";
 
@@ -193,17 +194,24 @@ export function TransactionsMatrix({ items }: { items: Transaction[] }) {
           className="w-full border-separate border-spacing-0 text-[12px] table-fixed"
           style={{ minWidth: tableMinWidth }}
         >
+          <colgroup>
+            <col style={{ width: 160 }} />
+            {months.map((m) => (
+              <col key={m} style={{ width: 92 }} />
+            ))}
+            <col style={{ width: 92 }} />
+          </colgroup>
           <thead>
             <tr className="text-[10px] uppercase tracking-wide text-muted-foreground">
               <th className={`${headFirstColClass} bg-card py-2 text-left font-medium`}>
                 Lançamento
               </th>
               {months.map((m) => (
-                <th key={m} className={`${colClass} sticky top-0 z-30 bg-card py-2 font-medium`}>
+                <th key={m} className={`${colClass} ${padClass} sticky top-0 z-30 bg-card py-2 font-medium`}>
                   {monthNames[Number(m.slice(5, 7)) - 1]}
                 </th>
               ))}
-              <th className={`${lastColClass} sticky top-0 z-30 bg-card py-2 font-semibold text-foreground`}>
+              <th className={`${lastColClass} ${padClass} sticky top-0 z-30 bg-card py-2 font-semibold text-foreground`}>
                 Total
               </th>
             </tr>
@@ -226,11 +234,11 @@ export function TransactionsMatrix({ items }: { items: Transaction[] }) {
                   </button>
                 </td>
                 {months.map((m) => (
-                  <td key={m} className={`${colClass} ${g.tint} py-1.5 text-[10px] font-semibold text-muted-foreground`}>
+                  <td key={m} className={`${colClass} ${padClass} ${g.tint} py-1.5 text-[10px] font-semibold text-muted-foreground`}>
                     {g.perMonth[m] ? brlShort(g.perMonth[m]!) : "—"}
                   </td>
                 ))}
-                <td className={`${lastColClass} ${g.tint} py-1.5 text-[10px] font-semibold`}>{brlShort(g.total)}</td>
+                <td className={`${lastColClass} ${padClass} ${g.tint} py-1.5 text-[10px] font-semibold`}>{brlShort(g.total)}</td>
               </tr>
               {!collapsed[g.key] && g.rows.map((row) => (
 
@@ -280,7 +288,7 @@ export function TransactionsMatrix({ items }: { items: Transaction[] }) {
                       </td>
                     );
                   })}
-                  <td className={`${lastColClass} border-t py-2 font-semibold`}>{brlShort(row.total)}</td>
+                  <td className={`${lastColClass} ${padClass} border-t py-2 font-semibold`}>{brlShort(row.total)}</td>
                 </tr>
               ))}
             </tbody>
@@ -294,12 +302,12 @@ export function TransactionsMatrix({ items }: { items: Transaction[] }) {
               {footer.rows.map((r) => (
                 <td
                   key={r.m}
-                  className={`${colClass} border-t py-1.5 font-semibold ${r.net >= 0 ? "text-income" : "text-expense"}`}
+                  className={`${colClass} ${padClass} border-t py-1.5 font-semibold ${r.net >= 0 ? "text-income" : "text-expense"}`}
                 >
                   {brlShort(r.net)}
                 </td>
               ))}
-              <td className={`${lastColClass} border-t py-1.5 font-semibold`}>
+              <td className={`${lastColClass} ${padClass} border-t py-1.5 font-semibold`}>
                 {brlShort(footer.totalIn - footer.totalOut)}
               </td>
             </tr>
@@ -308,11 +316,11 @@ export function TransactionsMatrix({ items }: { items: Transaction[] }) {
                 Acumulado
               </td>
               {footer.rows.map((r) => (
-                <td key={r.m} className={`${colClass} py-1.5 font-semibold`}>
+                <td key={r.m} className={`${colClass} ${padClass} py-1.5 font-semibold`}>
                   {brlShort(r.acc)}
                 </td>
               ))}
-              <td className={`${lastColClass} py-1.5`} />
+              <td className={`${lastColClass} ${padClass} py-1.5`} />
             </tr>
           </tfoot>
         </table>
