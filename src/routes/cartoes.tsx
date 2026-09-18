@@ -10,7 +10,6 @@ import { QuickAddTrigger } from "@/components/finance/QuickAddFab";
 import { CardProgressBar, CardProgressCard, MANUAL_USED_LABEL } from "@/components/finance/CardProgressCard";
 import { CardCategorySelect } from "@/components/finance/CardCategorySelect";
 import { CardActionSheet, setCardUsedTotal } from "@/components/finance/CardActionSheet";
-import { CardInvoicesPanel } from "@/components/finance/CardInvoicesPanel";
 
 import { SwipeRow } from "@/components/finance/SwipeRow";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -30,7 +29,7 @@ import {
   monthLabelRel, monthOfISO, numberToCents, onlyDigits, yearOfISO,
 } from "@/lib/finance/calc";
 import { useBrl } from "@/lib/finance/money";
-import { cardCategories, cardEntrySeries, cardEntrySeriesCount, cardMonthOptions, cardSummary, nextMonthKey } from "@/lib/finance/cards";
+import { cardCategories, cardEntrySeries, cardEntrySeriesCount, cardMonthOptions, cardSummary, nextMonthKey, plannedInvoice } from "@/lib/finance/cards";
 import { removeCardEntriesWithUndo } from "@/lib/finance/undo";
 import type { CardEntry, Category } from "@/lib/finance/types";
 
