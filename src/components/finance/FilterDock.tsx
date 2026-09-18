@@ -33,11 +33,14 @@ export function FilterDock({ children }: { children: ReactNode }) {
       {createPortal(
         <div
           ref={ref}
-          className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-5"
+          className="pointer-events-none fixed inset-x-0 bottom-0 z-40"
           style={{ paddingBottom: "calc(max(env(safe-area-inset-bottom), 20px) + 72px)" }}
         >
-          <div className="pointer-events-auto rounded-3xl border bg-background/80 p-2 shadow-lg backdrop-blur-xl">
-            <div className="space-y-2">{children}</div>
+          {/* Mesma grade do conteúdo principal, para alinhar com os cards */}
+          <div className="mx-auto w-full max-w-md px-4 landscape:mx-0 landscape:max-w-lg landscape:pl-[max(env(safe-area-inset-left),20px)] landscape:pr-28 lg:mx-auto lg:ml-[12vw] lg:max-w-xl lg:pl-8 lg:pr-24">
+            <div className="pointer-events-auto rounded-3xl border bg-background/80 p-2 shadow-lg backdrop-blur-xl">
+              <div className="space-y-2">{children}</div>
+            </div>
           </div>
         </div>,
         document.body,
