@@ -240,16 +240,34 @@ export function TransactionsMatrix({ items }: { items: Transaction[] }) {
                 ))}
                 <td className={`${lastColClass} ${padClass} ${g.tint} py-1.5 text-[10px] font-semibold`}>{brlShort(g.total)}</td>
               </tr>
-              {!collapsed[g.key] && g.rows.map((row) => (
-
+              {!collapsed[g.key] && g.rows.map((row) => {
+                const series = Object.values(row.cells)
+                  .flat()
+                  .sort((a, b) => a.date.localeCompare(b.date));
+                const base = series[0];
+                return (
                 <tr key={row.key} className="border-t">
-                  <td className={`${firstColClass} bg-card py-2 border-t`}>
-                    <div className="truncate font-medium whitespace-nowrap">{row.label}</div>
-                    {row.sub && (
-                      <div className="truncate text-[10px] text-muted-foreground whitespace-nowrap">
-                        {row.sub}
+                  <td className={`${firstColClass} bg-card py-1.5 border-t`}>
+                    <RowLabel
+                      actions={
+                        base ? (
+                          <MatrixRowActions
+                            base={base}
+                            series={series}
+                            onEdit={() => setRowEditing(base)}
+                          />
+                        ) : null
+                      }
+                    >
+                      <div className="truncate font-semibold uppercase tracking-wide whitespace-nowrap">
+                        {row.label}
                       </div>
-                    )}
+                      {row.sub && (
+                        <div className="truncate uppercase tracking-wide text-muted-foreground whitespace-nowrap">
+                          {row.sub}
+                        </div>
+                      )}
+                    </RowLabel>
                   </td>
                   {months.map((m) => {
                     const list = row.cells[m] ?? [];
@@ -270,7 +288,7 @@ export function TransactionsMatrix({ items }: { items: Transaction[] }) {
                               if (e.key === "Enter") commit(row, m);
                               if (e.key === "Escape") setEditing(null);
                             }}
-                            className="h-9 w-full bg-primary/10 px-2 text-right tabular-nums outline-none"
+                            className="h-8 w-full bg-primary/10 px-2 text-right text-[10px] tabular-nums outline-none"
                             aria-label={`Valor de ${row.label} em ${m}`}
                           />
                         ) : (
@@ -278,7 +296,7 @@ export function TransactionsMatrix({ items }: { items: Transaction[] }) {
                             type="button"
                             onClick={() => startEdit(row, m)}
                             title={list.length > 1 ? "Vários lançamentos neste mês" : undefined}
-                            className={`h-9 w-full px-2 text-right tabular-nums transition-colors hover:bg-muted/60 ${
+                            className={`h-8 w-full px-2 text-right font-semibold tabular-nums transition-colors hover:bg-muted/60 ${
                               done ? "text-muted-foreground line-through decoration-[1.5px]" : ""
                             } ${!list.length ? "text-muted-foreground/50" : ""}`}
                           >
@@ -288,9 +306,11 @@ export function TransactionsMatrix({ items }: { items: Transaction[] }) {
                       </td>
                     );
                   })}
-                  <td className={`${lastColClass} ${padClass} border-t py-2 font-semibold`}>{brlShort(row.total)}</td>
+                  <td className={`${lastColClass} ${padClass} border-t py-1.5 font-semibold`}>{brlShort(row.total)}</td>
                 </tr>
-              ))}
+                );
+              })}
+
             </tbody>
           ))}
 
