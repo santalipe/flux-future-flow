@@ -53,19 +53,17 @@ export function workspaceUrl(id: string): string {
 export async function fetchWorkspaceState(
   id: string,
 ): Promise<{ state: unknown; updatedAt: string } | null> {
-  const { data, error } = await supabase
-    .from("workspaces")
-    .select("state, updated_at")
-    .eq("id", id)
-    .maybeSingle();
+  const { data, error } = await supabase.rpc("get_workspace_state", { p_id: id });
   if (error) throw error;
-  if (!data) return null;
-  return { state: data.state, updatedAt: data.updated_at };
+  const row = Array.isArray(data) ? data[0] : data;
+  if (!row) return null;
+  return { state: row.state, updatedAt: row.updated_at };
 }
 
 export async function saveWorkspaceState(id: string, state: unknown): Promise<void> {
-  const { error } = await supabase
-    .from("workspaces")
-    .upsert({ id, state: state as never }, { onConflict: "id" });
+  const { error } = await supabase.rpc("save_workspace_state", {
+    p_id: id,
+    p_state: state as never,
+  });
   if (error) throw error;
 }
