@@ -112,12 +112,12 @@ export function CardInvoicesPanel({
           </div>
 
           <ul className="mt-3 space-y-2">
-            {rows.map(({ card, value, simulated }) => (
+            {rows.map(({ card, value, available }) => (
               <InvoiceRow
                 key={`${card.id}-${month}`}
                 card={card}
                 value={value}
-                simulated={simulated}
+                available={available}
                 onSave={(v) => setInvoice(card, v)}
               />
             ))}
