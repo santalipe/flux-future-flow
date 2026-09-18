@@ -1,21 +1,51 @@
-import type { ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 
 /**
  * Barra(s) de filtros flutuante(s), fixa(s) na parte de baixo da tela.
  * Permanece visível durante a rolagem, acima do botão de lançar, e
- * respeita a área segura do iOS. Também reserva espaço no fluxo da
- * página para não cobrir o último conteúdo.
+ * respeita a área segura do iOS. Reserva no fluxo da página um espaço
+ * com a mesma altura do menu (medida dinamicamente), para não cobrir
+ * o último conteúdo.
  */
 export function FilterDock({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [height, setHeight] = useState(0);
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const update = () => setHeight(el.offsetHeight);
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    window.addEventListener("resize", update);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", update);
+    };
+  }, []);
+
   return (
-    <div
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-5"
-      style={{ paddingBottom: "calc(max(env(safe-area-inset-bottom), 20px) + 72px)" }}
-    >
-      <div className="pointer-events-auto rounded-3xl border bg-background/80 p-2 shadow-lg backdrop-blur-xl">
-        <div className="space-y-2">{children}</div>
-      </div>
-    </div>
+    <>
+      {/* Espaço reservado no fluxo, com a mesma altura do menu flutuante. */}
+      <div aria-hidden style={{ height: height + 8 }} />
+      {createPortal(
+        <div
+          ref={ref}
+          className="pointer-events-none fixed inset-x-0 bottom-0 z-40"
+          style={{ paddingBottom: "calc(max(env(safe-area-inset-bottom), 20px) + 72px)" }}
+        >
+          {/* Mesma grade do conteúdo principal, para alinhar com os cards */}
+          <div className="mx-auto w-full max-w-md px-4 landscape:mx-0 landscape:max-w-lg landscape:pl-[max(env(safe-area-inset-left),20px)] landscape:pr-28 lg:mx-auto lg:ml-[12vw] lg:max-w-xl lg:pl-8 lg:pr-24">
+            <div className="pointer-events-auto rounded-3xl border bg-background/80 p-2 shadow-lg backdrop-blur-xl">
+              <div className="space-y-2">{children}</div>
+            </div>
+          </div>
+        </div>,
+        document.body,
+      )}
+    </>
   );
 }
 
