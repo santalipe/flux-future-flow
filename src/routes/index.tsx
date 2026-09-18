@@ -399,7 +399,7 @@ function Dashboard() {
         className="relative block overflow-hidden rounded-3xl border bg-card p-6 shadow-soft"
       >
 
-        <div className="relative flex items-center justify-end gap-2">
+        <div className="relative flex items-center justify-start gap-2">
           {editingGoal ? (
             <input
               autoFocus
