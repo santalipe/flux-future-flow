@@ -158,11 +158,16 @@ function Dashboard() {
       {/* Simulação das faturas — mês corrente, todos os cartões */}
       {cardCats.length > 0 && (
         <>
-          <div className="rounded-3xl border bg-card shadow-soft overflow-hidden">
+          <div className="relative overflow-hidden rounded-3xl bg-hero text-hero-foreground shadow-card">
+            <div
+              aria-hidden
+              className="pointer-events-none absolute -top-24 -right-16 h-56 w-56 rounded-full opacity-20 blur-3xl"
+              style={{ background: "var(--hero-accum)" }}
+            />
             <CardProgressCard
               summary={cardSim}
               monthLabel={monthNamesLong[Number(simMonth.slice(5, 7)) - 1]?.slice(0, 3).toLowerCase()}
-              className="rounded-none border-0 bg-transparent shadow-none hover:bg-muted/30"
+              className="relative rounded-none border-0 bg-transparent shadow-none hover:bg-transparent"
               onCardClick={() => navigate({ to: "/cartoes" })}
               onUsedClick={(e) => {
                 e?.stopPropagation?.();
@@ -394,14 +399,8 @@ function Dashboard() {
 
       {/* Projeção do saldo — último card: big numbers em cima, gráfico colapsável abaixo */}
       <div
-        className="relative block overflow-hidden rounded-3xl bg-hero text-hero-foreground p-6 shadow-card"
+        className="relative block overflow-hidden rounded-3xl border bg-card p-6 shadow-soft"
       >
-        {/* brilho decorativo */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -top-24 -right-16 h-56 w-56 rounded-full opacity-20 blur-3xl"
-          style={{ background: "var(--hero-accum)" }}
-        />
 
         <div className="relative flex items-center justify-end gap-2">
           {editingGoal ? (
