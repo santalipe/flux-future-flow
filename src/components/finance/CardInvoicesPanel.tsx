@@ -129,11 +129,11 @@ export function CardInvoicesPanel({
 }
 
 function InvoiceRow({
-  card, value, simulated, onSave,
+  card, value, available, onSave,
 }: {
   card: Category;
   value: number;
-  simulated: number;
+  available: number;
   onSave: (v: number) => void;
 }) {
   const brl = useBrl();
@@ -149,8 +149,12 @@ function InvoiceRow({
         <span className="h-8 w-8 shrink-0 rounded-full" style={{ background: card.color }} />
         <div className="min-w-0">
           <div className="truncate text-sm font-medium">{card.name}</div>
-          <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
-            simulado {brl(simulated)}
+          <div
+            className={`text-[10px] uppercase tracking-wider ${
+              available < 0 ? "text-expense" : "text-muted-foreground"
+            }`}
+          >
+            disponível {brl(available)}
           </div>
         </div>
       </div>
