@@ -1,7 +1,10 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
 import { useFinance } from "@/lib/finance/store";
+import { MatrixRowActions } from "@/components/finance/MatrixRowActions";
+import { TransactionSheet } from "@/components/finance/TransactionSheet";
 import { usePersistedState } from "@/lib/use-persisted-state";
+
 import {
   currentDateParts,
   horizonEndRel,
