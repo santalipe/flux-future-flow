@@ -392,9 +392,6 @@ function Dashboard() {
             </ul>
           </div>
         )}
-        <div className="mt-4 text-center text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-          toque para detalhar
-        </div>
       </Link>
 
       {/* Projeção do saldo — último card: big numbers em cima, gráfico colapsável abaixo */}
