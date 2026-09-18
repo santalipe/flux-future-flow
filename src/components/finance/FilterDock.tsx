@@ -42,7 +42,6 @@ export function FilterDock({ children }: { children: ReactNode }) {
           <div className="mx-auto w-full max-w-md px-3 landscape:mx-0 landscape:max-w-lg landscape:pl-[max(env(safe-area-inset-left),20px)] landscape:pr-4 lg:mx-auto lg:ml-[12vw] lg:max-w-xl lg:px-8">
             <div className="pointer-events-auto overflow-hidden rounded-[22px] border border-border/70 bg-card/95 p-2 shadow-card backdrop-blur-2xl supports-[backdrop-filter]:bg-card/85">
               <div className="space-y-2">{children}</div>
-              <HomeDockButton />
             </div>
           </div>
         </div>,
@@ -52,8 +51,8 @@ export function FilterDock({ children }: { children: ReactNode }) {
   );
 }
 
-/** Botão Home da dock: alinhado com o "+" da linha de meses, mesma cor. */
-function HomeDockButton() {
+/** Botão Home da dock: primeiro item da linha de meses, à esquerda do "+". */
+export function HomeDockButton() {
   const navigate = useNavigate();
   return (
     <div className="flex items-center px-0.5 pt-2">
