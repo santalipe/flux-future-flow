@@ -4,7 +4,7 @@ import { useAutoTheme } from "@/lib/use-auto-theme";
 import { usePrivacy } from "@/lib/finance/privacy";
 import { Eye, EyeOff, Lock, Moon, Sun, SunMoon } from "lucide-react";
 
-import { QuickAddFab } from "@/components/finance/QuickAddFab";
+import { QuickAddProvider, QuickAddTrigger } from "@/components/finance/QuickAddFab";
 import { FloatingCalculator } from "@/components/finance/FloatingCalculator";
 import { DataMenu } from "@/components/finance/DataMenu";
 
@@ -29,7 +29,10 @@ export function AppShell({
   function handleLock() {
     window.location.reload();
   }
+  // Nas páginas com dock de filtros, o botão "+" vive dentro do dock.
+  const fabInDock = ["/cartoes", "/lancamentos", "/categorias"].includes(pathname);
   return (
+    <QuickAddProvider>
     <div
       className="min-h-dvh bg-background"
       style={{
@@ -99,9 +102,9 @@ export function AppShell({
           {children}
         </main>
       </div>
-      <QuickAddFab />
+      {!fabInDock && <QuickAddTrigger />}
       <FloatingCalculator />
     </div>
-
+    </QuickAddProvider>
   );
 }
