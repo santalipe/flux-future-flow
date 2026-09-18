@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 
 /**
  * Barra(s) de filtros flutuante(s), fixa(s) na parte de baixo da tela.
