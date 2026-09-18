@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { ChevronDown, Plus, Trash2 } from "lucide-react";
+import { ChevronDown, Trash2 } from "lucide-react";
+
 import { useFinance } from "@/lib/finance/store";
 import { monthLabelRel } from "@/lib/finance/calc";
 import { useBrl } from "@/lib/finance/money";
