@@ -234,11 +234,11 @@ export function TransactionsMatrix({ items }: { items: Transaction[] }) {
                   </button>
                 </td>
                 {months.map((m) => (
-                  <td key={m} className={`${colClass} ${g.tint} py-1.5 text-[10px] font-semibold text-muted-foreground`}>
+                  <td key={m} className={`${colClass} ${padClass} ${g.tint} py-1.5 text-[10px] font-semibold text-muted-foreground`}>
                     {g.perMonth[m] ? brlShort(g.perMonth[m]!) : "—"}
                   </td>
                 ))}
-                <td className={`${lastColClass} ${g.tint} py-1.5 text-[10px] font-semibold`}>{brlShort(g.total)}</td>
+                <td className={`${lastColClass} ${padClass} ${g.tint} py-1.5 text-[10px] font-semibold`}>{brlShort(g.total)}</td>
               </tr>
               {!collapsed[g.key] && g.rows.map((row) => (
 
