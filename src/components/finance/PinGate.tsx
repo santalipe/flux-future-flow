@@ -52,6 +52,7 @@ export function UnlockScreen({ onUnlocked }: { onUnlocked: () => void }) {
   const [shake, setShake] = useState(false);
   const [bioReady, setBioReady] = useState(false);
   const [canEnroll, setCanEnroll] = useState(false);
+  const bioBusy = useRef(false);
   const submitting = useRef(false);
 
   useEffect(() => {
@@ -236,8 +237,14 @@ export function UnlockScreen({ onUnlocked }: { onUnlocked: () => void }) {
             <p className="text-xs text-muted-foreground">
               {error ? "PIN incorreto. Tente novamente." : "Digite seu PIN"}
             </p>
-          </div>
         </div>
+
+        {bioReady && (
+          <p className="text-[11px] text-muted-foreground">
+            Toque na tela para abrir com o Face ID
+          </p>
+        )}
+      </div>
 
         <div className={cn("flex items-center gap-3.5", shake && "animate-[shake_0.4s_ease]")}>
           {Array.from({ length: PIN_LENGTH }).map((_, i) => (
