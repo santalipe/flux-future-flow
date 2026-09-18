@@ -316,11 +316,11 @@ export function TransactionsMatrix({ items }: { items: Transaction[] }) {
                 Acumulado
               </td>
               {footer.rows.map((r) => (
-                <td key={r.m} className={`${colClass} py-1.5 font-semibold`}>
+                <td key={r.m} className={`${colClass} ${padClass} py-1.5 font-semibold`}>
                   {brlShort(r.acc)}
                 </td>
               ))}
-              <td className={`${lastColClass} py-1.5`} />
+              <td className={`${lastColClass} ${padClass} py-1.5`} />
             </tr>
           </tfoot>
         </table>
