@@ -1,7 +1,10 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
 import { useFinance } from "@/lib/finance/store";
+import { MatrixRowActions } from "@/components/finance/MatrixRowActions";
+import { TransactionSheet } from "@/components/finance/TransactionSheet";
 import { usePersistedState } from "@/lib/use-persisted-state";
+
 import {
   currentDateParts,
   horizonEndRel,
@@ -134,7 +137,9 @@ export function TransactionsMatrix({ items }: { items: Transaction[] }) {
   }, [groups, months]);
 
   const [editing, setEditing] = useState<{ row: string; month: string } | null>(null);
+  const [rowEditing, setRowEditing] = useState<Transaction | null>(null);
   const [draft, setDraft] = useState("");
+
 
   function startEdit(row: Row, month: string) {
     const list = row.cells[month] ?? [];
@@ -191,7 +196,7 @@ export function TransactionsMatrix({ items }: { items: Transaction[] }) {
     <div className="rounded-3xl border bg-card shadow-soft overflow-hidden">
       <div className="max-h-[78vh] overflow-auto pr-3">
         <table
-          className="w-full border-separate border-spacing-0 text-[12px] table-fixed"
+          className="w-full border-separate border-spacing-0 text-[10px] tracking-wide table-fixed"
           style={{ minWidth: tableMinWidth }}
         >
           <colgroup>
@@ -240,16 +245,34 @@ export function TransactionsMatrix({ items }: { items: Transaction[] }) {
                 ))}
                 <td className={`${lastColClass} ${padClass} ${g.tint} py-1.5 text-[10px] font-semibold`}>{brlShort(g.total)}</td>
               </tr>
-              {!collapsed[g.key] && g.rows.map((row) => (
-
+              {!collapsed[g.key] && g.rows.map((row) => {
+                const series = Object.values(row.cells)
+                  .flat()
+                  .sort((a, b) => a.date.localeCompare(b.date));
+                const base = series[0];
+                return (
                 <tr key={row.key} className="border-t">
-                  <td className={`${firstColClass} bg-card py-2 border-t`}>
-                    <div className="truncate font-medium whitespace-nowrap">{row.label}</div>
-                    {row.sub && (
-                      <div className="truncate text-[10px] text-muted-foreground whitespace-nowrap">
-                        {row.sub}
+                  <td className={`${firstColClass} bg-card py-1.5 border-t`}>
+                    <RowLabel
+                      actions={
+                        base ? (
+                          <MatrixRowActions
+                            base={base}
+                            series={series}
+                            onEdit={() => setRowEditing(base)}
+                          />
+                        ) : null
+                      }
+                    >
+                      <div className="truncate font-semibold uppercase tracking-wide whitespace-nowrap">
+                        {row.label}
                       </div>
-                    )}
+                      {row.sub && (
+                        <div className="truncate uppercase tracking-wide text-muted-foreground whitespace-nowrap">
+                          {row.sub}
+                        </div>
+                      )}
+                    </RowLabel>
                   </td>
                   {months.map((m) => {
                     const list = row.cells[m] ?? [];
@@ -270,7 +293,7 @@ export function TransactionsMatrix({ items }: { items: Transaction[] }) {
                               if (e.key === "Enter") commit(row, m);
                               if (e.key === "Escape") setEditing(null);
                             }}
-                            className="h-9 w-full bg-primary/10 px-2 text-right tabular-nums outline-none"
+                            className="h-8 w-full bg-primary/10 px-2 text-right text-[10px] tabular-nums outline-none"
                             aria-label={`Valor de ${row.label} em ${m}`}
                           />
                         ) : (
@@ -278,7 +301,7 @@ export function TransactionsMatrix({ items }: { items: Transaction[] }) {
                             type="button"
                             onClick={() => startEdit(row, m)}
                             title={list.length > 1 ? "Vários lançamentos neste mês" : undefined}
-                            className={`h-9 w-full px-2 text-right tabular-nums transition-colors hover:bg-muted/60 ${
+                            className={`h-8 w-full px-2 text-right font-semibold tabular-nums transition-colors hover:bg-muted/60 ${
                               done ? "text-muted-foreground line-through decoration-[1.5px]" : ""
                             } ${!list.length ? "text-muted-foreground/50" : ""}`}
                           >
@@ -288,13 +311,15 @@ export function TransactionsMatrix({ items }: { items: Transaction[] }) {
                       </td>
                     );
                   })}
-                  <td className={`${lastColClass} ${padClass} border-t py-2 font-semibold`}>{brlShort(row.total)}</td>
+                  <td className={`${lastColClass} ${padClass} border-t py-1.5 font-semibold`}>{brlShort(row.total)}</td>
                 </tr>
-              ))}
+                );
+              })}
+
             </tbody>
           ))}
 
-          <tfoot className="text-[11px]">
+          <tfoot>
             <tr className="border-t bg-muted/30">
               <td className={`${firstColClass} bg-muted/30 py-1.5 text-[10px] font-semibold uppercase tracking-wide border-t`}>
                 Saldo do mês
@@ -326,8 +351,76 @@ export function TransactionsMatrix({ items }: { items: Transaction[] }) {
         </table>
       </div>
       <p className="px-4 py-2 text-[10px] text-muted-foreground">
-        Toque em um valor para editar. Célula vazia cria o lançamento naquele mês.
+        Toque em um valor para editar só aquele mês. Deslize o nome para a esquerda para editar ou excluir a linha.
       </p>
+      {rowEditing && (
+        <TransactionSheet
+          edit={rowEditing}
+          open
+          onOpenChange={(v) => !v && setRowEditing(null)}
+        />
+      )}
     </div>
   );
 }
+
+/**
+ * Rótulo da linha com ações reveladas ao deslizar da direita para a esquerda.
+ */
+function RowLabel({ actions, children }: { actions: ReactNode; children: ReactNode }) {
+  const WIDTH = 80;
+  const [offset, setOffset] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const start = useRef<{ x: number; y: number; base: number } | null>(null);
+  const axis = useRef<"none" | "x" | "y">("none");
+
+  if (!actions) return <>{children}</>;
+
+  return (
+    <div className="group relative overflow-hidden">
+      <div
+        className="absolute inset-y-0 right-0 flex items-center justify-end gap-1 pr-1"
+        style={{ width: WIDTH }}
+        onClick={() => setOffset(0)}
+      >
+        {actions}
+      </div>
+      <div
+        onPointerDown={(e) => {
+          if (e.pointerType === "mouse") return;
+          start.current = { x: e.clientX, y: e.clientY, base: offset };
+          axis.current = "none";
+          setDragging(true);
+        }}
+        onPointerMove={(e) => {
+          if (!start.current) return;
+          const dx = e.clientX - start.current.x;
+          const dy = e.clientY - start.current.y;
+          if (axis.current === "none") {
+            if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+            axis.current = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+          }
+          if (axis.current !== "x") return;
+          setOffset(Math.max(-WIDTH, Math.min(0, start.current.base + dx)));
+        }}
+        onPointerUp={() => {
+          if (!start.current) return;
+          const released = offset;
+          start.current = null;
+          setDragging(false);
+          setOffset(released < -WIDTH / 2 ? -WIDTH : 0);
+        }}
+        onPointerCancel={() => {
+          start.current = null;
+          setDragging(false);
+          setOffset(0);
+        }}
+        className={`relative bg-card ${dragging ? "" : "transition-transform duration-200 ease-out"} sm:group-hover:-translate-x-[80px]`}
+        style={{ transform: `translateX(${offset}px)`, touchAction: "pan-y" }}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
+
