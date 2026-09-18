@@ -286,17 +286,6 @@ function CartoesPage() {
       )}
 
 
-      <div className="pt-2">
-        <button
-          onClick={() => setManaging((v) => !v)}
-          className={`press inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
-            managing ? "bg-foreground text-background border-foreground" : "bg-card text-foreground"
-          }`}
-        >
-          <Settings2 className="h-3.5 w-3.5" />
-          {managing ? "concluir" : "gerenciar cartões"}
-        </button>
-      </div>
 
       {managing && (
         <ManageCards
