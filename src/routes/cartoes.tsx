@@ -9,6 +9,7 @@ import { FilterDock, FilterDockRow } from "@/components/finance/FilterDock";
 import { CardProgressBar, CardProgressCard, MANUAL_USED_LABEL } from "@/components/finance/CardProgressCard";
 import { CardCategorySelect } from "@/components/finance/CardCategorySelect";
 import { CardActionSheet, setCardUsedTotal } from "@/components/finance/CardActionSheet";
+import { CardInvoicesPanel } from "@/components/finance/CardInvoicesPanel";
 
 import { SwipeRow } from "@/components/finance/SwipeRow";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -212,28 +213,15 @@ function CartoesPage() {
             onForecastClick={() => setAction("previsto")}
           />
 
-          {/* Fatura projetada mês a mês — colapsada, junto do primeiro card */}
-          <MonthsTable
-            bare
-            title={activeFilter === "all"
-              ? "Fatura projetada · todos os cartões"
-              : `Fatura projetada · ${summary.card?.name.replace("Cartão ", "") ?? ""}`}
-            groups={monthGroups}
-            editable={activeFilter !== "all"}
-            currentMonthKey={month}
-            year={year}
+          {/* Valor das faturas por cartão no mês — mesmo painel colapsado da tela inicial */}
+          <CardInvoicesPanel
+            month={month}
+            onMonthChange={setMonth}
+            baseYear={year}
             open={plannedOpen}
-            onToggleOpen={() => setPlannedOpen((v) => !v)}
-            onSelectMonth={setMonth}
-            onSet={setPlanned}
-            onClear={removeTransactions}
+            onToggle={() => setPlannedOpen((v) => !v)}
           />
           </div>
-          {plannedOpen && activeFilter === "all" && (
-            <p className="px-1 text-xs text-muted-foreground">
-              Selecione um cartão acima para editar as faturas projetadas.
-            </p>
-          )}
 
           {activeFilter === "all" && (
             <section className="rounded-3xl border bg-card shadow-soft overflow-hidden">
