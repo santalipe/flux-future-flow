@@ -193,62 +193,6 @@ function CartoesPage() {
 
   return (
     <AppShell title="Cartões" subtitle="Faturas e simulação">
-      {/* filtros de mês */}
-      <div className="flex gap-2 overflow-x-auto -mx-4 px-4 no-scrollbar">
-        {months.map((m) => (
-          <button
-            key={m.key}
-            onClick={() => setMonth(m.key)}
-            className={`press shrink-0 rounded-full border px-3.5 py-1.5 text-[11px] font-medium capitalize transition-all ${
-              month === m.key
-                ? "bg-foreground text-background border-transparent"
-                : "bg-muted/50 text-muted-foreground"
-            }`}
-          >
-            {monthLabelRel(m.rel, year)}
-          </button>
-        ))}
-      </div>
-
-      {/* filtros de cartão */}
-      <div className="flex gap-2 overflow-x-auto -mx-4 px-4 pb-1 no-scrollbar">
-        <button
-          onClick={() => setFilter("all")}
-          className={`press shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
-            activeFilter === "all" ? "bg-foreground text-background border-transparent" : "bg-card"
-          }`}
-        >
-          Todas as faturas
-        </button>
-        {cards.map((c) => {
-          const active = activeFilter === c.id;
-          return (
-            <button
-              key={c.id}
-              onClick={() => setFilter(c.id)}
-              className={`press shrink-0 flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors ${active ? "border-transparent" : "bg-card text-foreground"}`}
-              style={active
-                ? {
-                    background: c.color,
-                    borderColor: c.color,
-                    color: "#fff",
-                    boxShadow: `0 4px 14px ${c.color}59`,
-                  }
-                : undefined}
-            >
-              <span
-                className="h-2.5 w-2.5 rounded-full"
-                style={active
-                  ? { background: "#fff", boxShadow: "0 0 0 2px rgba(255,255,255,0.35)" }
-                  : { background: c.color }}
-              />
-              {c.name.replace("Cartão ", "")}
-            </button>
-          );
-        })}
-
-      </div>
-
       {cards.length === 0 ? (
         <div className="rounded-3xl border bg-card p-6 text-sm text-muted-foreground">
           Nenhum cartão cadastrado. Use “gerenciar cartões” no fim da página para adicionar.
