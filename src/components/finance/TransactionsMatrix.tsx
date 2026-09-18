@@ -254,7 +254,7 @@ export function TransactionsMatrix({
                 <td className={`${lastColClass} ${padClass} ${g.tint} py-1.5 text-[10px] font-semibold`}>{brlShort(g.total)}</td>
               </tr>
               )}
-              {!collapsed[g.key] && g.rows.map((row) => {
+              {(!isAll || !collapsed[g.key]) && g.rows.map((row) => {
                 const series = Object.values(row.cells)
                   .flat()
                   .sort((a, b) => a.date.localeCompare(b.date));
