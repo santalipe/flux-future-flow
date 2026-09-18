@@ -339,11 +339,6 @@ function CartoesPage() {
             </p>
           )}
 
-          <p className="px-1 text-xs text-muted-foreground">
-            A simulação de gastos é só acompanhamento. A fatura projetada é o que entra na
-            projeção do saldo, no dia de vencimento definido em cada cartão.
-          </p>
-        </>
       )}
 
       <div className="pt-2">
