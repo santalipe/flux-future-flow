@@ -330,8 +330,8 @@ export function TransactionsMatrix({
 
           {isAll && (
             <tfoot>
-              <tr className="border-t bg-muted/30">
-                <td className={`${firstColClass} bg-muted/30 py-1.5 text-[10px] font-semibold uppercase tracking-wide border-t`}>
+              <tr className="border-t bg-tint-footer">
+                <td className={`${firstColClass} bg-tint-footer py-1.5 text-[10px] font-semibold uppercase tracking-wide border-t`}>
                   Saldo do mês
                 </td>
                 {footer.rows.map((r) => (
@@ -346,8 +346,8 @@ export function TransactionsMatrix({
                   {brlShort(footer.totalIn - footer.totalOut)}
                 </td>
               </tr>
-              <tr className="bg-muted/30">
-                <td className={`${firstColClass} bg-muted/30 py-1.5 text-[10px] font-semibold uppercase tracking-wide`}>
+              <tr className="bg-tint-footer">
+                <td className={`${firstColClass} bg-tint-footer py-1.5 text-[10px] font-semibold uppercase tracking-wide`}>
                   Acumulado
                 </td>
                 {footer.rows.map((r) => (
