@@ -547,7 +547,7 @@ function EntryRow({
       <AlertDialog open={confirming} onOpenChange={setConfirming}>
         <AlertDialogContent className="max-w-sm rounded-3xl">
           <AlertDialogHeader>
-            <AlertDialogTitle>Concluir item</AlertDialogTitle>
+            <AlertDialogTitle>{usado ? "Concluir item" : "Excluir item"}</AlertDialogTitle>
             <AlertDialogDescription>
               Aplicar também nos itens com o mesmo nome nas próximas faturas?
             </AlertDialogDescription>
