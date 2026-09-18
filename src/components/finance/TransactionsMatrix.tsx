@@ -231,6 +231,7 @@ export function TransactionsMatrix({
 
           {groups.map((g) => (
             <tbody key={g.key}>
+              {isAll && (
               <tr className={g.tint}>
                 <td className={`${firstColClass} ${g.tint} py-1.5 text-[10px] font-semibold uppercase tracking-wide`}>
                   <button
@@ -245,15 +246,14 @@ export function TransactionsMatrix({
                     {g.label}
                   </button>
                 </td>
-                {isAll && months.map((m) => (
+                {months.map((m) => (
                   <td key={m} className={`${colClass} ${padClass} ${g.tint} py-1.5 text-[10px] font-semibold text-muted-foreground`}>
                     {g.perMonth[m] ? brlShort(g.perMonth[m]!) : "—"}
                   </td>
                 ))}
-                {isAll && (
-                  <td className={`${lastColClass} ${padClass} ${g.tint} py-1.5 text-[10px] font-semibold`}>{brlShort(g.total)}</td>
-                )}
+                <td className={`${lastColClass} ${padClass} ${g.tint} py-1.5 text-[10px] font-semibold`}>{brlShort(g.total)}</td>
               </tr>
+              )}
               {!collapsed[g.key] && g.rows.map((row) => {
                 const series = Object.values(row.cells)
                   .flat()
