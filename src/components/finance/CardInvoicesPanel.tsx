@@ -122,9 +122,6 @@ export function CardInvoicesPanel({
               />
             ))}
           </ul>
-          <p className="mt-3 text-[11px] text-muted-foreground">
-            Toque no valor para editar. A alteração vale também na página de cartões.
-          </p>
         </div>
       )}
     </div>
