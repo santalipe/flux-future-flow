@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
-import { Link, useRouterState } from "@tanstack/react-router";
+import { useRouterState } from "@tanstack/react-router";
 import { useAutoTheme } from "@/lib/use-auto-theme";
 import { usePrivacy } from "@/lib/finance/privacy";
-import { Eye, EyeOff, Home as HomeIcon, Lock, Moon, Sun, SunMoon } from "lucide-react";
+import { Eye, EyeOff, Lock, Moon, Sun, SunMoon } from "lucide-react";
 
 import { QuickAddFab } from "@/components/finance/QuickAddFab";
 import { FloatingCalculator } from "@/components/finance/FloatingCalculator";
