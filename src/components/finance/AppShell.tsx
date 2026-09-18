@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
-import { Link, useRouterState } from "@tanstack/react-router";
+import { useRouterState } from "@tanstack/react-router";
 import { useAutoTheme } from "@/lib/use-auto-theme";
 import { usePrivacy } from "@/lib/finance/privacy";
-import { Eye, EyeOff, Home as HomeIcon, Lock, Moon, Sun, SunMoon } from "lucide-react";
+import { Eye, EyeOff, Lock, Moon, Sun, SunMoon } from "lucide-react";
 
 import { QuickAddFab } from "@/components/finance/QuickAddFab";
 import { FloatingCalculator } from "@/components/finance/FloatingCalculator";
@@ -99,16 +99,6 @@ export function AppShell({
           {children}
         </main>
       </div>
-      {!isHome && (
-        <Link
-          to="/"
-          aria-label="Voltar para a tela inicial"
-          title="Início"
-          className="press fixed left-[max(env(safe-area-inset-left),34px)] bottom-[max(env(safe-area-inset-bottom),20px)] z-40 flex h-9 w-9 items-center justify-center rounded-full border border-home-accent bg-home-accent text-home-accent-foreground shadow-[0_4px_14px_oklch(0.55_0.23_263/0.45)] hover:bg-home-accent/90"
-        >
-          <HomeIcon className="h-4 w-4" />
-        </Link>
-      )}
       <QuickAddFab />
       <FloatingCalculator />
     </div>

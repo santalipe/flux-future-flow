@@ -79,7 +79,7 @@ export function QuickAddFab() {
           aria-label="Novo lançamento"
           title="Novo lançamento"
           onClick={() => setChooser((v) => !v)}
-          className="press relative grid h-14 w-14 place-items-center rounded-full border bg-card/90 text-foreground shadow-card backdrop-blur transition-transform"
+          className="press relative grid h-14 w-14 place-items-center rounded-full border border-home-accent bg-home-accent text-home-accent-foreground shadow-[0_4px_14px_oklch(0.55_0.23_263/0.45)] transition-transform"
           style={{ transform: chooser ? "rotate(45deg)" : "none" }}
         >
           <Plus className="h-6 w-6" strokeWidth={2.4} />
