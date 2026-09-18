@@ -2,9 +2,9 @@ import { ChevronDown } from "lucide-react";
 import { useFinance } from "@/lib/finance/store";
 import { monthLabelRel } from "@/lib/finance/calc";
 import { useBrl } from "@/lib/finance/money";
-import { cardMonthOptions } from "@/lib/finance/cards";
+import { cardCategories, cardMonthOptions } from "@/lib/finance/cards";
 
-/** Bloco colapsável com os itens previstos (não concluídos) do mês. */
+/** Bloco colapsável com os itens previstos dos cartões no mês. */
 export function CardInvoicesPanel({
   month,
   onMonthChange,
@@ -25,12 +25,16 @@ export function CardInvoicesPanel({
   const brl = useBrl();
   const monthOptions = cardMonthOptions();
 
-  const items = state.transactions
-    .filter((t) => !t.scenarioId && !t.done && t.date.slice(0, 7) === month)
-    .sort((a, b) => a.date.localeCompare(b.date) || b.amount - a.amount);
+  const cards = cardCategories(state);
+  const cardOrder = new Map(cards.map((c, i) => [c.id, i]));
+  const cardById = new Map(cards.map((c) => [c.id, c]));
 
-  const totalIn = items.filter((t) => t.type === "receita").reduce((s, t) => s + t.amount, 0);
-  const totalOut = items.filter((t) => t.type === "despesa").reduce((s, t) => s + t.amount, 0);
+  const items = state.cardEntries
+    .filter((e) => e.month === month && e.status === "previsto")
+    .sort((a, b) =>
+      (cardOrder.get(a.cardId) ?? 999) - (cardOrder.get(b.cardId) ?? 999)
+      || b.amount - a.amount);
+  const total = items.reduce((s, e) => s + e.amount, 0);
 
   return (
     <div className="border-t">
@@ -39,7 +43,7 @@ export function CardInvoicesPanel({
           type="button"
           onClick={onToggle}
           aria-expanded={open}
-          aria-label="Itens previstos do mês"
+          aria-label="Itens previstos dos cartões"
           className="press flex w-full items-center justify-end px-5 py-2.5 text-muted-foreground hover:bg-muted/20"
         >
           <ChevronDown
@@ -68,7 +72,7 @@ export function CardInvoicesPanel({
             type="button"
             onClick={onToggle}
             aria-expanded={open}
-            aria-label="Itens previstos do mês"
+            aria-label="Itens previstos dos cartões"
             className="press shrink-0 rounded-full p-1 text-muted-foreground hover:bg-muted/40"
           >
             <ChevronDown
@@ -82,34 +86,39 @@ export function CardInvoicesPanel({
         <div className="px-5 pb-5">
           {items.length === 0 ? (
             <p className="py-3 text-center text-xs text-muted-foreground">
-              Nenhum item previsto neste mês.
+              Nenhum item previsto nos cartões neste mês.
             </p>
           ) : (
             <>
               <ul className="space-y-3">
-                {items.map((t) => (
-                  <li key={t.id} className="flex items-center justify-between gap-3">
-                    <div className="flex min-w-0 items-center gap-3">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-muted/60 text-[11px] font-semibold tabular-nums text-muted-foreground">
-                        {Number(t.date.slice(8, 10))}
+                {items.map((e) => {
+                  const card = cardById.get(e.cardId);
+                  return (
+                    <li key={e.id} className="flex items-center justify-between gap-3">
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span
+                          className="h-8 w-8 shrink-0 rounded-full"
+                          style={{ background: card?.color ?? "var(--muted)" }}
+                        />
+                        <div className="min-w-0">
+                          <div className="truncate text-sm font-medium">{e.description}</div>
+                          {card && (
+                            <div className="truncate text-[10px] uppercase tracking-wider text-muted-foreground">
+                              {card.name}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                      <span className="shrink-0 text-sm font-semibold tabular-nums">
+                        {brl(e.amount)}
                       </span>
-                      <div className="min-w-0 truncate text-sm font-medium">{t.description}</div>
-                    </div>
-                    <span
-                      className={`shrink-0 text-sm font-semibold tabular-nums ${
-                        t.type === "receita" ? "text-income" : "text-expense"
-                      }`}
-                    >
-                      {t.type === "receita" ? "+" : "−"} {brl(t.amount)}
-                    </span>
-                  </li>
-                ))}
+                    </li>
+                  );
+                })}
               </ul>
               <div className="mt-4 flex items-center justify-between border-t pt-3 text-xs font-semibold">
-                <span className="text-muted-foreground">Saldo previsto</span>
-                <span className={`tabular-nums ${totalIn - totalOut < 0 ? "text-expense" : "text-income"}`}>
-                  {brl(totalIn - totalOut)}
-                </span>
+                <span className="text-muted-foreground">Total previsto</span>
+                <span className="tabular-nums">{brl(total)}</span>
               </div>
             </>
           )}
