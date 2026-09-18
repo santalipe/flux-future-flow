@@ -97,6 +97,8 @@ export function BalanceProjectionChart({
               className="tabular-nums"
               style={{
                 writingMode: "vertical-rl",
+                display: "inline-block",
+                transform: "rotate(180deg)",
                 color: d.saldoMes >= 0 ? "var(--hero-income)" : "var(--hero-expense)",
                 fontSize: monthFont,
                 fontWeight: d.isCurrent ? 700 : 600,
@@ -194,12 +196,15 @@ export function BalanceProjectionChart({
                   const point = data[i];
                   if (!point || props.x == null || props.y == null) return null;
                   if (!showLabel(i, point.isCurrent)) return null;
+                  const labelX = props.x;
+                  const labelY = Number(props.y) - 12;
                   return (
                     <text
                       key={`l-${i}`}
-                      x={props.x}
-                      y={Number(props.y) - 12}
+                      x={labelX}
+                      y={labelY}
                       textAnchor="middle"
+                      transform={`rotate(-90, ${labelX}, ${labelY})`}
                       style={{
                         fill: "var(--hero-accum)",
                         fontSize: point.isCurrent ? 11 : 9.5,
@@ -238,12 +243,15 @@ export function BalanceProjectionChart({
                       if (!point || props.x == null || props.y == null) return null;
                       const v = Number(props.value ?? 0);
                       if (!showLabelStatic(v)) return null;
+                      const labelX = Number(props.x) + Number(props.width ?? 0) / 2;
+                      const labelY = Number(props.y) - 6;
                       return (
                         <text
                           key={`f-${i}`}
-                          x={Number(props.x) + Number(props.width ?? 0) / 2}
-                          y={Number(props.y) - 5}
+                          x={labelX}
+                          y={labelY}
                           textAnchor="middle"
+                          transform={`rotate(-90, ${labelX}, ${labelY})`}
                           style={{ fill: "var(--hero-expense)", fontSize: 8.5, fontWeight: 600, opacity: 0.8 }}
                         >
                           {compact(v)}
@@ -265,6 +273,8 @@ export function BalanceProjectionChart({
                 <span
                   style={{
                     writingMode: "vertical-rl",
+                    display: "inline-block",
+                    transform: "rotate(180deg)",
                     color: "var(--hero-fg)",
                     fontSize: 9,
                     fontWeight: 500,
