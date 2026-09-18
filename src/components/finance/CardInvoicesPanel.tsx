@@ -17,12 +17,15 @@ export function CardInvoicesPanel({
   baseYear,
   open,
   onToggle,
+  minimal = false,
 }: {
   month: string;
   onMonthChange: (key: string) => void;
   baseYear: number;
   open: boolean;
   onToggle: () => void;
+  /** Sem botões de mês e sem texto — apenas a seta para expandir. */
+  minimal?: boolean;
 }) {
   const state = useFinance();
   const cards = cardCategories(state);
