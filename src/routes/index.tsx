@@ -399,14 +399,8 @@ function Dashboard() {
 
       {/* Projeção do saldo — último card: big numbers em cima, gráfico colapsável abaixo */}
       <div
-        className="relative block overflow-hidden rounded-3xl bg-hero text-hero-foreground p-6 shadow-card"
+        className="relative block overflow-hidden rounded-3xl border bg-card p-6 shadow-soft"
       >
-        {/* brilho decorativo */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -top-24 -right-16 h-56 w-56 rounded-full opacity-20 blur-3xl"
-          style={{ background: "var(--hero-accum)" }}
-        />
 
         <div className="relative flex items-center justify-end gap-2">
           {editingGoal ? (
