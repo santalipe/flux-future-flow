@@ -114,6 +114,7 @@ export function CardInvoicesPanel({
             </li>
             {items.map((e) => {
               const card = cardById.get(e.cardId);
+              const seriesCount = cardEntrySeriesCount(e, state.cardEntries);
               return (
                 <li key={e.id}>
                   <div className="flex items-center justify-between gap-3 py-1.5">
