@@ -30,15 +30,18 @@ export function FilterDock({ children }: { children: ReactNode }) {
     <>
       {/* Espaço reservado no fluxo, com a mesma altura do menu flutuante. */}
       <div aria-hidden style={{ height: height + 8 }} />
-      <div
-        ref={ref}
-        className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-5"
-        style={{ paddingBottom: "calc(max(env(safe-area-inset-bottom), 20px) + 72px)" }}
-      >
-        <div className="pointer-events-auto rounded-3xl border bg-background/80 p-2 shadow-lg backdrop-blur-xl">
-          <div className="space-y-2">{children}</div>
-        </div>
-      </div>
+      {createPortal(
+        <div
+          ref={ref}
+          className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-5"
+          style={{ paddingBottom: "calc(max(env(safe-area-inset-bottom), 20px) + 72px)" }}
+        >
+          <div className="pointer-events-auto rounded-3xl border bg-background/80 p-2 shadow-lg backdrop-blur-xl">
+            <div className="space-y-2">{children}</div>
+          </div>
+        </div>,
+        document.body,
+      )}
     </>
   );
 }
