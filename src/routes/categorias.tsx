@@ -97,6 +97,13 @@ function CategoriasPage() {
         </button>
       </div>
 
+      <div className="flex items-center rounded-2xl border bg-card px-4 py-2.5 shadow-soft">
+        <label className="flex items-center gap-2 text-[11px] font-medium text-muted-foreground">
+          <Switch checked={showDone} onCheckedChange={setShowDone} aria-label="Exibir concluídos" />
+          Concluídos
+        </label>
+      </div>
+
       <section className="rounded-3xl border bg-card p-5 shadow-soft">
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -165,7 +172,10 @@ function CategoriasPage() {
                           )}
                           {detail.map((d, i) => (
                             <li key={i} className="flex items-center gap-2 text-xs">
-                              <span className="truncate flex-1 min-w-0">{d.description}</span>
+                              <span className={`truncate flex-1 min-w-0 ${d.done ? "text-muted-foreground line-through decoration-1" : ""}`}>
+                                {d.description}
+                                {d.done && <span className="ml-1 text-income no-underline">· concluído</span>}
+                              </span>
                               <span className="text-muted-foreground capitalize whitespace-nowrap">
                                 {monthLabelRel(d.monthIdx, now.year)}
                               </span>
