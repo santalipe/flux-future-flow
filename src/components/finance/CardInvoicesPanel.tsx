@@ -101,44 +101,41 @@ export function CardInvoicesPanel({
 
       {open && (
         <div className="px-5 pb-5">
-          <ul className="space-y-1">
+          <ul className="space-y-0.5">
             <li>
               <button
                 type="button"
                 onClick={() => setAdding(true)}
-                className="press flex w-full items-center gap-3 rounded-2xl border border-dashed px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted/30"
+                className="press flex w-full items-center gap-2.5 rounded-xl px-2 py-1.5 text-[13px] text-muted-foreground/80 transition-colors hover:text-muted-foreground"
               >
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
-                  <Plus className="h-4 w-4" />
-                </span>
-                Adicionar item previsto
+                <Plus className="h-3.5 w-3.5 shrink-0" />
+                <span>Adicionar item previsto</span>
               </button>
             </li>
             {items.map((e) => {
               const card = cardById.get(e.cardId);
-              const seriesCount = cardEntrySeriesCount(e, state.cardEntries);
               return (
                 <li key={e.id}>
-                  <div className="flex items-center justify-between gap-3 py-2">
-                    <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex items-center justify-between gap-3 py-1.5">
+                    <div className="flex min-w-0 items-center gap-2.5">
                       <button
                         type="button"
                         onClick={() => (seriesCount > 1 ? setConfirming(e) : remove(e, "one"))}
                         aria-label={`Excluir ${e.description}`}
-                        className="press grid h-8 w-8 shrink-0 place-items-center rounded-full bg-expense-soft transition-colors hover:bg-expense/20"
+                        className="press grid h-6 w-6 shrink-0 place-items-center rounded-full text-muted-foreground/40 transition-colors hover:bg-muted/40 hover:text-expense"
                       >
-                        <Trash2 className="h-4 w-4 text-expense" />
+                        <Trash2 className="h-3.5 w-3.5" />
                       </button>
                       <div className="min-w-0">
-                        <div className="truncate text-sm font-medium">{e.description}</div>
+                        <div className="truncate text-[13px] text-muted-foreground">{e.description}</div>
                         {card && (
-                          <div className="truncate text-[10px] uppercase tracking-wider text-muted-foreground">
+                          <div className="truncate text-[10px] tracking-wide text-muted-foreground/60">
                             {card.name}
                           </div>
                         )}
                       </div>
                     </div>
-                    <span className="shrink-0 text-sm font-semibold tabular-nums">
+                    <span className="shrink-0 text-[13px] tabular-nums text-muted-foreground">
                       {brl(e.amount)}
                     </span>
                   </div>
@@ -147,8 +144,8 @@ export function CardInvoicesPanel({
             })}
           </ul>
           {items.length > 0 && (
-            <div className="mt-4 flex items-center justify-between border-t pt-3 text-xs font-semibold">
-              <span className="text-muted-foreground">Total previsto</span>
+            <div className="mt-3 flex items-center justify-between border-t pt-2.5 text-xs text-muted-foreground">
+              <span>Total previsto</span>
               <span className="tabular-nums">{brl(total)}</span>
             </div>
           )}
