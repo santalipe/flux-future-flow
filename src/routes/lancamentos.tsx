@@ -344,7 +344,7 @@ function Lancamentos() {
             <button
               key={f}
               onClick={() => setFilter(f)}
-              className={`press shrink-0 px-3 py-1 rounded-full text-[11px] font-medium border transition-all ${
+              className={`press h-10 shrink-0 rounded-full border px-4 text-xs font-medium transition-all ${
                 filter === f ? "bg-foreground text-background border-transparent" : "bg-card text-muted-foreground"
               }`}
             >
