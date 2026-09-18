@@ -144,12 +144,6 @@ export function CardInvoicesPanel({
               );
             })}
           </ul>
-          {items.length > 0 && (
-            <div className="mt-3 flex items-center justify-between border-t pt-2.5 text-xs text-muted-foreground">
-              <span>Total previsto</span>
-              <span className="tabular-nums">{brl(total)}</span>
-            </div>
-          )}
         </div>
       )}
 
