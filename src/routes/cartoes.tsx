@@ -5,6 +5,7 @@ import {
 } from "lucide-react";
 import { usePersistedState } from "@/lib/use-persisted-state";
 import { AppShell } from "@/components/finance/AppShell";
+import { FilterDock, FilterDockRow } from "@/components/finance/FilterDock";
 import { CardProgressBar, CardProgressCard, MANUAL_USED_LABEL } from "@/components/finance/CardProgressCard";
 import { CardCategorySelect } from "@/components/finance/CardCategorySelect";
 import { CardActionSheet, setCardUsedTotal } from "@/components/finance/CardActionSheet";
