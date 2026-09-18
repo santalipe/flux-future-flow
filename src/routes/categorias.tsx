@@ -76,29 +76,6 @@ function CategoriasPage() {
 
   return (
     <AppShell title="Categorias" subtitle="Gastos detalhados">
-      <FilterDock>
-        <FilterDockRow>
-          {monthOptions.map((m) => (
-            <button
-              key={m}
-              onClick={() => setMonth(m)}
-              className={`press shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-medium capitalize transition-all ${
-                month === m ? "bg-foreground text-background border-transparent" : "bg-card text-muted-foreground"
-              }`}
-            >
-              {monthLabelRel(m, now.year)}
-            </button>
-          ))}
-          <button
-            onClick={() => setMonth("all")}
-            className={`press shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-medium transition-all ${
-              month === "all" ? "bg-foreground text-background border-transparent" : "bg-card text-muted-foreground"
-            }`}
-          >
-            todos
-          </button>
-        </FilterDockRow>
-      </FilterDock>
 
       <div className="flex items-center rounded-2xl border bg-card px-4 py-2.5 shadow-soft">
         <label className="flex items-center gap-2 text-[11px] font-medium text-muted-foreground">
@@ -216,6 +193,29 @@ function CategoriasPage() {
           onCreate={addCategory}
         />
       )}
+      <FilterDock>
+        <FilterDockRow>
+          {monthOptions.map((m) => (
+            <button
+              key={m}
+              onClick={() => setMonth(m)}
+              className={`press shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-medium capitalize transition-all ${
+                month === m ? "bg-foreground text-background border-transparent" : "bg-card text-muted-foreground"
+              }`}
+            >
+              {monthLabelRel(m, now.year)}
+            </button>
+          ))}
+          <button
+            onClick={() => setMonth("all")}
+            className={`press shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-medium transition-all ${
+              month === "all" ? "bg-foreground text-background border-transparent" : "bg-card text-muted-foreground"
+            }`}
+          >
+            todos
+          </button>
+        </FilterDockRow>
+      </FilterDock>
     </AppShell>
   );
 }

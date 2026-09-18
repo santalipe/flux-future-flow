@@ -173,21 +173,6 @@ function Lancamentos() {
           className="pl-9 h-11 rounded-2xl bg-card"
         />
       </div>
-      <FilterDock>
-        <FilterDockRow>
-          {filters.map((f) => (
-            <button
-              key={f}
-              onClick={() => setFilter(f)}
-              className={`press shrink-0 px-4 py-2 rounded-full text-xs font-medium border transition-all ${
-                filter === f ? "bg-foreground text-background border-transparent" : "bg-card text-muted-foreground"
-              }`}
-            >
-              {f}
-            </button>
-          ))}
-        </FilterDockRow>
-      </FilterDock>
 
       <div className="flex items-center justify-between gap-3 rounded-2xl border bg-card px-4 py-2.5 shadow-soft">
         <label className={`flex items-center gap-2 text-[11px] font-medium ${statusFilter ? "text-foreground" : "text-muted-foreground"}`}>
@@ -351,6 +336,21 @@ function Lancamentos() {
           onOpenChange={(v) => { if (!v) setEditing(null); }}
         />
       )}
+      <FilterDock>
+        <FilterDockRow>
+          {filters.map((f) => (
+            <button
+              key={f}
+              onClick={() => setFilter(f)}
+              className={`press shrink-0 px-4 py-2 rounded-full text-xs font-medium border transition-all ${
+                filter === f ? "bg-foreground text-background border-transparent" : "bg-card text-muted-foreground"
+              }`}
+            >
+              {f}
+            </button>
+          ))}
+        </FilterDockRow>
+      </FilterDock>
     </AppShell>
   );
 }
