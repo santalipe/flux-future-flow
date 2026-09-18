@@ -45,7 +45,6 @@ export function CardInvoicesPanel({
     .sort((a, b) =>
       (cardOrder.get(a.cardId) ?? 999) - (cardOrder.get(b.cardId) ?? 999)
       || b.amount - a.amount);
-  const total = items.reduce((s, e) => s + e.amount, 0);
 
   const remove = (entry: CardEntry, scope: "one" | "future" | "all") => {
     const targets = cardEntrySeries(entry, state.cardEntries, scope);
