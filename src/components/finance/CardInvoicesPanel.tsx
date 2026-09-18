@@ -45,7 +45,6 @@ export function CardInvoicesPanel({
     .sort((a, b) =>
       (cardOrder.get(a.cardId) ?? 999) - (cardOrder.get(b.cardId) ?? 999)
       || b.amount - a.amount);
-  const total = items.reduce((s, e) => s + e.amount, 0);
 
   const remove = (entry: CardEntry, scope: "one" | "future" | "all") => {
     const targets = cardEntrySeries(entry, state.cardEntries, scope);
@@ -144,12 +143,6 @@ export function CardInvoicesPanel({
               );
             })}
           </ul>
-          {items.length > 0 && (
-            <div className="mt-3 flex items-center justify-between border-t pt-2.5 text-xs text-muted-foreground">
-              <span>Total previsto</span>
-              <span className="tabular-nums">{brl(total)}</span>
-            </div>
-          )}
         </div>
       )}
 
