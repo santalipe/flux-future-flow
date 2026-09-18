@@ -202,7 +202,7 @@ function Lancamentos() {
         </label>
       </div>
 
-      {matrix && <TransactionsMatrix items={list} />}
+      {matrix && <TransactionsMatrix items={list} filter={filter} />}
 
       {!matrix && grouped.length === 0 && (
         <div className="rounded-3xl border bg-card p-8 text-center text-sm text-muted-foreground shadow-soft">

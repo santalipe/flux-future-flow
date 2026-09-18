@@ -42,10 +42,17 @@ interface Row {
 const stripSeries = (s: string) => s.replace(/\s*\(\d+\/\d+\)\s*$/, "").trim();
 const norm = (s: string) => stripSeries(s).toLowerCase();
 
-export function TransactionsMatrix({ items }: { items: Transaction[] }) {
+export function TransactionsMatrix({
+  items,
+  filter = "Todos",
+}: {
+  items: Transaction[];
+  filter?: string;
+}) {
   const state = useFinance();
   const brlShort = useBrlShort();
   const { updateTransaction, addTransaction, removeTransaction } = state;
+  const isAll = filter === "Todos";
 
   const [collapsed, setCollapsed] = usePersistedState<Partial<Record<GroupKey, boolean>>>(
     "ora.matrixCollapsed",
