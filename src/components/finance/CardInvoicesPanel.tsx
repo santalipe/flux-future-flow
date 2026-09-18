@@ -142,7 +142,7 @@ export function CardInvoicesPanel({
         <AlertDialogContent className="max-w-sm rounded-3xl">
 
           <AlertDialogHeader>
-            <AlertDialogTitle>Excluir item</AlertDialogTitle>
+            <AlertDialogTitle>Concluir item</AlertDialogTitle>
             <AlertDialogDescription>
               Aplicar também nos itens com o mesmo nome nas próximas faturas?
             </AlertDialogDescription>
