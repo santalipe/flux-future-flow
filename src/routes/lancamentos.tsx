@@ -3,6 +3,7 @@ import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
 import { useEffect, useMemo, useState } from "react";
 import { AppShell } from "@/components/finance/AppShell";
+import { FilterDock, FilterDockRow } from "@/components/finance/FilterDock";
 import { TransactionSheet } from "@/components/finance/TransactionSheet";
 import { SwipeRow } from "@/components/finance/SwipeRow";
 import { useFinance } from "@/lib/finance/store";
