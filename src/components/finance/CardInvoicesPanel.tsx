@@ -5,7 +5,6 @@ import { monthLabelRel } from "@/lib/finance/calc";
 import { useBrl } from "@/lib/finance/money";
 import { cardCategories, cardEntrySeries, cardEntrySeriesCount, cardMonthOptions } from "@/lib/finance/cards";
 import { removeCardEntriesWithUndo } from "@/lib/finance/undo";
-import { SwipeRow } from "@/components/finance/SwipeRow";
 import { CardActionSheet } from "@/components/finance/CardActionSheet";
 import {
   AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
@@ -120,38 +119,29 @@ export function CardInvoicesPanel({
               const seriesCount = cardEntrySeriesCount(e, state.cardEntries);
               return (
                 <li key={e.id}>
-                  <SwipeRow
-                    actions={
+                  <div className="flex items-center justify-between gap-3 py-2">
+                    <div className="flex min-w-0 items-center gap-3">
                       <button
                         type="button"
                         onClick={() => (seriesCount > 1 ? setConfirming(e) : remove(e, "one"))}
-                        aria-label="Excluir"
-                        className="grid h-9 w-9 place-items-center rounded-full bg-expense-soft"
+                        aria-label={`Excluir ${e.description}`}
+                        className="press grid h-8 w-8 shrink-0 place-items-center rounded-full bg-expense-soft transition-colors hover:bg-expense/20"
                       >
                         <Trash2 className="h-4 w-4 text-expense" />
                       </button>
-                    }
-                  >
-                    <div className="flex items-center justify-between gap-3 py-2">
-                      <div className="flex min-w-0 items-center gap-3">
-                        <span
-                          className="h-8 w-8 shrink-0 rounded-full"
-                          style={{ background: card?.color ?? "var(--muted)" }}
-                        />
-                        <div className="min-w-0">
-                          <div className="truncate text-sm font-medium">{e.description}</div>
-                          {card && (
-                            <div className="truncate text-[10px] uppercase tracking-wider text-muted-foreground">
-                              {card.name}
-                            </div>
-                          )}
-                        </div>
+                      <div className="min-w-0">
+                        <div className="truncate text-sm font-medium">{e.description}</div>
+                        {card && (
+                          <div className="truncate text-[10px] uppercase tracking-wider text-muted-foreground">
+                            {card.name}
+                          </div>
+                        )}
                       </div>
-                      <span className="shrink-0 text-sm font-semibold tabular-nums">
-                        {brl(e.amount)}
-                      </span>
                     </div>
-                  </SwipeRow>
+                    <span className="shrink-0 text-sm font-semibold tabular-nums">
+                      {brl(e.amount)}
+                    </span>
+                  </div>
                 </li>
               );
             })}
