@@ -153,15 +153,46 @@ function CartoesPage() {
             onForecastClick={() => setAction("previsto")}
           />
 
-          {/* Valor das faturas por cartão no mês — mesmo painel colapsado da tela inicial */}
-          <CardInvoicesPanel
-            minimal
-            month={month}
-            onMonthChange={setMonth}
-            baseYear={year}
-            open={plannedOpen}
-            onToggle={() => setPlannedOpen((v) => !v)}
-          />
+          {/* Valor total da fatura de cada cartão no mês (não sincronizado com a tela inicial) */}
+          <div className="border-t">
+            <button
+              type="button"
+              onClick={() => setPlannedOpen((v) => !v)}
+              aria-expanded={plannedOpen}
+              aria-label="Total da fatura por cartão"
+              className="press flex w-full items-center justify-end px-5 py-2.5 text-muted-foreground hover:bg-muted/20"
+            >
+              <ChevronDown
+                className={`h-4 w-4 transition-transform ${plannedOpen ? "rotate-180" : ""}`}
+              />
+            </button>
+            {plannedOpen && (
+              <ul className="px-5 pb-5">
+                {cards.map((c) => {
+                  const total = plannedInvoice(state, c.id, month);
+                  return (
+                    <li
+                      key={c.id}
+                      className="flex items-center justify-between gap-3 py-1.5"
+                    >
+                      <span className="flex min-w-0 items-center gap-2.5">
+                        <span
+                          className="h-2 w-2 shrink-0 rounded-full"
+                          style={{ background: c.color }}
+                        />
+                        <span className="truncate text-[13px] text-foreground">
+                          {c.name.replace("Cartão ", "")}
+                        </span>
+                      </span>
+                      <span className="grid w-[calc(33.333%-5.33px)] shrink-0 place-items-center text-center text-[13px] tabular-nums text-foreground">
+                        {brl(total)}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
           </div>
 
           {activeFilter === "all" && (
