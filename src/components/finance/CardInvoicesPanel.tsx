@@ -70,48 +70,39 @@ export function CardInvoicesPanel({
 
   return (
     <div className="border-t">
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={open}
-        className="press flex w-full items-center justify-between gap-3 px-5 py-3.5 text-left hover:bg-muted/30"
-      >
-        <div>
-          <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">
-            Valor das faturas
-          </div>
-          <div className="text-sm font-semibold capitalize">
-            {monthLabelRel(rel, baseYear, true)}
-          </div>
+      <div className="flex items-center gap-2 px-5 py-3">
+        <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto no-scrollbar">
+          {monthOptions.map((m) => (
+            <button
+              key={m.key}
+              type="button"
+              onClick={() => onMonthChange(m.key)}
+              className={`press shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-medium capitalize transition-all ${
+                month === m.key
+                  ? "bg-foreground text-background border-transparent"
+                  : "bg-muted/50 text-muted-foreground"
+              }`}
+            >
+              {monthLabelRel(m.rel, baseYear)}
+            </button>
+          ))}
         </div>
-        <div className="flex items-center gap-2">
-          <span className="text-sm font-semibold tabular-nums text-expense">{brl(total)}</span>
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-expanded={open}
+          aria-label="Valor das faturas"
+          className="press shrink-0 rounded-full p-1 text-muted-foreground hover:bg-muted/40"
+        >
           <ChevronDown
-            className={`h-4 w-4 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`}
+            className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`}
           />
-        </div>
-      </button>
+        </button>
+      </div>
 
       {open && (
         <div className="px-5 pb-5">
-          <div className="flex gap-2 overflow-x-auto -mx-5 px-5 no-scrollbar">
-            {monthOptions.map((m) => (
-              <button
-                key={m.key}
-                type="button"
-                onClick={() => onMonthChange(m.key)}
-                className={`shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-medium capitalize transition-all ${
-                  month === m.key
-                    ? "bg-foreground text-background border-transparent"
-                    : "bg-muted/50 text-muted-foreground"
-                }`}
-              >
-                {monthLabelRel(m.rel, baseYear)}
-              </button>
-            ))}
-          </div>
-
-          <ul className="mt-3 space-y-2">
+          <ul className="space-y-2">
             {rows.map(({ card, value, available }) => (
               <InvoiceRow
                 key={`${card.id}-${month}`}
