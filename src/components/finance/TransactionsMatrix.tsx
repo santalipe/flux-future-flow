@@ -288,7 +288,7 @@ export function TransactionsMatrix({ items }: { items: Transaction[] }) {
                       </td>
                     );
                   })}
-                  <td className={`${lastColClass} border-t py-2 font-semibold`}>{brlShort(row.total)}</td>
+                  <td className={`${lastColClass} ${padClass} border-t py-2 font-semibold`}>{brlShort(row.total)}</td>
                 </tr>
               ))}
             </tbody>
