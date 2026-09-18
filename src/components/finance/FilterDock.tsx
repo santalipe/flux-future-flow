@@ -52,6 +52,24 @@ export function FilterDock({ children }: { children: ReactNode }) {
   );
 }
 
+/** Botão Home da dock: alinhado com o "+" da linha de meses, mesma cor. */
+function HomeDockButton() {
+  const navigate = useNavigate();
+  return (
+    <div className="flex items-center px-0.5 pt-2">
+      <button
+        type="button"
+        aria-label="Ir para a tela inicial"
+        title="Tela inicial"
+        onClick={() => navigate({ to: "/" })}
+        className="press grid h-10 w-10 shrink-0 place-items-center rounded-full border border-home-accent bg-home-accent text-home-accent-foreground ring-4 ring-card transition-transform active:scale-95"
+      >
+        <Home className="h-[18px] w-[18px]" strokeWidth={2.4} />
+      </button>
+    </div>
+  );
+}
+
 /** Uma linha rolável de botões dentro do dock. */
 export function FilterDockRow({ children }: { children: ReactNode }) {
   return (
