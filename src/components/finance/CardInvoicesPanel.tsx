@@ -1,15 +1,16 @@
 import { useState } from "react";
-import { ChevronDown, Plus, Trash2 } from "lucide-react";
+import { ChevronDown, Trash2 } from "lucide-react";
+
 import { useFinance } from "@/lib/finance/store";
 import { monthLabelRel } from "@/lib/finance/calc";
 import { useBrl } from "@/lib/finance/money";
 import { cardCategories, cardEntrySeries, cardEntrySeriesCount, cardMonthOptions } from "@/lib/finance/cards";
 import { removeCardEntriesWithUndo } from "@/lib/finance/undo";
-import { CardActionSheet } from "@/components/finance/CardActionSheet";
 import {
   AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+
 import { Button } from "@/components/ui/button";
 import type { CardEntry } from "@/lib/finance/types";
 
@@ -33,11 +34,11 @@ export function CardInvoicesPanel({
   const state = useFinance();
   const brl = useBrl();
   const monthOptions = cardMonthOptions();
-  const [adding, setAdding] = useState(false);
   const [confirming, setConfirming] = useState<CardEntry | null>(null);
 
   const cards = cardCategories(state);
   const cardOrder = new Map(cards.map((c, i) => [c.id, i]));
+
   const cardById = new Map(cards.map((c) => [c.id, c]));
 
   const items = state.cardEntries
@@ -101,18 +102,9 @@ export function CardInvoicesPanel({
       {open && (
         <div className="px-5 pb-5">
           <ul className="space-y-0.5">
-            <li>
-              <button
-                type="button"
-                onClick={() => setAdding(true)}
-                className="press flex w-full items-center gap-2.5 rounded-xl px-2 py-1.5 text-[13px] text-muted-foreground/80 transition-colors hover:text-muted-foreground"
-              >
-                <Plus className="h-3.5 w-3.5 shrink-0" />
-                <span>Adicionar item previsto</span>
-              </button>
-            </li>
             {items.map((e) => {
               const card = cardById.get(e.cardId);
+
               const seriesCount = cardEntrySeriesCount(e, state.cardEntries);
               return (
                 <li key={e.id}>
@@ -146,14 +138,9 @@ export function CardInvoicesPanel({
         </div>
       )}
 
-      <CardActionSheet
-        action={adding ? "previsto" : null}
-        month={month}
-        onClose={() => setAdding(false)}
-      />
-
       <AlertDialog open={confirming !== null} onOpenChange={(o) => { if (!o) setConfirming(null); }}>
         <AlertDialogContent className="max-w-sm rounded-3xl">
+
           <AlertDialogHeader>
             <AlertDialogTitle>Excluir item</AlertDialogTitle>
             <AlertDialogDescription>
