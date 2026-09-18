@@ -40,7 +40,17 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      get_workspace_state: {
+        Args: { p_id: string }
+        Returns: {
+          state: Json
+          updated_at: string
+        }[]
+      }
+      save_workspace_state: {
+        Args: { p_id: string; p_state: Json }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never
