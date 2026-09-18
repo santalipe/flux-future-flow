@@ -27,9 +27,7 @@ export function CardInvoicesPanel({
   baseYear: number;
   open: boolean;
   onToggle: () => void;
-  /** Sem botões de mês e sem texto — apenas a seta para expandir. */
-  minimal?: boolean;
-}) {
+  const [confirming, setConfirming] = useState<CardEntry | null>(null);
   const state = useFinance();
   const brl = useBrl();
   const monthOptions = cardMonthOptions();
