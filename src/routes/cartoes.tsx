@@ -508,10 +508,10 @@ function EntryRow({
             <button
               type="button"
               onClick={() => (hasGroup ? setConfirming(true) : remove("one"))}
-              aria-label="Excluir"
-              className="h-9 w-9 grid place-items-center rounded-full bg-expense-soft"
+              aria-label="Concluído"
+              className="h-9 w-9 grid place-items-center rounded-full bg-income-soft"
             >
-              <Trash2 className="h-4 w-4 text-expense" />
+              <Check className="h-4 w-4 text-income" />
             </button>
           </>
         }
@@ -520,10 +520,10 @@ function EntryRow({
           <button
             type="button"
             onClick={() => remove("one")}
-            aria-label="Excluir somente desta fatura"
-            className="press grid h-8 w-8 shrink-0 place-items-center rounded-full bg-expense-soft text-expense"
+            aria-label="Concluído somente desta fatura"
+            className="press grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted-foreground/40 transition-colors hover:bg-muted/40 hover:text-income"
           >
-            <Trash2 className="h-3.5 w-3.5" />
+            <Check className="h-3.5 w-3.5" />
           </button>
           <button type="button" onClick={onEdit} className="min-w-0 flex-1 text-left">
             <div className="truncate text-sm font-medium">{entry.description}</div>
@@ -541,7 +541,7 @@ function EntryRow({
       <AlertDialog open={confirming} onOpenChange={setConfirming}>
         <AlertDialogContent className="max-w-sm rounded-3xl">
           <AlertDialogHeader>
-            <AlertDialogTitle>Excluir item</AlertDialogTitle>
+            <AlertDialogTitle>Concluir item</AlertDialogTitle>
             <AlertDialogDescription>
               Aplicar também nos itens com o mesmo nome nas próximas faturas?
             </AlertDialogDescription>
