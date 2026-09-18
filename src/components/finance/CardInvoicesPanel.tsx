@@ -174,36 +174,21 @@ export function CardInvoicesPanel({
       <AlertDialog open={confirming !== null} onOpenChange={(o) => { if (!o) setConfirming(null); }}>
         <AlertDialogContent className="max-w-sm rounded-3xl">
           <AlertDialogHeader>
-            <AlertDialogTitle>Excluir item previsto</AlertDialogTitle>
+            <AlertDialogTitle>Excluir item</AlertDialogTitle>
+            <AlertDialogDescription>
+              Aplicar também nos itens com o mesmo nome nas próximas faturas?
+            </AlertDialogDescription>
           </AlertDialogHeader>
-          <p className="text-sm text-muted-foreground">
-            Este item se repete em outras faturas. O que deseja excluir?
-          </p>
           {confirming && (
-            <div className="mt-2 grid gap-2">
-              <button
-                type="button"
-                onClick={() => remove(confirming, "one")}
-                className="press rounded-2xl border px-4 py-3 text-sm font-medium"
-              >
-                Só este
-              </button>
-              <button
-                type="button"
-                onClick={() => remove(confirming, "future")}
-                className="press rounded-2xl border px-4 py-3 text-sm font-medium"
-              >
-                Este e próximos
-              </button>
-              <button
-                type="button"
-                onClick={() => remove(confirming, "all")}
-                className="press rounded-2xl bg-expense px-4 py-3 text-sm font-semibold text-expense-foreground"
-              >
-                Todos da série
-              </button>
+            <div className="grid gap-2">
+              <Button variant="outline" className="h-11 rounded-2xl justify-start" onClick={() => remove(confirming, "one")}>Só este</Button>
+              <Button variant="outline" className="h-11 rounded-2xl justify-start" onClick={() => remove(confirming, "future")}>Este e próximos</Button>
+              <Button variant="destructive" className="h-11 rounded-2xl justify-start" onClick={() => remove(confirming, "all")}>Todos da série</Button>
             </div>
           )}
+          <AlertDialogFooter>
+            <AlertDialogCancel className="rounded-2xl">Cancelar</AlertDialogCancel>
+          </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
     </div>
