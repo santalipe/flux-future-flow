@@ -33,11 +33,12 @@ export function FilterDock({ children }: { children: ReactNode }) {
       {createPortal(
         <div
           ref={ref}
-          className="pointer-events-none fixed inset-x-0 bottom-0 z-40"
-          style={{ paddingBottom: "calc(max(env(safe-area-inset-bottom), 20px) + 72px)" }}
+          className="pointer-events-none fixed inset-x-0 z-40"
+          style={{ bottom: "max(env(safe-area-inset-bottom), 20px)" }}
         >
-          {/* Mesma grade do conteúdo principal, para alinhar com os cards */}
-          <div className="mx-auto w-full max-w-md px-4 landscape:mx-0 landscape:max-w-lg landscape:pl-[max(env(safe-area-inset-left),20px)] landscape:pr-28 lg:mx-auto lg:ml-[12vw] lg:max-w-xl lg:pl-8 lg:pr-24">
+          {/* Mesma grade do conteúdo principal, alinhada na mesma linha do botão "+":
+              a borda direita para antes do FAB (20px + 56px do botão + 12px de respiro). */}
+          <div className="mx-auto w-full max-w-md pl-4 pr-[88px] landscape:mx-0 landscape:max-w-lg landscape:pl-[max(env(safe-area-inset-left),20px)] landscape:pr-28 lg:mx-auto lg:ml-[12vw] lg:max-w-xl lg:pl-8 lg:pr-24">
             <div className="pointer-events-auto rounded-3xl border bg-background/80 p-2 shadow-lg backdrop-blur-xl">
               <div className="space-y-2">{children}</div>
             </div>
