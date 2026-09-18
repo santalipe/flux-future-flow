@@ -1,5 +1,7 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { useNavigate } from "@tanstack/react-router";
+import { Home } from "lucide-react";
 
 /**
  * Barra(s) de filtros flutuante(s), fixa(s) na parte de baixo da tela.
