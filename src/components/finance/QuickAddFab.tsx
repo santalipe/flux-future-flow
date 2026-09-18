@@ -1,4 +1,13 @@
-import { useMemo, useState } from "react";
+import {
+  createContext,
+  useContext,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { createPortal } from "react-dom";
 import { Plus, TrendingDown, TrendingUp, CreditCard } from "lucide-react";
 import { TransactionSheet } from "@/components/finance/TransactionSheet";
 import { CardActionSheet } from "@/components/finance/CardActionSheet";
@@ -7,7 +16,34 @@ import { cardCategories, cardMonthOptions, nextMonthKey } from "@/lib/finance/ca
 import { usePersistedState } from "@/lib/use-persisted-state";
 import type { TxType } from "@/lib/finance/types";
 
-export function QuickAddFab() {
+type QuickAction = {
+  key: string;
+  icon: ReactNode;
+  label: string;
+  tone: string;
+  onClick: () => void;
+};
+
+type QuickAddCtx = {
+  open: boolean;
+  setOpen: (v: boolean) => void;
+  actions: QuickAction[];
+};
+
+const Ctx = createContext<QuickAddCtx | null>(null);
+
+function useQuickAdd() {
+  const v = useContext(Ctx);
+  if (!v) throw new Error("QuickAddTrigger precisa estar dentro de QuickAddProvider");
+  return v;
+}
+
+/**
+ * Estado global do botão "+": menu radial, formulários de lançamento e de
+ * cartão. Montado no AppShell; o gatilho pode ficar flutuante (páginas sem
+ * dock) ou dentro do dock de filtros (primeiro botão da linha de meses).
+ */
+export function QuickAddProvider({ children }: { children: ReactNode }) {
   const state = useFinance();
   const cards = useMemo(() => cardCategories(state), [state]);
   const [month] = usePersistedState<string>(
@@ -16,75 +52,33 @@ export function QuickAddFab() {
     (v) => typeof v === "string" && cardMonthOptions().some((m) => m.key === v),
   );
 
-  const [chooser, setChooser] = useState(false);
+  const [open, setOpen] = useState(false);
   const [txType, setTxType] = useState<TxType | null>(null);
   const [cardOpen, setCardOpen] = useState(false);
 
-  const actions = [
-    { key: "receita", icon: <TrendingUp className="h-5 w-5" />, label: "Receita", tone: "text-income", onClick: () => { setChooser(false); setTxType("receita"); } },
-    { key: "despesa", icon: <TrendingDown className="h-5 w-5" />, label: "Despesa", tone: "text-expense", onClick: () => { setChooser(false); setTxType("despesa"); } },
-    ...(cards.length > 0
-      ? [{ key: "cartao", icon: <CreditCard className="h-5 w-5" />, label: "Cartão", tone: "text-info", onClick: () => { setChooser(false); setCardOpen(true); } }]
-      : []),
-  ];
+  const actions: QuickAction[] = useMemo(
+    () => [
+      { key: "receita", icon: <TrendingUp className="h-4 w-4" />, label: "Receita", tone: "text-income", onClick: () => { setOpen(false); setTxType("receita"); } },
+      { key: "despesa", icon: <TrendingDown className="h-4 w-4" />, label: "Despesa", tone: "text-expense", onClick: () => { setOpen(false); setTxType("despesa"); } },
+      ...(cards.length > 0
+        ? [{ key: "cartao", icon: <CreditCard className="h-4 w-4" />, label: "Cartão", tone: "text-info", onClick: () => { setOpen(false); setCardOpen(true); } }]
+        : []),
+    ],
+    [cards.length],
+  );
 
   return (
-    <>
-      {chooser && (
+    <Ctx.Provider value={{ open, setOpen, actions }}>
+      {children}
+
+      {open && (
         <button
           type="button"
           aria-label="Fechar"
-          onClick={() => setChooser(false)}
+          onClick={() => setOpen(false)}
           className="fixed inset-0 z-30 bg-background/40 backdrop-blur-[2px] animate-in fade-in duration-150"
         />
       )}
-
-      <div className="fixed bottom-[max(env(safe-area-inset-bottom),20px)] right-5 z-40">
-        {actions.map((a, i) => {
-          // leque de 90deg (para cima -> para a esquerda)
-          const angle = 90 + (i * 90) / Math.max(actions.length - 1, 1);
-          const r = 104;
-          const x = -Math.cos((angle * Math.PI) / 180) * r * -1;
-          const y = -Math.sin((angle * Math.PI) / 180) * r;
-          return (
-            <div
-              key={a.key}
-              className="absolute left-1/2 top-1/2 flex flex-col items-center gap-1"
-              style={{
-                transform: chooser
-                  ? `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) scale(1)`
-                  : "translate(-50%, -50%) scale(0.4)",
-                opacity: chooser ? 1 : 0,
-                pointerEvents: chooser ? "auto" : "none",
-                transition: `transform 260ms cubic-bezier(.2,.9,.25,1.1) ${chooser ? i * 40 : 0}ms, opacity 200ms ease ${chooser ? i * 40 : 0}ms`,
-              }}
-            >
-              <button
-                type="button"
-                aria-label={a.label}
-                onClick={a.onClick}
-                className={`press grid h-12 w-12 place-items-center rounded-full border bg-card shadow-card ${a.tone}`}
-              >
-                {a.icon}
-              </button>
-              <span className="rounded-full bg-card/90 px-2 py-0.5 text-[10px] font-medium text-muted-foreground shadow-card backdrop-blur">
-                {a.label}
-              </span>
-            </div>
-          );
-        })}
-
-        <button
-          type="button"
-          aria-label="Novo lançamento"
-          title="Novo lançamento"
-          onClick={() => setChooser((v) => !v)}
-          className="press relative grid h-14 w-14 place-items-center rounded-full border border-home-accent bg-home-accent text-home-accent-foreground shadow-[0_4px_14px_oklch(0.55_0.23_263/0.45)] transition-transform"
-          style={{ transform: chooser ? "rotate(45deg)" : "none" }}
-        >
-          <Plus className="h-6 w-6" strokeWidth={2.4} />
-        </button>
-      </div>
 
       {txType && (
         <TransactionSheet
@@ -100,6 +94,90 @@ export function QuickAddFab() {
         month={month}
         onClose={() => setCardOpen(false)}
       />
+    </Ctx.Provider>
+  );
+}
+
+/** O botão "+". `dock` = versão compacta, encaixada na linha de filtros. */
+export function QuickAddTrigger({ dock = false }: { dock?: boolean }) {
+  const { open, setOpen, actions } = useQuickAdd();
+  const btnRef = useRef<HTMLButtonElement>(null);
+  const [origin, setOrigin] = useState<{ x: number; y: number } | null>(null);
+
+  // O leque de opções abre a partir do centro do botão (posicionamento fixo
+  // via portal para não ser cortado pela rolagem da linha do dock).
+  useLayoutEffect(() => {
+    if (!open) {
+      setOrigin(null);
+      return;
+    }
+    const el = btnRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    setOrigin({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+  }, [open]);
+
+  const trigger = (
+    <button
+      ref={btnRef}
+      type="button"
+      aria-label="Novo lançamento"
+      title="Novo lançamento"
+      onClick={() => setOpen(!open)}
+      className={`press relative grid shrink-0 place-items-center rounded-full border border-home-accent bg-home-accent text-home-accent-foreground shadow-[0_4px_14px_oklch(0.55_0.23_263/0.45)] transition-transform ${
+        dock ? "h-9 w-9" : "h-14 w-14"
+      }`}
+      style={{ transform: open ? "rotate(45deg)" : "none" }}
+    >
+      <Plus className={dock ? "h-4 w-4" : "h-6 w-6"} strokeWidth={2.4} />
+    </button>
+  );
+
+  return (
+    <>
+      {dock ? (
+        trigger
+      ) : (
+        <div className="fixed bottom-[max(env(safe-area-inset-bottom),20px)] right-5 z-40">
+          {trigger}
+        </div>
+      )}
+
+      {open && origin && createPortal(
+        <div className="pointer-events-none fixed inset-0 z-40">
+          {actions.map((a, i) => {
+            // leque de 90deg (para cima -> para a esquerda)
+            const angle = 90 + (i * 90) / Math.max(actions.length - 1, 1);
+            const r = 104;
+            const x = -Math.cos((angle * Math.PI) / 180) * r * -1;
+            const y = -Math.sin((angle * Math.PI) / 180) * r;
+            return (
+              <div
+                key={a.key}
+                className="absolute flex flex-col items-center gap-1"
+                style={{
+                  left: origin.x,
+                  top: origin.y,
+                  transform: `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`,
+                }}
+              >
+                <button
+                  type="button"
+                  aria-label={a.label}
+                  onClick={a.onClick}
+                  className="pointer-events-auto press grid h-12 w-12 place-items-center rounded-full border bg-card shadow-card animate-in zoom-in-50 fade-in duration-150"
+                >
+                  {a.icon}
+                </button>
+                <span className="rounded-full bg-card/90 px-2 py-0.5 text-[10px] font-medium text-muted-foreground shadow-card backdrop-blur">
+                  {a.label}
+                </span>
+              </div>
+            );
+          })}
+        </div>,
+        document.body,
+      )}
     </>
   );
 }

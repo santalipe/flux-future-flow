@@ -4,6 +4,7 @@ import { Cell, Pie, PieChart, ResponsiveContainer } from "recharts";
 import { Check, CreditCard, Pencil, Plus, Settings2, Trash2, X } from "lucide-react";
 import { AppShell } from "@/components/finance/AppShell";
 import { FilterDock, FilterDockRow } from "@/components/finance/FilterDock";
+import { QuickAddTrigger } from "@/components/finance/QuickAddFab";
 import { useFinance } from "@/lib/finance/store";
 import { usePersistedState } from "@/lib/use-persisted-state";
 import { activeTransactions, categoryBreakdown, currentDateParts, horizonEndRel, monthLabelRel, relMonthOfISO } from "@/lib/finance/calc";
@@ -195,11 +196,12 @@ function CategoriasPage() {
       )}
       <FilterDock>
         <FilterDockRow>
+          <QuickAddTrigger dock />
           {monthOptions.map((m) => (
             <button
               key={m}
               onClick={() => setMonth(m)}
-              className={`press shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-medium capitalize transition-all ${
+              className={`press shrink-0 rounded-full border px-3 py-1 text-[10px] font-medium capitalize transition-all ${
                 month === m ? "bg-foreground text-background border-transparent" : "bg-card text-muted-foreground"
               }`}
             >
@@ -208,7 +210,7 @@ function CategoriasPage() {
           ))}
           <button
             onClick={() => setMonth("all")}
-            className={`press shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-medium transition-all ${
+            className={`press shrink-0 rounded-full border px-3 py-1 text-[10px] font-medium transition-all ${
               month === "all" ? "bg-foreground text-background border-transparent" : "bg-card text-muted-foreground"
             }`}
           >
