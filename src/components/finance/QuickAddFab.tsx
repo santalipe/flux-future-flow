@@ -114,7 +114,9 @@ export function QuickAddTrigger({ dock = false }: { dock?: boolean }) {
     const el = btnRef.current;
     if (!el) return;
     const r = el.getBoundingClientRect();
-    setOrigin({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+    // Na dock, ancora pela borda superior do botão para que a linha de opções
+    // (ícones + rótulos) fique inteira acima da dock, sem sobrepor os botões.
+    setOrigin({ x: r.left + r.width / 2, y: dock ? r.top : r.top + r.height / 2 });
   }, [open]);
 
   const trigger = (
@@ -145,40 +147,73 @@ export function QuickAddTrigger({ dock = false }: { dock?: boolean }) {
 
       {open && origin && createPortal(
         <div className="pointer-events-none fixed inset-0 z-40">
-          {actions.map((a, i) => {
-            // leque de 90deg a partir do botão; abre para o lado com espaço
-            // livre (à direita quando o botão está encostado na esquerda).
-            const toRight = origin.x < window.innerWidth / 2;
-            const angle = 90 + (i * 90) / Math.max(actions.length - 1, 1);
-            const r = 104;
-            const dx = Math.cos((angle * Math.PI) / 180) * r;
-            const x = toRight ? -dx : dx;
-            const y = -Math.sin((angle * Math.PI) / 180) * r;
-
-            return (
-              <div
-                key={a.key}
-                className="absolute flex flex-col items-center gap-1"
-                style={{
-                  left: origin.x,
-                  top: origin.y,
-                  transform: `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`,
-                }}
-              >
-                <button
-                  type="button"
-                  aria-label={a.label}
-                  onClick={a.onClick}
-                  className="pointer-events-auto press grid h-12 w-12 place-items-center rounded-full border bg-card shadow-card animate-in zoom-in-50 fade-in duration-150"
+          {dock ? (
+            // Dentro da dock: as opções abrem em linha horizontal, logo acima
+            // do botão "+", centralizadas nele sem estourar as bordas da tela.
+            (() => {
+              const itemW = 64;
+              const gap = 12;
+              const halfW = (actions.length * itemW + (actions.length - 1) * gap) / 2;
+              const left = Math.max(halfW + 8, Math.min(origin.x, window.innerWidth - halfW - 8));
+              return (
+                <div
+                  className="absolute flex items-start"
+                  style={{ left, top: origin.y, transform: "translate(-50%, calc(-100% - 12px))", gap }}
                 >
-                  {a.icon}
-                </button>
-                <span className="rounded-full bg-card/90 px-2 py-0.5 text-[10px] font-medium text-muted-foreground shadow-card backdrop-blur">
-                  {a.label}
-                </span>
-              </div>
-            );
-          })}
+                  {actions.map((a) => (
+                    <div key={a.key} className="flex flex-col items-center gap-1">
+                      <button
+                        type="button"
+                        aria-label={a.label}
+                        onClick={a.onClick}
+                        className="pointer-events-auto press grid h-12 w-12 place-items-center rounded-full border bg-card shadow-card animate-in zoom-in-50 fade-in duration-150"
+                      >
+                        {a.icon}
+                      </button>
+                      <span className="rounded-full bg-card/90 px-2 py-0.5 text-[10px] font-medium text-muted-foreground shadow-card backdrop-blur">
+                        {a.label}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              );
+            })()
+          ) : (
+            actions.map((a, i) => {
+              // leque de 90deg a partir do botão; abre para o lado com espaço
+              // livre (à direita quando o botão está encostado na esquerda).
+              const toRight = origin.x < window.innerWidth / 2;
+              const angle = 90 + (i * 90) / Math.max(actions.length - 1, 1);
+              const r = 104;
+              const dx = Math.cos((angle * Math.PI) / 180) * r;
+              const x = toRight ? -dx : dx;
+              const y = -Math.sin((angle * Math.PI) / 180) * r;
+
+              return (
+                <div
+                  key={a.key}
+                  className="absolute flex flex-col items-center gap-1"
+                  style={{
+                    left: origin.x,
+                    top: origin.y,
+                    transform: `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`,
+                  }}
+                >
+                  <button
+                    type="button"
+                    aria-label={a.label}
+                    onClick={a.onClick}
+                    className="pointer-events-auto press grid h-12 w-12 place-items-center rounded-full border bg-card shadow-card animate-in zoom-in-50 fade-in duration-150"
+                  >
+                    {a.icon}
+                  </button>
+                  <span className="rounded-full bg-card/90 px-2 py-0.5 text-[10px] font-medium text-muted-foreground shadow-card backdrop-blur">
+                    {a.label}
+                  </span>
+                </div>
+              );
+            })
+          )}
         </div>,
         document.body,
       )}
