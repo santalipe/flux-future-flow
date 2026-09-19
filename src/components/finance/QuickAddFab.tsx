@@ -114,7 +114,9 @@ export function QuickAddTrigger({ dock = false }: { dock?: boolean }) {
     const el = btnRef.current;
     if (!el) return;
     const r = el.getBoundingClientRect();
-    setOrigin({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+    // Na dock, ancora pela borda superior do botão para que a linha de opções
+    // (ícones + rótulos) fique inteira acima da dock, sem sobrepor os botões.
+    setOrigin({ x: r.left + r.width / 2, y: dock ? r.top : r.top + r.height / 2 });
   }, [open]);
 
   const trigger = (
