@@ -158,7 +158,7 @@ export function QuickAddTrigger({ dock = false }: { dock?: boolean }) {
               return (
                 <div
                   className="absolute flex items-start"
-                  style={{ left, top: origin.y, transform: "translate(-50%, -12px)", gap }}
+                  style={{ left, top: origin.y, transform: "translate(-50%, calc(-100% - 12px))", gap }}
                 >
                   {actions.map((a) => (
                     <div key={a.key} className="flex flex-col items-center gap-1">
