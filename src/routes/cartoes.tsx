@@ -7,6 +7,7 @@ import { usePersistedState } from "@/lib/use-persisted-state";
 import { AppShell } from "@/components/finance/AppShell";
 import { FilterDock, FilterDockRow, HomeDockButton } from "@/components/finance/FilterDock";
 import { QuickAddTrigger } from "@/components/finance/QuickAddFab";
+import { useKeyboardInset, scrollFieldIntoView } from "@/lib/use-keyboard-inset";
 import { CardProgressBar, CardProgressCard, MANUAL_USED_LABEL } from "@/components/finance/CardProgressCard";
 import { CardCategorySelect } from "@/components/finance/CardCategorySelect";
 import { CardActionSheet, setCardUsedTotal } from "@/components/finance/CardActionSheet";
@@ -90,6 +91,7 @@ function CartoesPage() {
     false,
     (v) => typeof v === "boolean",
   );
+  const [editingInvoice, setEditingInvoice] = useState<{ cardId: string; name: string } | null>(null);
 
   useEffect(() => {
     if (search.action) setAction(search.action);
