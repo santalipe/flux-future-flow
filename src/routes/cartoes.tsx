@@ -91,7 +91,7 @@ function CartoesPage() {
     false,
     (v) => typeof v === "boolean",
   );
-  const [editingInvoice, setEditingInvoice] = useState<{ cardId: string; name: string } | null>(null);
+  const [editingInvoice, setEditingInvoice] = useState<{ cardId: string; name: string; monthKey: string } | null>(null);
 
   useEffect(() => {
     if (search.action) setAction(search.action);
@@ -134,12 +134,12 @@ function CartoesPage() {
   /** Ajusta o total "já usado" de um cartão via lançamento manual. */
   const setUsedFor = (cardId: string, value: number) => setCardUsedTotal(state, month, cardId, value);
 
-  /** Ajusta o valor total da fatura lançada de um cartão no mês selecionado. */
-  function setCardInvoiceTotal(cardId: string, value: number) {
+  /** Ajusta o valor total da fatura lançada de um cartão no mês indicado. */
+  function setCardInvoiceTotal(cardId: string, value: number, monthKey: string = month) {
     const invoices = transactions
       .filter((t) =>
         t.type === "despesa" && !t.scenarioId
-        && t.categoryId === cardId && t.date.slice(0, 7) === month)
+        && t.categoryId === cardId && t.date.slice(0, 7) === monthKey)
       .sort((a, b) => b.amount - a.amount);
     if (invoices.length > 0) {
       const [first, ...rest] = invoices;
@@ -150,8 +150,8 @@ function CartoesPage() {
     if (value <= 0) return;
     const card = cards.find((c) => c.id === cardId);
     const dueDay = card?.dueDay ?? DEFAULT_DUE_DAY;
-    const y = Number(month.slice(0, 4));
-    const m = Number(month.slice(5, 7)) - 1;
+    const y = Number(monthKey.slice(0, 4));
+    const m = Number(monthKey.slice(5, 7)) - 1;
     const short = card?.name.replace("Cartão ", "") ?? "";
     const account =
       state.accounts.find((a) => a.name.toLowerCase() === short.toLowerCase())
