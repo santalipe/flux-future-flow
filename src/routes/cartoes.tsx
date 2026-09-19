@@ -207,40 +207,77 @@ function CartoesPage() {
               />
             </button>
             {plannedOpen && (
-              <ul className="px-5 pb-5">
-                {cards.map((c) => {
-                  const total = plannedInvoice(state, c.id, month);
+              activeFilter === "all" ? (
+                <ul className="px-5 pb-5">
+                  {cards.map((c) => {
+                    const total = plannedInvoice(state, c.id, month);
+                    return (
+                      <li
+                        key={c.id}
+                        className="flex items-center justify-between gap-3 py-1.5"
+                      >
+                        <span className="flex min-w-0 items-center gap-2.5">
+                          <span
+                            className="h-2 w-2 shrink-0 rounded-full"
+                            style={{ background: c.color }}
+                          />
+                          <span className="truncate text-[13px] text-foreground">
+                            {c.name.replace("Cartão ", "")}
+                          </span>
+                        </span>
+                        <span className="flex shrink-0 items-center gap-1.5">
+                          <span className="w-28 text-right text-[13px] tabular-nums text-foreground">
+                            {brl(total)}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setEditingInvoice({ cardId: c.id, name: c.name, monthKey: month })}
+                            aria-label={`Editar fatura de ${c.name.replace("Cartão ", "")}`}
+                            className="press grid h-7 w-7 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground"
+                          >
+                            <Pencil className="h-3.5 w-3.5" />
+                          </button>
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : (
+                (() => {
+                  const card = cards.find((c) => c.id === activeFilter);
+                  if (!card) return null;
                   return (
-                    <li
-                      key={c.id}
-                      className="flex items-center justify-between gap-3 py-1.5"
-                    >
-                      <span className="flex min-w-0 items-center gap-2.5">
-                        <span
-                          className="h-2 w-2 shrink-0 rounded-full"
-                          style={{ background: c.color }}
-                        />
-                        <span className="truncate text-[13px] text-foreground">
-                          {c.name.replace("Cartão ", "")}
-                        </span>
-                      </span>
-                      <span className="flex shrink-0 items-center gap-1.5">
-                        <span className="w-28 text-right text-[13px] tabular-nums text-foreground">
-                          {brl(total)}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => setEditingInvoice({ cardId: c.id, name: c.name })}
-                          aria-label={`Editar fatura de ${c.name.replace("Cartão ", "")}`}
-                          className="press grid h-7 w-7 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground"
-                        >
-                          <Pencil className="h-3.5 w-3.5" />
-                        </button>
-                      </span>
-                    </li>
+                    <ul className="px-5 pb-5">
+                      {months.map((m) => {
+                        const total = plannedInvoice(state, card.id, m.key);
+                        return (
+                          <li
+                            key={m.key}
+                            className="flex items-center justify-between gap-3 py-1.5"
+                          >
+                            <span className="min-w-0 truncate text-[13px] capitalize text-foreground">
+                              {monthLabelRel(m.rel, year)}
+                            </span>
+                            <span className="flex shrink-0 items-center gap-1.5">
+                              <span className="w-28 text-right text-[13px] tabular-nums text-foreground">
+                                {brl(total)}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => setEditingInvoice({ cardId: card.id, name: card.name, monthKey: m.key })}
+                                aria-label={`Editar fatura de ${card.name.replace("Cartão ", "")} em ${monthLabelRel(m.rel, year)}`}
+                                className="press grid h-7 w-7 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground"
+                              >
+                                <Pencil className="h-3.5 w-3.5" />
+                              </button>
+                            </span>
+                          </li>
+                        );
+                      })}
+                    </ul>
                   );
-                })}
-              </ul>
+                })()
+              )
             )}
           </div>
           </div>
