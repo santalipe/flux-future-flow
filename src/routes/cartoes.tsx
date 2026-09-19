@@ -444,9 +444,12 @@ function CartoesPage() {
         <InvoiceEditSheet
           cardName={editingInvoice.name.replace("Cartão ", "")}
           color={cards.find((c) => c.id === editingInvoice.cardId)?.color}
-          monthLabel={editingMonthLabel}
-          current={plannedInvoice(state, editingInvoice.cardId, month)}
-          onSave={(v) => setCardInvoiceTotal(editingInvoice.cardId, v)}
+          monthLabel={monthLabelRel(
+            months.find((m) => m.key === editingInvoice.monthKey)?.rel ?? 0,
+            year,
+          )}
+          current={plannedInvoice(state, editingInvoice.cardId, editingInvoice.monthKey)}
+          onSave={(v) => setCardInvoiceTotal(editingInvoice.cardId, v, editingInvoice.monthKey)}
           onClose={() => setEditingInvoice(null)}
         />
       )}
