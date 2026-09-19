@@ -91,7 +91,7 @@ function CartoesPage() {
     false,
     (v) => typeof v === "boolean",
   );
-  const [editingInvoice, setEditingInvoice] = useState<{ cardId: string; name: string } | null>(null);
+  const [editingInvoice, setEditingInvoice] = useState<{ cardId: string; name: string; monthKey: string } | null>(null);
 
   useEffect(() => {
     if (search.action) setAction(search.action);
@@ -134,12 +134,12 @@ function CartoesPage() {
   /** Ajusta o total "já usado" de um cartão via lançamento manual. */
   const setUsedFor = (cardId: string, value: number) => setCardUsedTotal(state, month, cardId, value);
 
-  /** Ajusta o valor total da fatura lançada de um cartão no mês selecionado. */
-  function setCardInvoiceTotal(cardId: string, value: number) {
+  /** Ajusta o valor total da fatura lançada de um cartão no mês indicado. */
+  function setCardInvoiceTotal(cardId: string, value: number, monthKey: string = month) {
     const invoices = transactions
       .filter((t) =>
         t.type === "despesa" && !t.scenarioId
-        && t.categoryId === cardId && t.date.slice(0, 7) === month)
+        && t.categoryId === cardId && t.date.slice(0, 7) === monthKey)
       .sort((a, b) => b.amount - a.amount);
     if (invoices.length > 0) {
       const [first, ...rest] = invoices;
@@ -150,8 +150,8 @@ function CartoesPage() {
     if (value <= 0) return;
     const card = cards.find((c) => c.id === cardId);
     const dueDay = card?.dueDay ?? DEFAULT_DUE_DAY;
-    const y = Number(month.slice(0, 4));
-    const m = Number(month.slice(5, 7)) - 1;
+    const y = Number(monthKey.slice(0, 4));
+    const m = Number(monthKey.slice(5, 7)) - 1;
     const short = card?.name.replace("Cartão ", "") ?? "";
     const account =
       state.accounts.find((a) => a.name.toLowerCase() === short.toLowerCase())
@@ -168,10 +168,6 @@ function CartoesPage() {
     });
   }
 
-  const editingMonthLabel = monthLabelRel(
-    months.find((m) => m.key === month)?.rel ?? 0,
-    year,
-  );
 
   return (
     <AppShell title="Cartões" subtitle="Faturas e simulação">
@@ -207,40 +203,77 @@ function CartoesPage() {
               />
             </button>
             {plannedOpen && (
-              <ul className="px-5 pb-5">
-                {cards.map((c) => {
-                  const total = plannedInvoice(state, c.id, month);
+              activeFilter === "all" ? (
+                <ul className="px-5 pb-5">
+                  {cards.map((c) => {
+                    const total = plannedInvoice(state, c.id, month);
+                    return (
+                      <li
+                        key={c.id}
+                        className="flex items-center justify-between gap-3 py-1.5"
+                      >
+                        <span className="flex min-w-0 items-center gap-2.5">
+                          <span
+                            className="h-2 w-2 shrink-0 rounded-full"
+                            style={{ background: c.color }}
+                          />
+                          <span className="truncate text-[13px] text-foreground">
+                            {c.name.replace("Cartão ", "")}
+                          </span>
+                        </span>
+                        <span className="flex shrink-0 items-center gap-1.5">
+                          <span className="w-28 text-right text-[13px] tabular-nums text-foreground">
+                            {brl(total)}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setEditingInvoice({ cardId: c.id, name: c.name, monthKey: month })}
+                            aria-label={`Editar fatura de ${c.name.replace("Cartão ", "")}`}
+                            className="press grid h-7 w-7 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground"
+                          >
+                            <Pencil className="h-3.5 w-3.5" />
+                          </button>
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : (
+                (() => {
+                  const card = cards.find((c) => c.id === activeFilter);
+                  if (!card) return null;
                   return (
-                    <li
-                      key={c.id}
-                      className="flex items-center justify-between gap-3 py-1.5"
-                    >
-                      <span className="flex min-w-0 items-center gap-2.5">
-                        <span
-                          className="h-2 w-2 shrink-0 rounded-full"
-                          style={{ background: c.color }}
-                        />
-                        <span className="truncate text-[13px] text-foreground">
-                          {c.name.replace("Cartão ", "")}
-                        </span>
-                      </span>
-                      <span className="flex shrink-0 items-center gap-1.5">
-                        <span className="w-28 text-right text-[13px] tabular-nums text-foreground">
-                          {brl(total)}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => setEditingInvoice({ cardId: c.id, name: c.name })}
-                          aria-label={`Editar fatura de ${c.name.replace("Cartão ", "")}`}
-                          className="press grid h-7 w-7 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground"
-                        >
-                          <Pencil className="h-3.5 w-3.5" />
-                        </button>
-                      </span>
-                    </li>
+                    <ul className="px-5 pb-5">
+                      {months.map((m) => {
+                        const total = plannedInvoice(state, card.id, m.key);
+                        return (
+                          <li
+                            key={m.key}
+                            className="flex items-center justify-between gap-3 py-1.5"
+                          >
+                            <span className="min-w-0 truncate text-[13px] capitalize text-foreground">
+                              {monthLabelRel(m.rel, year)}
+                            </span>
+                            <span className="flex shrink-0 items-center gap-1.5">
+                              <span className="w-28 text-right text-[13px] tabular-nums text-foreground">
+                                {brl(total)}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => setEditingInvoice({ cardId: card.id, name: card.name, monthKey: m.key })}
+                                aria-label={`Editar fatura de ${card.name.replace("Cartão ", "")} em ${monthLabelRel(m.rel, year)}`}
+                                className="press grid h-7 w-7 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground"
+                              >
+                                <Pencil className="h-3.5 w-3.5" />
+                              </button>
+                            </span>
+                          </li>
+                        );
+                      })}
+                    </ul>
                   );
-                })}
-              </ul>
+                })()
+              )
             )}
           </div>
           </div>
@@ -407,9 +440,12 @@ function CartoesPage() {
         <InvoiceEditSheet
           cardName={editingInvoice.name.replace("Cartão ", "")}
           color={cards.find((c) => c.id === editingInvoice.cardId)?.color}
-          monthLabel={editingMonthLabel}
-          current={plannedInvoice(state, editingInvoice.cardId, month)}
-          onSave={(v) => setCardInvoiceTotal(editingInvoice.cardId, v)}
+          monthLabel={monthLabelRel(
+            months.find((m) => m.key === editingInvoice.monthKey)?.rel ?? 0,
+            year,
+          )}
+          current={plannedInvoice(state, editingInvoice.cardId, editingInvoice.monthKey)}
+          onSave={(v) => setCardInvoiceTotal(editingInvoice.cardId, v, editingInvoice.monthKey)}
           onClose={() => setEditingInvoice(null)}
         />
       )}
