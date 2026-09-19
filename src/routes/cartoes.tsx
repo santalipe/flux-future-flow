@@ -134,6 +134,45 @@ function CartoesPage() {
   /** Ajusta o total "já usado" de um cartão via lançamento manual. */
   const setUsedFor = (cardId: string, value: number) => setCardUsedTotal(state, month, cardId, value);
 
+  /** Ajusta o valor total da fatura lançada de um cartão no mês selecionado. */
+  function setCardInvoiceTotal(cardId: string, value: number) {
+    const invoices = transactions
+      .filter((t) =>
+        t.type === "despesa" && !t.scenarioId
+        && t.categoryId === cardId && t.date.slice(0, 7) === month)
+      .sort((a, b) => b.amount - a.amount);
+    if (invoices.length > 0) {
+      const [first, ...rest] = invoices;
+      updateTransaction(first.id, { amount: Math.max(0, value) });
+      rest.forEach((t) => updateTransaction(t.id, { amount: 0 }));
+      return;
+    }
+    if (value <= 0) return;
+    const card = cards.find((c) => c.id === cardId);
+    const dueDay = card?.dueDay ?? DEFAULT_DUE_DAY;
+    const y = Number(month.slice(0, 4));
+    const m = Number(month.slice(5, 7)) - 1;
+    const short = card?.name.replace("Cartão ", "") ?? "";
+    const account =
+      state.accounts.find((a) => a.name.toLowerCase() === short.toLowerCase())
+      ?? state.accounts.find((a) => a.kind === "conta")
+      ?? state.accounts[0];
+    if (!account) return;
+    state.addTransaction({
+      type: "despesa",
+      description: `Fatura ${short}`.trim(),
+      amount: value,
+      date: isoDate(y, m, Math.min(dueDay, daysInMonth(y, m))),
+      categoryId: cardId,
+      accountId: account.id,
+    });
+  }
+
+  const editingMonthLabel = monthLabelRel(
+    months.find((m) => m.key === month)?.rel ?? 0,
+    year,
+  );
+
   return (
     <AppShell title="Cartões" subtitle="Faturas e simulação">
       {cards.length === 0 ? (
