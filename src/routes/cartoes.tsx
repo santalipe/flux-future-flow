@@ -454,7 +454,6 @@ function InvoiceEditSheet({
         <div className="mt-2 space-y-3">
           <input
             inputMode="numeric"
-            autoFocus
             onFocus={(e) => { setDigits(""); scrollFieldIntoView(e.currentTarget); }}
             value={digits ? maskCents(digits) : ""}
             placeholder="R$ 0,00"
