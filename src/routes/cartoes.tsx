@@ -402,7 +402,72 @@ function CartoesPage() {
         defaultCardId={activeFilter === "all" ? undefined : activeFilter}
         onClose={closeAction}
       />
+
+      {editingInvoice && (
+        <InvoiceEditSheet
+          cardName={editingInvoice.name.replace("Cartão ", "")}
+          color={cards.find((c) => c.id === editingInvoice.cardId)?.color}
+          monthLabel={editingMonthLabel}
+          current={plannedInvoice(state, editingInvoice.cardId, month)}
+          onSave={(v) => setCardInvoiceTotal(editingInvoice.cardId, v)}
+          onClose={() => setEditingInvoice(null)}
+        />
+      )}
     </AppShell>
+  );
+}
+
+/** Edita o valor total da fatura lançada de um cartão no mês. */
+function InvoiceEditSheet({
+  cardName, color, monthLabel, current, onSave, onClose,
+}: {
+  cardName: string;
+  color?: string;
+  monthLabel: string;
+  current: number;
+  onSave: (v: number) => void;
+  onClose: () => void;
+}) {
+  const kb = useKeyboardInset();
+  const [digits, setDigits] = useState(() => (current > 0 ? numberToCents(current) : ""));
+  useEffect(() => { setDigits(current > 0 ? numberToCents(current) : ""); }, [current]);
+  const save = () => {
+    onSave(centsToNumber(digits));
+    onClose();
+  };
+  return (
+    <Sheet open onOpenChange={(o) => { if (!o) onClose(); }}>
+      <SheetContent
+        side="bottom"
+        className="rounded-t-3xl max-h-[85dvh] overflow-y-auto"
+        style={{ paddingBottom: kb > 0 ? kb + 16 : undefined }}
+      >
+        <SheetHeader>
+          <SheetTitle className="flex items-center gap-2.5">
+            <span
+              className="h-2.5 w-2.5 shrink-0 rounded-full"
+              style={{ background: color }}
+            />
+            Fatura {cardName} · <span className="capitalize">{monthLabel}</span>
+          </SheetTitle>
+        </SheetHeader>
+        <div className="mt-2 space-y-3">
+          <input
+            inputMode="numeric"
+            autoFocus
+            onFocus={(e) => { setDigits(""); scrollFieldIntoView(e.currentTarget); }}
+            value={digits ? maskCents(digits) : ""}
+            placeholder="R$ 0,00"
+            onChange={(e) => setDigits(onlyDigits(e.target.value))}
+            onBlur={() => onSave(centsToNumber(digits))}
+            className="h-12 w-full rounded-2xl border bg-background px-4 text-right text-lg font-semibold tabular-nums outline-none focus:ring-2 focus:ring-ring"
+          />
+          <Button onClick={save} className="h-11 w-full rounded-2xl">
+            Salvar
+          </Button>
+        </div>
+      </SheetContent>
+    </Sheet>
   );
 }
 
