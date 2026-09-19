@@ -168,10 +168,6 @@ function CartoesPage() {
     });
   }
 
-  const editingMonthLabel = monthLabelRel(
-    months.find((m) => m.key === month)?.rel ?? 0,
-    year,
-  );
 
   return (
     <AppShell title="Cartões" subtitle="Faturas e simulação">
