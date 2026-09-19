@@ -224,8 +224,18 @@ function CartoesPage() {
                           {c.name.replace("Cartão ", "")}
                         </span>
                       </span>
-                      <span className="grid w-[calc(33.333%-5.33px)] shrink-0 place-items-center text-center text-[13px] tabular-nums text-foreground">
-                        {brl(total)}
+                      <span className="flex shrink-0 items-center gap-1.5">
+                        <span className="w-28 text-right text-[13px] tabular-nums text-foreground">
+                          {brl(total)}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setEditingInvoice({ cardId: c.id, name: c.name })}
+                          aria-label={`Editar fatura de ${c.name.replace("Cartão ", "")}`}
+                          className="press grid h-7 w-7 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground"
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                        </button>
                       </span>
                     </li>
                   );
