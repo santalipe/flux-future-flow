@@ -4,10 +4,10 @@ import { useNavigate } from "@tanstack/react-router";
 import { Home } from "lucide-react";
 
 /**
- * Barra(s) de filtros flutuante(s), fixa(s) na parte de baixo da tela.
- * Permanece visível durante a rolagem. O botão "+" agora vive DENTRO do dock
- * (primeiro item da primeira linha), então não há mais espaço reservado à
- * direita. Reserva no fluxo da página um espaço com a mesma altura do menu
+ * Barra(s) de filtros fixa(s), preenchendo toda a parte inferior da tela
+ * (full-bleed, cantos retos, com borda superior). Permanece visível durante
+ * a rolagem. O botão "+" vive DENTRO do dock (primeiro item da primeira
+ * linha). Reserva no fluxo da página um espaço com a mesma altura do menu
  * (medida dinamicamente), para não cobrir o último conteúdo.
  */
 export function FilterDock({ children }: { children: ReactNode }) {
