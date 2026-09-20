@@ -35,14 +35,12 @@ export function FilterDock({ children }: { children: ReactNode }) {
       {createPortal(
         <div
           ref={ref}
-          className="pointer-events-none fixed inset-x-0 z-40"
-          style={{ bottom: "max(env(safe-area-inset-bottom), 12px)" }}
+          className="pointer-events-none fixed inset-x-0 bottom-0 z-40 border-t border-border/70 bg-card/95 backdrop-blur-2xl supports-[backdrop-filter]:bg-card/85"
+          style={{ paddingBottom: "max(env(safe-area-inset-bottom), 10px)" }}
         >
           {/* Mesma grade do conteúdo principal. */}
-          <div className="mx-auto w-full max-w-md px-3 landscape:mx-0 landscape:max-w-lg landscape:pl-[max(env(safe-area-inset-left),20px)] landscape:pr-4 lg:mx-auto lg:ml-[12vw] lg:max-w-xl lg:px-8">
-            <div className="pointer-events-auto overflow-hidden rounded-[22px] border border-border/70 bg-card/95 p-2 shadow-card backdrop-blur-2xl supports-[backdrop-filter]:bg-card/85">
-              <div className="space-y-2">{children}</div>
-            </div>
+          <div className="mx-auto w-full max-w-md px-3 pt-2 landscape:mx-0 landscape:max-w-lg landscape:pl-[max(env(safe-area-inset-left),20px)] landscape:pr-4 lg:mx-auto lg:ml-[12vw] lg:max-w-xl lg:px-8">
+            <div className="pointer-events-auto space-y-2">{children}</div>
           </div>
         </div>,
         document.body,
