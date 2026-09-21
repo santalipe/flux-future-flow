@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from "react";
-import { Check, Undo2 } from "lucide-react";
+import { Check, Pencil, Undo2 } from "lucide-react";
 
 const ACTIONS_WIDTH = 176;
 const COMPLETE_WIDTH = 96;
@@ -14,17 +14,21 @@ export function SwipeRow({
   actions,
   children,
   onSwipeRight,
+  onSwipeLeft,
   done = false,
 }: {
-  actions: ReactNode;
+  actions?: ReactNode;
   children: ReactNode;
   onSwipeRight?: () => void;
+  /** Quando definido, o arraste para a esquerda dispara esta ação em vez de revelar botões. */
+  onSwipeLeft?: () => void;
   done?: boolean;
 }) {
   const [offset, setOffset] = useState(0);
   const [dragging, setDragging] = useState(false);
   const start = useRef<{ x: number; y: number; base: number } | null>(null);
   const locked = useRef<"none" | "x" | "y">("none");
+  const leftMax = onSwipeLeft ? COMPLETE_WIDTH : ACTIONS_WIDTH;
 
   function onPointerDown(e: React.PointerEvent) {
     if (e.pointerType === "mouse") return;
@@ -43,7 +47,7 @@ export function SwipeRow({
     }
     if (locked.current !== "x") return;
     const max = onSwipeRight ? COMPLETE_WIDTH : 0;
-    const next = Math.max(-ACTIONS_WIDTH, Math.min(max, start.current.base + dx));
+    const next = Math.max(-leftMax, Math.min(max, start.current.base + dx));
     setOffset(next);
   }
 
@@ -57,8 +61,14 @@ export function SwipeRow({
       onSwipeRight();
       return;
     }
+    if (onSwipeLeft) {
+      setOffset(0);
+      if (released <= -COMPLETE_THRESHOLD) onSwipeLeft();
+      return;
+    }
     setOffset(released < -ACTIONS_WIDTH / 2 ? -ACTIONS_WIDTH : 0);
   }
+
 
   const armed = offset >= COMPLETE_THRESHOLD;
 
@@ -81,21 +91,36 @@ export function SwipeRow({
           </span>
         </div>
       )}
-      <div
-        className="absolute inset-y-0 right-0 flex items-center justify-end gap-1 pr-1 pl-6"
-        style={{ width: ACTIONS_WIDTH }}
-        onClick={() => setOffset(0)}
-      >
-        {actions}
-      </div>
+      {onSwipeLeft ? (
+        <div
+          className={`absolute inset-y-0 right-0 flex items-center justify-end pr-4 transition-colors ${
+            offset <= -COMPLETE_THRESHOLD ? "bg-muted" : "bg-muted/60"
+          }`}
+          style={{ width: COMPLETE_WIDTH }}
+          aria-hidden
+        >
+          <span className="h-8 w-8 grid place-items-center rounded-full bg-card text-muted-foreground">
+            <Pencil className="h-4 w-4" />
+          </span>
+        </div>
+      ) : (
+        <div
+          className="absolute inset-y-0 right-0 flex items-center justify-end gap-1 pr-1 pl-6"
+          style={{ width: ACTIONS_WIDTH }}
+          onClick={() => setOffset(0)}
+        >
+          {actions}
+        </div>
+      )}
       <div
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
-        className={`relative bg-card ${dragging ? "" : "transition-transform duration-200 ease-out"} sm:group-hover:-translate-x-[176px]`}
+        className={`relative bg-card ${dragging ? "" : "transition-transform duration-200 ease-out"} ${onSwipeLeft ? "" : "sm:group-hover:-translate-x-[176px]"}`}
         style={{ transform: `translateX(${offset}px)`, touchAction: "pan-y" }}
       >
+
         {children}
       </div>
     </li>
