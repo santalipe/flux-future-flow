@@ -1,6 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 
 const WORKSPACE_KEY = "finapp.workspace.id";
+const WORKSPACE_COOKIE = "finapp_ws";
 export const WORKSPACE_PARAM = "w";
 
 const ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789";
@@ -15,9 +16,35 @@ function newWorkspaceId(): string {
   return Array.from(bytes, (b) => ALPHABET[b % ALPHABET.length]).join("");
 }
 
+function readCookieId(): string | null {
+  if (typeof document === "undefined") return null;
+  const match = document.cookie.match(new RegExp(`(?:^|; )${WORKSPACE_COOKIE}=([^;]*)`));
+  const value = match ? decodeURIComponent(match[1]) : "";
+  return value.length >= 16 ? value : null;
+}
+
+/** Guarda o id em localStorage e cookie de longa duração (o cookie sobrevive à abertura em modo standalone no iOS). */
+function persistWorkspaceId(id: string) {
+  try {
+    window.localStorage.setItem(WORKSPACE_KEY, id);
+  } catch {
+    /* storage indisponível */
+  }
+  try {
+    const oneYear = 60 * 60 * 24 * 365;
+    document.cookie = `${WORKSPACE_COOKIE}=${encodeURIComponent(id)}; path=/; max-age=${oneYear}; samesite=lax${
+      window.location.protocol === "https:" ? "; secure" : ""
+    }`;
+  } catch {
+    /* cookies indisponíveis */
+  }
+}
+
 /**
  * O id do workspace é o "segredo" do link: quem tem o link edita os dados.
- * Ordem de resolução: parâmetro da URL → localStorage → novo id.
+ * Ordem de resolução: parâmetro da URL → localStorage → cookie → novo id.
+ * Ao abrir pelo ícone da Tela de Início (sem parâmetro), o id salvo é recuperado
+ * e devolvido à URL, carregando os mesmos dados.
  */
 export function resolveWorkspaceId(): string {
   if (typeof window === "undefined") return "";
@@ -32,17 +59,32 @@ export function resolveWorkspaceId(): string {
       /* storage indisponível */
     }
   }
+  if (!id) id = readCookieId();
   if (!id) id = newWorkspaceId();
-  try {
-    window.localStorage.setItem(WORKSPACE_KEY, id);
-  } catch {
-    /* storage indisponível */
-  }
+  persistWorkspaceId(id);
   if (fromUrl !== id) {
     url.searchParams.set(WORKSPACE_PARAM, id);
     window.history.replaceState(null, "", url.toString());
   }
   return id;
+}
+
+/** Aceita um link completo ou só o id e passa a usar esse workspace neste aparelho. */
+export function adoptWorkspaceId(input: string): string | null {
+  const raw = input.trim();
+  if (!raw) return null;
+  let candidate = raw;
+  try {
+    const parsed = new URL(raw);
+    candidate = parsed.searchParams.get(WORKSPACE_PARAM) ?? "";
+  } catch {
+    const match = raw.match(/[?&]w=([a-z0-9]+)/i);
+    if (match) candidate = match[1];
+  }
+  candidate = candidate.trim();
+  if (!/^[a-z0-9]{16,}$/i.test(candidate)) return null;
+  persistWorkspaceId(candidate);
+  return candidate;
 }
 
 export function workspaceUrl(id: string): string {
