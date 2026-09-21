@@ -69,6 +69,26 @@ export function DataMenu() {
             Importar arquivo editado
           </DropdownMenuItem>
           <DropdownMenuSeparator />
+          <DropdownMenuItem
+            onSelect={(e) => {
+              e.preventDefault();
+              const input = window.prompt(
+                "Cole aqui o link dos seus dados (ou só o código) para usar neste aparelho:",
+                workspaceUrl(""),
+              );
+              if (input === null) return;
+              const id = adoptWorkspaceId(input);
+              if (!id) {
+                toast.error("Link ou código inválido.");
+                return;
+              }
+              window.location.replace(workspaceUrl(id));
+            }}
+          >
+            <Link2 className="h-4 w-4" />
+            Usar dados de outro link
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
           <div className="px-2 py-1.5 text-[11px] leading-snug text-muted-foreground">
             O import substitui os dados usando o mesmo modelo do export. Linhas sem ID entram como
             novos registros.
