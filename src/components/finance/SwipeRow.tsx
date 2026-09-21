@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from "react";
-import { Check, Undo2 } from "lucide-react";
+import { Check, Pencil, Undo2 } from "lucide-react";
 
 const ACTIONS_WIDTH = 176;
 const COMPLETE_WIDTH = 96;
@@ -91,21 +91,36 @@ export function SwipeRow({
           </span>
         </div>
       )}
-      <div
-        className="absolute inset-y-0 right-0 flex items-center justify-end gap-1 pr-1 pl-6"
-        style={{ width: ACTIONS_WIDTH }}
-        onClick={() => setOffset(0)}
-      >
-        {actions}
-      </div>
+      {onSwipeLeft ? (
+        <div
+          className={`absolute inset-y-0 right-0 flex items-center justify-end pr-4 transition-colors ${
+            offset <= -COMPLETE_THRESHOLD ? "bg-muted" : "bg-muted/60"
+          }`}
+          style={{ width: COMPLETE_WIDTH }}
+          aria-hidden
+        >
+          <span className="h-8 w-8 grid place-items-center rounded-full bg-card text-muted-foreground">
+            <Pencil className="h-4 w-4" />
+          </span>
+        </div>
+      ) : (
+        <div
+          className="absolute inset-y-0 right-0 flex items-center justify-end gap-1 pr-1 pl-6"
+          style={{ width: ACTIONS_WIDTH }}
+          onClick={() => setOffset(0)}
+        >
+          {actions}
+        </div>
+      )}
       <div
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
-        className={`relative bg-card ${dragging ? "" : "transition-transform duration-200 ease-out"} sm:group-hover:-translate-x-[176px]`}
+        className={`relative bg-card ${dragging ? "" : "transition-transform duration-200 ease-out"} ${onSwipeLeft ? "" : "sm:group-hover:-translate-x-[176px]"}`}
         style={{ transform: `translateX(${offset}px)`, touchAction: "pan-y" }}
       >
+
         {children}
       </div>
     </li>
