@@ -223,11 +223,11 @@ export function UnlockScreen({ onUnlocked }: { onUnlocked: () => void }) {
   
 
   return (
-    <div className="relative flex min-h-dvh flex-col bg-background px-5 pb-[max(4rem,calc(env(safe-area-inset-bottom)+3rem))] pt-16">
+    <div className="relative flex min-h-dvh flex-col items-center justify-center bg-background px-5 py-[max(1.5rem,env(safe-area-inset-top))]">
       <div className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-[radial-gradient(60%_60%_at_50%_0%,color-mix(in_oklab,var(--primary)_18%,transparent),transparent)]" />
 
-      {/* Cabeçalho + pontos do PIN */}
-      <div className="relative flex flex-1 flex-col items-center justify-center gap-8">
+      {/* Cabeçalho + pontos do PIN + teclado, centrados no meio da tela */}
+      <div className="relative flex w-full flex-col items-center gap-8">
         <div className="flex flex-col items-center gap-3">
           <div className="grid h-12 w-12 place-items-center rounded-full bg-muted/60">
             <Lock className="h-5 w-5 text-muted-foreground" />
@@ -237,14 +237,14 @@ export function UnlockScreen({ onUnlocked }: { onUnlocked: () => void }) {
             <p className="text-xs text-muted-foreground">
               {error ? "PIN incorreto. Tente novamente." : "Digite seu PIN"}
             </p>
-        </div>
+          </div>
 
-        {bioReady && (
-          <p className="text-[11px] text-muted-foreground">
-            Toque na tela para abrir com o Face ID
-          </p>
-        )}
-      </div>
+          {bioReady && (
+            <p className="text-[11px] text-muted-foreground">
+              Toque na tela para abrir com o Face ID
+            </p>
+          )}
+        </div>
 
         <div className={cn("flex items-center gap-3.5", shake && "animate-[shake_0.4s_ease]")}>
           {Array.from({ length: PIN_LENGTH }).map((_, i) => (
@@ -262,7 +262,7 @@ export function UnlockScreen({ onUnlocked }: { onUnlocked: () => void }) {
       </div>
 
       {/* Teclado numérico tradicional 3×4 */}
-      <div className="relative mx-auto w-full max-w-xs">
+      <div className="relative mx-auto mt-8 w-full max-w-xs">
         <div className="grid grid-cols-3 gap-2.5">
           {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((k) => (
             <KeyButton key={k} onPress={() => push(k)} disabled={busy}>
