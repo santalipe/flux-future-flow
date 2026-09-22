@@ -9,8 +9,9 @@ import { FilterDock, FilterDockRow, HomeDockButton } from "@/components/finance/
 import { QuickAddTrigger } from "@/components/finance/QuickAddFab";
 import { useKeyboardInset, scrollFieldIntoView } from "@/lib/use-keyboard-inset";
 import { CardProgressBar, CardProgressCard, MANUAL_USED_LABEL } from "@/components/finance/CardProgressCard";
-import { CardCategorySelect } from "@/components/finance/CardCategorySelect";
+import { CardEntryEditSheet } from "@/components/finance/CardEntryEditSheet";
 import { CardActionSheet, setCardUsedTotal } from "@/components/finance/CardActionSheet";
+
 
 import { SwipeRow } from "@/components/finance/SwipeRow";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -322,8 +323,10 @@ function CartoesPage() {
             entries={summary.entries}
             allEntries={state.cardEntries}
             categories={state.categories}
+            cards={cards}
             cardName={(id) => cards.find((c) => c.id === id)?.name.replace("Cartão ", "") ?? ""}
             showCard={activeFilter === "all"}
+
             onUpdate={(e, patch, scope) => updateCardEntryScope(e.id, patch, scope)}
             onRemove={(e, scope) => {
               const targets = cardEntrySeries(e, state.cardEntries, scope);
