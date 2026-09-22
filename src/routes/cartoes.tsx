@@ -22,7 +22,7 @@ import {
   monthLabelRel, monthOfISO, numberToCents, onlyDigits, yearOfISO,
 } from "@/lib/finance/calc";
 import { useBrl } from "@/lib/finance/money";
-import { cardCategories, cardEntrySeries, cardEntrySeriesCount, cardMonthOptions, cardSummary, nextMonthKey, plannedInvoice } from "@/lib/finance/cards";
+import { cardCategories, cardEntrySeries, cardMonthOptions, cardSummary, nextMonthKey, plannedInvoice } from "@/lib/finance/cards";
 import { removeCardEntriesWithUndo } from "@/lib/finance/undo";
 import type { CardEntry, Category } from "@/lib/finance/types";
 
