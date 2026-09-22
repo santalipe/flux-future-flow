@@ -223,7 +223,7 @@ export function UnlockScreen({ onUnlocked }: { onUnlocked: () => void }) {
   
 
   return (
-    <div className="relative flex min-h-dvh flex-col bg-background px-5 pb-[max(1.75rem,env(safe-area-inset-bottom))] pt-16">
+    <div className="relative flex min-h-dvh flex-col bg-background px-5 pb-[max(4rem,calc(env(safe-area-inset-bottom)+3rem))] pt-16">
       <div className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-[radial-gradient(60%_60%_at_50%_0%,color-mix(in_oklab,var(--primary)_18%,transparent),transparent)]" />
 
       {/* Cabeçalho + pontos do PIN */}
