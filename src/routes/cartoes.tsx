@@ -507,16 +507,18 @@ function InvoiceEditSheet({
 }
 
 function EntriesList({
-  entries, allEntries, categories, showCard, cardName, onUpdate, onRemove,
+  entries, allEntries, categories, cards, showCard, cardName, onUpdate, onRemove,
 }: {
   entries: CardEntry[];
   allEntries: CardEntry[];
   categories: Category[];
+  cards: Category[];
   showCard: boolean;
   cardName: (id: string) => string;
   onUpdate: (entry: CardEntry, patch: Partial<CardEntry>, scope: "one" | "future" | "all") => void;
   onRemove: (entry: CardEntry, scope: "one" | "future" | "all") => void;
 }) {
+
   const brl = useBrl();
   const [editing, setEditing] = useState<CardEntry | null>(null);
   const [openGroups, setOpenGroups] = usePersistedState<Record<string, boolean>>(
@@ -592,7 +594,6 @@ function EntriesList({
                     <EntryRow
                       key={e.id}
                       entry={e}
-                      seriesCount={cardEntrySeriesCount(e, allEntries)}
                       label={showCard ? cardName(e.cardId) : null}
                       onEdit={() => setEditing(e)}
                       onRemove={(scope) => onRemove(e, scope)}
@@ -608,13 +609,16 @@ function EntriesList({
       <CardEntryEditSheet
         entry={editing}
         entries={allEntries}
+        cards={cards}
         categories={categories.filter((c) => !c.isCard && (c.kind === "despesa" || c.kind === "both"))}
         onUpdate={onUpdate}
+        onRemove={onRemove}
         onClose={() => setEditing(null)}
       />
     </>
   );
 }
+
 
 function CategoryMetric({ label, value }: { label: string; value: string }) {
   return (
