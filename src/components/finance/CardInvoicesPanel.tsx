@@ -1,19 +1,15 @@
 import { useState } from "react";
-import { Check, ChevronDown, Plus } from "lucide-react";
+import { Check, ChevronDown, Plus, Trash2 } from "lucide-react";
 
 import { useFinance } from "@/lib/finance/store";
 import { monthLabelRel } from "@/lib/finance/calc";
 import { useBrl } from "@/lib/finance/money";
-import { cardCategories, cardEntrySeries, cardEntrySeriesCount, cardMonthOptions } from "@/lib/finance/cards";
+import { cardCategories, cardEntrySeries, cardMonthOptions } from "@/lib/finance/cards";
 import { removeCardEntriesWithUndo } from "@/lib/finance/undo";
 import { CardEntryForm } from "@/components/finance/CardEntryForm";
-import {
-  AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
-  AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-
-import { Button } from "@/components/ui/button";
+import { CardEntryEditSheet } from "@/components/finance/CardEntryEditSheet";
 import type { CardEntry } from "@/lib/finance/types";
+
 
 /** Bloco colapsável com os itens previstos dos cartões no mês. */
 export function CardInvoicesPanel({
@@ -35,7 +31,7 @@ export function CardInvoicesPanel({
   const state = useFinance();
   const brl = useBrl();
   const monthOptions = cardMonthOptions();
-  const [confirming, setConfirming] = useState<CardEntry | null>(null);
+  const [editing, setEditing] = useState<CardEntry | null>(null);
   const [adding, setAdding] = useState(false);
 
   const cards = cardCategories(state);
@@ -52,8 +48,8 @@ export function CardInvoicesPanel({
   const remove = (entry: CardEntry, scope: "one" | "future" | "all") => {
     const targets = cardEntrySeries(entry, state.cardEntries, scope);
     removeCardEntriesWithUndo(targets, state.removeCardEntries, state.restoreCardEntries);
-    setConfirming(null);
   };
+
 
   return (
     <div className="border-t">
@@ -127,32 +123,41 @@ export function CardInvoicesPanel({
           <ul className="space-y-0.5">
             {items.map((e) => {
               const card = cardById.get(e.cardId);
-
-              const seriesCount = cardEntrySeriesCount(e, state.cardEntries);
+              const previsto = e.status === "previsto";
               return (
                 <li key={e.id}>
                   <div className="flex items-center justify-between gap-3 py-1.5">
                     <div className="flex min-w-0 items-center gap-2.5">
                       <button
                         type="button"
-                        onClick={() => (seriesCount > 1 ? setConfirming(e) : remove(e, "one"))}
-                        aria-label={`Concluído ${e.description}`}
-                        className="press grid h-6 w-6 shrink-0 place-items-center rounded-full text-muted-foreground/40 transition-colors hover:bg-muted/40 hover:text-income"
+                        onClick={() => remove(e, "one")}
+                        aria-label={`Excluir ${e.description}`}
+                        className={`press grid h-6 w-6 shrink-0 place-items-center rounded-full text-muted-foreground/40 transition-colors hover:bg-muted/40 ${
+                          previsto ? "hover:text-expense" : "hover:text-income"
+                        }`}
                       >
-                        <Check className="h-3.5 w-3.5" />
+                        {previsto ? <Trash2 className="h-3.5 w-3.5" /> : <Check className="h-3.5 w-3.5" />}
                       </button>
-                      <div className="min-w-0">
+                      <button
+                        type="button"
+                        onClick={() => setEditing(e)}
+                        className="min-w-0 text-left"
+                      >
                         <div className="truncate text-[13px] text-foreground">{e.description}</div>
                         {card && (
                           <div className="truncate text-[10px] tracking-wide text-foreground">
                             {card.name}
                           </div>
                         )}
-                      </div>
+                      </button>
                     </div>
-                    <span className="grid w-[calc(33.333%-5.33px)] shrink-0 place-items-center text-center text-[13px] tabular-nums text-foreground">
+                    <button
+                      type="button"
+                      onClick={() => setEditing(e)}
+                      className="grid w-[calc(33.333%-5.33px)] shrink-0 place-items-center text-center text-[13px] tabular-nums text-foreground"
+                    >
                       {brl(e.amount)}
-                    </span>
+                    </button>
                   </div>
                 </li>
               );
@@ -161,27 +166,16 @@ export function CardInvoicesPanel({
         </div>
       )}
 
-      <AlertDialog open={confirming !== null} onOpenChange={(o) => { if (!o) setConfirming(null); }}>
-        <AlertDialogContent className="max-w-sm rounded-3xl">
-
-          <AlertDialogHeader>
-            <AlertDialogTitle>Concluir item</AlertDialogTitle>
-            <AlertDialogDescription>
-              Aplicar também nos itens com o mesmo nome nas próximas faturas?
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          {confirming && (
-            <div className="grid gap-2">
-              <Button variant="outline" className="h-11 rounded-2xl justify-start" onClick={() => remove(confirming, "one")}>Só este</Button>
-              <Button variant="outline" className="h-11 rounded-2xl justify-start" onClick={() => remove(confirming, "future")}>Este e próximos</Button>
-              <Button variant="destructive" className="h-11 rounded-2xl justify-start" onClick={() => remove(confirming, "all")}>Todos da série</Button>
-            </div>
-          )}
-          <AlertDialogFooter>
-            <AlertDialogCancel className="rounded-2xl">Cancelar</AlertDialogCancel>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <CardEntryEditSheet
+        entry={editing}
+        entries={state.cardEntries}
+        cards={cards}
+        categories={state.categories.filter((c) => !c.isCard && (c.kind === "despesa" || c.kind === "both"))}
+        onUpdate={(entry, patch, scope) => state.updateCardEntryScope(entry.id, patch, scope)}
+        onRemove={(entry, scope) => remove(entry, scope)}
+        onClose={() => setEditing(null)}
+      />
     </div>
   );
 }
+

@@ -9,20 +9,12 @@ import { FilterDock, FilterDockRow, HomeDockButton } from "@/components/finance/
 import { QuickAddTrigger } from "@/components/finance/QuickAddFab";
 import { useKeyboardInset, scrollFieldIntoView } from "@/lib/use-keyboard-inset";
 import { CardProgressBar, CardProgressCard, MANUAL_USED_LABEL } from "@/components/finance/CardProgressCard";
-import { CardCategorySelect } from "@/components/finance/CardCategorySelect";
+import { CardEntryEditSheet } from "@/components/finance/CardEntryEditSheet";
 import { CardActionSheet, setCardUsedTotal } from "@/components/finance/CardActionSheet";
+
 
 import { SwipeRow } from "@/components/finance/SwipeRow";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import {
-  AlertDialog,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { useFinance } from "@/lib/finance/store";
 import {
@@ -30,7 +22,7 @@ import {
   monthLabelRel, monthOfISO, numberToCents, onlyDigits, yearOfISO,
 } from "@/lib/finance/calc";
 import { useBrl } from "@/lib/finance/money";
-import { cardCategories, cardEntrySeries, cardEntrySeriesCount, cardMonthOptions, cardSummary, nextMonthKey, plannedInvoice } from "@/lib/finance/cards";
+import { cardCategories, cardEntrySeries, cardMonthOptions, cardSummary, nextMonthKey, plannedInvoice } from "@/lib/finance/cards";
 import { removeCardEntriesWithUndo } from "@/lib/finance/undo";
 import type { CardEntry, Category } from "@/lib/finance/types";
 
@@ -322,8 +314,10 @@ function CartoesPage() {
             entries={summary.entries}
             allEntries={state.cardEntries}
             categories={state.categories}
+            cards={cards}
             cardName={(id) => cards.find((c) => c.id === id)?.name.replace("Cartão ", "") ?? ""}
             showCard={activeFilter === "all"}
+
             onUpdate={(e, patch, scope) => updateCardEntryScope(e.id, patch, scope)}
             onRemove={(e, scope) => {
               const targets = cardEntrySeries(e, state.cardEntries, scope);
@@ -507,16 +501,18 @@ function InvoiceEditSheet({
 }
 
 function EntriesList({
-  entries, allEntries, categories, showCard, cardName, onUpdate, onRemove,
+  entries, allEntries, categories, cards, showCard, cardName, onUpdate, onRemove,
 }: {
   entries: CardEntry[];
   allEntries: CardEntry[];
   categories: Category[];
+  cards: Category[];
   showCard: boolean;
   cardName: (id: string) => string;
   onUpdate: (entry: CardEntry, patch: Partial<CardEntry>, scope: "one" | "future" | "all") => void;
   onRemove: (entry: CardEntry, scope: "one" | "future" | "all") => void;
 }) {
+
   const brl = useBrl();
   const [editing, setEditing] = useState<CardEntry | null>(null);
   const [openGroups, setOpenGroups] = usePersistedState<Record<string, boolean>>(
@@ -592,7 +588,6 @@ function EntriesList({
                     <EntryRow
                       key={e.id}
                       entry={e}
-                      seriesCount={cardEntrySeriesCount(e, allEntries)}
                       label={showCard ? cardName(e.cardId) : null}
                       onEdit={() => setEditing(e)}
                       onRemove={(scope) => onRemove(e, scope)}
@@ -608,13 +603,16 @@ function EntriesList({
       <CardEntryEditSheet
         entry={editing}
         entries={allEntries}
+        cards={cards}
         categories={categories.filter((c) => !c.isCard && (c.kind === "despesa" || c.kind === "both"))}
         onUpdate={onUpdate}
+        onRemove={onRemove}
         onClose={() => setEditing(null)}
       />
     </>
   );
 }
+
 
 function CategoryMetric({ label, value }: { label: string; value: string }) {
   return (
@@ -628,192 +626,44 @@ function CategoryMetric({ label, value }: { label: string; value: string }) {
 }
 
 function EntryRow({
-  entry, seriesCount, label, onEdit, onRemove,
+  entry, label, onEdit, onRemove,
 }: {
   entry: CardEntry;
-  seriesCount: number;
   label: string | null;
   onEdit: () => void;
   onRemove: (scope: "one" | "future" | "all") => void;
 }) {
   const brl = useBrl();
-  const [confirming, setConfirming] = useState(false);
-  const hasGroup = seriesCount > 1;
-  const remove = (scope: "one" | "future" | "all") => {
-    onRemove(scope);
-    setConfirming(false);
-  };
+  const previsto = entry.status === "previsto";
   return (
-    <>
-      <SwipeRow
-        actions={
-          <>
-            <button
-              type="button"
-              onClick={onEdit}
-              aria-label="Editar"
-              className="h-9 w-9 grid place-items-center rounded-full bg-muted"
-            >
-              <Pencil className="h-4 w-4 text-muted-foreground" />
-            </button>
-            <button
-              type="button"
-              onClick={() => (hasGroup ? setConfirming(true) : remove("one"))}
-              aria-label="Concluído"
-              className="h-9 w-9 grid place-items-center rounded-full bg-income-soft"
-            >
-              <Check className="h-4 w-4 text-income" />
-            </button>
-          </>
-        }
-      >
-        <div className="flex items-center gap-2 px-4 py-3">
-          <button
-            type="button"
-            onClick={() => remove("one")}
-            aria-label="Concluído somente desta fatura"
-            className="press grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted-foreground/40 transition-colors hover:bg-muted/40 hover:text-income"
-          >
-            <Check className="h-3.5 w-3.5" />
-          </button>
-          <button type="button" onClick={onEdit} className="min-w-0 flex-1 text-left">
-            <div className="truncate text-sm font-medium">{entry.description}</div>
-            {label && <div className="text-[11px] text-muted-foreground">{label}</div>}
-          </button>
-          <button
-            type="button"
-            onClick={onEdit}
-            className="w-28 shrink-0 text-right text-sm font-semibold tabular-nums underline decoration-dotted decoration-muted-foreground/50 underline-offset-4"
-          >
-            {brl(entry.amount)}
-          </button>
-        </div>
-      </SwipeRow>
-      <AlertDialog open={confirming} onOpenChange={setConfirming}>
-        <AlertDialogContent className="max-w-sm rounded-3xl">
-          <AlertDialogHeader>
-            <AlertDialogTitle>Concluir item</AlertDialogTitle>
-            <AlertDialogDescription>
-              Aplicar também nos itens com o mesmo nome nas próximas faturas?
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <div className="grid gap-2">
-            <Button variant="outline" className="h-11 rounded-2xl justify-start" onClick={() => remove("one")}>Só este</Button>
-            <Button variant="outline" className="h-11 rounded-2xl justify-start" onClick={() => remove("future")}>Este e próximos</Button>
-            <Button variant="destructive" className="h-11 rounded-2xl justify-start" onClick={() => remove("all")}>Todos da série</Button>
-          </div>
-          <AlertDialogFooter>
-            <AlertDialogCancel className="rounded-2xl">Cancelar</AlertDialogCancel>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    </>
+    <SwipeRow onSwipeLeft={onEdit}>
+      <div className="flex items-center gap-2 px-4 py-3">
+        <button
+          type="button"
+          onClick={() => onRemove("one")}
+          aria-label={previsto ? "Excluir item previsto desta fatura" : "Excluir item já gasto desta fatura"}
+          className={`press grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted-foreground/40 transition-colors hover:bg-muted/40 ${
+            previsto ? "hover:text-expense" : "hover:text-income"
+          }`}
+        >
+          {previsto ? <Trash2 className="h-3.5 w-3.5" /> : <Check className="h-3.5 w-3.5" />}
+        </button>
+        <button type="button" onClick={onEdit} className="min-w-0 flex-1 text-left">
+          <div className="truncate text-sm font-medium">{entry.description}</div>
+          {label && <div className="text-[11px] text-muted-foreground">{label}</div>}
+        </button>
+        <button
+          type="button"
+          onClick={onEdit}
+          className="w-28 shrink-0 text-right text-sm font-semibold tabular-nums underline decoration-dotted decoration-muted-foreground/50 underline-offset-4"
+        >
+          {brl(entry.amount)}
+        </button>
+      </div>
+    </SwipeRow>
   );
 }
 
-function CardEntryEditSheet({
-  entry, entries, categories, onUpdate, onClose,
-}: {
-  entry: CardEntry | null;
-  entries: CardEntry[];
-  categories: Category[];
-  onUpdate: (entry: CardEntry, patch: Partial<CardEntry>, scope: "one" | "future" | "all") => void;
-  onClose: () => void;
-}) {
-  const [description, setDescription] = useState("");
-  const [digits, setDigits] = useState("");
-  const [status, setStatus] = useState<CardEntry["status"]>("previsto");
-  const [categoryId, setCategoryId] = useState("");
-  const [scope, setScope] = useState<"one" | "future" | "all">("future");
-
-  useEffect(() => {
-    if (!entry) return;
-    setDescription(entry.description);
-    setDigits(numberToCents(entry.amount));
-    setStatus(entry.status);
-    setCategoryId(entry.categoryId ?? "");
-    setScope("future");
-  }, [entry]);
-
-  if (!entry) return null;
-  const hasGroup = cardEntrySeriesCount(entry, entries) > 1;
-
-  const save = () => {
-    const amount = centsToNumber(digits);
-    if (!description.trim() || amount <= 0) return;
-    onUpdate(
-      entry,
-      { description: description.trim(), amount, status, categoryId: categoryId || undefined },
-      hasGroup ? scope : "one",
-    );
-    onClose();
-  };
-
-  return (
-    <Sheet open onOpenChange={(o) => { if (!o) onClose(); }}>
-      <SheetContent side="bottom" className="rounded-t-3xl max-h-[85dvh] overflow-y-auto">
-        <SheetHeader>
-          <SheetTitle>Editar item da fatura</SheetTitle>
-        </SheetHeader>
-        <div className="mt-4 space-y-3">
-          <input
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            className="w-full rounded-2xl border bg-background px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-ring"
-            placeholder="Descrição"
-          />
-          <input
-            inputMode="numeric"
-            value={digits ? `R$ ${maskCents(digits)}` : ""}
-            onFocus={() => setDigits("")}
-            onChange={(e) => setDigits(onlyDigits(e.target.value))}
-            className="w-full rounded-2xl border bg-background px-4 py-2.5 text-sm font-semibold tabular-nums outline-none focus:ring-2 focus:ring-ring"
-            placeholder="R$ 0,00"
-          />
-          <div className="grid grid-cols-2 gap-2">
-            {(["usado", "previsto"] as const).map((s) => (
-              <button
-                key={s}
-                type="button"
-                onClick={() => setStatus(s)}
-                className={`press rounded-full border px-3 py-2 text-xs font-medium transition-colors ${
-                  status === s ? "bg-foreground text-background border-transparent" : "bg-muted/40 text-muted-foreground"
-                }`}
-              >
-                {s === "usado" ? "já usado" : "previsto"}
-              </button>
-            ))}
-          </div>
-          <CardCategorySelect value={categoryId} onChange={setCategoryId} />
-
-          {hasGroup && (
-            <div className="rounded-2xl bg-muted/60 p-3 space-y-2">
-              <div className="text-sm font-medium">Aplicar alteração em</div>
-              <p className="text-[11px] text-muted-foreground">Itens com o mesmo nome neste cartão.</p>
-              <div className="grid grid-cols-3 gap-2">
-                {([
-                  ["one", "Só este"], ["future", "Este e próximos"], ["all", "Todos"],
-                ] as const).map(([v, label]) => (
-                  <button
-                    key={v}
-                    type="button"
-                    onClick={() => setScope(v)}
-                    className={`rounded-xl px-2 py-2 text-[11px] font-medium transition-all ${
-                      scope === v ? "bg-foreground text-background" : "bg-muted text-muted-foreground"
-                    }`}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-          <Button onClick={save} className="h-12 w-full rounded-2xl">Salvar alterações</Button>
-        </div>
-      </SheetContent>
-    </Sheet>
-  );
-}
 
 function ManageCards({
   cards, onRename, onChangeColor, onChangeDueDay, onMove, onDelete, onCreate,
