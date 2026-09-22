@@ -8,6 +8,7 @@ import { cardCategories, cardEntrySeries, cardMonthOptions } from "@/lib/finance
 import { removeCardEntriesWithUndo } from "@/lib/finance/undo";
 import { CardEntryForm } from "@/components/finance/CardEntryForm";
 import { CardEntryEditSheet } from "@/components/finance/CardEntryEditSheet";
+import { SwipeRow } from "@/components/finance/SwipeRow";
 import type { CardEntry } from "@/lib/finance/types";
 
 
