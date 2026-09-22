@@ -31,7 +31,7 @@ export function CardInvoicesPanel({
   const state = useFinance();
   const brl = useBrl();
   const monthOptions = cardMonthOptions();
-  const [confirming, setConfirming] = useState<CardEntry | null>(null);
+  const [editing, setEditing] = useState<CardEntry | null>(null);
   const [adding, setAdding] = useState(false);
 
   const cards = cardCategories(state);
@@ -48,8 +48,8 @@ export function CardInvoicesPanel({
   const remove = (entry: CardEntry, scope: "one" | "future" | "all") => {
     const targets = cardEntrySeries(entry, state.cardEntries, scope);
     removeCardEntriesWithUndo(targets, state.removeCardEntries, state.restoreCardEntries);
-    setConfirming(null);
   };
+
 
   return (
     <div className="border-t">
