@@ -126,7 +126,7 @@ export function CardInvoicesPanel({
               const card = cardById.get(e.cardId);
               const previsto = e.status === "previsto";
               return (
-                <li key={e.id}>
+                <SwipeRow key={e.id} onSwipeLeft={() => setEditing(e)}>
                   <div className="flex items-center justify-between gap-3 py-1.5">
                     <div className="flex min-w-0 items-center gap-2.5">
                       <button
@@ -160,7 +160,7 @@ export function CardInvoicesPanel({
                       {brl(e.amount)}
                     </button>
                   </div>
-                </li>
+                </SwipeRow>
               );
             })}
           </ul>
