@@ -527,13 +527,13 @@ function EntriesList({
   );
   const groups = useMemo(() => {
     const map = new Map<string, {
-      key: string; title: string; planned: number; used: number; remaining: number; total: number; items: CardEntry[];
+      key: string; title: string; color: string; planned: number; used: number; remaining: number; total: number; items: CardEntry[];
     }>();
     for (const e of listed) {
       const cat = e.categoryId ? categories.find((c) => c.id === e.categoryId) : undefined;
       const key = cat?.id ?? "uncategorized";
       const title = cat?.name ?? "Sem categoria";
-      const g = map.get(key) ?? { key, title, planned: 0, used: 0, remaining: 0, total: 0, items: [] };
+      const g = map.get(key) ?? { key, title, color: cat?.color ?? "#94a3b8", planned: 0, used: 0, remaining: 0, total: 0, items: [] };
       if (e.status === "usado") g.used += e.amount;
       else g.planned += e.amount;
       g.items.push(e);
@@ -561,29 +561,40 @@ function EntriesList({
       <section className="rounded-3xl border bg-card shadow-soft overflow-hidden divide-y">
         {groups.map((g) => {
           const open = openGroups[g.key] ?? true;
+          const pct = g.planned > 0 ? Math.min(100, Math.round((g.used / g.planned) * 100)) : (g.used > 0 ? 100 : 0);
           return (
             <div key={g.key}>
               <button
                 type="button"
                 onClick={() => setOpenGroups((p) => ({ ...p, [g.key]: !open }))}
                 aria-expanded={open}
-                className="press w-full bg-muted/30 px-4 py-3 text-left"
+                className="press relative w-full overflow-hidden bg-muted/30 px-4 py-3 text-left"
               >
-                <span className="flex min-w-0 items-center gap-2">
+                <span aria-hidden className="absolute inset-0">
+                  <span
+                    className="absolute inset-y-0 left-0 rounded-r-full transition-[width] duration-500 ease-out"
+                    style={{ width: `${pct}%`, background: `linear-gradient(90deg, ${g.color}47, ${g.color}14)` }}
+                  />
+                </span>
+                <span className="relative flex min-w-0 items-center gap-2">
                   <ChevronDown className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${open ? "" : "-rotate-90"}`} />
-                  <span className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground">{g.title}</span>
-                  <span className="shrink-0 text-sm font-semibold tabular-nums">{brl(g.remaining)}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-semibold text-foreground">{g.title}</span>
+                    <span className="block truncate text-[10px] leading-tight tabular-nums text-muted-foreground">
+                      {brl(g.used)} usados · {brl(g.planned)} previstos
+                    </span>
+                  </span>
+                  <span
+                    className="shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums"
+                    style={{ backgroundColor: `${g.color}1F`, color: g.color }}
+                  >
+                    {pct}%
+                  </span>
+                  <span className="shrink-0 text-sm font-semibold tabular-nums text-foreground">{brl(g.remaining)}</span>
                 </span>
               </button>
               {open && (
-                <>
-                  <span className="grid grid-cols-4 gap-2 bg-muted/30 px-4 pb-3 pt-1 text-center tabular-nums">
-                    <CategoryMetric label="Prev. inicial" value={brl(g.planned)} />
-                    <CategoryMetric label="Usado" value={brl(g.used)} />
-                    <CategoryMetric label="Prev. a usar" value={brl(g.remaining)} />
-                    <CategoryMetric label="Atingimento" value={`${g.planned > 0 ? Math.round((g.used / g.planned) * 100) : (g.used > 0 ? 100 : 0)}%`} />
-                  </span>
-                  <ul className="divide-y">
+                <ul className="divide-y">
                   {g.items.map((e) => (
                     <EntryRow
                       key={e.id}
@@ -594,7 +605,6 @@ function EntriesList({
                     />
                   ))}
                   </ul>
-                </>
               )}
             </div>
           );
@@ -610,18 +620,6 @@ function EntriesList({
         onClose={() => setEditing(null)}
       />
     </>
-  );
-}
-
-
-function CategoryMetric({ label, value }: { label: string; value: string }) {
-  return (
-    <span className="min-w-0">
-      <span className="block text-[9px] leading-tight text-muted-foreground">{label}</span>
-      <span className="mt-0.5 block truncate text-[11px] font-semibold leading-tight text-muted-foreground">
-        {value}
-      </span>
-    </span>
   );
 }
 
