@@ -605,7 +605,6 @@ function EntriesList({
                     />
                   ))}
                   </ul>
-                </>
               )}
             </div>
           );
@@ -621,18 +620,6 @@ function EntriesList({
         onClose={() => setEditing(null)}
       />
     </>
-  );
-}
-
-
-function CategoryMetric({ label, value }: { label: string; value: string }) {
-  return (
-    <span className="min-w-0">
-      <span className="block text-[9px] leading-tight text-muted-foreground">{label}</span>
-      <span className="mt-0.5 block truncate text-[11px] font-semibold leading-tight text-muted-foreground">
-        {value}
-      </span>
-    </span>
   );
 }
 
