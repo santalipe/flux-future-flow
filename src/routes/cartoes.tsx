@@ -527,13 +527,13 @@ function EntriesList({
   );
   const groups = useMemo(() => {
     const map = new Map<string, {
-      key: string; title: string; planned: number; used: number; remaining: number; total: number; items: CardEntry[];
+      key: string; title: string; color: string; planned: number; used: number; remaining: number; total: number; items: CardEntry[];
     }>();
     for (const e of listed) {
       const cat = e.categoryId ? categories.find((c) => c.id === e.categoryId) : undefined;
       const key = cat?.id ?? "uncategorized";
       const title = cat?.name ?? "Sem categoria";
-      const g = map.get(key) ?? { key, title, planned: 0, used: 0, remaining: 0, total: 0, items: [] };
+      const g = map.get(key) ?? { key, title, color: cat?.color ?? "#94a3b8", planned: 0, used: 0, remaining: 0, total: 0, items: [] };
       if (e.status === "usado") g.used += e.amount;
       else g.planned += e.amount;
       g.items.push(e);
