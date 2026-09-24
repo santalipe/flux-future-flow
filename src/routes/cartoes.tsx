@@ -514,6 +514,7 @@ function EntriesList({
 }) {
 
   const brl = useBrl();
+  const brlShort = useBrlShort();
   const [editing, setEditing] = useState<CardEntry | null>(null);
   const [openGroups, setOpenGroups] = usePersistedState<Record<string, boolean>>(
     "ora.cardEntryGroupsOpen",
