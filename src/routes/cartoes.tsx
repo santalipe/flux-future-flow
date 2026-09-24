@@ -21,7 +21,7 @@ import {
   centsToNumber, currentDateParts, daysInMonth, isoDate, maskCents,
   monthLabelRel, monthOfISO, numberToCents, onlyDigits, yearOfISO,
 } from "@/lib/finance/calc";
-import { useBrl } from "@/lib/finance/money";
+import { useBrl, useBrlShort } from "@/lib/finance/money";
 import { cardCategories, cardEntrySeries, cardMonthOptions, cardSummary, nextMonthKey, plannedInvoice } from "@/lib/finance/cards";
 import { removeCardEntriesWithUndo } from "@/lib/finance/undo";
 import type { CardEntry, Category } from "@/lib/finance/types";
@@ -514,6 +514,7 @@ function EntriesList({
 }) {
 
   const brl = useBrl();
+  const brlShort = useBrlShort();
   const [editing, setEditing] = useState<CardEntry | null>(null);
   const [openGroups, setOpenGroups] = usePersistedState<Record<string, boolean>>(
     "ora.cardEntryGroupsOpen",
@@ -581,7 +582,7 @@ function EntriesList({
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-semibold text-foreground">{g.title}</span>
                     <span className="block truncate text-[10px] leading-tight tabular-nums text-muted-foreground">
-                      {brl(g.used)} usados · {brl(g.planned)} previstos
+                      {brlShort(g.used)} usados · {brlShort(g.planned)} previstos
                     </span>
                   </span>
                   <span
@@ -590,7 +591,7 @@ function EntriesList({
                   >
                     {pct}%
                   </span>
-                  <span className="shrink-0 text-sm font-semibold tabular-nums text-foreground">{brl(g.remaining)}</span>
+                  <span className="shrink-0 text-sm font-semibold tabular-nums text-foreground">{brlShort(g.remaining)}</span>
                 </span>
               </button>
               {open && (
