@@ -591,7 +591,7 @@ function EntriesList({
                   >
                     {pct}%
                   </span>
-                  <span className="shrink-0 text-sm font-semibold tabular-nums text-foreground">{brl(g.remaining)}</span>
+                  <span className="shrink-0 text-sm font-semibold tabular-nums text-foreground">{brlShort(g.remaining)}</span>
                 </span>
               </button>
               {open && (
