@@ -117,7 +117,7 @@ export function SwipeRow({
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
-        className={`relative bg-card ${dragging ? "" : "transition-transform duration-200 ease-out"} ${onSwipeLeft ? "" : "sm:group-hover:-translate-x-[176px]"}`}
+        className={`relative ${onSwipeLeft && offset === 0 && !dragging ? "" : "bg-card"} ${dragging ? "" : "transition-transform duration-200 ease-out"} ${onSwipeLeft ? "" : "sm:group-hover:-translate-x-[176px]"}`}
         style={{ transform: `translateX(${offset}px)`, touchAction: "pan-y" }}
       >
 
