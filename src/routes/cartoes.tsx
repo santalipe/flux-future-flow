@@ -582,7 +582,7 @@ function EntriesList({
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-semibold text-foreground">{g.title}</span>
                     <span className="block truncate text-[10px] leading-tight tabular-nums text-muted-foreground">
-                      {brl(g.used)} usados · {brl(g.planned)} previstos
+                      {brlShort(g.used)} usados · {brlShort(g.planned)} previstos
                     </span>
                   </span>
                   <span
