@@ -91,7 +91,7 @@ export function SwipeRow({
           </span>
         </div>
       )}
-      {onSwipeLeft ? (
+      {onSwipeLeft && (dragging || offset !== 0) ? (
         <div
           className={`absolute inset-y-0 right-0 flex items-center justify-end pr-4 transition-colors ${
             offset <= -COMPLETE_THRESHOLD ? "bg-muted" : "bg-muted/60"
@@ -103,7 +103,7 @@ export function SwipeRow({
             <Pencil className="h-4 w-4" />
           </span>
         </div>
-      ) : (
+      ) : onSwipeLeft ? null : (
         <div
           className="absolute inset-y-0 right-0 flex items-center justify-end gap-1 pr-1 pl-6"
           style={{ width: ACTIONS_WIDTH }}
