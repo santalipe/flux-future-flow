@@ -238,16 +238,34 @@ function CartoesPage() {
                     <ul className="px-5 pb-5">
                       {months.map((m) => {
                         const total = plannedInvoice(state, card.id, m.key);
+                        const selected = m.key === month;
                         return (
                           <li
                             key={m.key}
-                            className="flex items-center justify-between gap-3 py-1.5"
+                            className={`-mx-3 flex items-center justify-between gap-3 rounded-xl px-3 py-1.5 transition-colors ${
+                              selected ? "" : "text-foreground"
+                            }`}
+                            style={selected ? { background: `${card.color}1F` } : undefined}
                           >
-                            <span className="min-w-0 truncate text-[13px] capitalize text-foreground">
-                              {monthLabelRel(m.rel, year)}
+                            <span
+                              className={`flex min-w-0 items-center gap-2.5 text-[13px] capitalize text-foreground ${
+                                selected ? "font-semibold" : ""
+                              }`}
+                            >
+                              {selected && (
+                                <span
+                                  className="h-2 w-2 shrink-0 rounded-full"
+                                  style={{ background: card.color }}
+                                />
+                              )}
+                              <span className="min-w-0 truncate">{monthLabelRel(m.rel, year)}</span>
                             </span>
                             <span className="flex shrink-0 items-center gap-1.5">
-                              <span className="w-28 text-right text-[13px] tabular-nums text-foreground">
+                              <span
+                                className={`w-28 text-right text-[13px] tabular-nums text-foreground ${
+                                  selected ? "font-semibold" : ""
+                                }`}
+                              >
                                 {brl(total)}
                               </span>
                               <button
