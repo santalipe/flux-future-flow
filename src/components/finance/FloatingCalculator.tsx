@@ -185,6 +185,7 @@ export function FloatingCalculator() {
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
       const k = e.key;
       if (/^[0-9]$/.test(k)) pressDigit(k);
+      else if ((e.metaKey || e.ctrlKey) && (k === "c" || k === "C")) copyDisplay();
       else if (k === "," || k === ".") pressDigit(",");
       else if (k === "+") pressOp("+");
       else if (k === "-") pressOp("-");
