@@ -197,10 +197,18 @@ function Dashboard() {
 
       {/* Próximos lançamentos */}
       <div ref={agendaCardRef} className="rounded-3xl border bg-card shadow-soft overflow-hidden">
-        <Link to="/lancamentos" className="press block px-5 pt-5 pb-2 hover:bg-muted/30">
-          <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Agenda</div>
-          <div className="text-base font-semibold">
-            Em aberto até {monthNamesLong[agenda.month].toLowerCase()}
+        <Link to="/lancamentos" className="press flex items-start justify-between gap-3 px-5 pt-5 pb-2 hover:bg-muted/30">
+          <div className="min-w-0">
+            <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Agenda</div>
+            <div className="text-base font-semibold">
+              Em aberto até {monthNamesLong[agenda.month].toLowerCase()}
+            </div>
+          </div>
+          <div className="shrink-0 text-right">
+            <div className="text-xl font-semibold tabular-nums leading-none text-foreground">{now.day}</div>
+            <div className="text-[10px] uppercase tracking-wide text-muted-foreground mt-1">
+              {monthNamesLong[now.month]}
+            </div>
           </div>
         </Link>
         <ul className="divide-y">
