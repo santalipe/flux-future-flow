@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Calculator, Delete, History, X } from "lucide-react";
+import { Calculator, Check, Copy, Delete, History, X } from "lucide-react";
 
 type Op = "+" | "-" | "×" | "÷";
 
@@ -86,6 +86,30 @@ function apply(a: number, b: number, o: Op): number {
 export function FloatingCalculator() {
   const { open, display, acc, op, fresh, history } = useCalcState();
   const [showHistory, setShowHistory] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const copyDisplay = useCallback(() => {
+    if (state.display === "Erro") return;
+    const text = state.display;
+    try {
+      if (navigator.clipboard?.writeText) {
+        void navigator.clipboard.writeText(text);
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      }
+    } catch {
+      /* ignora clipboard indisponível */
+    }
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1200);
+  }, []);
 
   const pressDigit = useCallback((d: string) => {
     const cur = state.display;
@@ -161,6 +185,7 @@ export function FloatingCalculator() {
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
       const k = e.key;
       if (/^[0-9]$/.test(k)) pressDigit(k);
+      else if ((e.metaKey || e.ctrlKey) && (k === "c" || k === "C")) copyDisplay();
       else if (k === "," || k === ".") pressDigit(",");
       else if (k === "+") pressOp("+");
       else if (k === "-") pressOp("-");
@@ -176,7 +201,7 @@ export function FloatingCalculator() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [pressDigit, pressOp, pressEqual, backspace, clear, percent]);
+  }, [pressDigit, pressOp, pressEqual, backspace, clear, percent, copyDisplay]);
 
   type Key = { label: string; onPress: () => void; tone?: string; span?: boolean };
   const keys = useMemo<Key[]>(
@@ -229,6 +254,17 @@ export function FloatingCalculator() {
                 Calculadora
               </span>
               <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  aria-label="Copiar resultado"
+                  title="Copiar resultado"
+                  onClick={copyDisplay}
+                  className={`press grid h-7 w-7 place-items-center rounded-full transition-colors ${
+                    copied ? "text-primary" : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                </button>
                 <button
                   type="button"
                   aria-label="Histórico"
