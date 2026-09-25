@@ -201,7 +201,7 @@ export function FloatingCalculator() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [pressDigit, pressOp, pressEqual, backspace, clear, percent]);
+  }, [pressDigit, pressOp, pressEqual, backspace, clear, percent, copyDisplay]);
 
   type Key = { label: string; onPress: () => void; tone?: string; span?: boolean };
   const keys = useMemo<Key[]>(
