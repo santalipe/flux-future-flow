@@ -255,6 +255,17 @@ export function FloatingCalculator() {
               <div className="flex items-center gap-1">
                 <button
                   type="button"
+                  aria-label="Copiar resultado"
+                  title="Copiar resultado"
+                  onClick={copyDisplay}
+                  className={`press grid h-7 w-7 place-items-center rounded-full transition-colors ${
+                    copied ? "text-primary" : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                </button>
+                <button
+                  type="button"
                   aria-label="Histórico"
                   onClick={() => setShowHistory((v) => !v)}
                   className={`press grid h-7 w-7 place-items-center rounded-full hover:text-foreground ${
