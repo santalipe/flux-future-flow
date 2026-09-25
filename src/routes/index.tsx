@@ -207,7 +207,7 @@ function Dashboard() {
           <div className="shrink-0 text-right">
             <div className="text-xl font-semibold tabular-nums leading-none text-foreground">{now.day}</div>
             <div className="text-[10px] uppercase tracking-wide text-muted-foreground mt-1">
-              {monthNamesLong[agenda.month]}
+              {monthNamesLong[now.month]}
             </div>
           </div>
         </Link>
