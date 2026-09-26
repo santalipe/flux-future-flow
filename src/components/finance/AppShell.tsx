@@ -42,9 +42,12 @@ export function AppShell({
     >
       {/* Em paisagem/desktop o conteúdo ancora à esquerda, deixando a lateral direita livre para a calculadora flutuante */}
       <div
-        className={`mx-auto landscape:mx-0 landscape:pl-[max(env(safe-area-inset-left),20px)] landscape:pr-28 lg:mx-auto lg:ml-[12vw] lg:pl-8 lg:pr-24 ${
-          wide ? "max-w-5xl pl-3" : "max-w-md landscape:max-w-lg lg:max-w-xl"
-        }`}
+        className={
+          wide
+            ? // Visão de tabela (paisagem): ocupa a tela inteira, sem espaço reservado à calculadora
+              "w-full max-w-none pl-3 landscape:pl-[max(env(safe-area-inset-left),12px)] landscape:pr-3 lg:mx-auto lg:max-w-6xl lg:pl-8 lg:pr-8"
+            : "mx-auto landscape:mx-0 landscape:pl-[max(env(safe-area-inset-left),20px)] landscape:pr-28 lg:mx-auto lg:ml-[12vw] lg:pl-8 lg:pr-24 max-w-md landscape:max-w-lg lg:max-w-xl"
+        }
       >
 
         <header className="px-5 pt-[max(env(safe-area-inset-top),20px)] pb-2 flex items-end justify-between gap-3">
@@ -98,12 +101,13 @@ export function AppShell({
             {action}
           </div>
         </header>
-        <main key={pathname} className="page-enter px-4 pb-28 pt-2 space-y-4">
+        <main key={pathname} className={`page-enter pt-2 space-y-4 ${wide ? "px-3 pb-24" : "px-4 pb-28"}`}>
           {children}
         </main>
       </div>
       {!fabInDock && <QuickAddTrigger />}
-      <FloatingCalculator />
+      {/* Na visão de tabela em paisagem a calculadora fica de fora */}
+      {!wide && <FloatingCalculator />}
     </div>
     </QuickAddProvider>
   );
