@@ -201,7 +201,7 @@ export function TransactionsMatrix({
 
   return (
     <div className="rounded-3xl border bg-card shadow-soft overflow-hidden">
-      <div className="no-scrollbar max-h-[78vh] overflow-auto pr-3">
+      <div className="no-scrollbar max-h-[calc(100dvh-170px)] landscape:max-h-[calc(100dvh-200px)] overflow-auto pr-3">
         <table
           className="w-full border-separate border-spacing-0 text-[10px] tracking-wide table-fixed"
           style={{ minWidth: tableMinWidth }}
@@ -348,14 +348,18 @@ export function TransactionsMatrix({
               </tr>
               <tr className="bg-tint-footer">
                 <td className={`${firstColClass} bg-tint-footer py-1.5 text-[10px] font-semibold uppercase tracking-wide`}>
-                  Acumulado
+                  Saldo final
                 </td>
                 {footer.rows.map((r) => (
-                  <td key={r.m} className={`${colClass} ${padClass} py-1.5 font-semibold`}>
-                    {brlShort(r.acc)}
-                  </td>
+                  <td key={r.m} className={`${colClass} ${padClass} py-1.5`} />
                 ))}
-                <td className={`${lastColClass} ${padClass} py-1.5`} />
+                <td
+                  className={`${lastColClass} ${padClass} py-1.5 font-semibold ${
+                    (footer.rows[footer.rows.length - 1]?.acc ?? 0) >= 0 ? "text-income" : "text-expense"
+                  }`}
+                >
+                  {brlShort(footer.rows[footer.rows.length - 1]?.acc ?? 0)}
+                </td>
               </tr>
             </tfoot>
           )}
