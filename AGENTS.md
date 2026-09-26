@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- The Lançamentos matrix is an explicit fullscreen-only mode; its fixed viewport hides all app chrome so the table can use the entire mobile landscape.
