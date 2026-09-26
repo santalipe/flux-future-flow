@@ -1,9 +1,10 @@
 import { useMemo, useRef, useState, type ReactNode } from "react";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Minimize2 } from "lucide-react";
 import { useFinance } from "@/lib/finance/store";
 import { MatrixRowActions } from "@/components/finance/MatrixRowActions";
 import { TransactionSheet } from "@/components/finance/TransactionSheet";
 import { usePersistedState } from "@/lib/use-persisted-state";
+import { Button } from "@/components/ui/button";
 
 import {
   currentDateParts,
@@ -45,9 +46,13 @@ const norm = (s: string) => stripSeries(s).toLowerCase();
 export function TransactionsMatrix({
   items,
   filter = "Todos",
+  fullscreen = false,
+  onExitFullscreen,
 }: {
   items: Transaction[];
   filter?: string;
+  fullscreen?: boolean;
+  onExitFullscreen?: () => void;
 }) {
   const state = useFinance();
   const brlShort = useBrlShort();
@@ -199,9 +204,24 @@ export function TransactionsMatrix({
   // em vez de comprimir/sobrepor os valores quando há muitos meses.
   const tableMinWidth = 160 + (months.length + 1) * 92;
 
+  const finalBalance = footer.rows.at(-1)?.acc ?? 0;
+
   return (
-    <div className="rounded-3xl border bg-card shadow-soft overflow-hidden">
-      <div className="no-scrollbar max-h-[calc(100dvh-170px)] landscape:max-h-[calc(100dvh-200px)] overflow-auto pr-3">
+    <div className={fullscreen ? "relative h-full w-full overflow-hidden bg-card" : "rounded-3xl border bg-card shadow-soft overflow-hidden"}>
+      {fullscreen && onExitFullscreen && (
+        <Button
+          type="button"
+          variant="secondary"
+          size="icon"
+          onClick={onExitFullscreen}
+          aria-label="Sair da tela cheia"
+          title="Sair da tela cheia"
+          className="fixed right-[max(env(safe-area-inset-right),8px)] top-[max(env(safe-area-inset-top),8px)] z-[80] h-8 w-8 rounded-full border shadow-sm"
+        >
+          <Minimize2 className="h-3.5 w-3.5" />
+        </Button>
+      )}
+      <div className={fullscreen ? "no-scrollbar h-full w-full overflow-auto" : "no-scrollbar max-h-[calc(100dvh-170px)] landscape:max-h-[calc(100dvh-200px)] overflow-auto pr-3"}>
         <table
           className="w-full border-separate border-spacing-0 text-[10px] tracking-wide table-fixed"
           style={{ minWidth: tableMinWidth }}
@@ -348,17 +368,20 @@ export function TransactionsMatrix({
               </tr>
               <tr className="bg-tint-footer">
                 <td className={`${firstColClass} bg-tint-footer py-1.5 text-[10px] font-semibold uppercase tracking-wide`}>
-                  Saldo final
+                  <span className="block">Saldo final</span>
+                  <span className={`block text-xs normal-case ${finalBalance >= 0 ? "text-income" : "text-expense"}`}>
+                    {brlShort(finalBalance)}
+                  </span>
                 </td>
                 {footer.rows.map((r) => (
                   <td key={r.m} className={`${colClass} ${padClass} py-1.5`} />
                 ))}
                 <td
                   className={`${lastColClass} ${padClass} py-1.5 font-semibold ${
-                    (footer.rows[footer.rows.length - 1]?.acc ?? 0) >= 0 ? "text-income" : "text-expense"
+                    finalBalance >= 0 ? "text-income" : "text-expense"
                   }`}
                 >
-                  {brlShort(footer.rows[footer.rows.length - 1]?.acc ?? 0)}
+                  {brlShort(finalBalance)}
                 </td>
               </tr>
             </tfoot>

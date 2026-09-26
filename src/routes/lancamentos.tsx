@@ -16,12 +16,12 @@ import { TransactionDeleteButton } from "@/components/finance/TransactionDeleteA
 
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
-import { CalendarDays, Check, ChevronDown, LayoutList, Pencil, Search, Table2 } from "lucide-react";
+import { CalendarDays, Check, ChevronDown, Maximize2, Pencil, Search } from "lucide-react";
 import { DaySheet } from "@/components/finance/DaySheet";
 import { TransactionsMatrix } from "@/components/finance/TransactionsMatrix";
-import { useIsLandscape } from "@/lib/use-orientation";
 import { usePersistedState } from "@/lib/use-persisted-state";
 import type { Transaction } from "@/lib/finance/types";
+import { Button } from "@/components/ui/button";
 
 const filters = ["Todos", "Receitas", "Despesas", "Faturas", "Investimentos"] as const;
 
@@ -54,21 +54,46 @@ function Lancamentos() {
   const [showDone, setShowDone] = usePersistedState("ora.showDone", true);
   const [showPast, setShowPast] = usePersistedState("ora.showPast", false);
   const [openMonths, setOpenMonths] = useState<Record<string, boolean>>({});
-  const landscape = useIsLandscape();
-  const [viewPref, setViewPref] = usePersistedState<"auto" | "list" | "matrix">(
-    "ora.txView",
-    "auto",
-    (v) => v === "auto" || v === "list" || v === "matrix",
-  );
-  const matrix = viewPref === "auto" ? landscape : viewPref === "matrix";
+  const [fullscreenMatrix, setFullscreenMatrix] = useState(false);
 
-  const toggleView = () => {
-    if (viewPref === "auto") {
-      setViewPref(matrix ? "list" : "matrix");
-    } else {
-      setViewPref("auto");
+  const enterFullscreen = async () => {
+    setFullscreenMatrix(true);
+    try {
+      await document.documentElement.requestFullscreen?.();
+    } catch {
+      // O Safari do iOS pode recusar a API; a camada fixa ainda ocupa 100dvh.
     }
   };
+
+  const exitFullscreen = async () => {
+    setFullscreenMatrix(false);
+    if (document.fullscreenElement) {
+      try {
+        await document.exitFullscreen();
+      } catch {
+        // A camada fixa já foi fechada.
+      }
+    }
+  };
+
+  useEffect(() => {
+    if (!fullscreenMatrix) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !document.fullscreenElement) void exitFullscreen();
+    };
+    const onFullscreenChange = () => {
+      if (!document.fullscreenElement) setFullscreenMatrix(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    document.addEventListener("fullscreenchange", onFullscreenChange);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("fullscreenchange", onFullscreenChange);
+    };
+  }, [fullscreenMatrix]);
 
   // Estado derivado da URL: status=concluida/pendente
   const statusFilter = search.status;
@@ -134,35 +159,43 @@ function Lancamentos() {
 
   const isSearching = q.trim().length > 0;
 
+  if (fullscreenMatrix) {
+    return (
+      <div
+        className="fixed inset-0 z-[70] h-dvh w-screen overflow-hidden bg-background"
+        style={{
+          paddingTop: "env(safe-area-inset-top, 0px)",
+          paddingRight: "env(safe-area-inset-right, 0px)",
+          paddingBottom: "env(safe-area-inset-bottom, 0px)",
+          paddingLeft: "env(safe-area-inset-left, 0px)",
+        }}
+      >
+        <TransactionsMatrix
+          items={list}
+          filter={filter}
+          fullscreen
+          onExitFullscreen={() => void exitFullscreen()}
+        />
+      </div>
+    );
+  }
+
   return (
     <AppShell
       subtitle="Registros"
       title="Lançamentos"
-      wide={matrix}
       action={
-        <button
+        <Button
           type="button"
-          onClick={toggleView}
-          aria-label={
-            viewPref === "auto"
-              ? `Automático: ${matrix ? "tabela" : "lista"}`
-              : viewPref === "matrix"
-                ? "Travado em tabela"
-                : "Travado em lista"
-          }
-          title={
-            viewPref === "auto"
-              ? `Automático (${matrix ? "tabela" : "lista"}) — clique para travar`
-              : viewPref === "matrix"
-                ? "Travado em tabela — clique para automático"
-                : "Travado em lista — clique para automático"
-          }
-          className={`press flex h-9 w-9 items-center justify-center rounded-full border bg-card transition-colors ${
-            viewPref === "auto" ? "text-muted-foreground hover:text-foreground" : "text-foreground"
-          }`}
+          variant="outline"
+          size="icon"
+          onClick={() => void enterFullscreen()}
+          aria-label="Abrir tabela em tela cheia"
+          title="Tabela em tela cheia"
+          className="press rounded-full text-muted-foreground hover:text-foreground"
         >
-          {matrix ? <LayoutList className="h-4 w-4" /> : <Table2 className="h-4 w-4" />}
-        </button>
+          <Maximize2 className="h-4 w-4" />
+        </Button>
       }
     >
       <div className="relative">
@@ -191,15 +224,13 @@ function Lancamentos() {
         </label>
       </div>
 
-      {matrix && <TransactionsMatrix items={list} filter={filter} />}
-
-      {!matrix && grouped.length === 0 && (
+      {grouped.length === 0 && (
         <div className="rounded-3xl border bg-card p-8 text-center text-sm text-muted-foreground shadow-soft">
           Nada por aqui ainda. Toque no + para criar seu primeiro lançamento.
         </div>
       )}
 
-      {!matrix && grouped.map(({ key, items, totalIn, totalOut, net }) => {
+      {grouped.map(({ key, items, totalIn, totalOut, net }) => {
         const label =
           filter === "Todos"
             ? (monthNames[Number(key.slice(5, 7)) - 1] ?? key)
@@ -310,7 +341,7 @@ function Lancamentos() {
         );
       })}
 
-      {!matrix && grouped.length > 0 && (
+      {grouped.length > 0 && (
         <div className="flex items-center justify-between gap-3 px-5 py-3 text-[11px] tabular-nums">
           <span className="font-semibold uppercase tracking-wide text-muted-foreground">Total</span>
           <div className="flex items-center gap-1.5 whitespace-nowrap">
