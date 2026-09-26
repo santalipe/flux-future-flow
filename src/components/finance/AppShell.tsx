@@ -101,7 +101,7 @@ export function AppShell({
             {action}
           </div>
         </header>
-        <main key={pathname} className="page-enter px-4 pb-28 pt-2 space-y-4">
+        <main key={pathname} className={`page-enter pt-2 space-y-4 ${wide ? "px-3 pb-24" : "px-4 pb-28"}`}>
           {children}
         </main>
       </div>
