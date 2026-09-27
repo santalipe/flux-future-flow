@@ -261,13 +261,13 @@ export function TransactionsMatrix({
           {groups.map((g) => (
             <tbody key={g.key}>
               {isAll && (
-              <tr className={g.tint}>
-                <td className={`${firstColClass} ${g.tint} py-1.5 text-[10px] font-semibold uppercase tracking-wide`}>
+              <tr>
+                <td className={`${firstColClass} ${surface} py-2 border-b border-border/60 text-[10px] font-semibold uppercase tracking-wide`}>
                   <button
                     type="button"
                     onClick={() => toggleGroup(g.key)}
                     aria-expanded={!collapsed[g.key]}
-                    className="press flex items-center gap-1 uppercase tracking-wide"
+                    className={`press flex items-center gap-1 uppercase tracking-wide ${g.tone}`}
                   >
                     <ChevronRight
                       className={`h-3 w-3 transition-transform ${collapsed[g.key] ? "" : "rotate-90"}`}
@@ -276,11 +276,11 @@ export function TransactionsMatrix({
                   </button>
                 </td>
                 {months.map((m) => (
-                  <td key={m} className={`${colClass} ${padClass} ${g.tint} py-1.5 text-[10px] font-semibold text-muted-foreground`}>
+                  <td key={m} className={`${colClass} ${padClass} ${surface} border-b border-border/60 py-2 text-[10px] font-semibold text-muted-foreground`}>
                     {g.perMonth[m] ? brlShort(g.perMonth[m]!) : "—"}
                   </td>
                 ))}
-                <td className={`${lastColClass} ${padClass} ${g.tint} py-1.5 text-[10px] font-semibold`}>{brlShort(g.total)}</td>
+                <td className={`${lastColClass} ${padClass} ${surface} border-b border-border/60 py-2 text-[10px] font-semibold ${g.tone}`}>{brlShort(g.total)}</td>
               </tr>
               )}
               {(!isAll || !collapsed[g.key]) && g.rows.map((row) => {
@@ -288,10 +288,12 @@ export function TransactionsMatrix({
                   .flat()
                   .sort((a, b) => a.date.localeCompare(b.date));
                 const base = series[0];
+                const catColor = state.categories.find((c) => c.id === row.categoryId)?.color;
                 return (
                 <tr key={row.key} className="border-t">
-                  <td className={`${firstColClass} bg-card py-1.5 border-t`}>
+                  <td className={`${firstColClass} ${surface} py-2 border-t border-border/60`}>
                     <RowLabel
+                      surface={surface}
                       actions={
                         base ? (
                           <MatrixRowActions
@@ -302,14 +304,14 @@ export function TransactionsMatrix({
                         ) : null
                       }
                     >
-                      <div className="truncate font-semibold uppercase tracking-wide whitespace-nowrap">
-                        {row.label}
+                      <div className="flex min-w-0 items-center gap-2">
+                        <span
+                          aria-hidden
+                          className="h-1.5 w-1.5 shrink-0 rounded-full"
+                          style={{ background: catColor ?? "currentColor" }}
+                        />
+                        <span className="truncate font-medium whitespace-nowrap">{row.label}</span>
                       </div>
-                      {row.sub && (
-                        <div className="truncate uppercase tracking-wide text-muted-foreground whitespace-nowrap">
-                          {row.sub}
-                        </div>
-                      )}
                     </RowLabel>
                   </td>
                   {months.map((m) => {
