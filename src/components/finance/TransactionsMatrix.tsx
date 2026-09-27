@@ -232,7 +232,7 @@ export function TransactionsMatrix({
       )}
       <div className={fullscreen ? "no-scrollbar h-full w-full overflow-auto" : "no-scrollbar max-h-[calc(100dvh-170px)] landscape:max-h-[calc(100dvh-200px)] overflow-auto pr-3"}>
         <table
-          className="w-full border-separate border-spacing-0 text-[10px] tracking-wide table-fixed"
+          className="w-full border-separate border-spacing-0 text-[11px] table-fixed"
           style={{ minWidth: tableMinWidth }}
         >
           <colgroup>
@@ -412,7 +412,15 @@ export function TransactionsMatrix({
 /**
  * Rótulo da linha com ações reveladas ao deslizar da direita para a esquerda.
  */
-function RowLabel({ actions, children }: { actions: ReactNode; children: ReactNode }) {
+function RowLabel({
+  actions,
+  children,
+  surface = "bg-card",
+}: {
+  actions: ReactNode;
+  children: ReactNode;
+  surface?: string;
+}) {
   const WIDTH = 80;
   const [offset, setOffset] = useState(0);
   const [dragging, setDragging] = useState(false);
