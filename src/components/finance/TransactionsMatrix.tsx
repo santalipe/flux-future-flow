@@ -368,7 +368,7 @@ export function TransactionsMatrix({
               </tr>
               <tr className="bg-tint-footer">
                 <td className={`${firstColClass} bg-tint-footer py-1.5 text-[10px] font-semibold uppercase tracking-wide`}>
-                  <span className="block">Saldo final</span>
+                  <span className="block">Saldo final acumulado</span>
                   <span className={`block text-xs normal-case ${finalBalance >= 0 ? "text-income" : "text-expense"}`}>
                     {brlShort(finalBalance)}
                   </span>
