@@ -20,11 +20,11 @@ import type { Transaction, TxType } from "@/lib/finance/types";
 
 type GroupKey = "receita" | "despesa" | "fatura" | "investimento";
 
-const GROUPS: { key: GroupKey; label: string; tint: string }[] = [
-  { key: "receita", label: "Receitas", tint: "bg-tint-income" },
-  { key: "despesa", label: "Despesas", tint: "bg-tint-expense" },
-  { key: "fatura", label: "Faturas", tint: "bg-tint-fatura" },
-  { key: "investimento", label: "Investimentos", tint: "bg-tint-invest" },
+const GROUPS: { key: GroupKey; label: string; tone: string }[] = [
+  { key: "receita", label: "Receitas", tone: "text-income" },
+  { key: "despesa", label: "Despesas", tone: "text-expense" },
+  { key: "fatura", label: "Faturas", tone: "text-info" },
+  { key: "investimento", label: "Investimentos", tone: "text-investment" },
 ];
 
 interface Row {
@@ -198,6 +198,8 @@ export function TransactionsMatrix({
   const lastColClass = colClass;
   const firstColClass = "sticky left-0 z-10 w-[160px] min-w-[160px] max-w-[160px] pl-5 pr-3";
   const headFirstColClass = "sticky left-0 top-0 z-40 w-[160px] min-w-[160px] max-w-[160px] pl-5 pr-3";
+  // Tela cheia usa o mesmo fundo da tela; no modo card mantém bg-card.
+  const surface = fullscreen ? "bg-background" : "bg-card";
 
   // Largura mínima = coluna de rótulo + uma coluna por mês + coluna Total.
   // Garante que cada coluna tenha espaço suficiente e a tabela role na horizontal,
@@ -206,8 +208,15 @@ export function TransactionsMatrix({
 
   const finalBalance = footer.rows.at(-1)?.acc ?? 0;
 
+  const currentYear = currentDateParts().year;
+  const monthLabel = (m: string) => {
+    const mi = Number(m.slice(5, 7)) - 1;
+    const y = Number(m.slice(0, 4));
+    return y !== currentYear ? `${monthNames[mi]}/${String(y).slice(2)}` : monthNames[mi];
+  };
+
   return (
-    <div className={fullscreen ? "relative h-full w-full overflow-hidden bg-card" : "rounded-3xl border bg-card shadow-soft overflow-hidden"}>
+    <div className={fullscreen ? "relative h-full w-full overflow-hidden bg-background" : "rounded-3xl border bg-card shadow-soft overflow-hidden"}>
       {fullscreen && onExitFullscreen && (
         <Button
           type="button"
@@ -223,7 +232,7 @@ export function TransactionsMatrix({
       )}
       <div className={fullscreen ? "no-scrollbar h-full w-full overflow-auto" : "no-scrollbar max-h-[calc(100dvh-170px)] landscape:max-h-[calc(100dvh-200px)] overflow-auto pr-3"}>
         <table
-          className="w-full border-separate border-spacing-0 text-[10px] tracking-wide table-fixed"
+          className="w-full border-separate border-spacing-0 text-[11px] table-fixed"
           style={{ minWidth: tableMinWidth }}
         >
           <colgroup>
@@ -235,15 +244,15 @@ export function TransactionsMatrix({
           </colgroup>
           <thead>
             <tr className="text-[10px] uppercase tracking-wide text-muted-foreground">
-              <th className={`${headFirstColClass} bg-card py-2 text-left font-medium`}>
+              <th className={`${headFirstColClass} ${surface} py-2 text-left font-medium`}>
                 Lançamento
               </th>
               {months.map((m) => (
-                <th key={m} className={`${colClass} ${padClass} sticky top-0 z-30 bg-card py-2 font-medium`}>
-                  {monthNames[Number(m.slice(5, 7)) - 1]}
+                <th key={m} className={`${colClass} ${padClass} sticky top-0 z-30 ${surface} py-2 font-medium`}>
+                  {monthLabel(m)}
                 </th>
               ))}
-              <th className={`${lastColClass} ${padClass} sticky top-0 z-30 bg-card py-2 font-semibold text-foreground`}>
+              <th className={`${lastColClass} ${padClass} sticky top-0 z-30 ${surface} py-2 font-semibold text-foreground`}>
                 Total
               </th>
             </tr>
@@ -252,13 +261,13 @@ export function TransactionsMatrix({
           {groups.map((g) => (
             <tbody key={g.key}>
               {isAll && (
-              <tr className={g.tint}>
-                <td className={`${firstColClass} ${g.tint} py-1.5 text-[10px] font-semibold uppercase tracking-wide`}>
+              <tr>
+                <td className={`${firstColClass} ${surface} py-2 border-b border-border/60 text-[10px] font-semibold uppercase tracking-wide`}>
                   <button
                     type="button"
                     onClick={() => toggleGroup(g.key)}
                     aria-expanded={!collapsed[g.key]}
-                    className="press flex items-center gap-1 uppercase tracking-wide"
+                    className={`press flex items-center gap-1 uppercase tracking-wide ${g.tone}`}
                   >
                     <ChevronRight
                       className={`h-3 w-3 transition-transform ${collapsed[g.key] ? "" : "rotate-90"}`}
@@ -267,11 +276,11 @@ export function TransactionsMatrix({
                   </button>
                 </td>
                 {months.map((m) => (
-                  <td key={m} className={`${colClass} ${padClass} ${g.tint} py-1.5 text-[10px] font-semibold text-muted-foreground`}>
+                  <td key={m} className={`${colClass} ${padClass} ${surface} border-b border-border/60 py-2 text-[10px] font-semibold text-muted-foreground`}>
                     {g.perMonth[m] ? brlShort(g.perMonth[m]!) : "—"}
                   </td>
                 ))}
-                <td className={`${lastColClass} ${padClass} ${g.tint} py-1.5 text-[10px] font-semibold`}>{brlShort(g.total)}</td>
+                <td className={`${lastColClass} ${padClass} ${surface} border-b border-border/60 py-2 text-[10px] font-semibold ${g.tone}`}>{brlShort(g.total)}</td>
               </tr>
               )}
               {(!isAll || !collapsed[g.key]) && g.rows.map((row) => {
@@ -279,10 +288,12 @@ export function TransactionsMatrix({
                   .flat()
                   .sort((a, b) => a.date.localeCompare(b.date));
                 const base = series[0];
+                const catColor = state.categories.find((c) => c.id === row.categoryId)?.color;
                 return (
                 <tr key={row.key} className="border-t">
-                  <td className={`${firstColClass} bg-card py-1.5 border-t`}>
+                  <td className={`${firstColClass} ${surface} py-2 border-t border-border/60`}>
                     <RowLabel
+                      surface={surface}
                       actions={
                         base ? (
                           <MatrixRowActions
@@ -293,14 +304,14 @@ export function TransactionsMatrix({
                         ) : null
                       }
                     >
-                      <div className="truncate font-semibold uppercase tracking-wide whitespace-nowrap">
-                        {row.label}
+                      <div className="flex min-w-0 items-center gap-2">
+                        <span
+                          aria-hidden
+                          className="h-1.5 w-1.5 shrink-0 rounded-full"
+                          style={{ background: catColor ?? "currentColor" }}
+                        />
+                        <span className="truncate font-medium whitespace-nowrap">{row.label}</span>
                       </div>
-                      {row.sub && (
-                        <div className="truncate uppercase tracking-wide text-muted-foreground whitespace-nowrap">
-                          {row.sub}
-                        </div>
-                      )}
                     </RowLabel>
                   </td>
                   {months.map((m) => {
@@ -322,7 +333,7 @@ export function TransactionsMatrix({
                               if (e.key === "Enter") commit(row, m);
                               if (e.key === "Escape") setEditing(null);
                             }}
-                            className="h-8 w-full bg-primary/10 px-2 text-right text-[10px] tabular-nums outline-none"
+                            className="h-9 w-full bg-primary/10 px-2 text-right text-[11px] tabular-nums outline-none"
                             aria-label={`Valor de ${row.label} em ${m}`}
                           />
                         ) : (
@@ -330,9 +341,9 @@ export function TransactionsMatrix({
                             type="button"
                             onClick={() => startEdit(row, m)}
                             title={list.length > 1 ? "Vários lançamentos neste mês" : undefined}
-                            className={`h-8 w-full px-2 text-right font-semibold tabular-nums transition-colors hover:bg-muted/60 ${
+                            className={`h-9 w-full px-2 text-right text-[11px] font-semibold tabular-nums transition-colors hover:bg-muted/60 ${
                               done ? "text-muted-foreground line-through decoration-[1.5px]" : ""
-                            } ${!list.length ? "text-muted-foreground/50" : ""}`}
+                            } ${!list.length ? "text-muted-foreground/40" : ""}`}
                           >
                             {list.length ? brlShort(sum) : "—"}
                           </button>
@@ -340,7 +351,7 @@ export function TransactionsMatrix({
                       </td>
                     );
                   })}
-                  <td className={`${lastColClass} ${padClass} border-t py-1.5 font-semibold`}>{brlShort(row.total)}</td>
+                  <td className={`${lastColClass} ${padClass} border-t border-border/60 py-2 font-semibold`}>{brlShort(row.total)}</td>
                 </tr>
                 );
               })}
@@ -350,33 +361,38 @@ export function TransactionsMatrix({
 
           {isAll && (
             <tfoot>
-              <tr className="border-t bg-tint-footer">
-                <td className={`${firstColClass} bg-tint-footer py-1.5 text-[10px] font-semibold uppercase tracking-wide border-t`}>
+              <tr className="border-t border-border/60">
+                <td className={`${firstColClass} ${surface} py-2 border-t border-border/60 text-[10px] font-semibold uppercase tracking-wide`}>
                   Saldo do mês
                 </td>
                 {footer.rows.map((r) => (
                   <td
                     key={r.m}
-                    className={`${colClass} ${padClass} border-t py-1.5 font-semibold ${r.net >= 0 ? "text-income" : "text-expense"}`}
+                    className={`${colClass} ${padClass} ${surface} border-t border-border/60 py-2 text-[11px] font-semibold ${r.net >= 0 ? "text-income" : "text-expense"}`}
                   >
                     {brlShort(r.net)}
                   </td>
                 ))}
-                <td className={`${lastColClass} ${padClass} border-t py-1.5 font-semibold`}>
+                <td className={`${lastColClass} ${padClass} ${surface} border-t border-border/60 py-2 text-[11px] font-semibold`}>
                   {brlShort(footer.totalIn - footer.totalOut)}
                 </td>
               </tr>
-              <tr className="bg-tint-footer">
-                <td className={`${firstColClass} bg-tint-footer py-1.5 text-[10px] font-semibold uppercase tracking-wide`}>
-                  <span className="block">Saldo final acumulado</span>
-                  <span className={`block text-xs normal-case ${finalBalance >= 0 ? "text-income" : "text-expense"}`}>
-                    {brlShort(finalBalance)}
-                  </span>
+              <tr>
+                <td className={`${firstColClass} ${surface} py-2 text-[10px] font-semibold uppercase tracking-wide`}>
+                  <span className="block">Saldo final</span>
+                  <span className="block text-[9px] font-medium normal-case tracking-normal text-muted-foreground">acumulado</span>
                 </td>
                 {footer.rows.map((r) => (
-                  <td key={r.m} className={`${colClass} ${padClass} py-1.5`} />
+                  <td
+                    key={r.m}
+                    className={`${colClass} ${padClass} ${surface} py-2 text-[11px] font-semibold tabular-nums ${r.acc >= 0 ? "text-income" : "text-expense"}`}
+                  >
+                    {brlShort(r.acc)}
+                  </td>
                 ))}
-                <td className={`${lastColClass} ${padClass} py-1.5`} />
+                <td className={`${lastColClass} ${padClass} ${surface} py-2 text-[11px] font-semibold tabular-nums ${finalBalance >= 0 ? "text-income" : "text-expense"}`}>
+                  {brlShort(finalBalance)}
+                </td>
               </tr>
             </tfoot>
           )}
@@ -396,7 +412,15 @@ export function TransactionsMatrix({
 /**
  * Rótulo da linha com ações reveladas ao deslizar da direita para a esquerda.
  */
-function RowLabel({ actions, children }: { actions: ReactNode; children: ReactNode }) {
+function RowLabel({
+  actions,
+  children,
+  surface = "bg-card",
+}: {
+  actions: ReactNode;
+  children: ReactNode;
+  surface?: string;
+}) {
   const WIDTH = 80;
   const [offset, setOffset] = useState(0);
   const [dragging, setDragging] = useState(false);
