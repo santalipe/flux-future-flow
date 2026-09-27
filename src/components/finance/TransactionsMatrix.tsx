@@ -244,15 +244,15 @@ export function TransactionsMatrix({
           </colgroup>
           <thead>
             <tr className="text-[10px] uppercase tracking-wide text-muted-foreground">
-              <th className={`${headFirstColClass} bg-card py-2 text-left font-medium`}>
+              <th className={`${headFirstColClass} ${surface} py-2 text-left font-medium`}>
                 Lançamento
               </th>
               {months.map((m) => (
-                <th key={m} className={`${colClass} ${padClass} sticky top-0 z-30 bg-card py-2 font-medium`}>
-                  {monthNames[Number(m.slice(5, 7)) - 1]}
+                <th key={m} className={`${colClass} ${padClass} sticky top-0 z-30 ${surface} py-2 font-medium`}>
+                  {monthLabel(m)}
                 </th>
               ))}
-              <th className={`${lastColClass} ${padClass} sticky top-0 z-30 bg-card py-2 font-semibold text-foreground`}>
+              <th className={`${lastColClass} ${padClass} sticky top-0 z-30 ${surface} py-2 font-semibold text-foreground`}>
                 Total
               </th>
             </tr>
