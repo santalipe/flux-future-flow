@@ -20,11 +20,11 @@ import type { Transaction, TxType } from "@/lib/finance/types";
 
 type GroupKey = "receita" | "despesa" | "fatura" | "investimento";
 
-const GROUPS: { key: GroupKey; label: string; tint: string }[] = [
-  { key: "receita", label: "Receitas", tint: "bg-tint-income" },
-  { key: "despesa", label: "Despesas", tint: "bg-tint-expense" },
-  { key: "fatura", label: "Faturas", tint: "bg-tint-fatura" },
-  { key: "investimento", label: "Investimentos", tint: "bg-tint-invest" },
+const GROUPS: { key: GroupKey; label: string; tone: string }[] = [
+  { key: "receita", label: "Receitas", tone: "text-income" },
+  { key: "despesa", label: "Despesas", tone: "text-expense" },
+  { key: "fatura", label: "Faturas", tone: "text-info" },
+  { key: "investimento", label: "Investimentos", tone: "text-investment" },
 ];
 
 interface Row {
@@ -198,6 +198,8 @@ export function TransactionsMatrix({
   const lastColClass = colClass;
   const firstColClass = "sticky left-0 z-10 w-[160px] min-w-[160px] max-w-[160px] pl-5 pr-3";
   const headFirstColClass = "sticky left-0 top-0 z-40 w-[160px] min-w-[160px] max-w-[160px] pl-5 pr-3";
+  // Tela cheia usa o mesmo fundo da tela; no modo card mantém bg-card.
+  const surface = fullscreen ? "bg-background" : "bg-card";
 
   // Largura mínima = coluna de rótulo + uma coluna por mês + coluna Total.
   // Garante que cada coluna tenha espaço suficiente e a tabela role na horizontal,
@@ -206,8 +208,15 @@ export function TransactionsMatrix({
 
   const finalBalance = footer.rows.at(-1)?.acc ?? 0;
 
+  const currentYear = currentDateParts().year;
+  const monthLabel = (m: string) => {
+    const mi = Number(m.slice(5, 7)) - 1;
+    const y = Number(m.slice(0, 4));
+    return y !== currentYear ? `${monthNames[mi]}/${String(y).slice(2)}` : monthNames[mi];
+  };
+
   return (
-    <div className={fullscreen ? "relative h-full w-full overflow-hidden bg-card" : "rounded-3xl border bg-card shadow-soft overflow-hidden"}>
+    <div className={fullscreen ? "relative h-full w-full overflow-hidden bg-background" : "rounded-3xl border bg-card shadow-soft overflow-hidden"}>
       {fullscreen && onExitFullscreen && (
         <Button
           type="button"
