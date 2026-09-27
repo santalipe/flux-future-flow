@@ -376,13 +376,7 @@ export function TransactionsMatrix({
                 {footer.rows.map((r) => (
                   <td key={r.m} className={`${colClass} ${padClass} py-1.5`} />
                 ))}
-                <td
-                  className={`${lastColClass} ${padClass} py-1.5 font-semibold ${
-                    finalBalance >= 0 ? "text-income" : "text-expense"
-                  }`}
-                >
-                  {brlShort(finalBalance)}
-                </td>
+                <td className={`${lastColClass} ${padClass} py-1.5`} />
               </tr>
             </tfoot>
           )}
