@@ -3,7 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { ChevronDown, ChevronRight } from "lucide-react";
 
 import { useFinance } from "@/lib/finance/store";
-import { monthNames } from "@/lib/finance/calc";
+import { monthNames, monthNamesLong } from "@/lib/finance/calc";
 import { useBrlShort } from "@/lib/finance/money";
 import { cardMonthOptions, cardSummary } from "@/lib/finance/cards";
 
