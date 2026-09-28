@@ -3,7 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { ChevronDown, ChevronRight } from "lucide-react";
 
 import { useFinance } from "@/lib/finance/store";
-import { monthNamesLong } from "@/lib/finance/calc";
+import { monthNames } from "@/lib/finance/calc";
 import { useBrlShort } from "@/lib/finance/money";
 import { cardMonthOptions, cardSummary } from "@/lib/finance/cards";
 
@@ -42,20 +42,17 @@ export function CardInvoicesPanel({
         aria-expanded={open}
         className="press flex w-full items-center justify-between px-5 py-3 text-left hover:bg-hero-foreground/5"
       >
-        <div>
-          <div className="text-[10px] font-medium uppercase tracking-wide text-hero-foreground/60">Visão mensal</div>
-          <div className="text-xs font-medium text-hero-foreground/90">Todas as faturas</div>
-        </div>
+        <div className="text-xs font-medium text-hero-foreground/90">Todas as faturas</div>
         <ChevronDown className={`h-4 w-4 text-hero-foreground/60 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
 
       {open && (
         <div className="max-h-72 overflow-y-auto px-3 pb-4 no-scrollbar">
-          <div className="grid grid-cols-[72px_66px_minmax(88px,1fr)_70px] items-end gap-2 border-b border-hero-foreground/10 px-2 pb-2 text-[9px] font-medium uppercase tracking-wide text-hero-foreground/45">
+          <div className="grid grid-cols-[48px_58px_minmax(56px,1fr)_62px] items-center gap-2 border-b border-hero-foreground/10 px-2 pb-1.5 text-[9px] font-medium uppercase tracking-wide text-hero-foreground/45">
             <span>Mês</span>
             <span className="text-right">Previsto</span>
-            <span>Usado + previsto</span>
-            <span className="text-right">Ainda cabe</span>
+            <span />
+            <span className="text-right">Cabe</span>
           </div>
 
           {months.map(({ key, month: monthIndex, year, summary }) => {
@@ -69,22 +66,17 @@ export function CardInvoicesPanel({
                 key={key}
                 type="button"
                 onClick={() => openMonth(key)}
-                className={`press grid w-full grid-cols-[72px_66px_minmax(88px,1fr)_70px] items-center gap-2 border-b border-hero-foreground/10 px-2 py-3 text-left transition-colors last:border-0 hover:bg-hero-foreground/5 ${selected ? "bg-hero-foreground/5" : ""}`}
+                className={`press grid w-full grid-cols-[48px_58px_minmax(56px,1fr)_62px] items-center gap-2 border-b border-hero-foreground/10 px-2 py-2.5 text-left transition-colors last:border-0 hover:bg-hero-foreground/5 ${selected ? "bg-hero-foreground/5" : ""}`}
                 aria-label={`Abrir faturas de ${monthNamesLong[monthIndex]} de ${year}`}
               >
-                <span className="min-w-0">
-                  <span className="block truncate text-xs font-semibold capitalize text-hero-foreground">{monthNamesLong[monthIndex]}</span>
-                  <span className="block text-[9px] tabular-nums text-hero-foreground/45">{year}</span>
+                <span className="truncate text-xs font-semibold tabular-nums text-hero-foreground">
+                  {monthNames[monthIndex]}/{String(year).slice(2)}
                 </span>
                 <span className="text-right text-[11px] font-semibold tabular-nums text-hero-foreground">{brlShort(summary.planned)}</span>
-                <span className="min-w-0">
-                  <span className="flex h-2 w-full overflow-hidden rounded-full bg-hero-foreground/10">
-                    <span className="h-full bg-income" style={{ width: `${usedWidth}%` }} />
-                    <span className="h-full bg-info" style={{ width: `${forecastWidth}%` }} />
-                  </span>
-                  <span className="mt-1 flex justify-between gap-1 text-[9px] tabular-nums text-hero-foreground/50">
-                    <span>{brlShort(summary.used)} usado</span>
-                    <span>{brlShort(summary.forecast)} previsto</span>
+                <span className="h-1.5 w-full overflow-hidden rounded-full bg-hero-foreground/10">
+                  <span className="flex h-full">
+                    <span className="h-full rounded-l-full bg-hero-foreground/70" style={{ width: `${usedWidth}%` }} />
+                    <span className="h-full bg-hero-foreground/35" style={{ width: `${forecastWidth}%` }} />
                   </span>
                 </span>
                 <span className={`flex items-center justify-end gap-0.5 text-right text-[11px] font-semibold tabular-nums ${remaining < 0 ? "text-expense" : "text-income"}`}>
