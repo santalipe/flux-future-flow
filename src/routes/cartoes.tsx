@@ -27,9 +27,12 @@ import { removeCardEntriesWithUndo } from "@/lib/finance/undo";
 import type { CardEntry, Category } from "@/lib/finance/types";
 
 export const Route = createFileRoute("/cartoes")({
-  validateSearch: (search: Record<string, unknown>): { action?: "usado" | "previsto" } => ({
+  validateSearch: (search: Record<string, unknown>): { action?: "usado" | "previsto"; month?: string } => ({
     action: search.action === "usado" || search.action === "previsto"
       ? (search.action as "usado" | "previsto")
+      : undefined,
+    month: typeof search.month === "string" && /^\d{4}-\d{2}$/.test(search.month)
+      ? search.month
       : undefined,
   }),
 
@@ -89,9 +92,15 @@ function CartoesPage() {
     if (search.action) setAction(search.action);
   }, [search.action]);
 
+  useEffect(() => {
+    if (!search.month || !cardMonthOptions().some((item) => item.key === search.month)) return;
+    setMonth(search.month);
+    setFilter("all");
+  }, [search.month, setMonth]);
+
   const closeAction = () => {
     setAction(null);
-    if (search.action) navigate({ to: "/cartoes", search: {}, replace: true });
+    if (search.action) navigate({ to: "/cartoes", search: search.month ? { month: search.month } : {}, replace: true });
   };
 
   const activeFilter = filter !== "all" && !cards.some((c) => c.id === filter) ? "all" : filter;
