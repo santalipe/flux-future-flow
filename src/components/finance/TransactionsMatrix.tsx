@@ -489,7 +489,7 @@ function RowLabel({
           // não zera no meio do gesto: encaixa no estado mais próximo
           setOffset(released < -WIDTH / 3 ? -WIDTH : 0);
         }}
-        className={`relative bg-card ${dragging ? "" : "transition-transform duration-200 ease-out"} sm:group-hover:-translate-x-[80px]`}
+        className={`relative ${surface} ${dragging ? "" : "transition-transform duration-200 ease-out"} sm:group-hover:-translate-x-[80px]`}
         style={{ transform: `translateX(${offset}px)`, touchAction: "pan-y" }}
       >
         {children}
