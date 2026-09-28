@@ -13,4 +13,4 @@
 - [ ] Inicial: remover item consolidado “Faturas dos cartões” da Agenda.
 - [x] Cartões: descontar o usado do previsto restante e manter os quatro indicadores visíveis nos agrupadores.
 - [x] Cartões: excluir só da fatura atual pelo botão à esquerda e integrar o detalhamento visualmente ao cabeçalho.
-- [ ] Inicial: trocar a lista de itens previstos por uma visão mensal com total previsto, composição usado/previsto e saldo disponível, navegando para o mês em Cartões.
+- [x] Inicial: trocar a lista de itens previstos por uma visão mensal com total previsto, composição usado/previsto e saldo disponível, navegando para o mês em Cartões.
