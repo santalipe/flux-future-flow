@@ -24,6 +24,7 @@ import {
 import { useBrl, useBrlShort } from "@/lib/finance/money";
 import { cardCategories, cardEntrySeries, cardMonthOptions, cardSummary, nextMonthKey, plannedInvoice } from "@/lib/finance/cards";
 import { removeCardEntriesWithUndo } from "@/lib/finance/undo";
+import { InvoiceMonthsList } from "@/components/finance/InvoiceMonthsList";
 import type { CardEntry, Category } from "@/lib/finance/types";
 
 export const Route = createFileRoute("/cartoes")({
@@ -205,40 +206,7 @@ function CartoesPage() {
             </button>
             {plannedOpen && (
               activeFilter === "all" ? (
-                <ul className="px-5 pb-5">
-                  {cards.map((c) => {
-                    const total = plannedInvoice(state, c.id, month);
-                    return (
-                      <li
-                        key={c.id}
-                        className="flex items-center justify-between gap-3 py-1.5"
-                      >
-                        <span className="flex min-w-0 items-center gap-2.5">
-                          <span
-                            className="h-2 w-2 shrink-0 rounded-full"
-                            style={{ background: c.color }}
-                          />
-                          <span className="truncate text-[13px] text-foreground">
-                            {c.name.replace("Cartão ", "")}
-                          </span>
-                        </span>
-                        <span className="flex shrink-0 items-center gap-1.5">
-                          <span className="w-28 text-right text-[13px] tabular-nums text-foreground">
-                            {brl(total)}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => setEditingInvoice({ cardId: c.id, name: c.name, monthKey: month })}
-                            aria-label={`Editar fatura de ${c.name.replace("Cartão ", "")}`}
-                            className="press grid h-7 w-7 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground"
-                          >
-                            <Pencil className="h-3.5 w-3.5" />
-                          </button>
-                        </span>
-                      </li>
-                    );
-                  })}
-                </ul>
+                <InvoiceMonthsList month={month} onSelect={setMonth} />
               ) : (
                 (() => {
                   const card = cards.find((c) => c.id === activeFilter);
