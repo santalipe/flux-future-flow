@@ -90,6 +90,8 @@ export function CardInvoicesPanel({
                         value={digits ? maskCents(digits) : ""}
                         placeholder="R$ 0,00"
                         onChange={(e) => setDigits(onlyDigits(e.target.value))}
+                        onFocus={() => { if (!openedWithTap.current) openedWithTap.current = false; }}
+                        onClick={() => setDigits("")}
                         onBlur={() => save(c.id)}
                         className="w-28 rounded-lg bg-hero-foreground/10 px-2 py-1 text-right text-xs tabular-nums text-hero-foreground outline-none focus:ring-1 focus:ring-hero-foreground/40"
                       />
