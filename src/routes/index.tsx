@@ -28,7 +28,7 @@ import { cardCategories, cardMonthOptions, cardSummary, nextMonthKey } from "@/l
 import { usePersistedState } from "@/lib/use-persisted-state";
 import { CardProgressCard } from "@/components/finance/CardProgressCard";
 import { CardActionSheet } from "@/components/finance/CardActionSheet";
-import { CardInvoicesPanel } from "@/components/finance/CardInvoicesPanel";
+import { CardInvoicesPanel, InvoiceMonthChips } from "@/components/finance/CardInvoicesPanel";
 import { CalendarDays, Pencil, TrendingUp, TrendingDown, ChevronDown, ChevronUp, AlertCircle, Clock } from "lucide-react";
 import { SwipeRow } from "@/components/finance/SwipeRow";
 import { DaySheet } from "@/components/finance/DaySheet";
@@ -164,6 +164,7 @@ function Dashboard() {
               className="pointer-events-none absolute -top-24 -right-16 h-56 w-56 rounded-full opacity-20 blur-3xl"
               style={{ background: "var(--hero-accum)" }}
             />
+            <InvoiceMonthChips month={simMonth} onMonthChange={setSimMonth} />
             <CardProgressCard
               summary={cardSim}
               monthLabel={monthNamesLong[Number(simMonth.slice(5, 7)) - 1]?.slice(0, 3).toLowerCase()}
