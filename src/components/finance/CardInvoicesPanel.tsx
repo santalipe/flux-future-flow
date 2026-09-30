@@ -49,23 +49,51 @@ export function CardInvoicesPanel({
 
   return (
     <div className="border-t border-hero-foreground/10">
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={open}
-        className="press flex w-full items-center justify-between px-5 py-3 text-left hover:bg-hero-foreground/5"
-      >
-        <div className="text-xs font-medium text-hero-foreground/90">Faturas por cartão</div>
-        <ChevronDown className={`h-4 w-4 text-hero-foreground/60 transition-transform ${open ? "rotate-180" : ""}`} />
-      </button>
+      {/* Cabeçalho: chips de mês no lugar do título + seta de expandir */}
+      <div className="flex items-center gap-1 pr-3 pl-3">
+        <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-1 overflow-x-auto py-2.5">
+          {cardMonthOptions().map((m) => {
+            const active = m.key === month;
+            return (
+              <button
+                key={m.key}
+                type="button"
+                onClick={() => {
+                  onMonthChange(m.key);
+                  if (!open) onToggle();
+                }}
+                className={`press shrink-0 rounded-full px-2.5 py-1 text-[10px] font-semibold tabular-nums transition-all ${
+                  active
+                    ? "bg-hero-foreground text-hero-foreground shadow-sm"
+                    : "bg-hero-foreground/10 text-hero-foreground/55 hover:bg-hero-foreground/15"
+                }`}
+                style={active ? { color: "var(--hero)" } : undefined}
+                aria-pressed={active}
+              >
+                {monthNames[m.month]}/{String(m.year).slice(2)}
+              </button>
+            );
+          })}
+        </div>
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-expanded={open}
+          aria-label="Faturas por cartão"
+          className="press shrink-0 rounded-full p-1.5 hover:bg-hero-foreground/5"
+        >
+          <ChevronDown className={`h-4 w-4 text-hero-foreground/60 transition-transform ${open ? "rotate-180" : ""}`} />
+        </button>
+      </div>
 
       {open && (
         <div className="pb-4">
-          <div className="flex items-center gap-2.5 px-5 pb-1 text-[9px] uppercase tracking-wider text-hero-foreground/45">
-            <span className="w-[64px] pl-[18px]">Cartão</span>
-            <span className="w-[52px] text-right">Previsto</span>
+          <div className="flex items-center gap-2 px-3 pb-1 pl-[18px] text-[8px] uppercase tracking-wider text-hero-foreground/40">
+            <span className="w-9 text-right">Previsto</span>
             <span className="flex-1" />
-            <span className="w-[56px] text-right">Cabe</span>
+            <span className="w-11 text-right">Usado</span>
+            <span className="w-11 text-right">Cabe</span>
+            <span className="w-[52px]" />
           </div>
           <ul className="px-3">
             {cards.map((c) => {
@@ -80,10 +108,10 @@ export function CardInvoicesPanel({
                   {isEditing ? (
                     <form
                       onSubmit={(e) => { e.preventDefault(); save(c.id); }}
-                      className="flex items-center gap-2.5 px-2 py-2"
+                      className="flex items-center gap-2 px-1 py-2"
                     >
                       <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: c.color }} />
-                      <span className="min-w-0 flex-1 truncate text-xs text-hero-foreground">{c.name.replace("Cartão ", "")}</span>
+                      <span className="flex-1" />
                       <input
                         autoFocus
                         inputMode="numeric"
@@ -92,27 +120,34 @@ export function CardInvoicesPanel({
                         onChange={(e) => setDigits(onlyDigits(e.target.value))}
                         onClick={() => setDigits("")}
                         onBlur={() => save(c.id)}
-                        className="w-28 rounded-lg bg-hero-foreground/10 px-2 py-1 text-right text-xs tabular-nums text-hero-foreground outline-none focus:ring-1 focus:ring-hero-foreground/40"
+                        className="w-24 rounded-lg bg-hero-foreground/10 px-2 py-1 text-right text-xs tabular-nums text-hero-foreground outline-none focus:ring-1 focus:ring-hero-foreground/40"
                       />
+                      <span className="w-[52px]" />
                     </form>
                   ) : (
                     <button
                       type="button"
                       onClick={() => { setDigits(s.used > 0 ? numberToCents(s.used) : ""); setEditing(c.id); }}
-                      className="press flex w-full items-center gap-2.5 px-2 py-2.5 text-left hover:bg-hero-foreground/5"
-                      aria-label={`Atualizar valor já usado de ${c.name}`}
+                      className="press flex w-full items-center gap-2 px-1 py-2.5 text-left hover:bg-hero-foreground/5"
+                      aria-label={`Atualizar valor já usado do cartão ${c.name.replace("Cartão ", "")}`}
                     >
-                      <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: c.color }} />
-                      <span className="flex w-[64px] shrink-0 flex-col">
-                        <span className="truncate text-xs text-hero-foreground">{c.name.replace("Cartão ", "")}</span>
-                        {stamp && <span className="text-[8px] tabular-nums text-hero-foreground/45">{stamp}</span>}
-                      </span>
-                      <span className="w-[52px] shrink-0 text-right text-[11px] tabular-nums text-hero-foreground/70">{brlShort(s.planned)}</span>
+                      <span
+                        className="h-2 w-2 shrink-0 rounded-full ring-2 ring-transparent transition-shadow"
+                        style={{ background: c.color, boxShadow: `0 0 0 3px ${c.color}22` }}
+                        aria-label={c.name.replace("Cartão ", "")}
+                      />
+                      <span className="w-9 shrink-0 text-right text-[10px] tabular-nums text-hero-foreground/60">{brlShort(s.planned)}</span>
                       <span className="flex h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-hero-foreground/10">
-                        <span className="h-full bg-hero-foreground/80" style={{ width: `${usedW}%` }} />
-                        <span className="h-full bg-hero-foreground/35" style={{ width: `${fcW}%` }} />
+                        <span className="h-full rounded-l-full" style={{ width: `${usedW}%`, background: c.color }} />
+                        <span className="h-full bg-hero-foreground/30" style={{ width: `${fcW}%` }} />
                       </span>
-                      <span className={`w-[56px] shrink-0 text-right text-xs font-semibold tabular-nums ${s.remaining < 0 ? "text-expense" : "text-hero-foreground"}`}>{brlShort(s.remaining)}</span>
+                      <span className="w-11 shrink-0 text-right text-[10px] tabular-nums text-hero-foreground/60">{brlShort(s.used)}</span>
+                      <span className={`w-11 shrink-0 text-right text-[11px] font-semibold tabular-nums ${s.remaining < 0 ? "text-expense" : "text-hero-foreground"}`}>{brlShort(s.remaining)}</span>
+                      {stamp ? (
+                        <span className="w-[52px] shrink-0 text-right text-[8px] leading-tight tabular-nums text-hero-foreground/40">{stamp}</span>
+                      ) : (
+                        <span className="w-[52px] shrink-0" />
+                      )}
                     </button>
                   )}
                 </li>
