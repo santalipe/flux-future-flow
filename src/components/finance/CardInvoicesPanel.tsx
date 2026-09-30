@@ -64,10 +64,10 @@ export function CardInvoicesPanel({
                 }}
                 className={`press shrink-0 rounded-full px-2.5 py-1 text-[10px] font-semibold tabular-nums transition-all ${
                   active
-                    ? "bg-hero-foreground text-hero-foreground shadow-sm"
+                    ? "bg-hero-foreground shadow-sm"
                     : "bg-hero-foreground/10 text-hero-foreground/55 hover:bg-hero-foreground/15"
                 }`}
-                style={active ? { color: "var(--hero)" } : undefined}
+                style={active ? { color: "var(--hero-bg)" } : undefined}
                 aria-pressed={active}
               >
                 {monthNames[m.month]}/{String(m.year).slice(2)}
