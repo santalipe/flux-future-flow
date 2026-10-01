@@ -17,6 +17,38 @@ const fmtStamp = (iso?: string) => {
   return `${p(d.getDate())}/${p(d.getMonth() + 1)} · ${p(d.getHours())}:${p(d.getMinutes())}`;
 };
 
+const hexToRgb = (hex: string): [number, number, number] => {
+  const h = hex.replace("#", "");
+  const full = h.length === 3 ? h.split("").map((ch) => ch + ch).join("") : h;
+  const n = parseInt(full.slice(0, 6) || "000000", 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+};
+
+/** No modo noturno, cores muito escuras (ex.: cartão preto) somem no fundo: clareia-as. */
+const displayColor = (hex: string, dark: boolean) => {
+  if (!dark) return hex;
+  const [r, g, b] = hexToRgb(hex);
+  const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  if (lum >= 80) return hex;
+  const t = Math.max(0, Math.min(1, (110 - lum) / 110)) * 0.65;
+  const mix = (v: number) => Math.round(v + (255 - v) * t);
+  return `#${[mix(r), mix(g), mix(b)].map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+};
+
+/** Detecta o tema escuro (classe .dark no <html>) mesmo quando ele muda sozinho. */
+function useIsDark() {
+  const [isDark, setIsDark] = useState(false);
+  useEffect(() => {
+    const el = document.documentElement;
+    const sync = () => setIsDark(el.classList.contains("dark"));
+    sync();
+    const obs = new MutationObserver(sync);
+    obs.observe(el, { attributes: true, attributeFilter: ["class"] });
+    return () => obs.disconnect();
+  }, []);
+  return isDark;
+}
+
 /** Valor já usado de cada cartão no mês selecionado, com edição rápida. */
 export function CardInvoicesPanel({
   month,
@@ -33,6 +65,7 @@ export function CardInvoicesPanel({
 }) {
   const state = useFinance();
   const brlShort = useBrlShort();
+  const isDark = useIsDark();
   const cards = cardCategories(state);
   const [stamps, setStamps] = useState<Record<string, string>>({});
   const [editing, setEditing] = useState<string | null>(null);
@@ -51,7 +84,7 @@ export function CardInvoicesPanel({
     <div className="border-t border-hero-foreground/10">
       {/* Cabeçalho: chips de mês no lugar do título + seta de expandir */}
       <div className="flex items-center gap-1 pr-3 pl-3">
-        <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-1 overflow-x-auto py-2.5">
+        <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto py-2.5">
           {cardMonthOptions().map((m) => {
             const active = m.key === month;
             return (
@@ -62,12 +95,11 @@ export function CardInvoicesPanel({
                   onMonthChange(m.key);
                   if (!open) onToggle();
                 }}
-                className={`press shrink-0 rounded-full px-2.5 py-1 text-[10px] font-semibold tabular-nums transition-all ${
+                className={`press shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-medium tabular-nums transition-all ${
                   active
-                    ? "bg-hero-foreground shadow-sm"
-                    : "bg-hero-foreground/10 text-hero-foreground/55 hover:bg-hero-foreground/15"
+                    ? "border-transparent bg-foreground text-background"
+                    : "border-transparent bg-muted/50 text-muted-foreground"
                 }`}
-                style={active ? { color: "var(--hero-bg)" } : undefined}
                 aria-pressed={active}
               >
                 {monthNames[m.month]}/{String(m.year).slice(2)}
@@ -94,6 +126,9 @@ export function CardInvoicesPanel({
             const isEditing = editing === c.id;
             const pct = Math.min(100, Math.round(s.usedPct));
             const over = s.remaining < 0;
+            const color = displayColor(c.color, isDark);
+            const fillAlpha = isDark ? "59" : "47";
+            const trailAlpha = isDark ? "26" : "14";
             return (
               <li key={c.id}>
                 {isEditing ? (
@@ -101,7 +136,7 @@ export function CardInvoicesPanel({
                     onSubmit={(e) => { e.preventDefault(); save(c.id); }}
                     className="flex items-center gap-2 px-4 py-2.5"
                   >
-                    <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: c.color }} />
+                    <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: color }} />
                     <span className="min-w-0 flex-1 truncate text-sm font-semibold text-hero-foreground">
                       {c.name.replace("Cartão ", "")}
                     </span>
@@ -127,13 +162,13 @@ export function CardInvoicesPanel({
                     <span aria-hidden className="absolute inset-0">
                       <span
                         className="absolute inset-y-0 left-0 rounded-r-full transition-[width] duration-500 ease-out"
-                        style={{ width: `${pct}%`, background: `linear-gradient(90deg, ${c.color}47, ${c.color}14)` }}
+                        style={{ width: `${pct}%`, background: `linear-gradient(90deg, ${color}${fillAlpha}, ${color}${trailAlpha})` }}
                       />
                     </span>
                     <span className="relative flex min-w-0 items-center gap-2">
                       <span
                         className="h-2 w-2 shrink-0 rounded-full"
-                        style={{ background: c.color }}
+                        style={{ background: color, boxShadow: `0 0 0 3px ${color}22` }}
                         aria-hidden
                       />
                       <span className="min-w-0 flex-1">
@@ -141,18 +176,22 @@ export function CardInvoicesPanel({
                           {c.name.replace("Cartão ", "")}
                         </span>
                         <span className="block truncate text-[10px] leading-tight tabular-nums text-hero-foreground/55">
-                          {brlShort(s.used)} usados · {brlShort(s.planned)} previstos
+                          Ainda cabe{" "}
+                          <span className={over ? "font-semibold text-expense" : "font-semibold text-hero-foreground/80"}>
+                            {brlShort(s.remaining)}
+                          </span>
+                          {" "}· {brlShort(s.planned)} previstos
                         </span>
                       </span>
                       <span
                         className="shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums"
-                        style={{ backgroundColor: `${c.color}1F`, color: c.color }}
+                        style={{ backgroundColor: `${color}1F`, color }}
                       >
                         {pct}%
                       </span>
                       <span className="shrink-0 text-right">
-                        <span className={`block text-sm font-semibold tabular-nums ${over ? "text-expense" : "text-hero-foreground"}`}>
-                          {brlShort(s.remaining)}
+                        <span className="block text-sm font-semibold tabular-nums text-hero-foreground">
+                          {brlShort(s.used)}
                         </span>
                         {stamp && (
                           <span className="block text-[8px] leading-tight tabular-nums text-hero-foreground/40">{stamp}</span>
