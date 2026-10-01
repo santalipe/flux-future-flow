@@ -93,7 +93,6 @@ export function CardInvoicesPanel({
                 type="button"
                 onClick={() => {
                   onMonthChange(m.key);
-                  if (!open) onToggle();
                 }}
                 className={`press shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-medium tabular-nums transition-all ${
                   active
