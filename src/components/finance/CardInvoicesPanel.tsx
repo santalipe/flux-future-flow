@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { useFinance } from "@/lib/finance/store";
-import { centsToNumber, maskCents, monthNames, numberToCents, onlyDigits } from "@/lib/finance/calc";
-import { useBrlShort } from "@/lib/finance/money";
+import { brl, centsToNumber, maskCents, monthNames, numberToCents, onlyDigits } from "@/lib/finance/calc";
+import { useBrl, useBrlShort } from "@/lib/finance/money";
 import { cardCategories, cardMonthOptions, cardSummary } from "@/lib/finance/cards";
 import { setCardUsedTotal } from "@/components/finance/CardActionSheet";
 
@@ -64,6 +64,7 @@ export function CardInvoicesPanel({
   minimal?: boolean;
 }) {
   const state = useFinance();
+  const brl = useBrl();
   const brlShort = useBrlShort();
   const isDark = useIsDark();
   const cards = cardCategories(state);
@@ -124,10 +125,17 @@ export function CardInvoicesPanel({
             const stamp = fmtStamp(stamps[`${c.id}|${month}`]);
             const isEditing = editing === c.id;
             const pct = Math.min(100, Math.round(s.usedPct));
+            const simPct = Math.min(100, Math.round(s.simulatedPct));
+            const prevW = Math.max(0, simPct - pct);
             const over = s.remaining < 0;
             const color = displayColor(c.color, isDark);
             const fillAlpha = isDark ? "59" : "47";
             const trailAlpha = isDark ? "26" : "14";
+            const stripeAlpha = isDark ? "40" : "2B";
+            const usedRaw = brl(s.used);
+            const comma = usedRaw.lastIndexOf(",");
+            const usedWhole = comma === -1 ? usedRaw : usedRaw.slice(0, comma);
+            const usedCents = comma === -1 ? "" : usedRaw.slice(comma);
             return (
               <li key={c.id}>
                 {isEditing ? (
@@ -157,12 +165,22 @@ export function CardInvoicesPanel({
                     className="press relative w-full overflow-hidden bg-hero-foreground/[0.04] px-4 py-3 text-left"
                     aria-label={`Atualizar valor já usado do cartão ${c.name.replace("Cartão ", "")}`}
                   >
-                    {/* A linha inteira é a barra de progresso (usado sobre o previsto) */}
+                    {/* A linha inteira é a barra de progresso: usado (sólido) + previsto (listrado) */}
                     <span aria-hidden className="absolute inset-0">
                       <span
-                        className="absolute inset-y-0 left-0 rounded-r-full transition-[width] duration-500 ease-out"
+                        className={`absolute inset-y-0 left-0 transition-[width] duration-500 ease-out ${prevW === 0 ? "rounded-r-full" : ""}`}
                         style={{ width: `${pct}%`, background: `linear-gradient(90deg, ${color}${fillAlpha}, ${color}${trailAlpha})` }}
                       />
+                      {prevW > 0 && (
+                        <span
+                          className="absolute inset-y-0 transition-[left,width] duration-500 ease-out"
+                          style={{
+                            left: `${pct}%`,
+                            width: `${prevW}%`,
+                            backgroundImage: `repeating-linear-gradient(135deg, ${color}${stripeAlpha} 0 4px, transparent 4px 9px)`,
+                          }}
+                        />
+                      )}
                     </span>
                     <span className="relative flex min-w-0 items-center gap-2">
                       <span
@@ -190,7 +208,10 @@ export function CardInvoicesPanel({
                       </span>
                       <span className="shrink-0 text-right">
                         <span className="block text-sm font-semibold tabular-nums text-hero-foreground">
-                          {brlShort(s.used)}
+                          {usedWhole}
+                          {usedCents && (
+                            <span className="text-[9px] font-medium opacity-70">{usedCents}</span>
+                          )}
                         </span>
                         {stamp && (
                           <span className="block text-[8px] leading-tight tabular-nums text-hero-foreground/40">{stamp}</span>
