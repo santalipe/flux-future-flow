@@ -207,7 +207,10 @@ export function CardInvoicesPanel({
                       </span>
                       <span className="shrink-0 text-right">
                         <span className="block text-sm font-semibold tabular-nums text-hero-foreground">
-                          {brlShort(s.used)}
+                          {usedWhole}
+                          {usedCents && (
+                            <span className="text-[9px] font-medium opacity-70">{usedCents}</span>
+                          )}
                         </span>
                         {stamp && (
                           <span className="block text-[8px] leading-tight tabular-nums text-hero-foreground/40">{stamp}</span>
