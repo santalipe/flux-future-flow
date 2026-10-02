@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { useFinance } from "@/lib/finance/store";
-import { centsToNumber, maskCents, monthNames, numberToCents, onlyDigits } from "@/lib/finance/calc";
-import { useBrlShort } from "@/lib/finance/money";
+import { brl, centsToNumber, maskCents, monthNames, numberToCents, onlyDigits } from "@/lib/finance/calc";
+import { useBrl, useBrlShort } from "@/lib/finance/money";
 import { cardCategories, cardMonthOptions, cardSummary } from "@/lib/finance/cards";
 import { setCardUsedTotal } from "@/components/finance/CardActionSheet";
 
@@ -64,6 +64,7 @@ export function CardInvoicesPanel({
   minimal?: boolean;
 }) {
   const state = useFinance();
+  const brl = useBrl();
   const brlShort = useBrlShort();
   const isDark = useIsDark();
   const cards = cardCategories(state);
