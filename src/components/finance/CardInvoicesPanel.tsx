@@ -124,10 +124,17 @@ export function CardInvoicesPanel({
             const stamp = fmtStamp(stamps[`${c.id}|${month}`]);
             const isEditing = editing === c.id;
             const pct = Math.min(100, Math.round(s.usedPct));
+            const simPct = Math.min(100, Math.round(s.simulatedPct));
+            const prevW = Math.max(0, simPct - pct);
             const over = s.remaining < 0;
             const color = displayColor(c.color, isDark);
             const fillAlpha = isDark ? "59" : "47";
             const trailAlpha = isDark ? "26" : "14";
+            const stripeAlpha = isDark ? "40" : "2B";
+            const usedRaw = brl(s.used);
+            const comma = usedRaw.lastIndexOf(",");
+            const usedWhole = comma === -1 ? usedRaw : usedRaw.slice(0, comma);
+            const usedCents = comma === -1 ? "" : usedRaw.slice(comma);
             return (
               <li key={c.id}>
                 {isEditing ? (
