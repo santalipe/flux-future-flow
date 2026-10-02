@@ -86,10 +86,8 @@ export function CardInvoicesPanel({
   const bottomTint = lastCard ? displayColor(lastCard.color, isDark) : null;
 
   return (
-    <div
-      className="border-t border-hero-foreground/10"
-      style={bottomTint ? { backgroundColor: `${bottomTint}${isDark ? "1A" : "14"}` } : undefined}
-    >
+    <div className="border-t border-hero-foreground/10">
+
       {/* Cabeçalho: chips de mês no lugar do título + seta de expandir */}
       <div className="flex items-center gap-1 pr-3 pl-3">
         <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto py-2.5">
