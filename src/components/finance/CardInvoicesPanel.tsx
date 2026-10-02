@@ -164,12 +164,22 @@ export function CardInvoicesPanel({
                     className="press relative w-full overflow-hidden bg-hero-foreground/[0.04] px-4 py-3 text-left"
                     aria-label={`Atualizar valor já usado do cartão ${c.name.replace("Cartão ", "")}`}
                   >
-                    {/* A linha inteira é a barra de progresso (usado sobre o previsto) */}
+                    {/* A linha inteira é a barra de progresso: usado (sólido) + previsto (listrado) */}
                     <span aria-hidden className="absolute inset-0">
                       <span
-                        className="absolute inset-y-0 left-0 rounded-r-full transition-[width] duration-500 ease-out"
+                        className={`absolute inset-y-0 left-0 transition-[width] duration-500 ease-out ${prevW === 0 ? "rounded-r-full" : ""}`}
                         style={{ width: `${pct}%`, background: `linear-gradient(90deg, ${color}${fillAlpha}, ${color}${trailAlpha})` }}
                       />
+                      {prevW > 0 && (
+                        <span
+                          className="absolute inset-y-0 transition-[left,width] duration-500 ease-out"
+                          style={{
+                            left: `${pct}%`,
+                            width: `${prevW}%`,
+                            backgroundImage: `repeating-linear-gradient(135deg, ${color}${stripeAlpha} 0 4px, transparent 4px 9px)`,
+                          }}
+                        />
+                      )}
                     </span>
                     <span className="relative flex min-w-0 items-center gap-2">
                       <span
