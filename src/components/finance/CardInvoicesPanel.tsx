@@ -124,7 +124,11 @@ export function CardInvoicesPanel({
       </div>
 
       {open && (
-        <ul className="divide-y divide-hero-foreground/10 border-t border-hero-foreground/10 pb-2">
+        <ul
+          className="divide-y divide-hero-foreground/10 border-t border-hero-foreground/10 pb-2"
+          style={bottomTint ? { backgroundColor: `${bottomTint}${isDark ? "1A" : "14"}` } : undefined}
+        >
+
           {cards.map((c) => {
             const s = cardSummary(state, month, c.id);
             const stamp = fmtStamp(stamps[`${c.id}|${month}`]);
