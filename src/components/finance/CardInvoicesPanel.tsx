@@ -188,11 +188,11 @@ export function CardInvoicesPanel({
                     </span>
                     <span className="relative flex min-w-0 items-center gap-2">
                       <span
-                        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[9px] font-bold tabular-nums"
-                        style={{ backgroundColor: `${color}26`, color, boxShadow: `inset 0 0 0 1.5px ${color}44` }}
+                        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[8px] font-bold tabular-nums"
+                        style={{ backgroundColor: `${color}26`, color }}
                         aria-hidden
                       >
-                        {pct}%
+                        {simPct}%
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-semibold text-hero-foreground">
