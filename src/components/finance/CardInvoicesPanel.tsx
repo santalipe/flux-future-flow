@@ -81,12 +81,9 @@ export function CardInvoicesPanel({
     setEditing(null);
   };
 
-  /** Parte de baixo do card tintada com a cor do último cartão da lista. */
-  const lastCard = cards[cards.length - 1];
-  const bottomTint = lastCard ? displayColor(lastCard.color, isDark) : null;
-
   return (
     <div className="border-t border-hero-foreground/10">
+
 
       {/* Cabeçalho: chips de mês no lugar do título + seta de expandir */}
       <div className="flex items-center gap-1 pr-3 pl-3">
@@ -124,10 +121,8 @@ export function CardInvoicesPanel({
       </div>
 
       {open && (
-        <ul
-          className="divide-y divide-hero-foreground/10 border-t border-hero-foreground/10 pb-2"
-          style={bottomTint ? { backgroundColor: `${bottomTint}${isDark ? "1A" : "14"}` } : undefined}
-        >
+        <ul className="divide-y divide-hero-foreground/10 border-t border-hero-foreground/10 pb-2">
+
 
           {cards.map((c) => {
             const s = cardSummary(state, month, c.id);
@@ -171,7 +166,7 @@ export function CardInvoicesPanel({
                   <button
                     type="button"
                     onClick={() => { setDigits(s.used > 0 ? numberToCents(s.used) : ""); setEditing(c.id); }}
-                    className="press relative w-full overflow-hidden bg-hero-foreground/[0.04] px-4 py-3 text-left"
+                    className="press relative w-full overflow-hidden px-4 py-3 text-left"
                     aria-label={`Atualizar valor já usado do cartão ${c.name.replace("Cartão ", "")}`}
                   >
                     {/* A linha inteira é a barra de progresso: usado (sólido) + previsto (listrado) */}
@@ -193,29 +188,27 @@ export function CardInvoicesPanel({
                     </span>
                     <span className="relative flex min-w-0 items-center gap-2">
                       <span
-                        className="h-2 w-2 shrink-0 rounded-full"
-                        style={{ background: color, boxShadow: `0 0 0 3px ${color}22` }}
+                        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[9px] font-bold tabular-nums"
+                        style={{ backgroundColor: `${color}26`, color, boxShadow: `inset 0 0 0 1.5px ${color}44` }}
                         aria-hidden
-                      />
+                      >
+                        {pct}%
+                      </span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-semibold text-hero-foreground">
                           {c.name.replace("Cartão ", "")}
                         </span>
                         <span className="block truncate text-[10px] leading-tight tabular-nums text-hero-foreground/55">
-                          Ainda cabe{" "}
+                          Disponível{" "}
+
                           <span className={over ? "font-semibold text-expense" : "font-semibold text-hero-foreground/80"}>
                             {brlShort(s.remaining)}
                           </span>
                           {" "}· {brlShort(s.planned)} previstos
                         </span>
                       </span>
-                      <span
-                        className="shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums"
-                        style={{ backgroundColor: `${color}1F`, color }}
-                      >
-                        {pct}%
-                      </span>
                       <span className="shrink-0 text-right">
+
                         <span className="block text-sm font-semibold tabular-nums text-hero-foreground">
                           {usedWhole}
                           {usedCents && (
