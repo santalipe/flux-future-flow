@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { useFinance } from "@/lib/finance/store";
-import { brl, centsToNumber, maskCents, monthNames, numberToCents, onlyDigits } from "@/lib/finance/calc";
+import { brl, centsToNumber, maskCents, monthNames, onlyDigits } from "@/lib/finance/calc";
 import { useBrl, useBrlShort } from "@/lib/finance/money";
 import { cardCategories, cardMonthOptions, cardSummary } from "@/lib/finance/cards";
 import { setCardUsedTotal } from "@/components/finance/CardActionSheet";
