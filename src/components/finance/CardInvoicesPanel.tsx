@@ -207,13 +207,8 @@ export function CardInvoicesPanel({
                           {" "}· {brlShort(s.planned)} previstos
                         </span>
                       </span>
-                      <span
-                        className="shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums"
-                        style={{ backgroundColor: `${color}1F`, color }}
-                      >
-                        {pct}%
-                      </span>
                       <span className="shrink-0 text-right">
+
                         <span className="block text-sm font-semibold tabular-nums text-hero-foreground">
                           {usedWhole}
                           {usedCents && (
