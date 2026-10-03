@@ -1,12 +1,17 @@
 import type { DueUrgency } from "@/lib/finance/calc";
 
 /** Anel/realce lateral elegante para linhas com vencimento próximo. */
-export function urgencyRowClass(u: DueUrgency) {
+export function urgencyRowClass(u: DueUrgency, opts?: { noFill?: boolean }) {
+  const noFill = opts?.noFill ?? false;
   switch (u) {
     case "late":
-      return "relative bg-expense/[0.055] before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-[3px] before:rounded-full before:bg-expense";
+      return noFill
+        ? "relative before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-[3px] before:rounded-full before:bg-expense"
+        : "relative bg-expense/[0.055] before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-[3px] before:rounded-full before:bg-expense";
     case "today":
-      return "relative bg-amber-500/[0.07] before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-[3px] before:rounded-full before:bg-amber-500";
+      return noFill
+        ? "relative before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-[3px] before:rounded-full before:bg-amber-500"
+        : "relative bg-amber-500/[0.07] before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-[3px] before:rounded-full before:bg-amber-500";
     case "tomorrow":
       return "relative before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-[3px] before:rounded-full before:bg-amber-500/40";
     default:
