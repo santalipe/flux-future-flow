@@ -166,7 +166,7 @@ export function CardInvoicesPanel({
                   <button
                     type="button"
                     onClick={() => { setDigits(s.used > 0 ? numberToCents(s.used) : ""); setEditing(c.id); }}
-                    className="press relative w-full overflow-hidden bg-hero-foreground/[0.04] px-4 py-3 text-left"
+                    className="press relative w-full overflow-hidden px-4 py-3 text-left"
                     aria-label={`Atualizar valor já usado do cartão ${c.name.replace("Cartão ", "")}`}
                   >
                     {/* A linha inteira é a barra de progresso: usado (sólido) + previsto (listrado) */}
@@ -188,16 +188,19 @@ export function CardInvoicesPanel({
                     </span>
                     <span className="relative flex min-w-0 items-center gap-2">
                       <span
-                        className="h-2 w-2 shrink-0 rounded-full"
-                        style={{ background: color, boxShadow: `0 0 0 3px ${color}22` }}
+                        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[9px] font-bold tabular-nums"
+                        style={{ backgroundColor: `${color}26`, color, boxShadow: `inset 0 0 0 1.5px ${color}44` }}
                         aria-hidden
-                      />
+                      >
+                        {pct}%
+                      </span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-semibold text-hero-foreground">
                           {c.name.replace("Cartão ", "")}
                         </span>
                         <span className="block truncate text-[10px] leading-tight tabular-nums text-hero-foreground/55">
-                          Ainda cabe{" "}
+                          Disponível{" "}
+
                           <span className={over ? "font-semibold text-expense" : "font-semibold text-hero-foreground/80"}>
                             {brlShort(s.remaining)}
                           </span>
