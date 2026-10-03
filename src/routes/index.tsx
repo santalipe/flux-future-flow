@@ -251,7 +251,7 @@ function Dashboard() {
                     </>
                   }
                 >
-                  <div className={`flex items-center gap-3 py-3 px-5 ${urgencyRowClass(urgency)}`}>
+                  <div className={`flex items-center gap-3 py-3 px-5 ${urgencyRowClass(urgency, { noFill: true })}`}>
                     <div
                       className="h-9 w-9 shrink-0 rounded-full grid place-items-center text-sm font-semibold tabular-nums"
                       style={{ background: (cat?.color ?? "#94a3b8") + "22", color: cat?.color ?? "#64748b" }}
