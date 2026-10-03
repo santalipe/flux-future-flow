@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { useFinance } from "@/lib/finance/store";
-import { brl, centsToNumber, maskCents, monthNames, numberToCents, onlyDigits } from "@/lib/finance/calc";
+import { brl, centsToNumber, maskCents, monthNames, onlyDigits } from "@/lib/finance/calc";
 import { useBrl, useBrlShort } from "@/lib/finance/money";
 import { cardCategories, cardMonthOptions, cardSummary } from "@/lib/finance/cards";
 import { setCardUsedTotal } from "@/components/finance/CardActionSheet";
@@ -165,7 +165,7 @@ export function CardInvoicesPanel({
                 ) : (
                   <button
                     type="button"
-                    onClick={() => { setDigits(s.used > 0 ? numberToCents(s.used) : ""); setEditing(c.id); }}
+                    onClick={() => { setDigits(""); setEditing(c.id); }}
                     className="press relative w-full overflow-hidden px-4 py-3 text-left"
                     aria-label={`Atualizar valor já usado do cartão ${c.name.replace("Cartão ", "")}`}
                   >
