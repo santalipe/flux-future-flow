@@ -81,12 +81,9 @@ export function CardInvoicesPanel({
     setEditing(null);
   };
 
-  /** Parte de baixo do card tintada com a cor do último cartão da lista. */
-  const lastCard = cards[cards.length - 1];
-  const bottomTint = lastCard ? displayColor(lastCard.color, isDark) : null;
-
   return (
     <div className="border-t border-hero-foreground/10">
+
 
       {/* Cabeçalho: chips de mês no lugar do título + seta de expandir */}
       <div className="flex items-center gap-1 pr-3 pl-3">
@@ -124,10 +121,8 @@ export function CardInvoicesPanel({
       </div>
 
       {open && (
-        <ul
-          className="divide-y divide-hero-foreground/10 border-t border-hero-foreground/10 pb-2"
-          style={bottomTint ? { backgroundColor: `${bottomTint}${isDark ? "1A" : "14"}` } : undefined}
-        >
+        <ul className="divide-y divide-hero-foreground/10 border-t border-hero-foreground/10 pb-2">
+
 
           {cards.map((c) => {
             const s = cardSummary(state, month, c.id);
