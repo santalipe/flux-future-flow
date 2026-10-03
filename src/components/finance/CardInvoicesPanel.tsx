@@ -165,7 +165,7 @@ export function CardInvoicesPanel({
                 ) : (
                   <button
                     type="button"
-                    onClick={() => { setDigits(s.used > 0 ? numberToCents(s.used) : ""); setEditing(c.id); }}
+                    onClick={() => { setDigits(""); setEditing(c.id); }}
                     className="press relative w-full overflow-hidden px-4 py-3 text-left"
                     aria-label={`Atualizar valor já usado do cartão ${c.name.replace("Cartão ", "")}`}
                   >
