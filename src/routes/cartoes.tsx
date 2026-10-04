@@ -564,18 +564,23 @@ function EntriesList({
                 type="button"
                 onClick={() => setOpenGroups((p) => ({ ...p, [g.key]: !open }))}
                 aria-expanded={open}
-                className="press relative w-full overflow-hidden bg-muted/30 px-4 py-3 text-left"
+                className="press relative w-full overflow-hidden bg-muted/45 px-4 py-3.5 text-left"
               >
                 <span aria-hidden className="absolute inset-0">
                   <span
                     className="absolute inset-y-0 left-0 rounded-r-full transition-[width] duration-500 ease-out"
-                    style={{ width: `${pct}%`, background: `linear-gradient(90deg, ${g.color}47, ${g.color}14)` }}
+                    style={{ width: `${pct}%`, background: `linear-gradient(90deg, ${g.color}52, ${g.color}18)` }}
                   />
                 </span>
                 <span className="relative flex min-w-0 items-center gap-2">
                   <ChevronDown className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${open ? "" : "-rotate-90"}`} />
+                  <span
+                    aria-hidden
+                    className="h-2 w-2 shrink-0 rounded-full"
+                    style={{ background: g.color }}
+                  />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-semibold text-foreground">{g.title}</span>
+                    <span className="block truncate text-[13px] font-bold tracking-tight text-foreground">{g.title}</span>
                     <span className="block truncate text-[10px] leading-tight tabular-nums text-muted-foreground">
                       {brlShort(g.used)} usados · {brlShort(g.planned)} previstos
                     </span>
@@ -586,21 +591,23 @@ function EntriesList({
                   >
                     {pct}%
                   </span>
-                  <span className="shrink-0 text-sm font-semibold tabular-nums text-foreground">{brlShort(g.remaining)}</span>
+                  <span className="shrink-0 text-sm font-bold tabular-nums text-foreground">{brlShort(g.remaining)}</span>
                 </span>
               </button>
               {open && (
-                <ul className="divide-y">
+                <ul className="space-y-1 px-2.5 pb-3 pt-1.5">
                   {g.items.map((e) => (
-                    <EntryRow
-                      key={e.id}
-                      entry={e}
-                      label={showCard ? cardName(e.cardId) : null}
-                      onEdit={() => setEditing(e)}
-                      onRemove={(scope) => onRemove(e, scope)}
-                    />
+                    <li key={e.id} className="rounded-2xl bg-muted/25">
+                      <EntryRow
+                        key={e.id}
+                        entry={e}
+                        label={showCard ? cardName(e.cardId) : null}
+                        onEdit={() => setEditing(e)}
+                        onRemove={(scope) => onRemove(e, scope)}
+                      />
+                    </li>
                   ))}
-                  </ul>
+                </ul>
               )}
             </div>
           );
@@ -631,13 +638,15 @@ function EntryRow({
   const previsto = entry.status === "previsto";
   return (
     <SwipeRow onSwipeLeft={onEdit}>
-      <div className="flex items-center gap-2 px-4 py-3">
+      <div className="flex items-center gap-2 px-3 py-2.5">
         <button
           type="button"
           onClick={() => onRemove("one")}
           aria-label={previsto ? "Excluir item previsto desta fatura" : "Excluir item já gasto desta fatura"}
-          className={`press grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted-foreground/40 transition-colors hover:bg-muted/40 ${
-            previsto ? "hover:text-expense" : "hover:text-income"
+          className={`press grid h-8 w-8 shrink-0 place-items-center rounded-full transition-colors ${
+            previsto
+              ? "bg-tint-expense text-expense hover:bg-expense-soft"
+              : "bg-tint-income text-income hover:bg-income-soft"
           }`}
         >
           {previsto ? <Trash2 className="h-3.5 w-3.5" /> : <Check className="h-3.5 w-3.5" />}
@@ -649,7 +658,11 @@ function EntryRow({
         <button
           type="button"
           onClick={onEdit}
-          className="w-28 shrink-0 text-right text-sm font-semibold tabular-nums underline decoration-dotted decoration-muted-foreground/50 underline-offset-4"
+          className={`w-28 shrink-0 text-right text-sm font-semibold tabular-nums underline decoration-dotted underline-offset-4 ${
+            previsto
+              ? "text-foreground decoration-muted-foreground/50"
+              : "text-muted-foreground decoration-muted-foreground/30"
+          }`}
         >
           {brl(entry.amount)}
         </button>
