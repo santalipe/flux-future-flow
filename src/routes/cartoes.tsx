@@ -638,13 +638,15 @@ function EntryRow({
   const previsto = entry.status === "previsto";
   return (
     <SwipeRow onSwipeLeft={onEdit}>
-      <div className="flex items-center gap-2 px-4 py-3">
+      <div className="flex items-center gap-2 px-3 py-2.5">
         <button
           type="button"
           onClick={() => onRemove("one")}
           aria-label={previsto ? "Excluir item previsto desta fatura" : "Excluir item já gasto desta fatura"}
-          className={`press grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted-foreground/40 transition-colors hover:bg-muted/40 ${
-            previsto ? "hover:text-expense" : "hover:text-income"
+          className={`press grid h-8 w-8 shrink-0 place-items-center rounded-full transition-colors ${
+            previsto
+              ? "bg-tint-expense text-expense hover:bg-expense-soft"
+              : "bg-tint-income text-income hover:bg-income-soft"
           }`}
         >
           {previsto ? <Trash2 className="h-3.5 w-3.5" /> : <Check className="h-3.5 w-3.5" />}
@@ -656,7 +658,11 @@ function EntryRow({
         <button
           type="button"
           onClick={onEdit}
-          className="w-28 shrink-0 text-right text-sm font-semibold tabular-nums underline decoration-dotted decoration-muted-foreground/50 underline-offset-4"
+          className={`w-28 shrink-0 text-right text-sm font-semibold tabular-nums underline decoration-dotted underline-offset-4 ${
+            previsto
+              ? "text-foreground decoration-muted-foreground/50"
+              : "text-muted-foreground decoration-muted-foreground/30"
+          }`}
         >
           {brl(entry.amount)}
         </button>
