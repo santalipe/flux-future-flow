@@ -209,6 +209,17 @@
 @utility shadow-soft { box-shadow: 0 1px 2px oklch(0.2 0.02 260 / 0.04), 0 8px 24px oklch(0.2 0.02 260 / 0.06); }
 @utility shadow-card { box-shadow: 0 1px 2px oklch(0.2 0.02 260 / 0.05), 0 12px 32px oklch(0.2 0.02 260 / 0.08); }
 
+/* Mantém o dia de vencimento legível mesmo quando a categoria usa uma cor muito escura. */
+.agenda-date-badge {
+  background: color-mix(in oklab, var(--agenda-color) 14%, var(--card));
+  color: color-mix(in oklab, var(--agenda-color) 82%, var(--foreground));
+}
+
+.dark .agenda-date-badge {
+  background: color-mix(in oklab, var(--agenda-color) 28%, var(--foreground));
+  color: color-mix(in oklab, var(--agenda-color) 20%, var(--foreground));
+}
+
 /* Esconde a barra de rolagem (horizontal/vertical) mantendo o scroll funcional */
 @utility no-scrollbar {
   scrollbar-width: none;

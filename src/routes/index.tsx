@@ -36,6 +36,7 @@ import { TransactionSheet } from "@/components/finance/TransactionSheet";
 import type { Transaction } from "@/lib/finance/types";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
+import type { CSSProperties } from "react";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -253,8 +254,8 @@ function Dashboard() {
                 >
                   <div className={`flex items-center gap-3 py-3 px-5 ${urgencyRowClass(urgency, { noFill: true })}`}>
                     <div
-                      className="h-9 w-9 shrink-0 rounded-full grid place-items-center text-sm font-semibold tabular-nums"
-                      style={{ background: (cat?.color ?? "#94a3b8") + "22", color: cat?.color ?? "#64748b" }}
+                      className="agenda-date-badge h-9 w-9 shrink-0 rounded-full grid place-items-center text-sm font-semibold tabular-nums"
+                      style={{ "--agenda-color": cat?.color ?? "var(--muted-foreground)" } as CSSProperties}
                     >
                       {dayOfISO(t.date)}
                     </div>
