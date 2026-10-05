@@ -564,12 +564,12 @@ function EntriesList({
                 type="button"
                 onClick={() => setOpenGroups((p) => ({ ...p, [g.key]: !open }))}
                 aria-expanded={open}
-                className="press relative w-full overflow-hidden bg-muted/45 px-4 py-3.5 text-left"
+                className="press relative w-full overflow-hidden bg-muted/70 px-4 py-3.5 text-left"
               >
                 <span aria-hidden className="absolute inset-0">
                   <span
                     className="absolute inset-y-0 left-0 rounded-r-full transition-[width] duration-500 ease-out"
-                    style={{ width: `${pct}%`, background: `linear-gradient(90deg, ${g.color}52, ${g.color}18)` }}
+                    style={{ width: `${pct}%`, background: `linear-gradient(90deg, ${g.color}70, ${g.color}28)` }}
                   />
                 </span>
                 <span className="relative flex min-w-0 items-center gap-2">
@@ -580,14 +580,14 @@ function EntriesList({
                     style={{ background: g.color }}
                   />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[13px] font-bold tracking-tight text-foreground">{g.title}</span>
+                    <span className="block truncate text-[14px] font-bold tracking-tight text-foreground">{g.title}</span>
                     <span className="block truncate text-[10px] leading-tight tabular-nums text-muted-foreground">
                       {brlShort(g.used)} usados · {brlShort(g.planned)} previstos
                     </span>
                   </span>
                   <span
                     className="shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums"
-                    style={{ backgroundColor: `${g.color}1F`, color: g.color }}
+                    style={{ backgroundColor: `${g.color}2E`, color: g.color }}
                   >
                     {pct}%
                   </span>
@@ -595,9 +595,9 @@ function EntriesList({
                 </span>
               </button>
               {open && (
-                <ul className="space-y-1 px-2.5 pb-3 pt-1.5">
+                <ul className="space-y-1 px-3 pb-3.5 pt-2">
                   {g.items.map((e) => (
-                    <li key={e.id} className="rounded-2xl bg-muted/25">
+                    <li key={e.id} className="rounded-2xl bg-muted/[0.13]">
                       <EntryRow
                         key={e.id}
                         entry={e}
@@ -652,7 +652,7 @@ function EntryRow({
           {previsto ? <Trash2 className="h-3.5 w-3.5" /> : <Check className="h-3.5 w-3.5" />}
         </button>
         <button type="button" onClick={onEdit} className="min-w-0 flex-1 text-left">
-          <div className="truncate text-sm font-medium">{entry.description}</div>
+          <div className="truncate text-[13px] font-medium text-foreground/85">{entry.description}</div>
           {label && <div className="text-[11px] text-muted-foreground">{label}</div>}
         </button>
         <button
