@@ -595,7 +595,7 @@ function EntriesList({
                 </span>
               </button>
               {open && (
-                <ul className="space-y-1 px-3 pb-3.5 pt-2">
+                <ul className="space-y-2 px-3.5 pb-4 pt-2">
                   {g.items.map((e) => (
                     <li key={e.id} className="entry-chip rounded-2xl">
                       <EntryRow
@@ -638,27 +638,27 @@ function EntryRow({
   const previsto = entry.status === "previsto";
   return (
     <SwipeRow onSwipeLeft={onEdit}>
-      <div className="flex items-center gap-2 px-3 py-2.5">
+      <div className="flex items-center gap-3 px-4 py-3">
         <button
           type="button"
           onClick={() => onRemove("one")}
           aria-label={previsto ? "Excluir item previsto desta fatura" : "Excluir item já gasto desta fatura"}
-          className={`press grid h-8 w-8 shrink-0 place-items-center rounded-full transition-colors ${
+          className={`press grid h-9 w-9 shrink-0 place-items-center rounded-full transition-colors ${
             previsto
               ? "bg-tint-expense text-expense hover:bg-expense-soft"
               : "bg-tint-income text-income hover:bg-income-soft"
           }`}
         >
-          {previsto ? <Trash2 className="h-3.5 w-3.5" /> : <Check className="h-3.5 w-3.5" />}
+          {previsto ? <Trash2 className="h-4 w-4" /> : <Check className="h-4 w-4" />}
         </button>
         <button type="button" onClick={onEdit} className="min-w-0 flex-1 text-left">
-          <div className="truncate text-[13px] font-medium text-foreground/85">{entry.description}</div>
-          {label && <div className="text-[11px] text-muted-foreground">{label}</div>}
+          <div className="truncate text-[14px] font-medium text-foreground/90">{entry.description}</div>
+          {label && <div className="text-[12.5px] leading-tight text-muted-foreground">{label}</div>}
         </button>
         <button
           type="button"
           onClick={onEdit}
-          className={`w-28 shrink-0 text-right text-sm font-semibold tabular-nums underline decoration-dotted underline-offset-4 ${
+          className={`w-28 shrink-0 pr-2.5 text-right text-[15px] font-semibold tabular-nums underline decoration-dotted underline-offset-4 ${
             previsto
               ? "text-foreground decoration-muted-foreground/50"
               : "text-muted-foreground decoration-muted-foreground/30"
