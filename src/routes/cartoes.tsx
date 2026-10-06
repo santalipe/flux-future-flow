@@ -638,12 +638,12 @@ function EntryRow({
   const previsto = entry.status === "previsto";
   return (
     <SwipeRow onSwipeLeft={onEdit}>
-      <div className="flex items-center gap-3.5 px-4 py-3.5">
+      <div className="flex items-center gap-3 px-4 py-3">
         <button
           type="button"
           onClick={() => onRemove("one")}
           aria-label={previsto ? "Excluir item previsto desta fatura" : "Excluir item já gasto desta fatura"}
-          className={`press grid h-10 w-10 shrink-0 place-items-center rounded-full transition-colors ${
+          className={`press grid h-9 w-9 shrink-0 place-items-center rounded-full transition-colors ${
             previsto
               ? "bg-tint-expense text-expense hover:bg-expense-soft"
               : "bg-tint-income text-income hover:bg-income-soft"
