@@ -652,13 +652,13 @@ function EntryRow({
           {previsto ? <Trash2 className="h-4 w-4" /> : <Check className="h-4 w-4" />}
         </button>
         <button type="button" onClick={onEdit} className="min-w-0 flex-1 text-left">
-          <div className="truncate text-[15px] font-medium text-foreground/90">{entry.description}</div>
-          {label && <div className="text-[13px] leading-tight text-muted-foreground">{label}</div>}
+          <div className="truncate text-[14px] font-medium text-foreground/90">{entry.description}</div>
+          {label && <div className="text-[12.5px] leading-tight text-muted-foreground">{label}</div>}
         </button>
         <button
           type="button"
           onClick={onEdit}
-          className={`w-32 shrink-0 pr-2.5 text-right text-[15px] font-semibold tabular-nums underline decoration-dotted underline-offset-4 ${
+          className={`w-28 shrink-0 pr-2.5 text-right text-[15px] font-semibold tabular-nums underline decoration-dotted underline-offset-4 ${
             previsto
               ? "text-foreground decoration-muted-foreground/50"
               : "text-muted-foreground decoration-muted-foreground/30"
