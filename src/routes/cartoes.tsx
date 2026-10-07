@@ -658,7 +658,7 @@ function EntryRow({
         <button
           type="button"
           onClick={onEdit}
-          className={`w-28 shrink-0 pr-2.5 text-right text-[15px] font-semibold tabular-nums underline decoration-dotted underline-offset-4 ${
+          className={`w-[104px] shrink-0 pr-2.5 text-right text-[15px] font-semibold tabular-nums underline decoration-dotted underline-offset-4 ${
             previsto
               ? "text-foreground decoration-muted-foreground/50"
               : "text-muted-foreground decoration-muted-foreground/30"
