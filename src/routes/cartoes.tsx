@@ -595,9 +595,9 @@ function EntriesList({
                 </span>
               </button>
               {open && (
-                <ul className="space-y-2 px-3.5 pb-4 pt-2">
+                <ul className="mx-3.5 mb-4 mt-2 divide-y divide-foreground/[0.06] overflow-hidden rounded-2xl border border-foreground/[0.07]">
                   {g.items.map((e) => (
-                    <li key={e.id} className="entry-chip rounded-2xl">
+                    <li key={e.id} className="entry-chip">
                       <EntryRow
                         key={e.id}
                         entry={e}
@@ -638,33 +638,37 @@ function EntryRow({
   const previsto = entry.status === "previsto";
   return (
     <SwipeRow onSwipeLeft={onEdit}>
-      <div className="flex items-center gap-3 px-4 py-3">
+      <div className="flex items-center gap-3 px-3 py-2.5">
         <button
           type="button"
           onClick={() => onRemove("one")}
           aria-label={previsto ? "Excluir item previsto desta fatura" : "Excluir item já gasto desta fatura"}
-          className={`press grid h-9 w-9 shrink-0 place-items-center rounded-full transition-colors ${
+          className={`press grid h-8 w-8 shrink-0 place-items-center rounded-full transition-colors ${
             previsto
-              ? "bg-tint-expense text-expense hover:bg-expense-soft"
-              : "bg-tint-income text-income hover:bg-income-soft"
+              ? "border border-expense/15 bg-tint-expense text-expense hover:bg-expense-soft"
+              : "border border-income/15 bg-tint-income text-income hover:bg-income-soft"
           }`}
         >
-          {previsto ? <Trash2 className="h-4 w-4" /> : <Check className="h-4 w-4" />}
+          {previsto ? <Trash2 className="h-3.5 w-3.5" /> : <Check className="h-3.5 w-3.5" />}
         </button>
         <button type="button" onClick={onEdit} className="min-w-0 flex-1 text-left">
-          <div className="truncate text-[14px] font-medium text-foreground/90">{entry.description}</div>
-          {label && <div className="text-[12.5px] leading-tight text-muted-foreground">{label}</div>}
+          <div className="truncate text-[13px] font-medium leading-tight text-foreground/90">{entry.description}</div>
+          {label && <div className="text-[11px] leading-tight text-muted-foreground">{label}</div>}
         </button>
         <button
           type="button"
           onClick={onEdit}
-          className={`w-[104px] shrink-0 pr-2.5 text-right text-[15px] font-semibold tabular-nums underline decoration-dotted underline-offset-4 ${
-            previsto
-              ? "text-foreground decoration-muted-foreground/50"
-              : "text-muted-foreground decoration-muted-foreground/30"
-          }`}
+          className="w-[96px] shrink-0 pr-2.5 text-right"
+          aria-label={previsto ? "Valor previsto" : "Valor já gasto"}
         >
-          {brl(entry.amount)}
+          <span
+            className={`block text-[14px] font-semibold tabular-nums ${
+              previsto ? "text-foreground" : "text-muted-foreground"
+            }`}
+          >
+            {brl(entry.amount)}
+          </span>
+          {previsto && <span aria-hidden className="mt-1 block h-0.5 w-full rounded-full bg-expense/20" />}
         </button>
       </div>
     </SwipeRow>
