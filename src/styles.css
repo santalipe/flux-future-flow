@@ -216,8 +216,8 @@
 }
 
 .dark .agenda-date-badge {
-  background: color-mix(in oklab, var(--agenda-color) 28%, var(--foreground));
-  color: color-mix(in oklab, var(--agenda-color) 20%, var(--foreground));
+  background: color-mix(in oklab, var(--agenda-color) 26%, var(--foreground));
+  color: color-mix(in oklab, var(--agenda-color) 50%, var(--background));
 }
 
 /* Ficha de item da fatura: fundo translúcido bem leve, sem borda própria —
