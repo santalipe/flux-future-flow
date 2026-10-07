@@ -220,11 +220,10 @@
   color: color-mix(in oklab, var(--agenda-color) 20%, var(--foreground));
 }
 
-/* Ficha de item da fatura: fundo claramente mais claro que o card (tema escuro)
-   e levemente acinzentado no claro, para se destacar do fundo e da faixa do total. */
+/* Ficha de item da fatura: fundo translúcido bem leve, sem borda própria —
+   a lista inteira é que tem o contorno fino e divisores (estilo lista fantasma). */
 .entry-chip {
   background: color-mix(in oklab, var(--foreground) 3%, transparent);
-  border: 1px solid color-mix(in oklab, var(--foreground) 7%, transparent);
   transition: background-color 0.2s ease;
 }
 .entry-chip:hover {
@@ -233,7 +232,6 @@
 
 .dark .entry-chip {
   background: color-mix(in oklab, var(--foreground) 5%, transparent);
-  border-color: color-mix(in oklab, var(--foreground) 8%, transparent);
 }
 .dark .entry-chip:hover {
   background: color-mix(in oklab, var(--foreground) 8%, transparent);

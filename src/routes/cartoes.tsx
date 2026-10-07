@@ -595,9 +595,9 @@ function EntriesList({
                 </span>
               </button>
               {open && (
-                <ul className="space-y-2 px-3.5 pb-4 pt-2">
+                <ul className="mx-3.5 mb-4 mt-2 divide-y divide-foreground/[0.06] overflow-hidden rounded-2xl border border-foreground/[0.07]">
                   {g.items.map((e) => (
-                    <li key={e.id} className="entry-chip rounded-2xl">
+                    <li key={e.id} className="entry-chip">
                       <EntryRow
                         key={e.id}
                         entry={e}
