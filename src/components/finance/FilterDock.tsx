@@ -76,3 +76,18 @@ export function FilterDockRow({ children }: { children: ReactNode }) {
     </div>
   );
 }
+
+/**
+ * Linha do dock com o botão Home fixo: ele fica FORA da área de rolagem,
+ * então continua visível mesmo com o restante da linha rolado até o fim.
+ */
+export function HomeDockRow({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex items-center gap-2">
+      <HomeDockButton />
+      <div className="min-w-0 flex-1">
+        <FilterDockRow>{children}</FilterDockRow>
+      </div>
+    </div>
+  );
+}
