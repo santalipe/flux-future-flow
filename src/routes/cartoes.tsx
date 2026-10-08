@@ -353,8 +353,7 @@ function CartoesPage() {
 
       {/* filtros flutuantes — fixos na base da tela */}
       <FilterDock>
-        <FilterDockRow>
-          <HomeDockButton />
+        <HomeDockRow>
           <QuickAddTrigger dock />
           {months.map((m) => (
             <button
@@ -369,7 +368,7 @@ function CartoesPage() {
               {monthLabelRel(m.rel, year)}
             </button>
           ))}
-        </FilterDockRow>
+        </HomeDockRow>
 
         <FilterDockRow>
           <button

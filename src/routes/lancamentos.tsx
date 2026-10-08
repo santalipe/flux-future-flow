@@ -369,8 +369,7 @@ function Lancamentos() {
         />
       )}
       <FilterDock>
-        <FilterDockRow>
-          <HomeDockButton />
+        <HomeDockRow>
           <QuickAddTrigger dock />
           {filters.map((f) => (
             <button
@@ -383,7 +382,7 @@ function Lancamentos() {
               {f}
             </button>
           ))}
-        </FilterDockRow>
+        </HomeDockRow>
       </FilterDock>
     </AppShell>
   );

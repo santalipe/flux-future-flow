@@ -195,8 +195,7 @@ function CategoriasPage() {
         />
       )}
       <FilterDock>
-        <FilterDockRow>
-          <HomeDockButton />
+        <HomeDockRow>
           <QuickAddTrigger dock />
           {monthOptions.map((m) => (
             <button
@@ -217,7 +216,7 @@ function CategoriasPage() {
           >
             todos
           </button>
-        </FilterDockRow>
+        </HomeDockRow>
       </FilterDock>
     </AppShell>
   );
