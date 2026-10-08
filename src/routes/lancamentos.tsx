@@ -3,7 +3,7 @@ import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
 import { useEffect, useMemo, useState } from "react";
 import { AppShell } from "@/components/finance/AppShell";
-import { FilterDock, FilterDockRow, HomeDockButton } from "@/components/finance/FilterDock";
+import { FilterDock, HomeDockRow } from "@/components/finance/FilterDock";
 import { QuickAddTrigger } from "@/components/finance/QuickAddFab";
 import { TransactionSheet } from "@/components/finance/TransactionSheet";
 import { SwipeRow } from "@/components/finance/SwipeRow";
@@ -369,8 +369,7 @@ function Lancamentos() {
         />
       )}
       <FilterDock>
-        <FilterDockRow>
-          <HomeDockButton />
+        <HomeDockRow>
           <QuickAddTrigger dock />
           {filters.map((f) => (
             <button
@@ -383,7 +382,7 @@ function Lancamentos() {
               {f}
             </button>
           ))}
-        </FilterDockRow>
+        </HomeDockRow>
       </FilterDock>
     </AppShell>
   );
