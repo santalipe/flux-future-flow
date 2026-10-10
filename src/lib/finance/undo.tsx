@@ -1,23 +1,45 @@
 import { createRoot, type Root } from "react-dom/client";
+import { useEffect, useState } from "react";
 import { RotateCcw } from "lucide-react";
 import type { CardEntry, Transaction } from "./types";
 
+const LEAVE_MS = 340;
+
 /**
- * Aviso de desfazer: apenas um círculo pequeno com a seta de voltar, fixo no
- * centro direito da tela, com a cor de destaque (accent) de cada tema.
+ * Aviso de desfazer: círculo pequeno com a seta de voltar, fixo no centro
+ * direito da tela. Animação divertida: pulinho elástico na entrada, brilho
+ * pulsante, balançinho da seta e giro para trás ao sair.
  */
-function UndoBubble({ onUndo }: { onUndo: () => void }) {
+function UndoBubble({
+  onUndo,
+  registerLeave,
+}: {
+  onUndo: () => void;
+  registerLeave: (fn: (after?: () => void) => void) => void;
+}) {
+  const [leaving, setLeaving] = useState(false);
+  const startLeave = (after?: () => void) => {
+    if (leaving) return;
+    setLeaving(true);
+    window.setTimeout(() => (after ? after() : onUndo()), LEAVE_MS);
+  };
+  useEffect(() => {
+    registerLeave(startLeave);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   return (
     <div className="pointer-events-none fixed inset-0 z-[90]">
-      <button
-        type="button"
-        aria-label="Desfazer"
-        title="Desfazer"
-        onClick={onUndo}
-        className="press pointer-events-auto absolute right-4 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-home-accent text-home-accent-foreground shadow-lg"
-      >
-        <RotateCcw className="h-5 w-5" />
-      </button>
+      <div className="absolute right-4 top-1/2 -translate-y-1/2">
+        <button
+          type="button"
+          aria-label="Desfazer"
+          title="Desfazer"
+          onClick={() => startLeave()}
+          className={`press pointer-events-auto relative grid h-11 w-11 place-items-center overflow-visible rounded-full bg-home-accent text-home-accent-foreground shadow-lg undo-bubble${leaving ? " undo-bubble-leaving" : ""}`}
+        >
+          <RotateCcw className="undo-bubble-icon h-5 w-5" />
+        </button>
+      </div>
     </div>
   );
 }
@@ -37,9 +59,18 @@ function showUndoToast(opts: { onUndo: () => void; duration: number }) {
   const container = document.createElement("div");
   document.body.appendChild(container);
   const root = createRoot(container);
-  active = { container, root, timer: 0 };
-  root.render(<UndoBubble onUndo={() => { dismissUndoBubble(); opts.onUndo(); }} />);
-  active.timer = window.setTimeout(dismissUndoBubble, opts.duration);
+  let leave: (after?: () => void) => void = () => {};
+  root.render(
+    <UndoBubble
+      onUndo={() => { dismissUndoBubble(); opts.onUndo(); }}
+      registerLeave={(fn) => { leave = fn; }}
+    />,
+  );
+  active = {
+    container,
+    root,
+    timer: window.setTimeout(() => leave(dismissUndoBubble), opts.duration),
+  };
 }
 
 /**
