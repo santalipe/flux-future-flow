@@ -293,3 +293,57 @@ textarea,
   60% { transform: translateX(-4px); }
   80% { transform: translateX(4px); }
 }
+
+/* ============ Círculo de desfazer: animação divertida ============ */
+/* Entrada: pula da direita com quique elástico */
+@keyframes undo-pop {
+  0% { opacity: 0; transform: scale(0.3) translateX(60px); }
+  55% { opacity: 1; transform: scale(1.18) translateX(0); }
+  75% { transform: scale(0.92) translateX(0); }
+  100% { transform: scale(1) translateX(0); }
+}
+/* Brilho que pulsa ao redor do círculo, chamando atenção */
+@keyframes undo-ping {
+  0% { opacity: 0.55; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.8); }
+}
+/* Balançinho da seta, convidando ao toque */
+@keyframes undo-wiggle {
+  0%, 52%, 100% { transform: rotate(0deg); }
+  58% { transform: rotate(-16deg) scale(1.08); }
+  66% { transform: rotate(13deg); }
+  74% { transform: rotate(-8deg); }
+  82% { transform: rotate(5deg); }
+  90% { transform: rotate(0deg); }
+}
+/* Saída: gira para trás e encolhe */
+@keyframes undo-spin-out {
+  0% { opacity: 1; transform: scale(1) rotate(0deg); }
+  100% { opacity: 0; transform: scale(0.25) rotate(-300deg); }
+}
+.undo-bubble {
+  animation: undo-pop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.undo-bubble::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 2px solid color-mix(in oklab, var(--home-accent) 55%, transparent);
+  animation: undo-ping 850ms ease-out 550ms 2 both;
+  pointer-events: none;
+}
+.undo-bubble .undo-bubble-icon {
+  transform-origin: center;
+  animation: undo-wiggle 2.6s ease-in-out 900ms infinite;
+}
+.undo-bubble.undo-bubble-leaving {
+  animation: undo-spin-out 360ms cubic-bezier(0.55, -0.35, 0.75, 0.4) both;
+}
+.undo-bubble.undo-bubble-leaving::after,
+.undo-bubble.undo-bubble-leaving .undo-bubble-icon {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .undo-bubble, .undo-bubble .undo-bubble-icon, .undo-bubble::after { animation: none !important; }
+}

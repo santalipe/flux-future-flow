@@ -1,23 +1,34 @@
 import { createRoot, type Root } from "react-dom/client";
+import { useState } from "react";
 import { RotateCcw } from "lucide-react";
 import type { CardEntry, Transaction } from "./types";
 
+const LEAVE_MS = 340;
+
 /**
- * Aviso de desfazer: apenas um círculo pequeno com a seta de voltar, fixo no
- * centro direito da tela, com a cor de destaque (accent) de cada tema.
+ * Aviso de desfazer: círculo pequeno com a seta de voltar, fixo no centro
+ * direito da tela. Animação divertida: pulinho elástico na entrada, brilho
+ * pulsante, balançinho da seta e giro para trás ao desfazer.
  */
 function UndoBubble({ onUndo }: { onUndo: () => void }) {
+  const [leaving, setLeaving] = useState(false);
   return (
     <div className="pointer-events-none fixed inset-0 z-[90]">
-      <button
-        type="button"
-        aria-label="Desfazer"
-        title="Desfazer"
-        onClick={onUndo}
-        className="press pointer-events-auto absolute right-4 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-home-accent text-home-accent-foreground shadow-lg"
-      >
-        <RotateCcw className="h-5 w-5" />
-      </button>
+      <div className="absolute right-4 top-1/2 -translate-y-1/2">
+        <button
+          type="button"
+          aria-label="Desfazer"
+          title="Desfazer"
+          onClick={() => {
+            if (leaving) return;
+            setLeaving(true);
+            window.setTimeout(onUndo, LEAVE_MS);
+          }}
+          className={`press pointer-events-auto relative grid h-11 w-11 place-items-center overflow-visible rounded-full bg-home-accent text-home-accent-foreground shadow-lg undo-bubble${leaving ? " undo-bubble-leaving" : ""}`}
+        >
+          <RotateCcw className="undo-bubble-icon h-5 w-5" />
+        </button>
+      </div>
     </div>
   );
 }
