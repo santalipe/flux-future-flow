@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { RotateCcw } from "lucide-react";
 import type { CardEntry, Transaction } from "./types";
@@ -41,15 +40,6 @@ function showUndoToast(opts: { onUndo: () => void; duration: number }) {
   active = { container, root, timer: 0 };
   root.render(<UndoBubble onUndo={() => { dismissUndoBubble(); opts.onUndo(); }} />);
   active.timer = window.setTimeout(dismissUndoBubble, opts.duration);
-}
-
-/** Some com o círculo quando a aba volta a ficar visível depois de muito tempo. */
-function BubbleAutoDismiss() {
-  const [gone, setGone] = useState(false);
-  useEffect(() => {
-    if (!gone) return;
-  }, [gone]);
-  return null;
 }
 
 /**
