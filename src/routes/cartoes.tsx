@@ -593,10 +593,12 @@ function EntriesList({
                   <span className="shrink-0 text-sm font-bold tabular-nums text-foreground">{brlShort(g.remaining)}</span>
                 </span>
               </button>
-              {open && (
+              <div className={`grid transition-[grid-template-rows,opacity] duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
+              <div className="min-h-0 overflow-hidden" inert={!open || undefined}>
+              {(
                 <ul className="mx-3.5 mb-4 mt-2 divide-y divide-foreground/[0.06] overflow-hidden rounded-2xl border border-foreground/[0.07]">
-                  {g.items.map((e) => (
-                    <li key={e.id} className="entry-chip">
+                  {g.items.map((e, i) => (
+                    <li key={e.id} className="entry-chip anim-row-in" style={{ animationDelay: `${Math.min(i, 10) * 35}ms` }}>
                       <EntryRow
                         key={e.id}
                         entry={e}
@@ -608,6 +610,8 @@ function EntriesList({
                   ))}
                 </ul>
               )}
+              </div>
+              </div>
             </div>
           );
         })}
