@@ -47,7 +47,10 @@ export function SwipeRow({
     }
     if (locked.current !== "x") return;
     const max = onSwipeRight ? COMPLETE_WIDTH : 0;
-    const next = Math.max(-leftMax, Math.min(max, start.current.base + dx));
+    const raw = start.current.base + dx;
+    // Resistência elástica além dos limites
+    const rubber = (over: number) => over * 0.35;
+    const next = raw > max ? max + rubber(raw - max) : raw < -leftMax ? -leftMax - rubber(-leftMax - raw) : raw;
     setOffset(next);
   }
 
@@ -57,13 +60,17 @@ export function SwipeRow({
     start.current = null;
     setDragging(false);
     if (onSwipeRight && released >= COMPLETE_THRESHOLD) {
-      setOffset(0);
-      onSwipeRight();
+      if (navigator.vibrate) navigator.vibrate(8);
+      setOffset(window.innerWidth);
+      window.setTimeout(() => { onSwipeRight(); setOffset(0); }, 260);
       return;
     }
     if (onSwipeLeft) {
-      setOffset(0);
-      if (released <= -COMPLETE_THRESHOLD) onSwipeLeft();
+      if (released <= -COMPLETE_THRESHOLD) {
+        if (navigator.vibrate) navigator.vibrate(8);
+        setOffset(-window.innerWidth);
+        window.setTimeout(() => { onSwipeLeft(); setOffset(0); }, 260);
+      } else setOffset(0);
       return;
     }
     setOffset(released < -ACTIONS_WIDTH / 2 ? -ACTIONS_WIDTH : 0);
@@ -117,7 +124,7 @@ export function SwipeRow({
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
-        className={`relative ${onSwipeLeft && offset === 0 && !dragging ? "" : "bg-card"} ${dragging ? "" : "transition-transform duration-200 ease-out"} ${onSwipeLeft ? "" : "sm:group-hover:-translate-x-[176px]"}`}
+        className={`relative ${onSwipeLeft && offset === 0 && !dragging ? "" : "bg-card"} ${dragging ? "" : "transition-transform duration-[420ms] ease-[cubic-bezier(0.34,1.4,0.5,1)]"} ${onSwipeLeft ? "" : "sm:group-hover:-translate-x-[176px]"}`}
         style={{ transform: `translateX(${offset}px)`, touchAction: "pan-y" }}
       >
 
