@@ -1,7 +1,7 @@
 # Roadmap
 
-- [ ] Pedido atual: suavizar e animar o swipe de concluído da Agenda e de Lançamentos.
-- [ ] Pedido atual: mover avisos padrão para o topo, mantendo o círculo de desfazer no centro direito.
+- [x] Pedido atual: suavizar e animar o swipe de concluído da Agenda e de Lançamentos.
+- [x] Pedido atual: mover avisos padrão para o topo, mantendo o círculo de desfazer no centro direito.
 
 - [ ] Cartão: escolher fatura no lançamento, inclusive pelo botão flutuante.
 - [ ] Cartão: alinhar layout do lançamento do botão flutuante ao fluxo do card Fatura Prevista.
