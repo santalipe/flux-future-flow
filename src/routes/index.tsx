@@ -45,6 +45,8 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "Sua visão geral: saldo atual, faturas dos cartões e projeção do saldo até dezembro de 2027." },
       { property: "og:title", content: "Início · Ora" },
       { property: "og:description", content: "Saldo atual, faturas dos cartões e projeção do saldo até dezembro de 2027." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Dashboard,

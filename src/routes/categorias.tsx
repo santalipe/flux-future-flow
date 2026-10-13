@@ -19,6 +19,8 @@ export const Route = createFileRoute("/categorias")({
       { name: "description", content: "Detalhamento dos gastos por categoria, com criação e edição de categorias e cartões." },
       { property: "og:title", content: "Categorias · Ora" },
       { property: "og:description", content: "Detalhamento dos gastos por categoria, com criação e edição de categorias e cartões." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: CategoriasPage,

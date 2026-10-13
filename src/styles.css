@@ -354,3 +354,36 @@ textarea,
 }
 .anim-row-in { animation: anim-row-in 360ms cubic-bezier(0.22, 1, 0.36, 1) both; }
 @media (prefers-reduced-motion: reduce) { .anim-row-in { animation: none; } }
+
+/* A short celebration at the release point, then a soft return — no full-screen fling. */
+.swipe-row-content { transition: transform 560ms cubic-bezier(0.22, 1.2, 0.36, 1); }
+.swipe-row-content.swipe-dragging { transition: none; }
+.swipe-complete-track {
+  background: color-mix(in oklab, currentColor 10%, var(--card));
+  transition: background-color 240ms ease;
+}
+.swipe-complete-icon { transition: transform 300ms cubic-bezier(0.34, 1.5, 0.64, 1), background-color 240ms ease, color 240ms ease; }
+.swipe-row[data-swipe-armed="true"] .swipe-complete-icon { transform: scale(1.12) rotate(-8deg); }
+@keyframes swipe-celebrate {
+  0% { transform: scale(1.12) rotate(-8deg); }
+  40% { transform: scale(1.26) rotate(9deg); }
+  70% { transform: scale(0.96) rotate(-4deg); }
+  100% { transform: scale(1.06) rotate(0); }
+}
+@keyframes swipe-ripple {
+  from { opacity: 0.55; transform: scale(0.8); }
+  to { opacity: 0; transform: scale(1.9); }
+}
+.swipe-row[data-swipe-phase="confirming"] .swipe-complete-icon { animation: swipe-celebrate 360ms ease-out both; }
+.swipe-row[data-swipe-phase="confirming"] .swipe-complete-icon::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  animation: swipe-ripple 480ms ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .swipe-row-content, .swipe-complete-icon, .swipe-complete-track { transition: none !important; }
+  .swipe-complete-icon, .swipe-complete-icon::after { animation: none !important; }
+}

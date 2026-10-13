@@ -37,6 +37,8 @@ export const Route = createFileRoute("/lancamentos")({
       { name: "description", content: "Todos os lançamentos com busca e filtros rápidos." },
       { property: "og:title", content: "Lançamentos · Ora" },
       { property: "og:description", content: "Todos os lançamentos com busca e filtros rápidos." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   validateSearch: zodValidator(searchSchema),
