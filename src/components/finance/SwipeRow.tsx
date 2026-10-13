@@ -29,12 +29,12 @@ export function SwipeRow({
   const [phase, setPhase] = useState<"idle" | "confirming" | "returning">("idle");
   const offsetRef = useRef(0);
   const busy = useRef(false);
-  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const timers = useRef<number[]>([]);
   const start = useRef<{ x: number; y: number; base: number } | null>(null);
   const locked = useRef<"none" | "x" | "y">("none");
   const leftMax = onSwipeLeft ? COMPLETE_WIDTH : ACTIONS_WIDTH;
 
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  useEffect(() => () => timers.current.forEach(window.clearTimeout), []);
 
   function moveTo(value: number) {
     offsetRef.current = value;
