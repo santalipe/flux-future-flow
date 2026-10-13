@@ -19,6 +19,8 @@ export const Route = createFileRoute("/evolucao")({
         property: "og:description",
         content: "Receitas, despesas, saldo mensal e saldo acumulado mês a mês até dezembro de 2027.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: EvolucaoPage,

@@ -28,6 +28,8 @@ export const Route = createFileRoute("/contas")({
       { name: "description", content: "Suas contas, cartões e investimentos com saldo atualizado." },
       { property: "og:title", content: "Contas · Ora" },
       { property: "og:description", content: "Suas contas, cartões e investimentos com saldo atualizado." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Contas,

@@ -142,7 +142,7 @@ function RootComponent() {
         <PrivacyProvider>
           <FinanceProvider>
             <Outlet />
-            <Toaster position="bottom-center" richColors />
+            <Toaster position="top-center" offset="max(16px, env(safe-area-inset-top))" mobileOffset="max(16px, env(safe-area-inset-top))" richColors />
           </FinanceProvider>
         </PrivacyProvider>
       </PinGate>
