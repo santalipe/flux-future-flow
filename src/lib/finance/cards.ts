@@ -76,7 +76,7 @@ export function cardSummary(
   const entries = state.cardEntries
     .filter((e) => e.month === month && idSet.has(e.cardId))
     .sort((a, b) => (cardOrder.get(a.cardId) ?? 999) - (cardOrder.get(b.cardId) ?? 999) || b.amount - a.amount);
-  const used = entries.filter((e) => e.status === "usado").reduce((s, e) => s + e.amount, 0);
+  const used = entries.filter((e) => e.status === "usado" && !e.offTotal).reduce((s, e) => s + e.amount, 0);
   const initialForecast = entries.filter((e) => e.status === "previsto").reduce((s, e) => s + e.amount, 0);
   /**
    * Itens já usados consomem o previsto da mesma categoria: não somam ao total.

@@ -17,7 +17,7 @@ import type {
   Transaction,
 } from "./types";
 import { currentDateParts, daysInMonth, horizonEndRel, isoDate } from "./calc";
-import { cardEntrySeries } from "./cards";
+import { cardEntrySeries, MANUAL_USED_LABEL } from "./cards";
 import {
   fetchWorkspaceState,
   resolveWorkspaceId,
@@ -592,7 +592,13 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
         if (!Number.isFinite(amount) || amount <= 0) return;
         mutate((s) => ({
           ...s,
-          cardEntries: [...s.cardEntries, { ...e, amount, id: uid() }],
+          cardEntries: [...s.cardEntries, {
+            ...e,
+            amount,
+            id: uid(),
+            // A partir de agora, só o valor manual da fatura altera o total.
+            ...(e.description !== MANUAL_USED_LABEL ? { offTotal: true } : {}),
+          }],
         }));
       },
       updateCardEntry: (id, patch) =>
