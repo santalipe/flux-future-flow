@@ -56,6 +56,8 @@ export interface CardEntry {
   amount: number;
   status: "usado" | "previsto";
   groupId?: string; // para parcelas / repetições mensais
+  /** Itens novos: mexem nas categorias, mas não no total da fatura. */
+  offTotal?: boolean;
 }
 
 export interface FinanceState {
