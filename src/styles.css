@@ -220,22 +220,6 @@
   color: color-mix(in oklab, var(--agenda-color) 50%, var(--background));
 }
 
-/* Ficha de item da fatura: fundo translúcido bem leve, sem borda própria —
-   a lista inteira é que tem o contorno fino e divisores (estilo lista fantasma). */
-.entry-chip {
-  background: color-mix(in oklab, var(--foreground) 3%, transparent);
-  transition: background-color 0.2s ease;
-}
-.entry-chip:hover {
-  background: color-mix(in oklab, var(--foreground) 6%, transparent);
-}
-
-.dark .entry-chip {
-  background: color-mix(in oklab, var(--foreground) 5%, transparent);
-}
-.dark .entry-chip:hover {
-  background: color-mix(in oklab, var(--foreground) 8%, transparent);
-}
 
 /* Esconde a barra de rolagem (horizontal/vertical) mantendo o scroll funcional */
 @utility no-scrollbar {

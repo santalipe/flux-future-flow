@@ -539,6 +539,12 @@ function EntriesList({
     for (const g of list) {
       g.remaining = Math.max(0, g.planned - g.used);
       g.total = Math.max(g.planned, g.used);
+      // Ordem dos itens: primeiro alfabética; em caso de empate, previsto antes de já gasto.
+      g.items.sort(
+        (a, b) =>
+          a.description.localeCompare(b.description, "pt-BR", { sensitivity: "base" }) ||
+          (a.status === b.status ? 0 : a.status === "previsto" ? -1 : 1),
+      );
     }
     return list.sort((a, b) => b.total - a.total || a.title.localeCompare(b.title));
   }, [categories, listed]);
@@ -596,9 +602,9 @@ function EntriesList({
               <div className={`grid transition-[grid-template-rows,opacity] duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
               <div className="min-h-0 overflow-hidden" inert={!open || undefined}>
               {(
-                <ul className="mx-3.5 mb-4 mt-2 divide-y divide-foreground/[0.06] overflow-hidden rounded-2xl border border-foreground/[0.07]">
+                <ul className="mx-3.5 mb-4 mt-1 divide-y divide-foreground/[0.07]">
                   {g.items.map((e, i) => (
-                    <li key={e.id} className="entry-chip anim-row-in" style={{ animationDelay: `${Math.min(i, 10) * 35}ms` }}>
+                    <li key={e.id} className="anim-row-in" style={{ animationDelay: `${Math.min(i, 10) * 35}ms` }}>
                       <EntryRow
                         key={e.id}
                         entry={e}
