@@ -1,4 +1,3 @@
-import { MANUAL_USED_LABEL } from "./cards";
 import {
   createContext,
   useCallback,
@@ -18,7 +17,7 @@ import type {
   Transaction,
 } from "./types";
 import { currentDateParts, daysInMonth, horizonEndRel, isoDate } from "./calc";
-import { cardEntrySeries } from "./cards";
+import { cardEntrySeries, MANUAL_USED_LABEL } from "./cards";
 import {
   fetchWorkspaceState,
   resolveWorkspaceId,
