@@ -596,7 +596,7 @@ function EntriesList({
                   >
                     {pct}%
                   </span>
-                  <span className="shrink-0 text-sm font-bold tabular-nums text-foreground">{brlShort(g.remaining)}</span>
+                  <RemainingCents value={g.remaining} />
                 </span>
               </button>
               <div className={`grid transition-[grid-template-rows,opacity] duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
