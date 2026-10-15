@@ -18,7 +18,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { Button } from "@/components/ui/button";
 import { useFinance } from "@/lib/finance/store";
 import {
-  centsToNumber, currentDateParts, daysInMonth, isoDate, maskCents,
+  brl, centsToNumber, currentDateParts, daysInMonth, isoDate, maskCents,
   monthLabelRel, monthOfISO, numberToCents, onlyDigits, yearOfISO,
 } from "@/lib/finance/calc";
 import { useBrl, useBrlShort } from "@/lib/finance/money";
@@ -442,6 +442,20 @@ function CartoesPage() {
 }
 
 /** Edita o valor total da fatura lançada de um cartão no mês. */
+/** Valor restante com os centavos em fonte menor (totais das categorias). */
+function RemainingCents({ value }: { value: number }) {
+  const raw = brl(value);
+  const comma = raw.lastIndexOf(",");
+  const whole = comma === -1 ? raw : raw.slice(0, comma);
+  const cents = comma === -1 ? "" : raw.slice(comma);
+  return (
+    <span className="shrink-0 text-sm font-bold tabular-nums text-foreground">
+      {whole}
+      {cents && <span className="text-[10px] font-semibold opacity-70">{cents}</span>}
+    </span>
+  );
+}
+
 function InvoiceEditSheet({
   cardName, color, monthLabel, current, onSave, onClose,
 }: {
@@ -596,7 +610,7 @@ function EntriesList({
                   >
                     {pct}%
                   </span>
-                  <span className="shrink-0 text-sm font-bold tabular-nums text-foreground">{brlShort(g.remaining)}</span>
+                  <RemainingCents value={g.remaining} />
                 </span>
               </button>
               <div className={`grid transition-[grid-template-rows,opacity] duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
