@@ -93,14 +93,13 @@ export function cardSummary(
     else b.prev += e.amount;
     buckets.set(key, b);
   }
-  const simulated = [...buckets.values()].reduce(
-    (s, b) => s + (b.manual ? b.prev + b.used : Math.max(b.prev, b.used)),
-    0,
-  );
+  /** Restante previsto: o que ainda falta gastar em cada categoria. */
   const forecast = [...buckets.values()].reduce(
     (s, b) => s + (b.manual ? b.prev : Math.max(0, b.prev - b.used)),
     0,
   );
+  /** Ainda cabe = fatura prevista − já usado (campo manual) − restante previsto. */
+  const simulated = used + forecast;
   const base = planned > 0 ? planned : simulated;
   return {
     card: cardId === "all" ? null : (cards.find((c) => c.id === cardId) ?? null),
