@@ -72,6 +72,32 @@ function fmt(n: number): string {
   return dec !== undefined ? `${intFmt},${dec}` : intFmt;
 }
 
+// Visor: sempre em reais, com exatamente 2 casas de centavos.
+function fmtDisplay(raw: string): string {
+  if (raw === "Erro") return "Erro";
+  const neg = raw.startsWith("-");
+  const [intPart, decPart = ""] = raw.replace("-", "").split(",");
+  const intFmt = Number(intPart || "0").toLocaleString("pt-BR");
+  const dec = `${decPart}00`.slice(0, 2);
+  return `${neg ? "-" : ""}R$ ${intFmt},${dec}`;
+}
+
+// Linhas de histórico e operação pendente, também em reais.
+function fmtCurrency(n: number): string {
+  if (!Number.isFinite(n)) return "Erro";
+  const s = Math.abs(n).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return `${n < 0 ? "-" : ""}R$ ${s}`;
+}
+
+// Texto para copiar: número puro, sem símbolo e sem separador de milhar.
+function copyText(raw: string): string {
+  if (raw === "Erro") return "";
+  const neg = raw.startsWith("-");
+  const [intPart, decPart = ""] = raw.replace("-", "").split(",");
+  const dec = `${decPart}00`.slice(0, 2);
+  return `${neg ? "-" : ""}${intPart || "0"},${dec}`;
+}
+
 const toNumber = (s: string) => Number(s.replace(/\./g, "").replace(",", ".")) || 0;
 
 function apply(a: number, b: number, o: Op): number {
@@ -90,7 +116,7 @@ export function FloatingCalculator() {
 
   const copyDisplay = useCallback(() => {
     if (state.display === "Erro") return;
-    const text = state.display;
+    const text = copyText(state.display);
     try {
       if (navigator.clipboard?.writeText) {
         void navigator.clipboard.writeText(text);
@@ -118,6 +144,8 @@ export function FloatingCalculator() {
       return;
     }
     if (d === "," && cur.includes(",")) return;
+    // Centavos limitados a 2 casas.
+    if (cur.includes(",") && (cur.split(",")[1] ?? "").length >= 2) return;
     if (cur.replace("-", "").replace(",", "").length >= 12) return;
     setState({ display: cur + d });
   }, []);
@@ -141,7 +169,7 @@ export function FloatingCalculator() {
     if (state.acc === null || !state.op) return;
     const b = toNumber(state.display);
     const r = apply(state.acc, b, state.op);
-    const line = `${fmt(state.acc)} ${state.op} ${fmt(b)} = ${Number.isNaN(r) ? "Erro" : fmt(r)}`;
+    const line = `${fmtCurrency(state.acc)} ${state.op} ${fmtCurrency(b)} = ${Number.isNaN(r) ? "Erro" : fmtCurrency(r)}`;
     setState({
       display: Number.isNaN(r) ? "Erro" : fmt(r),
       acc: null,
@@ -330,10 +358,13 @@ export function FloatingCalculator() {
 
             <div className="mb-3 rounded-2xl bg-muted/60 px-3 py-2.5 text-right">
               <div className="h-4 text-[11px] text-muted-foreground tabular-nums">
-                {acc !== null && op ? `${fmt(acc)} ${op}` : "\u00A0"}
+                {acc !== null && op ? `${fmtCurrency(acc)} ${op}` : "\u00A0"}
               </div>
-              <div className="truncate text-2xl font-semibold tabular-nums tracking-tight" aria-live="polite">
-                {display}
+              <div
+                className="truncate text-2xl font-semibold tabular-nums tracking-tight"
+                aria-live="polite"
+              >
+                {fmtDisplay(display)}
               </div>
             </div>
 
