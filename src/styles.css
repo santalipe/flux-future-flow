@@ -373,8 +373,12 @@ textarea,
   .swipe-complete-icon, .swipe-complete-icon::after { animation: none !important; }
 }
 
-/* Calculadora lateral aberta: o conteúdo cede espaço e o "+" desloca-se. */
+/* Calculadora lateral aberta: os cards mantêm a largura; apenas o "+" encolhe e desloca-se. */
 @media (orientation: landscape), (min-width: 1024px) {
-  html[data-calc-open] body { padding-right: 300px; }
-  html[data-calc-open] .quick-add-fab { right: calc(300px + 20px) !important; }
+  html[data-calc-open] .quick-add-fab {
+    right: calc(300px + 14px) !important;
+    transform: scale(0.78);
+    transform-origin: bottom right;
+    transition: right 300ms, transform 260ms cubic-bezier(0.34, 1.4, 0.64, 1);
+  }
 }
