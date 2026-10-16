@@ -231,27 +231,27 @@ export function FloatingCalculator() {
     return () => window.removeEventListener("keydown", onKey);
   }, [pressDigit, pressOp, pressEqual, backspace, clear, percent, copyDisplay]);
 
-  type Key = { label: string; onPress: () => void; tone?: string; span?: boolean };
+  type Key = { label: string; onPress: () => void; tone?: string; span?: boolean; digit?: boolean };
   const keys = useMemo<Key[]>(
     () => [
       { label: "C", onPress: clear, tone: "text-expense" },
       { label: "±", onPress: toggleSign, tone: "text-muted-foreground" },
       { label: "%", onPress: percent, tone: "text-muted-foreground" },
       { label: "÷", onPress: () => pressOp("÷"), tone: "text-info" },
-      { label: "7", onPress: () => pressDigit("7") },
-      { label: "8", onPress: () => pressDigit("8") },
-      { label: "9", onPress: () => pressDigit("9") },
+      { label: "7", onPress: () => pressDigit("7"), digit: true },
+      { label: "8", onPress: () => pressDigit("8"), digit: true },
+      { label: "9", onPress: () => pressDigit("9"), digit: true },
       { label: "×", onPress: () => pressOp("×"), tone: "text-info" },
-      { label: "4", onPress: () => pressDigit("4") },
-      { label: "5", onPress: () => pressDigit("5") },
-      { label: "6", onPress: () => pressDigit("6") },
+      { label: "4", onPress: () => pressDigit("4"), digit: true },
+      { label: "5", onPress: () => pressDigit("5"), digit: true },
+      { label: "6", onPress: () => pressDigit("6"), digit: true },
       { label: "-", onPress: () => pressOp("-"), tone: "text-info" },
-      { label: "1", onPress: () => pressDigit("1") },
-      { label: "2", onPress: () => pressDigit("2") },
-      { label: "3", onPress: () => pressDigit("3") },
+      { label: "1", onPress: () => pressDigit("1"), digit: true },
+      { label: "2", onPress: () => pressDigit("2"), digit: true },
+      { label: "3", onPress: () => pressDigit("3"), digit: true },
       { label: "+", onPress: () => pressOp("+"), tone: "text-info" },
-      { label: "0", onPress: () => pressDigit("0"), span: true },
-      { label: ",", onPress: () => pressDigit(",") },
+      { label: "0", onPress: () => pressDigit("0"), span: true, digit: true },
+      { label: ",", onPress: () => pressDigit(","), digit: true },
       { label: "=", onPress: pressEqual, tone: "bg-primary text-primary-foreground" },
     ],
     [clear, toggleSign, percent, pressOp, pressDigit, pressEqual]
@@ -374,12 +374,18 @@ export function FloatingCalculator() {
                   key={k.label}
                   type="button"
                   onClick={k.onPress}
-                  className={`press grid h-11 place-items-center rounded-2xl text-[15px] font-medium transition-colors ${
+                  className={`press grid h-12 place-items-center rounded-2xl transition-colors ${
                     k.span ? "col-span-2" : ""
                   } ${
                     k.tone?.includes("bg-primary")
                       ? "bg-primary text-primary-foreground shadow-sm"
-                      : "bg-muted/40 hover:bg-muted"
+                      : k.digit
+                        ? "bg-muted/60 hover:bg-muted"
+                        : "bg-muted/25 hover:bg-muted/60"
+                  } ${
+                    k.digit && !k.tone?.includes("bg-primary")
+                      ? "text-lg font-semibold"
+                      : "text-[15px] font-medium"
                   } ${k.tone && !k.tone.includes("bg-primary") ? k.tone : ""}`}
                 >
                   {k.label}
