@@ -372,3 +372,9 @@ textarea,
   .swipe-row-content, .swipe-complete-icon, .swipe-complete-track { transition: none !important; }
   .swipe-complete-icon, .swipe-complete-icon::after { animation: none !important; }
 }
+
+/* Calculadora lateral aberta: o conteúdo cede espaço e o "+" desloca-se. */
+@media (orientation: landscape), (min-width: 1024px) {
+  html[data-calc-open] body { padding-right: 300px; }
+  html[data-calc-open] .quick-add-fab { right: calc(300px + 20px) !important; }
+}

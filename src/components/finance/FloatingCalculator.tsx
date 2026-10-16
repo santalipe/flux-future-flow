@@ -137,17 +137,17 @@ export function FloatingCalculator() {
     window.setTimeout(() => setCopied(false), 1200);
   }, []);
 
+  // Entrada contínua: os dígitos entram pelos centavos (1 → 0,01 · 15 → 0,15 · 1500 → 15,00).
   const pressDigit = useCallback((d: string) => {
+    if (d === ",") return;
     const cur = state.display;
-    if (state.fresh || cur === "0" || cur === "Erro") {
-      setState({ display: d === "," ? "0," : d, fresh: false });
-      return;
-    }
-    if (d === "," && cur.includes(",")) return;
-    // Centavos limitados a 2 casas.
-    if (cur.includes(",") && (cur.split(",")[1] ?? "").length >= 2) return;
-    if (cur.replace("-", "").replace(",", "").length >= 12) return;
-    setState({ display: cur + d });
+    const fresh = state.fresh || cur === "Erro";
+    const neg = !fresh && cur.startsWith("-");
+    const base = fresh ? 0 : Math.round(Math.abs(toNumber(cur)) * 100);
+    if (String(base).length >= 12) return;
+    const cents = base * 10 + Number(d);
+    const str = `${Math.floor(cents / 100)},${String(cents % 100).padStart(2, "0")}`;
+    setState({ display: neg ? `-${str}` : str, fresh: false });
   }, []);
 
   const pressOp = useCallback((o: Op) => {
@@ -189,8 +189,10 @@ export function FloatingCalculator() {
       setState({ display: "0" });
       return;
     }
-    const next = cur.slice(0, -1);
-    setState({ display: next === "" || next === "-" ? "0" : next });
+    const neg = cur.startsWith("-");
+    const cents = Math.floor(Math.round(Math.abs(toNumber(cur)) * 100) / 10);
+    const str = `${Math.floor(cents / 100)},${String(cents % 100).padStart(2, "0")}`;
+    setState({ display: neg && cents > 0 ? `-${str}` : str });
   }, []);
 
   const toggleSign = useCallback(() => {
@@ -214,8 +216,7 @@ export function FloatingCalculator() {
       const k = e.key;
       if (/^[0-9]$/.test(k)) pressDigit(k);
       else if ((e.metaKey || e.ctrlKey) && (k === "c" || k === "C")) copyDisplay();
-      else if (k === "," || k === ".") pressDigit(",");
-      else if (k === "+") pressOp("+");
+            else if (k === "+") pressOp("+");
       else if (k === "-") pressOp("-");
       else if (k === "*" || k === "x" || k === "X") pressOp("×");
       else if (k === "/") pressOp("÷");
@@ -232,6 +233,11 @@ export function FloatingCalculator() {
   }, [pressDigit, pressOp, pressEqual, backspace, clear, percent, copyDisplay]);
 
   type Key = { label: string; onPress: () => void; tone?: string; span?: boolean; digit?: boolean };
+  useEffect(() => {
+    document.documentElement.toggleAttribute("data-calc-open", open);
+    return () => document.documentElement.removeAttribute("data-calc-open");
+  }, [open]);
+
   const keys = useMemo<Key[]>(
     () => [
       { label: "C", onPress: clear, tone: "text-expense" },
@@ -250,8 +256,8 @@ export function FloatingCalculator() {
       { label: "2", onPress: () => pressDigit("2"), digit: true },
       { label: "3", onPress: () => pressDigit("3"), digit: true },
       { label: "+", onPress: () => pressOp("+"), tone: "text-info" },
-      { label: "0", onPress: () => pressDigit("0"), span: true, digit: true },
-      { label: ",", onPress: () => pressDigit(","), digit: true },
+      { label: "0", onPress: () => pressDigit("0"), digit: true },
+      { label: "00", onPress: () => { pressDigit("0"); pressDigit("0"); }, digit: true },
       { label: "=", onPress: pressEqual, tone: "bg-primary text-primary-foreground" },
     ],
     [clear, toggleSign, percent, pressOp, pressDigit, pressEqual]
@@ -272,11 +278,11 @@ export function FloatingCalculator() {
 
       {open && (
         <div
-          className="fixed z-50 hidden landscape:block lg:block right-[calc(max(env(safe-area-inset-right),16px)+56px)] lg:right-[max(env(safe-area-inset-right),20px)] top-1/2 -translate-y-1/2 animate-in fade-in slide-in-from-right-4 duration-200"
+          className="fixed inset-y-0 right-0 z-50 hidden landscape:block lg:block w-[300px] animate-in fade-in slide-in-from-right-8 duration-300"
           role="dialog"
           aria-label="Calculadora"
         >
-          <div className="w-[248px] rounded-3xl border bg-card/95 p-3 shadow-card backdrop-blur-xl">
+          <div className="flex h-full flex-col border-l bg-card/95 p-3 pr-[max(env(safe-area-inset-right),12px)] shadow-card backdrop-blur-xl">
             <div className="mb-2 flex items-center justify-between px-1">
               <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                 Calculadora
@@ -356,7 +362,7 @@ export function FloatingCalculator() {
               </div>
             )}
 
-            <div className="mb-3 rounded-2xl bg-muted/60 px-3 py-2.5 text-right">
+            <div className="mb-3 mt-auto rounded-2xl bg-muted/60 px-3 py-2.5 text-right">
               <div className="h-4 text-[11px] text-muted-foreground tabular-nums">
                 {acc !== null && op ? `${fmtCurrency(acc)} ${op}` : "\u00A0"}
               </div>
@@ -368,7 +374,7 @@ export function FloatingCalculator() {
               </div>
             </div>
 
-            <div className="grid grid-cols-4 gap-1.5">
+            <div className="grid grid-cols-4 gap-1.5 [&>button]:h-[clamp(2.75rem,9vh,3.75rem)]">
               {keys.map((k) => (
                 <button
                   key={k.label}
@@ -393,7 +399,7 @@ export function FloatingCalculator() {
               ))}
             </div>
             <p className="mt-2 hidden px-1 text-[10px] text-muted-foreground lg:block">
-              Teclado: números, + - * / , Enter, Backspace, Esc
+              Teclado: números, + - * / Enter, Backspace, Esc
             </p>
           </div>
         </div>
