@@ -140,7 +140,7 @@ export function QuickAddTrigger({ dock = false }: { dock?: boolean }) {
       {dock ? (
         trigger
       ) : (
-        <div className="fixed bottom-[max(env(safe-area-inset-bottom),20px)] right-5 z-40">
+        <div className="quick-add-fab fixed bottom-[max(env(safe-area-inset-bottom),20px)] right-5 z-40 transition-[right] duration-300">
           {trigger}
         </div>
       )}
