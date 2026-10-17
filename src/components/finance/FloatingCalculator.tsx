@@ -114,6 +114,19 @@ export function FloatingCalculator() {
   const [showHistory, setShowHistory] = useState(false);
   const [copied, setCopied] = useState(false);
 
+  // Animação de toque: reinicia o quique elástico no botão pressionado.
+  const keyRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const fireKey = useCallback((idx: number, onPress: () => void) => {
+    const el = keyRefs.current[idx];
+    if (el) {
+      el.classList.remove("calc-key-fired");
+      void el.offsetWidth; // força reinício da animação em toques rápidos
+      el.classList.add("calc-key-fired");
+    }
+    try { navigator.vibrate?.(6); } catch { /* sem vibração */ }
+    onPress();
+  }, []);
+
   const copyDisplay = useCallback(() => {
     if (state.display === "Erro") return;
     const text = copyText(state.display);
