@@ -410,3 +410,41 @@ textarea,
     transition: right 300ms, transform 260ms cubic-bezier(0.34, 1.4, 0.64, 1);
   }
 }
+
+/* ===== Modo escuro: textura sutil sobre o fundo e os cards (grão + sparkles) ===== */
+html.dark body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 90;
+  background-image:
+    radial-gradient(1.4px 1.4px at 18% 22%, oklch(1 0 0 / 0.16), transparent 55%),
+    radial-gradient(1px 1px at 64% 12%, oklch(1 0 0 / 0.10), transparent 55%),
+    radial-gradient(1.8px 1.8px at 42% 58%, oklch(1 0 0 / 0.13), transparent 55%),
+    radial-gradient(1px 1px at 85% 44%, oklch(1 0 0 / 0.09), transparent 55%),
+    radial-gradient(1.4px 1.4px at 8% 78%, oklch(1 0 0 / 0.12), transparent 55%),
+    radial-gradient(1px 1px at 72% 86%, oklch(1 0 0 / 0.10), transparent 55%),
+    radial-gradient(1.2px 1.2px at 50% 92%, oklch(1 0 0 / 0.08), transparent 55%);
+  background-size: 340px 300px;
+  animation: ora-sparkle 7s ease-in-out infinite alternate;
+}
+@keyframes ora-sparkle {
+  from { opacity: 0.5; }
+  to { opacity: 1; }
+}
+
+html.dark body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 90;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.dark body::before { animation: none; }
+}
