@@ -114,6 +114,19 @@ export function FloatingCalculator() {
   const [showHistory, setShowHistory] = useState(false);
   const [copied, setCopied] = useState(false);
 
+  // Animação de toque: reinicia o quique elástico no botão pressionado.
+  const keyRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const fireKey = useCallback((idx: number, onPress: () => void) => {
+    const el = keyRefs.current[idx];
+    if (el) {
+      el.classList.remove("calc-key-fired");
+      void el.offsetWidth; // força reinício da animação em toques rápidos
+      el.classList.add("calc-key-fired");
+    }
+    try { navigator.vibrate?.(6); } catch { /* sem vibração */ }
+    onPress();
+  }, []);
+
   const copyDisplay = useCallback(() => {
     if (state.display === "Erro") return;
     const text = copyText(state.display);
@@ -375,12 +388,14 @@ export function FloatingCalculator() {
             </div>
 
             <div className="grid grid-cols-4 gap-1.5 [&>button]:h-[clamp(2.75rem,9vh,3.75rem)]">
-              {keys.map((k) => (
+              {keys.map((k, idx) => (
                 <button
                   key={k.label}
+                  ref={(el) => { keyRefs.current[idx] = el; }}
                   type="button"
-                  onClick={k.onPress}
-                  className={`press grid h-12 place-items-center rounded-2xl transition-colors ${
+                  onClick={() => fireKey(idx, k.onPress)}
+                  onAnimationEnd={() => keyRefs.current[idx]?.classList.remove("calc-key-fired")}
+                  className={`calc-key grid h-12 place-items-center rounded-2xl ${
                     k.span ? "col-span-2" : ""
                   } ${
                     k.tone?.includes("bg-primary")
