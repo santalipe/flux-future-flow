@@ -388,12 +388,14 @@ export function FloatingCalculator() {
             </div>
 
             <div className="grid grid-cols-4 gap-1.5 [&>button]:h-[clamp(2.75rem,9vh,3.75rem)]">
-              {keys.map((k) => (
+              {keys.map((k, idx) => (
                 <button
                   key={k.label}
+                  ref={(el) => { keyRefs.current[idx] = el; }}
                   type="button"
-                  onClick={k.onPress}
-                  className={`press grid h-12 place-items-center rounded-2xl transition-colors ${
+                  onClick={() => fireKey(idx, k.onPress)}
+                  onAnimationEnd={() => keyRefs.current[idx]?.classList.remove("calc-key-fired")}
+                  className={`calc-key grid h-12 place-items-center rounded-2xl ${
                     k.span ? "col-span-2" : ""
                   } ${
                     k.tone?.includes("bg-primary")
