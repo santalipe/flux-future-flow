@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import {
-  ArrowDown, ArrowUp, Check, ChevronDown, Pencil, Plus, Settings2, Trash2, X,
+  ArrowDown, ArrowUp, Check, ChevronDown, ChevronUp, Pencil, Plus, Settings2, Trash2, X,
 } from "lucide-react";
 import { usePersistedState } from "@/lib/use-persisted-state";
 import { AppShell } from "@/components/finance/AppShell";
@@ -369,7 +369,7 @@ function CartoesPage() {
               title={row2Open ? "Ocultar filtros das faturas" : "Mostrar filtros das faturas"}
               className="press grid h-8 w-8 shrink-0 place-items-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:text-foreground"
             >
-              <ChevronDown
+              <ChevronUp
                 className={`h-4 w-4 transition-transform duration-300 ${row2Open ? "rotate-180" : ""}`}
                 strokeWidth={2.4}
               />
