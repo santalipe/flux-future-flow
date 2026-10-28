@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { useRouterState } from "@tanstack/react-router";
 import { useAutoTheme } from "@/lib/use-auto-theme";
 import { usePrivacy } from "@/lib/finance/privacy";
-import { Eye, EyeOff, Lock, Moon, Sun, SunMoon } from "lucide-react";
+import { Eye, EyeOff, Moon, Sun, SunMoon } from "lucide-react";
 
 import { QuickAddProvider, QuickAddTrigger } from "@/components/finance/QuickAddFab";
 import { FloatingCalculator } from "@/components/finance/FloatingCalculator";
@@ -24,11 +24,6 @@ export function AppShell({
   const { mode, isDark, cycle } = useAutoTheme();
   const { privacy, togglePrivacy } = usePrivacy();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const isHome = pathname === "/";
-  // O desbloqueio vive só na memória da aba: recarregar já pede o PIN de novo.
-  function handleLock() {
-    window.location.reload();
-  }
   // Nas páginas com dock de filtros, o botão "+" vive dentro do dock.
   const fabInDock = ["/cartoes", "/lancamentos", "/categorias"].includes(pathname);
   return (
@@ -87,17 +82,6 @@ export function AppShell({
               {privacy ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
             </button>
             <DataMenu />
-            {isHome && (
-              <button
-                type="button"
-                onClick={handleLock}
-                aria-label="Bloquear o app"
-                title="Bloquear (pedir PIN)"
-                className="press flex h-9 w-9 items-center justify-center rounded-full border bg-card text-muted-foreground hover:text-foreground"
-              >
-                <Lock className="h-4 w-4" />
-              </button>
-            )}
             {action}
           </div>
         </header>

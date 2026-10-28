@@ -14,7 +14,6 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { FinanceProvider } from "@/lib/finance/store";
 import { PrivacyProvider } from "@/lib/finance/privacy";
 import { Toaster } from "@/components/ui/sonner";
-import { PinGate } from "@/components/finance/PinGate";
 
 function NotFoundComponent() {
   return (
@@ -124,6 +123,13 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="pt-BR">
       <head>
         <HeadContent />
+        {/* Aplica o tema salvo antes da primeira pintura (sem flash no escuro) */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{var m=localStorage.getItem('ora:theme-mode');var d=m==='dark'||((m==null||m==='auto')&&(new Date().getHours()>=18||new Date().getHours()<6));if(d)document.documentElement.classList.add('dark');}catch(e){}",
+          }}
+        />
       </head>
       <body>
         {children}
@@ -138,14 +144,12 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <PinGate>
-        <PrivacyProvider>
-          <FinanceProvider>
-            <Outlet />
-            <Toaster position="top-center" offset="max(16px, env(safe-area-inset-top))" mobileOffset="max(16px, env(safe-area-inset-top))" richColors />
-          </FinanceProvider>
-        </PrivacyProvider>
-      </PinGate>
+      <PrivacyProvider>
+        <FinanceProvider>
+          <Outlet />
+          <Toaster position="top-center" offset="max(16px, env(safe-area-inset-top))" mobileOffset="max(16px, env(safe-area-inset-top))" richColors />
+        </FinanceProvider>
+      </PrivacyProvider>
     </QueryClientProvider>
   );
 }
