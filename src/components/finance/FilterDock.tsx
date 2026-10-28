@@ -77,6 +77,22 @@ export function FilterDock({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  // Toque/clique em espaço vazio (sem botão, link, campo ou ação) alterna a dock.
+  useEffect(() => {
+    const interactive =
+      'a,button,input,select,textarea,label,summary,[role="button"],[role="link"],[role="menuitem"],[role="tab"],[role="switch"],[role="checkbox"],[role="option"],[role="dialog"],[contenteditable="true"],[tabindex]:not([tabindex="-1"]),[data-radix-popper-content-wrapper],.filter-dock,.swipe-row';
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0) return;
+      const t = e.target as Element | null;
+      if (!t || !(t instanceof Element) || t.closest(interactive)) return;
+      if (window.getSelection()?.toString()) return;
+      if (document.querySelector('[role="dialog"][data-state="open"]')) return;
+      setHidden((h) => !h);
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, []);
+
   useLayoutEffect(() => {
     setPortalTarget(document.body);
   }, []);
