@@ -136,14 +136,12 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <PinGate>
-        <PrivacyProvider>
-          <FinanceProvider>
-            <Outlet />
-            <Toaster position="top-center" offset="max(16px, env(safe-area-inset-top))" mobileOffset="max(16px, env(safe-area-inset-top))" richColors />
-          </FinanceProvider>
-        </PrivacyProvider>
-      </PinGate>
+      <PrivacyProvider>
+        <FinanceProvider>
+          <Outlet />
+          <Toaster position="top-center" offset="max(16px, env(safe-area-inset-top))" mobileOffset="max(16px, env(safe-area-inset-top))" richColors />
+        </FinanceProvider>
+      </PrivacyProvider>
     </QueryClientProvider>
   );
 }

@@ -83,17 +83,6 @@ export function AppShell({
               {privacy ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
             </button>
             <DataMenu />
-            {isHome && (
-              <button
-                type="button"
-                onClick={handleLock}
-                aria-label="Bloquear o app"
-                title="Bloquear (pedir PIN)"
-                className="press flex h-9 w-9 items-center justify-center rounded-full border bg-card text-muted-foreground hover:text-foreground"
-              >
-                <Lock className="h-4 w-4" />
-              </button>
-            )}
             {action}
           </div>
         </header>
