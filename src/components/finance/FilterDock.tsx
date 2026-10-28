@@ -13,6 +13,11 @@ import { Home } from "lucide-react";
 export function FilterDock({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const [height, setHeight] = useState(0);
+  const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
+
+  useLayoutEffect(() => {
+    setPortalTarget(document.body);
+  }, []);
 
   useLayoutEffect(() => {
     const el = ref.current;
@@ -26,13 +31,13 @@ export function FilterDock({ children }: { children: ReactNode }) {
       ro.disconnect();
       window.removeEventListener("resize", update);
     };
-  }, []);
+  }, [portalTarget]);
 
   return (
     <>
       {/* Espaço reservado no fluxo, com a mesma altura do menu flutuante. */}
       <div aria-hidden style={{ height: height + 8 }} />
-      {createPortal(
+      {portalTarget && createPortal(
         <div
           ref={ref}
           className="pointer-events-none fixed bottom-0 left-0 right-0 z-40 w-full border-t border-border bg-card"
@@ -46,7 +51,7 @@ export function FilterDock({ children }: { children: ReactNode }) {
             <div className="pointer-events-auto space-y-2">{children}</div>
           </div>
         </div>,
-        document.body,
+        portalTarget,
       )}
     </>
   );

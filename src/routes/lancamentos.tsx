@@ -65,6 +65,16 @@ function Lancamentos() {
     } catch {
       // O Safari do iOS pode recusar a API; a camada fixa ainda ocupa 100dvh.
     }
+    if (window.matchMedia("(pointer: coarse)").matches) {
+      try {
+        const orientation = screen.orientation as ScreenOrientation & {
+          lock?: (orientation: "landscape") => Promise<void>;
+        };
+        await orientation.lock?.("landscape");
+      } catch {
+        // Browsers without orientation locking use the rotated fullscreen layer.
+      }
+    }
   };
 
   const exitFullscreen = async () => {
@@ -91,6 +101,7 @@ function Lancamentos() {
     window.addEventListener("keydown", onKeyDown);
     document.addEventListener("fullscreenchange", onFullscreenChange);
     return () => {
+      screen.orientation?.unlock?.();
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("fullscreenchange", onFullscreenChange);
@@ -164,13 +175,7 @@ function Lancamentos() {
   if (fullscreenMatrix) {
     return (
       <div
-        className="fixed inset-0 z-[70] h-dvh w-screen overflow-hidden bg-background"
-        style={{
-          paddingTop: "env(safe-area-inset-top, 0px)",
-          paddingRight: "env(safe-area-inset-right, 0px)",
-          paddingBottom: "env(safe-area-inset-bottom, 0px)",
-          paddingLeft: "env(safe-area-inset-left, 0px)",
-        }}
+        className="matrix-fullscreen fixed z-[70] overflow-hidden bg-background"
       >
         <TransactionsMatrix
           items={list}

@@ -200,6 +200,9 @@ export function TransactionsMatrix({
   const headFirstColClass = "sticky left-0 top-0 z-40 w-[160px] min-w-[160px] max-w-[160px] pl-5 pr-3";
   // Tela cheia usa o mesmo fundo da tela; no modo card mantém bg-card.
   const surface = fullscreen ? "bg-background" : "bg-card";
+  const subtotalSurface = isAll && groups.some((g) => !collapsed[g.key])
+    ? "bg-matrix-subtotal"
+    : surface;
 
   // Largura mínima = coluna de rótulo + uma coluna por mês + coluna Total.
   // Garante que cada coluna tenha espaço suficiente e a tabela role na horizontal,
@@ -225,12 +228,13 @@ export function TransactionsMatrix({
           onClick={onExitFullscreen}
           aria-label="Sair da tela cheia"
           title="Sair da tela cheia"
-          className="fixed right-[max(env(safe-area-inset-right),8px)] top-[max(env(safe-area-inset-top),8px)] z-[80] h-8 w-8 rounded-full border shadow-sm"
+          className="absolute right-3 top-2 z-[80] h-8 w-8 rounded-full border shadow-sm"
         >
           <Minimize2 className="h-3.5 w-3.5" />
         </Button>
       )}
       <div className={fullscreen ? "no-scrollbar h-full w-full overflow-auto" : "no-scrollbar max-h-[calc(100dvh-170px)] landscape:max-h-[calc(100dvh-200px)] overflow-auto pr-3"}>
+        <div className={fullscreen ? "matrix-table-layout" : undefined} style={fullscreen ? { minWidth: tableMinWidth + 32 } : undefined}>
         <table
           className="w-full border-separate border-spacing-0 text-[11px] table-fixed"
           style={{ minWidth: tableMinWidth }}
@@ -262,25 +266,26 @@ export function TransactionsMatrix({
             <tbody key={g.key}>
               {isAll && (
               <tr>
-                <td className={`${firstColClass} ${surface} py-2 border-b border-border/60 text-[10px] font-semibold uppercase tracking-wide`}>
-                  <button
+                <td className={`${firstColClass} ${subtotalSurface} py-2 border-b border-border/60 text-[10px] font-semibold uppercase tracking-wide`}>
+                  <Button
                     type="button"
+                    variant="ghost"
                     onClick={() => toggleGroup(g.key)}
                     aria-expanded={!collapsed[g.key]}
-                    className={`press flex items-center gap-1 uppercase tracking-wide ${g.tone}`}
+                    className={`press h-auto justify-start gap-1 rounded-none p-0 text-[10px] font-semibold uppercase tracking-wide hover:bg-transparent ${g.tone}`}
                   >
                     <ChevronRight
                       className={`h-3 w-3 transition-transform ${collapsed[g.key] ? "" : "rotate-90"}`}
                     />
                     {g.label}
-                  </button>
+                  </Button>
                 </td>
                 {months.map((m) => (
-                  <td key={m} className={`${colClass} ${padClass} ${surface} border-b border-border/60 py-2 text-[10px] font-semibold text-muted-foreground`}>
+                  <td key={m} className={`${colClass} ${padClass} ${subtotalSurface} border-b border-border/60 py-2 text-[10px] font-semibold text-muted-foreground`}>
                     {g.perMonth[m] ? brlShort(g.perMonth[m]!) : "—"}
                   </td>
                 ))}
-                <td className={`${lastColClass} ${padClass} ${surface} border-b border-border/60 py-2 text-[10px] font-semibold ${g.tone}`}>{brlShort(g.total)}</td>
+                <td className={`${lastColClass} ${padClass} ${subtotalSurface} border-b border-border/60 py-2 text-[10px] font-semibold ${g.tone}`}>{brlShort(g.total)}</td>
               </tr>
               )}
               {(!isAll || !collapsed[g.key]) && g.rows.map((row) => {
@@ -397,6 +402,7 @@ export function TransactionsMatrix({
             </tfoot>
           )}
         </table>
+        </div>
       </div>
       {rowEditing && (
         <TransactionSheet
