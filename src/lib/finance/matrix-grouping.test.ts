@@ -1,3 +1,4 @@
+/// <reference types="bun" />
 import { describe, expect, test } from "bun:test";
 import { groupMatrixTransactions } from "./matrix-grouping";
 import type { Transaction } from "./types";
