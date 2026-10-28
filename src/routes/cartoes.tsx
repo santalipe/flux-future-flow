@@ -353,7 +353,23 @@ function CartoesPage() {
 
       {/* filtros flutuantes — fixos na base da tela */}
       <FilterDock>
-        <HomeDockRow>
+        <HomeDockRow
+          fixedRight={
+            <button
+              type="button"
+              onClick={() => setRow2Open((v) => !v)}
+              aria-expanded={row2Open}
+              aria-label={row2Open ? "Ocultar filtros das faturas" : "Mostrar filtros das faturas"}
+              title={row2Open ? "Ocultar filtros das faturas" : "Mostrar filtros das faturas"}
+              className="press grid h-8 w-8 shrink-0 place-items-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:text-foreground"
+            >
+              <ChevronDown
+                className={`h-4 w-4 transition-transform duration-300 ${row2Open ? "rotate-180" : ""}`}
+                strokeWidth={2.4}
+              />
+            </button>
+          }
+        >
           <QuickAddTrigger dock />
           {months.map((m) => (
             <button
@@ -370,51 +386,60 @@ function CartoesPage() {
           ))}
         </HomeDockRow>
 
-        <FilterDockRow>
-          <button
-            onClick={() => setFilter("all")}
-            className={`press h-10 shrink-0 rounded-full border px-4 text-xs font-medium transition-colors ${
-              activeFilter === "all" ? "bg-foreground text-background border-transparent" : "bg-card"
-            }`}
-          >
-            Todas as faturas
-          </button>
-          {cards.map((c) => {
-            const active = activeFilter === c.id;
-            return (
+        <div
+          className="grid transition-[grid-template-rows,opacity] duration-300 ease-out"
+          style={{ gridTemplateRows: row2Open ? "1fr" : "0fr", opacity: row2Open ? 1 : 0 }}
+          aria-hidden={!row2Open}
+          inert={!row2Open}
+        >
+          <div className="overflow-hidden">
+            <FilterDockRow>
               <button
-                key={c.id}
-                onClick={() => setFilter(c.id)}
-                className={`press h-10 shrink-0 flex items-center gap-1.5 rounded-full border px-4 text-xs font-medium transition-colors ${active ? "border-transparent" : "bg-card text-foreground"}`}
-                style={active
-                  ? {
-                      background: c.color,
-                      borderColor: c.color,
-                      color: "#fff",
-                      boxShadow: `0 4px 14px ${c.color}59`,
-                    }
-                  : undefined}
+                onClick={() => setFilter("all")}
+                className={`press h-10 shrink-0 rounded-full border px-4 text-xs font-medium transition-colors ${
+                  activeFilter === "all" ? "bg-foreground text-background border-transparent" : "bg-card"
+                }`}
               >
-                <span
-                  className="h-2 w-2 rounded-full"
-                  style={active
-                    ? { background: "#fff", boxShadow: "0 0 0 2px rgba(255,255,255,0.35)" }
-                    : { background: c.color }}
-                />
-                {c.name.replace("Cartão ", "")}
+                Todas as faturas
               </button>
-            );
-          })}
-          <button
-            onClick={() => setManaging((v) => !v)}
-            className={`press h-10 shrink-0 inline-flex items-center gap-1.5 rounded-full border px-4 text-xs font-medium transition-colors ${
-              managing ? "bg-foreground text-background border-foreground" : "bg-card text-foreground"
-            }`}
-          >
-            <Settings2 className="h-3.5 w-3.5" />
-            {managing ? "concluir" : "gerenciar cartões"}
-          </button>
-        </FilterDockRow>
+              {cards.map((c) => {
+                const active = activeFilter === c.id;
+                return (
+                  <button
+                    key={c.id}
+                    onClick={() => setFilter(c.id)}
+                    className={`press h-10 shrink-0 flex items-center gap-1.5 rounded-full border px-4 text-xs font-medium transition-colors ${active ? "border-transparent" : "bg-card text-foreground"}`}
+                    style={active
+                      ? {
+                          background: c.color,
+                          borderColor: c.color,
+                          color: "#fff",
+                          boxShadow: `0 4px 14px ${c.color}59`,
+                        }
+                      : undefined}
+                  >
+                    <span
+                      className="h-2 w-2 rounded-full"
+                      style={active
+                        ? { background: "#fff", boxShadow: "0 0 0 2px rgba(255,255,255,0.35)" }
+                        : { background: c.color }}
+                    />
+                    {c.name.replace("Cartão ", "")}
+                  </button>
+                );
+              })}
+              <button
+                onClick={() => setManaging((v) => !v)}
+                className={`press h-10 shrink-0 inline-flex items-center gap-1.5 rounded-full border px-4 text-xs font-medium transition-colors ${
+                  managing ? "bg-foreground text-background border-foreground" : "bg-card text-foreground"
+                }`}
+              >
+                <Settings2 className="h-3.5 w-3.5" />
+                {managing ? "concluir" : "gerenciar cartões"}
+              </button>
+            </FilterDockRow>
+          </div>
+        </div>
       </FilterDock>
 
       <CardActionSheet
