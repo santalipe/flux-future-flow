@@ -1,7 +1,7 @@
 # Roadmap
 
-- [ ] Dock: esconder no gesto para cima em paisagem e reaparecer no gesto para baixo.
-- [ ] Dock: padronizar Contas e Evolução com Início e Adicionar, preservando as barras existentes e a inicial.
+- [x] Dock: esconder no gesto para cima em paisagem e reaparecer no gesto para baixo.
+- [x] Dock: padronizar Contas e Evolução com Início e Adicionar, preservando as barras existentes e a inicial.
 
 - [x] Tabela: unificar nomes iguais e testar IPTU recorrente com dezembro avulso; IPTU real não está disponível na sessão de verificação.
 
