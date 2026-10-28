@@ -487,6 +487,20 @@ function RemainingCents({ value }: { value: number }) {
   );
 }
 
+/** Valor em reais com os centavos em fonte menor (para legendas pequenas). */
+function MoneyWithCents({ value, brlFn }: { value: number; brlFn: (n: number) => string }) {
+  const raw = brlFn(value);
+  const comma = raw.lastIndexOf(",");
+  const whole = comma === -1 ? raw : raw.slice(0, comma);
+  const cents = comma === -1 ? "" : raw.slice(comma);
+  return (
+    <span className="tabular-nums">
+      {whole}
+      {cents && <span className="text-[8px] opacity-70">{cents}</span>}
+    </span>
+  );
+}
+
 function InvoiceEditSheet({
   cardName, color, monthLabel, current, onSave, onClose,
 }: {
@@ -553,7 +567,6 @@ function EntriesList({
 }) {
 
   const brl = useBrl();
-  const brlShort = useBrlShort();
   const [editing, setEditing] = useState<CardEntry | null>(null);
   const [openGroups, setOpenGroups] = usePersistedState<Record<string, boolean>>(
     "ora.cardEntryGroupsOpen",
