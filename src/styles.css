@@ -459,6 +459,16 @@ html.dark body::after {
   height: 100dvh;
   padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
 }
+.filter-dock {
+  transform: translateY(0);
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.filter-dock[data-dock-hidden="true"] {
+  transform: translateY(100%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .filter-dock { transition: none; }
+}
 .matrix-table-layout {
   display: flex;
   flex-direction: column;

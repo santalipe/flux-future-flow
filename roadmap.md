@@ -1,5 +1,8 @@
 # Roadmap
 
+- [ ] Dock: esconder no gesto para cima em paisagem e reaparecer no gesto para baixo.
+- [ ] Dock: padronizar Contas e Evolução com Início e Adicionar, preservando as barras existentes e a inicial.
+
 - [x] Tabela: unificar nomes iguais e testar IPTU recorrente com dezembro avulso; IPTU real não está disponível na sessão de verificação.
 
 - [x] Tabela em tela cheia: abrir horizontal no celular, centralizar com margens e escurecer subtotais quando houver tópicos abertos.

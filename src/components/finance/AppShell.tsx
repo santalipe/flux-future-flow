@@ -25,7 +25,7 @@ export function AppShell({
   const { privacy, togglePrivacy } = usePrivacy();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   // Nas páginas com dock de filtros, o botão "+" vive dentro do dock.
-  const fabInDock = ["/cartoes", "/lancamentos", "/categorias"].includes(pathname);
+  const fabInDock = pathname !== "/";
   return (
     <QuickAddProvider>
     <div
