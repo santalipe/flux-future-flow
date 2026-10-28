@@ -1,6 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { AppShell } from "@/components/finance/AppShell";
+import { FilterDock, HomeDockRow } from "@/components/finance/FilterDock";
+import { QuickAddTrigger } from "@/components/finance/QuickAddFab";
+import { Button } from "@/components/ui/button";
+import { List, SlidersHorizontal } from "lucide-react";
 import { ScenariosPanel } from "@/components/finance/ScenariosPanel";
 import { useFinance } from "@/lib/finance/store";
 import { projectMonths } from "@/lib/finance/calc";
@@ -52,7 +56,7 @@ function EvolucaoPage() {
         <div className="mt-1 text-3xl font-semibold tracking-tight tabular-nums">{brl(final)}</div>
       </section>
 
-      <section className="rounded-3xl border bg-card p-5 shadow-soft overflow-hidden">
+      <section id="evolucao-projecao" className="scroll-mt-6 rounded-3xl border bg-card p-5 shadow-soft overflow-hidden">
         <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           Lançamentos Futuros Planejados
           <br />
@@ -96,7 +100,18 @@ function EvolucaoPage() {
         </table>
       </section>
 
-      <ScenariosPanel />
+      <div id="evolucao-cenarios" className="scroll-mt-6"><ScenariosPanel /></div>
+      <FilterDock>
+        <HomeDockRow>
+          <QuickAddTrigger dock />
+          <Button variant="outline" className="press h-10 shrink-0 rounded-full px-4 text-xs" onClick={() => document.getElementById("evolucao-projecao")?.scrollIntoView({ behavior: "smooth" })}>
+            <List className="h-4 w-4" /> Projeção
+          </Button>
+          <Button variant="outline" className="press h-10 shrink-0 rounded-full px-4 text-xs" onClick={() => document.getElementById("evolucao-cenarios")?.scrollIntoView({ behavior: "smooth" })}>
+            <SlidersHorizontal className="h-4 w-4" /> Cenários
+          </Button>
+        </HomeDockRow>
+      </FilterDock>
     </AppShell>
   );
 }

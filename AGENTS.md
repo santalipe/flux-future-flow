@@ -13,3 +13,4 @@
 - Fullscreen matrix requests native landscape on touch devices and uses a portrait CSS rotation fallback; its scroll content centers short tables and scrolls long tables without changing financial calculations.
 - Matrix display grouping uses the shared, tested topic-and-normalized-name helper rather than recurrence IDs, so standalone months join matching rows without rewriting transactions.
 - Keep completion gesture feedback in the shared SwipeRow with captured horizontal pointers and cancellable timers, so Agenda and Lançamentos stay consistent without changing finance rules.
+- All non-home content routes place QuickAddTrigger inside FilterDock; shared landscape scroll behavior hides/reveals the dock without changing its reserved space or existing controls.

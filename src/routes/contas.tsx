@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { AppShell } from "@/components/finance/AppShell";
+import { FilterDock, HomeDockRow } from "@/components/finance/FilterDock";
+import { QuickAddTrigger } from "@/components/finance/QuickAddFab";
 import { SyncCard } from "@/components/finance/SyncCard";
 import { useFinance } from "@/lib/finance/store";
 import { accountBalances, centsToNumber, maskCents, numberToCents, onlyDigits } from "@/lib/finance/calc";
@@ -256,6 +258,14 @@ function Contas() {
       </Sheet>
 
       <SyncCard />
+      <FilterDock>
+        <HomeDockRow>
+          <QuickAddTrigger dock />
+          <Button variant="outline" className="press h-10 shrink-0 rounded-full px-4 text-xs" onClick={() => setOpen(true)}>
+            <Plus className="h-4 w-4" /> Nova conta
+          </Button>
+        </HomeDockRow>
+      </FilterDock>
     </AppShell>
   );
 }

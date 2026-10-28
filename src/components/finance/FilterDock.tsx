@@ -1,7 +1,9 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "@tanstack/react-router";
 import { Home } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { dockHiddenAfterScroll } from "@/lib/dock-scroll";
 
 /**
  * Barra(s) de filtros fixa(s), preenchendo toda a parte inferior da tela
@@ -14,6 +16,28 @@ export function FilterDock({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const [height, setHeight] = useState(0);
   const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
+  const [hidden, setHidden] = useState(false);
+
+  useEffect(() => {
+    const landscape = window.matchMedia("(orientation: landscape)");
+    let anchor = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      const delta = y - anchor;
+      setHidden((current) => dockHiddenAfterScroll(current, delta, landscape.matches, y));
+      if (Math.abs(delta) >= 12 || y <= 8) anchor = y;
+    };
+    const onOrientation = () => {
+      anchor = window.scrollY;
+      setHidden(false);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    landscape.addEventListener("change", onOrientation);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      landscape.removeEventListener("change", onOrientation);
+    };
+  }, []);
 
   useLayoutEffect(() => {
     setPortalTarget(document.body);
@@ -40,10 +64,12 @@ export function FilterDock({ children }: { children: ReactNode }) {
       {portalTarget && createPortal(
         <div
           ref={ref}
-          className="pointer-events-none fixed bottom-0 left-0 right-0 z-40 w-full border-t border-border bg-card"
+          data-dock-hidden={hidden}
+          aria-hidden={hidden}
+          inert={hidden}
+          className="filter-dock pointer-events-none fixed bottom-0 left-0 right-0 z-40 w-full border-t border-border bg-card"
           style={{
             paddingBottom: "max(env(safe-area-inset-bottom, 0px), 10px)",
-            transform: "translateZ(0)",
           }}
         >
           {/* Mesma grade do conteúdo principal. */}
@@ -61,15 +87,17 @@ export function FilterDock({ children }: { children: ReactNode }) {
 export function HomeDockButton() {
   const navigate = useNavigate();
   return (
-    <button
+    <Button
       type="button"
+      variant="ghost"
+      size="icon"
       aria-label="Ir para a tela inicial"
       title="Tela inicial"
       onClick={() => navigate({ to: "/" })}
-      className="press grid h-10 w-10 shrink-0 place-items-center rounded-full border border-home-accent bg-home-accent text-home-accent-foreground ring-4 ring-card transition-transform active:scale-95"
+      className="press grid h-10 w-10 shrink-0 place-items-center rounded-full border border-home-accent bg-home-accent text-home-accent-foreground ring-4 ring-card transition-transform hover:bg-home-accent hover:text-home-accent-foreground active:scale-95"
     >
       <Home className="h-[18px] w-[18px]" strokeWidth={2.4} />
-    </button>
+    </Button>
   );
 }
 
