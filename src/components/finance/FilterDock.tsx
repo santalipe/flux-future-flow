@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { useNavigate } from "@tanstack/react-router";
 import { Home } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { dockHiddenAfterScroll } from "@/lib/dock-scroll";
+import { dockHiddenAfterScroll, dockHiddenAfterGesture } from "@/lib/dock-scroll";
 
 /**
  * Barra(s) de filtros fixa(s), preenchendo toda a parte inferior da tela
@@ -19,12 +19,11 @@ export function FilterDock({ children }: { children: ReactNode }) {
   const [hidden, setHidden] = useState(false);
 
   useEffect(() => {
-    const landscape = window.matchMedia("(orientation: landscape)");
     let anchor = window.scrollY;
     const onScroll = () => {
       const y = window.scrollY;
       const delta = y - anchor;
-      setHidden((current) => dockHiddenAfterScroll(current, delta, landscape.matches, y));
+      setHidden((current) => dockHiddenAfterScroll(current, delta, y));
       if (Math.abs(delta) >= 12 || y <= 8) anchor = y;
     };
     const onOrientation = () => {
@@ -32,10 +31,49 @@ export function FilterDock({ children }: { children: ReactNode }) {
       setHidden(false);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
-    landscape.addEventListener("change", onOrientation);
+    window.matchMedia("(orientation: landscape)").addEventListener("change", onOrientation);
     return () => {
       window.removeEventListener("scroll", onScroll);
-      landscape.removeEventListener("change", onOrientation);
+      window.matchMedia("(orientation: landscape)").removeEventListener("change", onOrientation);
+    };
+  }, []);
+
+  // Páginas mais curtas que a tela nunca rolam; ali o gesto (roda/toque)
+  // controla a dock diretamente, no mesmo padrão de rolar para cima/baixo.
+  useEffect(() => {
+    const pageScrollable = () =>
+      document.documentElement.scrollHeight > window.innerHeight + 8;
+    let gestureDelta = 0;
+    let lastTouchY: number | null = null;
+    const apply = (delta: number) => {
+      if (pageScrollable()) {
+        gestureDelta = 0;
+        return;
+      }
+      gestureDelta += delta;
+      if (Math.abs(gestureDelta) >= 12) {
+        const d = gestureDelta;
+        gestureDelta = 0;
+        setHidden((current) => dockHiddenAfterGesture(current, d));
+      }
+    };
+    const onWheel = (e: WheelEvent) => apply(e.deltaY);
+    const onTouchStart = (e: TouchEvent) => {
+      lastTouchY = e.touches[0]?.clientY ?? null;
+      gestureDelta = 0;
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      const y = e.touches[0]?.clientY ?? null;
+      if (lastTouchY !== null && y !== null) apply(lastTouchY - y);
+      lastTouchY = y;
+    };
+    window.addEventListener("wheel", onWheel, { passive: true });
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: true });
+    return () => {
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove", onTouchMove);
     };
   }, []);
 
