@@ -122,6 +122,13 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="pt-BR">
       <head>
         <HeadContent />
+        {/* Aplica o tema salvo antes da primeira pintura (sem flash no escuro) */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{var m=localStorage.getItem('ora:theme-mode');var d=m==='dark'||((m==null||m==='auto')&&(new Date().getHours()>=18||new Date().getHours()<6));if(d)document.documentElement.classList.add('dark');}catch(e){}",
+          }}
+        />
       </head>
       <body>
         {children}
