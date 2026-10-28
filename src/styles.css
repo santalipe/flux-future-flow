@@ -495,4 +495,9 @@ html.dark body::after {
     transform: translate(-50%, -50%) rotate(90deg);
     padding: env(safe-area-inset-left, 0px) env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px);
   }
+  /* Inside the rotated layer the safe-area mapping changes; use generous plain offsets. */
+  .matrix-exit-btn {
+    top: 18px;
+    right: 20px;
+  }
 }
