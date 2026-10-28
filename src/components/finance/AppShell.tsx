@@ -25,10 +25,6 @@ export function AppShell({
   const { privacy, togglePrivacy } = usePrivacy();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isHome = pathname === "/";
-  // O desbloqueio vive só na memória da aba: recarregar já pede o PIN de novo.
-  function handleLock() {
-    window.location.reload();
-  }
   // Nas páginas com dock de filtros, o botão "+" vive dentro do dock.
   const fabInDock = ["/cartoes", "/lancamentos", "/categorias"].includes(pathname);
   return (
