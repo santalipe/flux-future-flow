@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { ChevronDown } from "lucide-react";
 import { useFinance } from "@/lib/finance/store";
 import type { Transaction, TxType } from "@/lib/finance/types";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -74,9 +75,13 @@ export function TransactionSheet({
   const [categoryId, setCategoryId] = useState<string>("");
   const [notes, setNotes] = useState("");
   const [recurring, setRecurring] = useState(false);
-  const [alreadyDone, setAlreadyDone] = useState(false);
+  const [alreadyDone, setAlreadyDone] = useState(true);
   const [recMonths, setRecMonths] = useState("all");
   const [installments, setInstallments] = useState("1");
+  const [catsOpen, setCatsOpen] = useState(false);
+  const [doneOpen, setDoneOpen] = useState(false);
+  const [recOpen, setRecOpen] = useState(false);
+  const [notesOpen, setNotesOpen] = useState(false);
   const [scope, setScope] = useState<"one" | "future" | "all">("future");
   const [catFormOpen, setCatFormOpen] = useState(false);
   const [catName, setCatName] = useState("");
@@ -103,6 +108,10 @@ export function TransactionSheet({
     if (edit.toAccountId) setToAccountId(edit.toAccountId);
     setCategoryId(edit.categoryId ?? "");
     setNotes(edit.notes ?? "");
+    setNotesOpen(Boolean(edit.notes));
+    setCatsOpen(false);
+    setDoneOpen(false);
+    setRecOpen(false);
     setRecurring(false);
     setAlreadyDone(false);
     setRecMonths("all");
@@ -120,6 +129,7 @@ export function TransactionSheet({
   const relevantCats = categories.filter(
     (c) => c.kind === (type === "receita" ? "receita" : "despesa") || c.kind === "both"
   );
+  const selectedCat = categories.find((c) => c.id === categoryId);
 
   // Histórico de descrições do mesmo tipo de lançamento (mais usadas/recentes primeiro).
   const descHistory = useMemo(() => {
@@ -230,7 +240,8 @@ export function TransactionSheet({
     });
     toast.success(alreadyDone ? "Lançamento efetuado" : "Lançamento adicionado");
     setOpen(false);
-    setDescription(""); setAmount(""); setNotes(""); setRecurring(false); setAlreadyDone(false); setRecMonths("all"); setInstallments("1");
+    setDescription(""); setAmount(""); setNotes(""); setRecurring(false); setAlreadyDone(true); setRecMonths("all"); setInstallments("1");
+    setCatsOpen(false); setDoneOpen(false); setRecOpen(false); setNotesOpen(false);
   };
 
   return (
@@ -356,66 +367,95 @@ export function TransactionSheet({
           )}
 
           {type !== "transferencia" && (
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <Label>Categoria</Label>
+            <div className="rounded-2xl bg-muted/60 p-4">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-2">
+                  <span className="shrink-0 text-sm font-medium">Categoria</span>
+                  <button
+                    type="button"
+                    onClick={() => setCatsOpen((v) => !v)}
+                    className="shrink-0 rounded-full bg-muted px-2 py-1 text-xs font-medium text-info"
+                  >
+                    {catsOpen ? "Ocultar" : "Mostrar"}
+                  </button>
+                </div>
                 <button
                   onClick={() => {
                     setCatEditId(null);
                     setCatName("");
                     setCatFormOpen((v) => !v);
                   }}
-                  className="text-xs font-medium text-info"
+                  className="shrink-0 text-xs font-medium text-info"
                 >
                   + Nova
                 </button>
               </div>
-              <div className="flex flex-wrap gap-2">
-                {relevantCats.map((c) => (
-                  <button
-                    key={c.id}
-                    onClick={() => setCategoryId(c.id)}
-                    onDoubleClick={() => {
-                      setCatEditId(c.id);
-                      setCatName(c.name);
-                      setCatFormOpen(true);
-                    }}
-                    className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
-                      categoryId === c.id
-                        ? "bg-foreground text-background border-transparent"
-                        : "bg-muted text-muted-foreground border-transparent"
-                    }`}
-                  >
-                    {c.name}
-                  </button>
-                ))}
-                {categoryId && !catFormOpen && (
-                  <button
-                    onClick={() => {
-                      const c = categories.find((x) => x.id === categoryId);
-                      if (!c) return;
-                      setCatEditId(c.id);
-                      setCatName(c.name);
-                      setCatFormOpen(true);
-                    }}
-                    className="px-3 py-1.5 rounded-full text-xs font-medium bg-muted text-muted-foreground"
-                  >
-                    Renomear
-                  </button>
-                )}
-              </div>
-              {catFormOpen && (
-                <div className="flex items-center gap-2 pt-1">
-                  <Input
-                    value={catName}
-                    onChange={(e) => setCatName(e.target.value)}
-                    placeholder={catEditId ? "Novo nome" : "Nome da categoria"}
+              {!catsOpen && (
+                <div className="mt-2 flex min-w-0 items-center gap-2">
+                  <span
+                    aria-hidden
+                    className="h-2 w-2 shrink-0 rounded-full"
+                    style={{ background: selectedCat?.color ?? "var(--muted-foreground)" }}
                   />
-                  <Button onClick={saveCategory} className="h-10 rounded-xl px-4">
-                    {catEditId ? "Salvar" : "Criar"}
-                  </Button>
+                  <span className="truncate text-xs text-muted-foreground">
+                    {selectedCat ? selectedCat.name : "Nenhuma selecionada"}
+                  </span>
                 </div>
               )}
+              <div
+                className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
+                  catsOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+                }`}
+              >
+                <div className="min-h-0 overflow-hidden" inert={!catsOpen || undefined}>
+                  <div className="flex flex-wrap gap-2 pt-3">
+                    {relevantCats.map((c) => (
+                      <button
+                        key={c.id}
+                        onClick={() => setCategoryId(c.id)}
+                        onDoubleClick={() => {
+                          setCatEditId(c.id);
+                          setCatName(c.name);
+                          setCatFormOpen(true);
+                        }}
+                        className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
+                          categoryId === c.id
+                            ? "bg-foreground text-background border-transparent"
+                            : "bg-muted text-muted-foreground border-transparent"
+                        }`}
+                      >
+                        {c.name}
+                      </button>
+                    ))}
+                    {categoryId && !catFormOpen && (
+                      <button
+                        onClick={() => {
+                          const c = categories.find((x) => x.id === categoryId);
+                          if (!c) return;
+                          setCatEditId(c.id);
+                          setCatName(c.name);
+                          setCatFormOpen(true);
+                        }}
+                        className="px-3 py-1.5 rounded-full text-xs font-medium bg-muted text-muted-foreground"
+                      >
+                        Renomear
+                      </button>
+                    )}
+                  </div>
+                  {catFormOpen && (
+                    <div className="flex items-center gap-2 pt-1">
+                      <Input
+                        value={catName}
+                        onChange={(e) => setCatName(e.target.value)}
+                        placeholder={catEditId ? "Novo nome" : "Nome da categoria"}
+                      />
+                      <Button onClick={saveCategory} className="h-10 rounded-xl px-4">
+                        {catEditId ? "Salvar" : "Criar"}
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              </div>
             </div>
           )}
 
@@ -448,67 +488,90 @@ export function TransactionSheet({
           )}
 
           {!edit && (
-            <div className="rounded-2xl bg-muted/60 p-4">
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <div className="text-sm font-medium">Já efetuado</div>
-                  <div className="text-xs text-muted-foreground">
-                    Marca como concluído e abate direto do saldo da conta
-                  </div>
-                </div>
-                <Switch checked={alreadyDone} onCheckedChange={setAlreadyDone} />
-              </div>
-            </div>
+            <SectionBox
+              title="Já efetuado"
+              hint={
+                alreadyDone
+                  ? "Concluído: abate direto do saldo da conta"
+                  : "Previsto: entra na projeção sem abater o saldo"
+              }
+              summary={alreadyDone ? "Sim" : "Não"}
+              open={doneOpen}
+              onToggle={() => setDoneOpen((v) => !v)}
+              right={<Switch checked={alreadyDone} onCheckedChange={setAlreadyDone} />}
+            >
+              <p className="text-xs text-muted-foreground">
+                {alreadyDone
+                  ? "O valor já saiu da conta; desative para deixar como previsto."
+                  : "Ative quando o valor já tiver sido pago."}
+              </p>
+            </SectionBox>
           )}
 
-          <div className="rounded-2xl bg-muted/60 p-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <div>
-                <div className="text-sm font-medium">Recorrente mensal</div>
-                <div className="text-xs text-muted-foreground">
-                  {recMonths === "all"
-                    ? `Repete até dezembro de 2027 (${maxRec}x)`
-                    : `Repete por ${recMonths} meses`}
+          <SectionBox
+            title="Recorrente mensal"
+            hint={
+              recurring
+                ? recMonths === "all"
+                  ? `Repete até dezembro de 2027 (${maxRec}x)`
+                  : `Repete por ${recMonths} meses`
+                : "Repete o lançamento todo mês"
+            }
+            summary={recurring ? "Ativado" : "Não"}
+            open={recOpen}
+            onToggle={() => setRecOpen((v) => !v)}
+            right={
+              <Switch
+                checked={recurring}
+                onCheckedChange={(v) => {
+                  setRecurring(v);
+                  if (v) setRecOpen(true);
+                }}
+              />
+            }
+          >
+            <div className="space-y-3">
+              {recurring && (
+                <div className="flex items-center justify-between gap-3">
+                  <Label className="text-sm">Quantidade de meses</Label>
+                  <select
+                    value={recMonths}
+                    onChange={(e) => setRecMonths(e.target.value)}
+                    className="h-10 rounded-md border bg-background px-3 text-sm tabular-nums"
+                  >
+                    <option value="all">Até dez/2027</option>
+                    {Array.from({ length: maxRec }, (_, i) => i + 1).map((n) => (
+                      <option key={n} value={String(n)}>{n}x</option>
+                    ))}
+                  </select>
                 </div>
-              </div>
-              <Switch checked={recurring} onCheckedChange={setRecurring} />
+              )}
+              {!edit && !recurring && (
+                <div className="flex items-center justify-between gap-3">
+                  <Label className="text-sm">Parcelas</Label>
+                  <Input
+                    type="number"
+                    min={1}
+                    max={24}
+                    value={installments}
+                    onChange={(e) => setInstallments(e.target.value)}
+                    className="w-20 text-right"
+                  />
+                </div>
+              )}
             </div>
-            {recurring && (
-              <div className="flex items-center justify-between gap-3">
-                <Label className="text-sm">Quantidade de meses</Label>
-                <select
-                  value={recMonths}
-                  onChange={(e) => setRecMonths(e.target.value)}
-                  className="h-10 rounded-md border bg-background px-3 text-sm tabular-nums"
-                >
-                  <option value="all">Até dez/2027</option>
-                  {Array.from({ length: maxRec }, (_, i) => i + 1).map((n) => (
-                    <option key={n} value={String(n)}>{n}x</option>
-                  ))}
-                </select>
-              </div>
-            )}
-            {!edit && !recurring && (
-              <div className="flex items-center justify-between gap-3">
-                <Label className="text-sm">Parcelas</Label>
-                <Input
-                  type="number"
-                  min={1}
-                  max={24}
-                  value={installments}
-                  onChange={(e) => setInstallments(e.target.value)}
-                  className="w-20 text-right"
-                />
-              </div>
-            )}
-          </div>
+          </SectionBox>
 
 
 
-          <div className="space-y-2">
-            <Label>Observação</Label>
+          <SectionBox
+            title="Observação"
+            hint="Anotações extras do lançamento (opcional)"
+            open={notesOpen}
+            onToggle={() => setNotesOpen((v) => !v)}
+          >
             <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} />
-          </div>
+          </SectionBox>
 
           <Button onClick={submit} className="w-full h-12 rounded-2xl text-base">
             {edit ? "Salvar alterações" : "Salvar lançamento"}
@@ -516,5 +579,50 @@ export function TransactionSheet({
         </div>
       </SheetContent>
     </Sheet>
+  );
+}
+
+/** Seção recolhível do formulário de lançamento (título + conteúdo opcional). */
+function SectionBox({
+  title, hint, summary, right, open, onToggle, children,
+}: {
+  title: string;
+  hint?: string;
+  summary?: string;
+  right?: ReactNode;
+  open: boolean;
+  onToggle: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <div className="rounded-2xl bg-muted/60 p-4">
+      <div className="flex items-center justify-between gap-3">
+        <button
+          type="button"
+          onClick={onToggle}
+          className="flex min-w-0 flex-1 items-center gap-2 text-left"
+        >
+          <ChevronDown
+            className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${open ? "" : "-rotate-90"}`}
+          />
+          <span className="min-w-0">
+            <span className="block text-sm font-medium">{title}</span>
+            {open
+              ? hint && <span className="block text-xs text-muted-foreground">{hint}</span>
+              : summary && <span className="block truncate text-xs text-muted-foreground">{summary}</span>}
+          </span>
+        </button>
+        {right}
+      </div>
+      <div
+        className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
+          open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+        }`}
+      >
+        <div className="min-h-0 overflow-hidden" inert={!open || undefined}>
+          <div className="pt-3">{children}</div>
+        </div>
+      </div>
+    </div>
   );
 }
