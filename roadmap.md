@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Tabela em tela cheia: abrir horizontal no celular, centralizar com margens e escurecer subtotais quando houver tópicos abertos.
+
 - [x] Pedido atual: suavizar e animar o swipe de concluído da Agenda e de Lançamentos.
 - [x] Pedido atual: mover avisos padrão para o topo, mantendo o círculo de desfazer no centro direito.
 
