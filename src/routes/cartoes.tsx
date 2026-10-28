@@ -369,7 +369,7 @@ function CartoesPage() {
               title={row2Open ? "Ocultar filtros das faturas" : "Mostrar filtros das faturas"}
               className="press grid h-8 w-8 shrink-0 place-items-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:text-foreground"
             >
-              <ChevronDown
+              <ChevronUp
                 className={`h-4 w-4 transition-transform duration-300 ${row2Open ? "rotate-180" : ""}`}
                 strokeWidth={2.4}
               />
