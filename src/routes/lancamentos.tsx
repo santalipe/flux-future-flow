@@ -180,6 +180,7 @@ function Lancamentos() {
         <TransactionsMatrix
           items={list}
           filter={filter}
+          includeDone={countDone}
           fullscreen
           onExitFullscreen={() => void exitFullscreen()}
         />

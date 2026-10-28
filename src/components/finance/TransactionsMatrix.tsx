@@ -18,6 +18,7 @@ import { useBrlShort } from "@/lib/finance/money";
 
 import type { Transaction, TxType } from "@/lib/finance/types";
 import { groupMatrixTransactions, matrixGroup, matrixLabel } from "@/lib/finance/matrix-grouping";
+import { matrixTotal } from "@/lib/finance/matrix-totals";
 
 type GroupKey = "receita" | "despesa" | "fatura" | "investimento";
 
@@ -44,11 +45,13 @@ interface Row {
 export function TransactionsMatrix({
   items,
   filter = "Todos",
+  includeDone = false,
   fullscreen = false,
   onExitFullscreen,
 }: {
   items: Transaction[];
   filter?: string;
+  includeDone?: boolean;
   fullscreen?: boolean;
   onExitFullscreen?: () => void;
 }) {
@@ -106,7 +109,7 @@ export function TransactionsMatrix({
       }
       const mk = t.date.slice(0, 7);
       (row.cells[mk] ??= []).push(t);
-      if (!t.done) row.total += t.amount;
+      row.total += matrixTotal([t], includeDone);
       }
     }
 
@@ -116,10 +119,10 @@ export function TransactionsMatrix({
       const perMonth: Record<string, number> = {};
       for (const r of list)
         for (const m of months)
-          perMonth[m] = (perMonth[m] ?? 0) + (r.cells[m] ?? []).reduce((s, t) => (t.done ? s : s + t.amount), 0);
+          perMonth[m] = (perMonth[m] ?? 0) + matrixTotal(r.cells[m] ?? [], includeDone);
       return { ...g, rows: list, perMonth, total: list.reduce((s, r) => s + r.total, 0) };
     }).filter((g) => g.rows.length > 0);
-  }, [items, cardIds, months, state.categories]);
+  }, [items, cardIds, months, state.categories, includeDone]);
 
   const footer = useMemo(() => {
     const income = groups.find((g) => g.key === "receita");
@@ -272,7 +275,7 @@ export function TransactionsMatrix({
                 </td>
                 {months.map((m) => (
                   <td key={m} className={`${colClass} ${padClass} ${subtotalSurface} border-b border-border/60 py-2 text-[10px] font-semibold text-muted-foreground`}>
-                    {g.perMonth[m] ? brlShort(g.perMonth[m]!) : "—"}
+                    {g.perMonth[m] ? brlShort(g.perMonth[m] ?? 0) : "—"}
                   </td>
                 ))}
                 <td className={`${lastColClass} ${padClass} ${subtotalSurface} border-b border-border/60 py-2 text-[10px] font-semibold ${g.tone}`}>{brlShort(g.total)}</td>

@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Tabela horizontal: incluir concluídos nos subtotais quando selecionados, preservando os valores riscados.
+
 - [x] Dock: esconder no gesto para cima em paisagem e reaparecer no gesto para baixo.
 - [x] Dock: padronizar Contas e Evolução com Início e Adicionar, preservando as barras existentes e a inicial.
 
