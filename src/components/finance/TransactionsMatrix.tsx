@@ -218,7 +218,7 @@ export function TransactionsMatrix({
           onClick={onExitFullscreen}
           aria-label="Sair da tela cheia"
           title="Sair da tela cheia"
-          className="absolute right-3 top-2 z-[80] h-8 w-8 rounded-full border shadow-sm"
+          className="matrix-exit-btn absolute z-[80] h-8 w-8 rounded-full border shadow-sm"
         >
           <Minimize2 className="h-3.5 w-3.5" />
         </Button>
