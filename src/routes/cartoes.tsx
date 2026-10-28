@@ -632,7 +632,7 @@ function EntriesList({
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[14px] font-bold tracking-tight text-foreground">{g.title}</span>
                     <span className="block truncate text-[10px] leading-tight tabular-nums text-muted-foreground">
-                      {brlShort(g.used)} usados · {brlShort(g.planned)} previstos
+                      <MoneyWithCents value={g.used} brlFn={brl} /> usados · <MoneyWithCents value={g.planned} brlFn={brl} /> previstos
                     </span>
                   </span>
                   <span
