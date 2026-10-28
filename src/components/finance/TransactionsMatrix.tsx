@@ -234,7 +234,7 @@ export function TransactionsMatrix({
         </Button>
       )}
       <div className={fullscreen ? "no-scrollbar h-full w-full overflow-auto" : "no-scrollbar max-h-[calc(100dvh-170px)] landscape:max-h-[calc(100dvh-200px)] overflow-auto pr-3"}>
-        <div className={fullscreen ? "matrix-table-layout" : undefined}>
+        <div className={fullscreen ? "matrix-table-layout" : undefined} style={fullscreen ? { minWidth: tableMinWidth + 32 } : undefined}>
         <table
           className="w-full border-separate border-spacing-0 text-[11px] table-fixed"
           style={{ minWidth: tableMinWidth }}
