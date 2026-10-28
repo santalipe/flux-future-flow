@@ -17,6 +17,7 @@ import {
 import { useBrlShort } from "@/lib/finance/money";
 
 import type { Transaction, TxType } from "@/lib/finance/types";
+import { groupMatrixTransactions, matrixGroup, matrixLabel } from "@/lib/finance/matrix-grouping";
 
 type GroupKey = "receita" | "despesa" | "fatura" | "investimento";
 
@@ -39,9 +40,6 @@ interface Row {
   cells: Record<string, Transaction[]>;
   total: number;
 }
-
-const stripSeries = (s: string) => s.replace(/\s*\(\d+\/\d+\)\s*$/, "").trim();
-const norm = (s: string) => stripSeries(s).toLowerCase();
 
 export function TransactionsMatrix({
   items,
@@ -87,23 +85,14 @@ export function TransactionsMatrix({
 
   const groups = useMemo(() => {
     const rows = new Map<string, Row>();
-    for (const t of items) {
-      const isCard = !!t.categoryId && cardIds.has(t.categoryId) && t.type === "despesa";
-      const group: GroupKey =
-        t.type === "receita"
-          ? "receita"
-          : t.type === "investimento"
-            ? "investimento"
-            : isCard
-              ? "fatura"
-              : "despesa";
-      const key =
-        t.groupId ?? `${t.type}|${norm(t.description)}|${t.categoryId ?? ""}|${t.accountId}`;
+    for (const [key, transactions] of groupMatrixTransactions(items, cardIds)) {
+      for (const t of transactions) {
+      const group = matrixGroup(t, cardIds);
       let row = rows.get(key);
       if (!row) {
         row = {
           key,
-          label: stripSeries(t.description) || t.description,
+          label: matrixLabel(t.description) || t.description,
           sub: state.categories.find((c) => c.id === t.categoryId)?.name,
           group,
           type: t.type,
@@ -118,6 +107,7 @@ export function TransactionsMatrix({
       const mk = t.date.slice(0, 7);
       (row.cells[mk] ??= []).push(t);
       if (!t.done) row.total += t.amount;
+      }
     }
 
     const all = [...rows.values()];

@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Tabela: unificar nomes iguais e testar IPTU recorrente com dezembro avulso; IPTU real não está disponível na sessão de verificação.
+
 - [x] Tabela em tela cheia: abrir horizontal no celular, centralizar com margens e escurecer subtotais quando houver tópicos abertos.
 
 - [x] Pedido atual: suavizar e animar o swipe de concluído da Agenda e de Lançamentos.
