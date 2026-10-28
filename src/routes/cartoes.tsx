@@ -87,6 +87,12 @@ function CartoesPage() {
     false,
     (v) => typeof v === "boolean",
   );
+  // Segunda linha da dock (filtros de fatura) começa oculta; o botão de seta alterna.
+  const [row2Open, setRow2Open] = usePersistedState<boolean>(
+    "ora.cardDockRow2Open",
+    false,
+    (v) => typeof v === "boolean",
+  );
   const [editingInvoice, setEditingInvoice] = useState<{ cardId: string; name: string; monthKey: string } | null>(null);
 
   useEffect(() => {
