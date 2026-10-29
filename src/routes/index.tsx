@@ -276,9 +276,9 @@ function Dashboard() {
                     </>
                   }
                 >
-                  <div className={`flex items-center gap-3 py-3 px-5 ${urgencyRowClass(urgency, { noFill: true })}`}>
+                  <div className={`flex items-center gap-2.5 py-1.5 px-5 ${urgencyRowClass(urgency, { noFill: true })}`}>
                     <div
-                      className="agenda-date-badge h-9 w-9 shrink-0 rounded-full grid place-items-center text-sm font-semibold tabular-nums"
+                      className="agenda-date-badge h-7 w-7 shrink-0 rounded-full grid place-items-center text-xs font-semibold tabular-nums"
                       style={{ "--agenda-color": cat?.color ?? "var(--muted-foreground)" } as CSSProperties}
                     >
                       {dayOfISO(t.date)}
