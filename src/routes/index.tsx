@@ -212,7 +212,7 @@ function Dashboard() {
       {/* Próximos lançamentos */}
       <div ref={agendaCardRef} className="rounded-3xl border bg-card shadow-soft overflow-hidden">
         <div className="flex items-center gap-3 px-5 pt-4 pb-2">
-          <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto no-scrollbar">
+          <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto no-scrollbar rail-fade-end">
             {catMonthOptions.map((m) => (
               <button
                 key={m}
