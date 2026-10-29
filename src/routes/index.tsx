@@ -10,13 +10,11 @@ import {
   currentBalance,
   monthNamesLong,
   projectMonths,
-  agendaItems,
-  agendaMonth,
   dayOfISO,
   currentMonthStartISO,
   dueUrgency,
 } from "@/lib/finance/calc";
-import type { DueUrgency, AgendaItem } from "@/lib/finance/calc";
+import type { DueUrgency } from "@/lib/finance/calc";
 import { useBrl, useBrlShort } from "@/lib/finance/money";
 import { DueTag, urgencyRowClass } from "@/components/finance/DueTag";
 import { toggleDoneWithUndo } from "@/lib/finance/undo";
@@ -76,23 +74,36 @@ function Dashboard() {
     const end = horizonEndRel(now.year);
     return Array.from({ length: Math.max(1, end - now.month + 1) }, (_, i) => now.month + i);
   }, [now.month, now.year]);
-  const agendaAll = useMemo(() => agendaItems(state, Infinity), [state]);
-  const upcoming = useMemo(() => agendaAll.filter((i) => i.kind === "transaction"), [agendaAll]);
   const monthStart = useMemo(() => currentMonthStartISO(), []);
   const [editing, setEditing] = useState<Transaction | null>(null);
   const [dayEditing, setDayEditing] = useState<Transaction | null>(null);
   const [agendaExpanded, setAgendaExpanded] = useState(false);
   const agendaCardRef = useRef<HTMLDivElement | null>(null);
-  const agenda = useMemo(() => agendaMonth(), []);
+  // Mês escolhido na chave do card Agenda: lista só os não concluídos dele.
+  const [agendaMonth, setAgendaMonth] = usePersistedState<number>(
+    "ora.agendaMonth",
+    now.month,
+    (v) => typeof v === "number" && v >= now.month && v <= horizonEndRel(now.year),
+  );
+  const agendaTxs = useMemo(
+    () =>
+      state.transactions
+        .filter(
+          (t) =>
+            t.type !== "transferencia" &&
+            !t.done &&
+            relMonthOfISO(t.date, now.year) === agendaMonth,
+        )
+        .sort((a, b) => a.date.localeCompare(b.date)),
+    [state.transactions, agendaMonth, now.year],
+  );
 
-  const visibleAgenda = useMemo(() => upcoming.slice(0, 4), [upcoming]);
-  const collapsedAgenda = useMemo(() => upcoming.slice(4), [upcoming]);
+  const visibleAgenda = useMemo(() => agendaTxs.slice(0, 4), [agendaTxs]);
+  const collapsedAgenda = useMemo(() => agendaTxs.slice(4), [agendaTxs]);
   const hiddenUrgency = useMemo(() => {
     const order: DueUrgency[] = ["late", "today", "tomorrow"];
     let found: DueUrgency = null;
-    for (const item of collapsedAgenda) {
-      if (item.kind !== "transaction") continue;
-      const t = item.value;
+    for (const t of collapsedAgenda) {
       if (t.done) continue;
       const u = dueUrgency(t.date);
       if (u === "late") return "late";
@@ -200,13 +211,8 @@ function Dashboard() {
 
       {/* Próximos lançamentos */}
       <div ref={agendaCardRef} className="rounded-3xl border bg-card shadow-soft overflow-hidden">
-        <Link to="/lancamentos" className="press flex items-start justify-between gap-3 px-5 pt-5 pb-2 hover:bg-muted/30">
-          <div className="min-w-0">
-            <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Agenda</div>
-            <div className="text-base font-semibold">
-              Em aberto até {monthNamesLong[agenda.month].toLowerCase()}
-            </div>
-          </div>
+        <Link to="/lancamentos" className="press flex items-center justify-between gap-3 px-5 pt-5 pb-2 hover:bg-muted/30">
+          <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Agenda</div>
           <div className="shrink-0 text-right">
             <div className="text-xl font-semibold tabular-nums leading-none text-foreground">{now.day}</div>
             <div className="text-[10px] uppercase tracking-wide text-muted-foreground mt-1">
@@ -214,15 +220,27 @@ function Dashboard() {
             </div>
           </div>
         </Link>
+        <div className="flex gap-2 overflow-x-auto px-5 pb-2 no-scrollbar">
+          {catMonthOptions.map((m) => (
+            <button
+              key={m}
+              onClick={() => setAgendaMonth(m)}
+              className={`shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-medium capitalize transition-all ${
+                agendaMonth === m ? "bg-foreground text-background border-transparent" : "bg-muted/50 text-muted-foreground"
+              }`}
+            >
+              {monthLabelRel(m, now.year)}
+            </button>
+          ))}
+        </div>
         <ul className="divide-y">
-          {upcoming.length === 0 && (
-            <li className="px-5 text-sm text-muted-foreground py-3">Nada pendente neste mês.</li>
+          {agendaTxs.length === 0 && (
+            <li className="px-5 text-sm text-muted-foreground py-3">
+              Nada pendente em {monthLabelRel(agendaMonth, now.year, true)}.
+            </li>
           )}
           {(() => {
-            const renderItem = (item: AgendaItem) => {
-              if (item.kind !== "transaction") return null;
-              const t = item.value;
-              const acc = state.accounts.find((a) => a.id === t.accountId);
+            const renderItem = (t: Transaction) => {
               const cat = state.categories.find((c) => c.id === t.categoryId);
               const sign = t.type === "receita" ? "+" : t.type === "despesa" ? "−" : "";
               const tone = t.type === "receita" ? "text-income" : t.type === "despesa" ? "text-expense" : "text-foreground";
@@ -265,9 +283,6 @@ function Dashboard() {
                       <div className="flex items-center min-w-0">
                         <span className="text-sm font-medium truncate">{t.description}</span>
                         <DueTag urgency={urgency} suffix={late ? `· ${monthLabelRel(mIdx, now.year)}` : undefined} />
-                      </div>
-                      <div className="text-xs text-muted-foreground truncate">
-                        dia {dayOfISO(t.date)} · {acc?.name}
                       </div>
                     </div>
                     <div className={`text-sm font-semibold tabular-nums ${tone}`}>{sign}{brl(t.amount)}</div>
