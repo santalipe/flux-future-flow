@@ -237,7 +237,7 @@ function Dashboard() {
           </Link>
         </div>
 
-        <ul className="divide-y">
+        <ul>
           {agendaTxs.length === 0 && (
             <li className="px-5 text-sm text-muted-foreground py-3">
               Nada pendente em {monthLabelRel(agendaMonth, now.year, true)}.
