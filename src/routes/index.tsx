@@ -211,28 +211,32 @@ function Dashboard() {
 
       {/* Próximos lançamentos */}
       <div ref={agendaCardRef} className="rounded-3xl border bg-card shadow-soft overflow-hidden">
-        <Link to="/lancamentos" className="press flex items-center justify-between gap-3 px-5 pt-5 pb-2 hover:bg-muted/30">
-          <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Agenda</div>
-          <div className="shrink-0 text-right">
+        <div className="flex items-center gap-3 px-5 pt-4 pb-2">
+          <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto no-scrollbar">
+            {catMonthOptions.map((m) => (
+              <button
+                key={m}
+                onClick={() => setAgendaMonth(m)}
+                className={`shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-medium capitalize transition-all ${
+                  agendaMonth === m ? "bg-foreground text-background border-transparent" : "bg-muted/50 text-muted-foreground"
+                }`}
+              >
+                {monthLabelRel(m, now.year)}
+              </button>
+            ))}
+          </div>
+          <Link
+            to="/lancamentos"
+            className="press shrink-0 rounded-xl px-1 py-1 text-right hover:bg-muted/30"
+            aria-label="Abrir lançamentos"
+          >
             <div className="text-xl font-semibold tabular-nums leading-none text-foreground">{now.day}</div>
             <div className="text-[10px] uppercase tracking-wide text-muted-foreground mt-1">
               {monthNamesLong[now.month]}
             </div>
-          </div>
-        </Link>
-        <div className="flex gap-2 overflow-x-auto px-5 pb-2 no-scrollbar">
-          {catMonthOptions.map((m) => (
-            <button
-              key={m}
-              onClick={() => setAgendaMonth(m)}
-              className={`shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-medium capitalize transition-all ${
-                agendaMonth === m ? "bg-foreground text-background border-transparent" : "bg-muted/50 text-muted-foreground"
-              }`}
-            >
-              {monthLabelRel(m, now.year)}
-            </button>
-          ))}
+          </Link>
         </div>
+
         <ul className="divide-y">
           {agendaTxs.length === 0 && (
             <li className="px-5 text-sm text-muted-foreground py-3">
