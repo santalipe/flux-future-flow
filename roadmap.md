@@ -26,3 +26,4 @@
 - [x] Cartões: descontar o usado do previsto restante e manter os quatro indicadores visíveis nos agrupadores.
 - [x] Cartões: excluir só da fatura atual pelo botão à esquerda e integrar o detalhamento visualmente ao cabeçalho.
 - [x] Inicial: trocar a lista de itens previstos por uma visão mensal com total previsto, composição usado/previsto e saldo disponível, navegando para o mês em Cartões.
+- [x] Inicial: mover a chave de meses da Agenda para a linha da data e dispensar o título "Agenda".
