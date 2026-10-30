@@ -27,13 +27,14 @@ import { usePersistedState } from "@/lib/use-persisted-state";
 import { CardProgressCard } from "@/components/finance/CardProgressCard";
 import { CardActionSheet } from "@/components/finance/CardActionSheet";
 import { CardInvoicesPanel } from "@/components/finance/CardInvoicesPanel";
-import { CalendarDays, Pencil, TrendingUp, TrendingDown, ChevronDown, ChevronUp, AlertCircle, Clock } from "lucide-react";
+import { CalendarDays, Pencil, TrendingUp, TrendingDown, ChevronDown, ChevronUp } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { SwipeRow } from "@/components/finance/SwipeRow";
 import { DaySheet } from "@/components/finance/DaySheet";
 import { TransactionSheet } from "@/components/finance/TransactionSheet";
 import type { Transaction } from "@/lib/finance/types";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 
 export const Route = createFileRoute("/")({
@@ -78,7 +79,14 @@ function Dashboard() {
   const [editing, setEditing] = useState<Transaction | null>(null);
   const [dayEditing, setDayEditing] = useState<Transaction | null>(null);
   const [agendaExpanded, setAgendaExpanded] = useState(false);
-  const agendaCardRef = useRef<HTMLDivElement | null>(null);
+  const agendaScrollRef = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    const scrollY = agendaScrollRef.current;
+    if (scrollY === null) return;
+    agendaScrollRef.current = null;
+    // Restore before paint so browser anchoring cannot jump to the moving toggle.
+    window.scrollTo({ top: scrollY, behavior: "instant" });
+  }, [agendaExpanded]);
   // Mês escolhido na chave do card Agenda: lista só os não concluídos dele.
   const [agendaMonth, setAgendaMonth] = usePersistedState<number>(
     "ora.agendaMonth",
@@ -210,7 +218,7 @@ function Dashboard() {
 
 
       {/* Próximos lançamentos */}
-      <div ref={agendaCardRef} className="rounded-3xl border bg-card shadow-soft overflow-hidden">
+      <div className="rounded-3xl border bg-card shadow-soft overflow-hidden">
         <div className="flex items-center gap-3 px-5 pt-4 pb-2">
           <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto no-scrollbar rail-fade-end">
             {catMonthOptions.map((m) => (
@@ -300,43 +308,24 @@ function Dashboard() {
                 {agendaExpanded && collapsedAgenda.map(renderItem)}
                 {collapsedAgenda.length > 0 && (
                   <li className="px-5 py-2">
-                    <button
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      aria-expanded={agendaExpanded}
                       onClick={() => {
-                        const collapsing = agendaExpanded;
-                        const y = window.scrollY;
+                        agendaScrollRef.current = window.scrollY;
                         setAgendaExpanded((v) => !v);
-                        requestAnimationFrame(() => {
-                          if (collapsing && agendaCardRef.current) {
-                            const top = agendaCardRef.current.getBoundingClientRect().top + window.scrollY - 12;
-                            window.scrollTo({ top, behavior: "instant" as ScrollBehavior });
-                          } else {
-                            window.scrollTo({ top: y, behavior: "instant" as ScrollBehavior });
-                          }
-                        });
                       }}
-                      className="flex w-full items-center justify-between rounded-xl bg-muted/60 px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted transition-colors"
+                      className="press mx-auto flex h-auto gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-medium text-muted-foreground/90 hover:bg-transparent hover:text-foreground [&_svg]:size-3.5"
                     >
-                      <span className="flex items-center gap-2">
-                        {agendaExpanded ? "Mostrar menos" : `+${collapsedAgenda.length} itens ocultos`}
-                        {!agendaExpanded && hiddenUrgency && (
-                          <span
-                            className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-wide ${
-                              hiddenUrgency === "late"
-                                ? "bg-expense-soft text-expense"
-                                : hiddenUrgency === "today"
-                                  ? "bg-amber-500/15 text-amber-600 dark:text-amber-400"
-                                  : "bg-muted text-muted-foreground"
-                            }`}
-                          >
-                            {hiddenUrgency === "late" && <AlertCircle className="h-3 w-3" />}
-                            {hiddenUrgency === "today" && <Clock className="h-3 w-3" />}
-                            {hiddenUrgency === "tomorrow" && <Clock className="h-3 w-3" />}
-                            {hiddenUrgency === "late" ? "atrasado oculto" : hiddenUrgency === "today" ? "vence hoje" : "vence amanhã"}
-                          </span>
-                        )}
-                      </span>
-                      {agendaExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-                    </button>
+                      <ChevronDown className={`transition-transform duration-300 motion-reduce:transition-none ${agendaExpanded ? "rotate-180" : ""}`} />
+                      {agendaExpanded ? "Mostrar menos" : `+${collapsedAgenda.length} itens ocultos`}
+                      {!agendaExpanded && hiddenUrgency && (
+                        <span title={hiddenUrgency === "late" ? "Há itens atrasados" : hiddenUrgency === "today" ? "Há itens vencendo hoje" : "Há itens vencendo amanhã"} className={`h-1 w-1 rounded-full ${hiddenUrgency === "late" ? "bg-expense" : "bg-info"}`}>
+                          <span className="sr-only">{hiddenUrgency === "late" ? "atrasado oculto" : hiddenUrgency === "today" ? "vence hoje" : "vence amanhã"}</span>
+                        </span>
+                      )}
+                    </Button>
                   </li>
                 )}
               </>
