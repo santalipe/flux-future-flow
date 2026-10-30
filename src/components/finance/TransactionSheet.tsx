@@ -416,6 +416,7 @@ export function TransactionSheet({
             </div>
           )}
 
+          <div>
           <div
             className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
               showExtras ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
@@ -607,7 +608,7 @@ export function TransactionSheet({
             type="button"
             onClick={toggleExtras}
             aria-expanded={showExtras}
-            className="press mx-auto flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-medium text-muted-foreground/90"
+            className="press mx-auto mt-1 flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-medium text-muted-foreground/90"
           >
             <ChevronDown
               className={`h-3.5 w-3.5 transition-transform duration-300 ${showExtras ? "rotate-180" : ""}`}
@@ -615,6 +616,7 @@ export function TransactionSheet({
             {showExtras ? "Menos opções" : "Mais opções"}
             {!showExtras && extrasHint && <span className="h-1 w-1 rounded-full bg-info" />}
           </button>
+          </div>
 
           <Button onClick={submit} className="w-full h-12 rounded-2xl text-base">
             {edit ? "Salvar alterações" : "Salvar lançamento"}
