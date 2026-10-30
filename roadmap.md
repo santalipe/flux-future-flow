@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Agenda: deixar o controle de itens ocultos discreto e evitar salto ao recolher.
+- [x] Agenda: deixar o controle de itens ocultos discreto e evitar salto ao recolher.
 
 - [x] Tabela horizontal: incluir concluídos nos subtotais quando selecionados, preservando os valores riscados.
 
