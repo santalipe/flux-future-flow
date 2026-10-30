@@ -12,6 +12,7 @@ import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
 import { centsToNumber, currentDateParts, dayOfISO, daysInMonth, horizonEndRel, isoDate, maskCents, monthLabelRel, onlyDigits, relMonth, splitRelMonth } from "@/lib/finance/calc";
 import { scrollFieldIntoView } from "@/lib/use-keyboard-inset";
+import { usePersistedState } from "@/lib/use-persisted-state";
 
 const types: { value: TxType; label: string; color: string }[] = [
   { value: "receita", label: "Receita", color: "bg-income-soft text-income" },
@@ -78,6 +79,10 @@ export function TransactionSheet({
   const [alreadyDone, setAlreadyDone] = useState(true);
   const [recMonths, setRecMonths] = useState("all");
   const [installments, setInstallments] = useState("1");
+  // As opções extras (categoria, já efetuado, recorrência, observação) ficam
+  // escondidas por padrão; a escolha de abri-las fica no aparelho.
+  const [extrasOpen, setExtrasOpen] = usePersistedState("ora.txExtrasOpen", false);
+  const [editCollapsed, setEditCollapsed] = useState(false);
   const [catsOpen, setCatsOpen] = useState(false);
   const [doneOpen, setDoneOpen] = useState(false);
   const [recOpen, setRecOpen] = useState(false);
@@ -109,6 +114,7 @@ export function TransactionSheet({
     setCategoryId(edit.categoryId ?? "");
     setNotes(edit.notes ?? "");
     setNotesOpen(Boolean(edit.notes));
+    setEditCollapsed(false);
     setCatsOpen(false);
     setDoneOpen(false);
     setRecOpen(false);
@@ -130,6 +136,19 @@ export function TransactionSheet({
     (c) => c.kind === (type === "receita" ? "receita" : "despesa") || c.kind === "both"
   );
   const selectedCat = categories.find((c) => c.id === categoryId);
+
+  const isMove = type === "transferencia" || type === "investimento";
+  // Na edição as extras começam abertas (dá para fechar sem gravar a escolha).
+  const showExtras = extrasOpen || (Boolean(edit) && !editCollapsed);
+  const extrasHint =
+    Boolean(categoryId) || !alreadyDone || recurring || Boolean(notes.trim());
+  const toggleExtras = () => {
+    if (edit && !extrasOpen && !editCollapsed) {
+      setEditCollapsed(true);
+      return;
+    }
+    setExtrasOpen((v) => !v);
+  };
 
   // Histórico de descrições do mesmo tipo de lançamento (mais usadas/recentes primeiro).
   const descHistory = useMemo(() => {
@@ -312,37 +331,40 @@ export function TransactionSheet({
           </div>
 
 
-          <div className="grid grid-cols-3 gap-3">
-            <div className="space-y-2">
-              <Label>Dia</Label>
+          <div className="grid grid-cols-3 items-end gap-2">
+            <div className="space-y-1">
               <select
                 value={safeDay}
                 onChange={(e) => setDay(Number(e.target.value))}
-                className="w-full h-10 rounded-md border bg-background px-3 text-sm tabular-nums"
+                aria-label="Dia"
+                className="w-full h-11 rounded-xl border bg-background px-3 text-sm tabular-nums"
               >
                 {Array.from({ length: maxDay }, (_, i) => i + 1).map((d) => (
                   <option key={d} value={d}>{d}</option>
                 ))}
               </select>
             </div>
-            <div className="space-y-2">
-              <Label>Mês</Label>
+            <div className="space-y-1">
               <select
                 value={month}
                 onChange={(e) => setMonth(Number(e.target.value))}
-                className="w-full h-10 rounded-md border bg-background px-3 text-sm capitalize"
+                aria-label="Mês"
+                className="w-full h-11 rounded-xl border bg-background px-3 text-sm capitalize"
               >
                 {monthOptions.map((m) => (
                   <option key={m} value={m} className="capitalize">{monthLabelRel(m, now.year, true)}</option>
                 ))}
               </select>
             </div>
-            <div className="space-y-2">
-              <Label>{type === "transferencia" || type === "investimento" ? "De" : "Conta"}</Label>
+            <div className="space-y-1">
+              {isMove && (
+                <Label className="block text-[11px] font-normal text-muted-foreground">De</Label>
+              )}
               <select
                 value={accountId}
                 onChange={(e) => setAccountId(e.target.value)}
-                className="w-full h-10 rounded-md border bg-background px-3 text-sm"
+                aria-label={isMove ? "Conta de origem" : "Conta"}
+                className="w-full h-11 rounded-xl border bg-background px-3 text-sm"
               >
                 {accounts.map((a) => (
                   <option key={a.id} value={a.id}>{a.name}</option>
