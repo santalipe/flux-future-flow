@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Agenda: deixar o controle de itens ocultos discreto e evitar salto ao recolher.
+
 - [x] Tabela horizontal: incluir concluídos nos subtotais quando selecionados, preservando os valores riscados.
 
 - [x] Dock: esconder no gesto para cima em paisagem e reaparecer no gesto para baixo.
