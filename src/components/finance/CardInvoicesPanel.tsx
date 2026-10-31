@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { useFinance } from "@/lib/finance/store";
 import { brl, centsToNumber, maskCents, monthNames, onlyDigits } from "@/lib/finance/calc";
-import { useBrl, useBrlShort } from "@/lib/finance/money";
+import { useBrl } from "@/lib/finance/money";
 import { cardCategories, cardMonthOptions, cardSummary } from "@/lib/finance/cards";
 import { setCardUsedTotal } from "@/components/finance/CardActionSheet";
 
@@ -65,7 +65,6 @@ export function CardInvoicesPanel({
 }) {
   const state = useFinance();
   const brl = useBrl();
-  const brlShort = useBrlShort();
   const isDark = useIsDark();
   const cards = cardCategories(state);
   const [stamps, setStamps] = useState<Record<string, string>>({});
@@ -145,7 +144,7 @@ export function CardInvoicesPanel({
                 {isEditing ? (
                   <form
                     onSubmit={(e) => { e.preventDefault(); save(c.id); }}
-                    className="flex items-center gap-2 px-4 py-2.5"
+                    className="flex h-[41px] items-center gap-2 px-3"
                   >
                     <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: color }} />
                     <span className="min-w-0 flex-1 truncate text-sm font-semibold text-hero-foreground">
@@ -166,70 +165,57 @@ export function CardInvoicesPanel({
                   <button
                     type="button"
                     onClick={() => { setDigits(""); setEditing(c.id); }}
-                    className="press group block w-full px-4 pt-2.5 pb-2 text-left"
+                    className="press group flex h-[41px] w-full items-center gap-2.5 px-3 text-left"
                     aria-label={`Atualizar valor já usado do cartão ${short}`}
                   >
-                    <span className="flex items-center gap-2">
-                      <span
-                        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[8px] font-bold tabular-nums transition-colors"
-                        style={{ backgroundColor: `${color}1f`, color }}
-                        aria-hidden
-                      >
-                        {simPct}%
+                    {/* valor usado: botão alto à esquerda */}
+                    <span className="inline-flex h-[33px] shrink-0 items-center rounded-full bg-hero-foreground/[0.07] px-3 ring-1 ring-hero-foreground/10 transition-[background-color,transform] duration-200 group-hover:bg-hero-foreground/[0.13] group-active:scale-[0.96]">
+                      <span className="text-sm font-semibold tabular-nums text-hero-foreground">
+                        {usedWhole}
+                        {usedCents && (
+                          <span className="text-[9px] font-medium opacity-70">{usedCents}</span>
+                        )}
                       </span>
-                      <span className="min-w-0 flex-1 truncate text-sm font-semibold text-hero-foreground">
+                    </span>
+
+                    {/* nome + trilha fina que parte do botão */}
+                    <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+                      <span className="truncate text-[11px] font-medium leading-none text-hero-foreground/70">
                         {short}
                       </span>
-                      {/* valor usado em formato de botão */}
-                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-hero-foreground/[0.07] px-2.5 py-[3px] ring-1 ring-hero-foreground/10 transition-[background-color,transform] duration-200 group-hover:bg-hero-foreground/[0.13] group-active:scale-[0.96]">
-                        <span className="text-[8px] font-medium uppercase tracking-[0.08em] text-hero-foreground/45">
-                          usado
-                        </span>
-                        <span className="text-xs font-semibold tabular-nums text-hero-foreground">
-                          {usedWhole}
-                          {usedCents && (
-                            <span className="text-[9px] font-medium opacity-70">{usedCents}</span>
-                          )}
-                        </span>
+                      <span aria-hidden className="relative block h-[2px] rounded-full bg-hero-foreground/10">
+                        <span
+                          className="absolute inset-y-0 left-0 rounded-full transition-[width] duration-500 ease-out"
+                          style={{ width: `${pct}%`, background: railColor }}
+                        />
+                        {prevW > 0 && (
+                          <span
+                            className="absolute inset-y-0 transition-[left,width] duration-500 ease-out"
+                            style={{
+                              left: `${pct}%`,
+                              width: `${prevW}%`,
+                              backgroundImage: `repeating-linear-gradient(90deg, ${color}${stripeAlpha} 0 3px, transparent 3px 7px)`,
+                            }}
+                          />
+                        )}
+                        {pct > 0 && (
+                          <span
+                            className="absolute top-1/2 h-[6px] w-[6px] -translate-x-1/2 -translate-y-1/2 rounded-full transition-[left] duration-500 ease-out"
+                            style={{
+                              left: `${pct}%`,
+                              background: railColor,
+                              boxShadow: `0 0 8px color-mix(in oklab, ${railColor} 60%, transparent)`,
+                            }}
+                          />
+                        )}
                       </span>
                     </span>
 
-                    <span className="mt-1 flex items-center gap-1 pl-8 text-[10px] leading-tight tabular-nums text-hero-foreground/55">
-                      <span>Disponível</span>
-                      <span className={over ? "font-semibold text-expense" : "font-semibold text-hero-foreground/80"}>
-                        {brlShort(s.remaining)}
+                    {stamp && (
+                      <span className="shrink-0 text-[9px] leading-none tabular-nums text-hero-foreground/25">
+                        {stamp}
                       </span>
-                      <span>· {brlShort(s.planned)} previstos</span>
-                      {stamp && <span className="ml-auto text-hero-foreground/35">{stamp}</span>}
-                    </span>
-
-                    {/* trilha fina: vira a linha que separa os cartões */}
-                    <span aria-hidden className="relative mt-2 block h-[2px] rounded-full bg-hero-foreground/10">
-                      <span
-                        className="absolute inset-y-0 left-0 rounded-full transition-[width] duration-500 ease-out"
-                        style={{ width: `${pct}%`, background: railColor }}
-                      />
-                      {prevW > 0 && (
-                        <span
-                          className="absolute inset-y-0 transition-[left,width] duration-500 ease-out"
-                          style={{
-                            left: `${pct}%`,
-                            width: `${prevW}%`,
-                            backgroundImage: `repeating-linear-gradient(90deg, ${color}${stripeAlpha} 0 3px, transparent 3px 7px)`,
-                          }}
-                        />
-                      )}
-                      {pct > 0 && (
-                        <span
-                          className="absolute top-1/2 h-[6px] w-[6px] -translate-x-1/2 -translate-y-1/2 rounded-full transition-[left] duration-500 ease-out"
-                          style={{
-                            left: `${pct}%`,
-                            background: railColor,
-                            boxShadow: `0 0 8px color-mix(in oklab, ${railColor} 60%, transparent)`,
-                          }}
-                        />
-                      )}
-                    </span>
+                    )}
                   </button>
                 )}
               </li>
