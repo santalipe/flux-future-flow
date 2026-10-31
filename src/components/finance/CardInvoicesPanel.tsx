@@ -120,7 +120,7 @@ export function CardInvoicesPanel({
       </div>
 
       {open && (
-        <ul className="border-t border-hero-foreground/10 pb-2">
+        <ul className="border-t border-hero-foreground/10 pt-2 pb-2">
 
 
           {cards.map((c) => {
@@ -169,7 +169,7 @@ export function CardInvoicesPanel({
                     aria-label={`Atualizar valor já usado do cartão ${short}`}
                   >
                     {/* valor usado: botão alto à esquerda */}
-                    <span className="inline-flex h-[33px] shrink-0 items-center rounded-full bg-hero-foreground/[0.07] px-3 ring-1 ring-hero-foreground/10 transition-[background-color,transform] duration-200 group-hover:bg-hero-foreground/[0.13] group-active:scale-[0.96]">
+                    <span className="inline-flex h-[28px] shrink-0 items-center rounded-full bg-hero-foreground/[0.07] px-3 ring-1 ring-hero-foreground/10 transition-[background-color,transform] duration-200 group-hover:bg-hero-foreground/[0.13] group-active:scale-[0.96]">
                       <span className="text-sm font-semibold tabular-nums text-hero-foreground">
                         {usedWhole}
                         {usedCents && (
@@ -183,39 +183,40 @@ export function CardInvoicesPanel({
                       <span className="truncate text-[11px] font-medium leading-none text-hero-foreground/70">
                         {short}
                       </span>
-                      <span aria-hidden className="relative block h-[2px] rounded-full bg-hero-foreground/10">
-                        <span
-                          className="absolute inset-y-0 left-0 rounded-full transition-[width] duration-500 ease-out"
-                          style={{ width: `${pct}%`, background: railColor }}
-                        />
-                        {prevW > 0 && (
+                      <span className="flex items-center gap-2">
+                        <span aria-hidden className="relative block h-[2px] flex-1 rounded-full bg-hero-foreground/10">
                           <span
-                            className="absolute inset-y-0 transition-[left,width] duration-500 ease-out"
-                            style={{
-                              left: `${pct}%`,
-                              width: `${prevW}%`,
-                              backgroundImage: `repeating-linear-gradient(90deg, ${color}${stripeAlpha} 0 3px, transparent 3px 7px)`,
-                            }}
+                            className="absolute inset-y-0 left-0 rounded-full transition-[width] duration-500 ease-out"
+                            style={{ width: `${pct}%`, background: railColor }}
                           />
-                        )}
-                        {pct > 0 && (
-                          <span
-                            className="absolute top-1/2 h-[6px] w-[6px] -translate-x-1/2 -translate-y-1/2 rounded-full transition-[left] duration-500 ease-out"
-                            style={{
-                              left: `${pct}%`,
-                              background: railColor,
-                              boxShadow: `0 0 8px color-mix(in oklab, ${railColor} 60%, transparent)`,
-                            }}
-                          />
+                          {prevW > 0 && (
+                            <span
+                              className="absolute inset-y-0 transition-[left,width] duration-500 ease-out"
+                              style={{
+                                left: `${pct}%`,
+                                width: `${prevW}%`,
+                                backgroundImage: `repeating-linear-gradient(90deg, ${color}${stripeAlpha} 0 3px, transparent 3px 7px)`,
+                              }}
+                            />
+                          )}
+                          {pct > 0 && (
+                            <span
+                              className="absolute top-1/2 h-[6px] w-[6px] -translate-x-1/2 -translate-y-1/2 rounded-full transition-[left] duration-500 ease-out"
+                              style={{
+                                left: `${pct}%`,
+                                background: railColor,
+                                boxShadow: `0 0 8px color-mix(in oklab, ${railColor} 60%, transparent)`,
+                              }}
+                            />
+                          )}
+                        </span>
+                        {stamp && (
+                          <span className="shrink-0 text-[9px] leading-none tabular-nums text-hero-foreground/25">
+                            {stamp}
+                          </span>
                         )}
                       </span>
                     </span>
-
-                    {stamp && (
-                      <span className="shrink-0 text-[9px] leading-none tabular-nums text-hero-foreground/25">
-                        {stamp}
-                      </span>
-                    )}
                   </button>
                 )}
               </li>
