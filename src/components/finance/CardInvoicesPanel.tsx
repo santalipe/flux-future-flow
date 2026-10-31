@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { useFinance } from "@/lib/finance/store";
 import { brl, centsToNumber, maskCents, monthNames, onlyDigits } from "@/lib/finance/calc";
-import { useBrl, useBrlShort } from "@/lib/finance/money";
+import { useBrl } from "@/lib/finance/money";
 import { cardCategories, cardMonthOptions, cardSummary } from "@/lib/finance/cards";
 import { setCardUsedTotal } from "@/components/finance/CardActionSheet";
 
@@ -65,7 +65,6 @@ export function CardInvoicesPanel({
 }) {
   const state = useFinance();
   const brl = useBrl();
-  const brlShort = useBrlShort();
   const isDark = useIsDark();
   const cards = cardCategories(state);
   const [stamps, setStamps] = useState<Record<string, string>>({});
@@ -145,7 +144,7 @@ export function CardInvoicesPanel({
                 {isEditing ? (
                   <form
                     onSubmit={(e) => { e.preventDefault(); save(c.id); }}
-                    className="flex items-center gap-2 px-4 py-2.5"
+                    className="flex h-[41px] items-center gap-2 px-3"
                   >
                     <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: color }} />
                     <span className="min-w-0 flex-1 truncate text-sm font-semibold text-hero-foreground">
