@@ -1,5 +1,6 @@
 # Roadmap
 
+- [x] Inicial: faturas por cartão com trilha fina de progresso no lugar da barra cheia e valor usado em botão.
 - [x] Agenda: deixar o controle de itens ocultos discreto e evitar salto ao recolher.
 
 - [x] Tabela horizontal: incluir concluídos nos subtotais quando selecionados, preservando os valores riscados.

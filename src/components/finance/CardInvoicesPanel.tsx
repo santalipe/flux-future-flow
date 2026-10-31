@@ -121,7 +121,7 @@ export function CardInvoicesPanel({
       </div>
 
       {open && (
-        <ul className="divide-y divide-hero-foreground/10 border-t border-hero-foreground/10 pb-2">
+        <ul className="border-t border-hero-foreground/10 pb-2">
 
 
           {cards.map((c) => {
@@ -133,13 +133,13 @@ export function CardInvoicesPanel({
             const prevW = Math.max(0, simPct - pct);
             const over = s.remaining < 0;
             const color = displayColor(c.color, isDark);
-            const fillAlpha = isDark ? "59" : "47";
-            const trailAlpha = isDark ? "26" : "14";
             const stripeAlpha = isDark ? "40" : "2B";
+            const railColor = over ? "var(--hero-expense)" : color;
             const usedRaw = brl(s.used);
             const comma = usedRaw.lastIndexOf(",");
             const usedWhole = comma === -1 ? usedRaw : usedRaw.slice(0, comma);
             const usedCents = comma === -1 ? "" : usedRaw.slice(comma);
+            const short = c.name.replace("Cartão ", "");
             return (
               <li key={c.id}>
                 {isEditing ? (
@@ -149,7 +149,7 @@ export function CardInvoicesPanel({
                   >
                     <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: color }} />
                     <span className="min-w-0 flex-1 truncate text-sm font-semibold text-hero-foreground">
-                      {c.name.replace("Cartão ", "")}
+                      {short}
                     </span>
                     <input
                       autoFocus
@@ -166,14 +166,48 @@ export function CardInvoicesPanel({
                   <button
                     type="button"
                     onClick={() => { setDigits(""); setEditing(c.id); }}
-                    className="press relative w-full overflow-hidden px-4 py-3 text-left"
-                    aria-label={`Atualizar valor já usado do cartão ${c.name.replace("Cartão ", "")}`}
+                    className="press group block w-full px-4 pt-2.5 pb-2 text-left"
+                    aria-label={`Atualizar valor já usado do cartão ${short}`}
                   >
-                    {/* A linha inteira é a barra de progresso: usado (sólido) + previsto (listrado) */}
-                    <span aria-hidden className="absolute inset-0">
+                    <span className="flex items-center gap-2">
                       <span
-                        className={`absolute inset-y-0 left-0 transition-[width] duration-500 ease-out ${prevW === 0 ? "rounded-r-full" : ""}`}
-                        style={{ width: `${pct}%`, background: `linear-gradient(90deg, ${color}${fillAlpha}, ${color}${trailAlpha})` }}
+                        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[8px] font-bold tabular-nums transition-colors"
+                        style={{ backgroundColor: `${color}1f`, color }}
+                        aria-hidden
+                      >
+                        {simPct}%
+                      </span>
+                      <span className="min-w-0 flex-1 truncate text-sm font-semibold text-hero-foreground">
+                        {short}
+                      </span>
+                      {/* valor usado em formato de botão */}
+                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-hero-foreground/[0.07] px-2.5 py-[3px] ring-1 ring-hero-foreground/10 transition-[background-color,transform] duration-200 group-hover:bg-hero-foreground/[0.13] group-active:scale-[0.96]">
+                        <span className="text-[8px] font-medium uppercase tracking-[0.08em] text-hero-foreground/45">
+                          usado
+                        </span>
+                        <span className="text-xs font-semibold tabular-nums text-hero-foreground">
+                          {usedWhole}
+                          {usedCents && (
+                            <span className="text-[9px] font-medium opacity-70">{usedCents}</span>
+                          )}
+                        </span>
+                      </span>
+                    </span>
+
+                    <span className="mt-1 flex items-center gap-1 pl-8 text-[10px] leading-tight tabular-nums text-hero-foreground/55">
+                      <span>Disponível</span>
+                      <span className={over ? "font-semibold text-expense" : "font-semibold text-hero-foreground/80"}>
+                        {brlShort(s.remaining)}
+                      </span>
+                      <span>· {brlShort(s.planned)} previstos</span>
+                      {stamp && <span className="ml-auto text-hero-foreground/35">{stamp}</span>}
+                    </span>
+
+                    {/* trilha fina: vira a linha que separa os cartões */}
+                    <span aria-hidden className="relative mt-2 block h-[2px] rounded-full bg-hero-foreground/10">
+                      <span
+                        className="absolute inset-y-0 left-0 rounded-full transition-[width] duration-500 ease-out"
+                        style={{ width: `${pct}%`, background: railColor }}
                       />
                       {prevW > 0 && (
                         <span
@@ -181,44 +215,20 @@ export function CardInvoicesPanel({
                           style={{
                             left: `${pct}%`,
                             width: `${prevW}%`,
-                            backgroundImage: `repeating-linear-gradient(135deg, ${color}${stripeAlpha} 0 4px, transparent 4px 9px)`,
+                            backgroundImage: `repeating-linear-gradient(90deg, ${color}${stripeAlpha} 0 3px, transparent 3px 7px)`,
                           }}
                         />
                       )}
-                    </span>
-                    <span className="relative flex min-w-0 items-center gap-2">
-                      <span
-                        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[8px] font-bold tabular-nums"
-                        style={{ backgroundColor: `${color}26`, color }}
-                        aria-hidden
-                      >
-                        {simPct}%
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-semibold text-hero-foreground">
-                          {c.name.replace("Cartão ", "")}
-                        </span>
-                        <span className="block truncate text-[10px] leading-tight tabular-nums text-hero-foreground/55">
-                          Disponível{" "}
-
-                          <span className={over ? "font-semibold text-expense" : "font-semibold text-hero-foreground/80"}>
-                            {brlShort(s.remaining)}
-                          </span>
-                          {" "}· {brlShort(s.planned)} previstos
-                        </span>
-                      </span>
-                      <span className="shrink-0 text-right">
-
-                        <span className="block text-sm font-semibold tabular-nums text-hero-foreground">
-                          {usedWhole}
-                          {usedCents && (
-                            <span className="text-[9px] font-medium opacity-70">{usedCents}</span>
-                          )}
-                        </span>
-                        {stamp && (
-                          <span className="block text-[8px] leading-tight tabular-nums text-hero-foreground/40">{stamp}</span>
-                        )}
-                      </span>
+                      {pct > 0 && (
+                        <span
+                          className="absolute top-1/2 h-[6px] w-[6px] -translate-x-1/2 -translate-y-1/2 rounded-full transition-[left] duration-500 ease-out"
+                          style={{
+                            left: `${pct}%`,
+                            background: railColor,
+                            boxShadow: `0 0 8px color-mix(in oklab, ${railColor} 60%, transparent)`,
+                          }}
+                        />
+                      )}
                     </span>
                   </button>
                 )}
