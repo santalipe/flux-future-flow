@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
+import { useNavigate } from "@tanstack/react-router";
 import { ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useFinance } from "@/lib/finance/store";
@@ -69,6 +70,7 @@ export function CardInvoicesPanel({
 }) {
   const state = useFinance();
   const brl = useBrl();
+  const navigate = useNavigate();
   const isDark = useIsDark();
   const cards = cardCategories(state);
   const [stamps, setStamps] = useState<Record<string, string>>({});
@@ -170,22 +172,33 @@ export function CardInvoicesPanel({
                     />
                   </form>
                 ) : (
-                  <Button
-                    variant="ghost"
-                    type="button"
-                    onClick={() => { setDigits(""); setEditing(c.id); }}
-                    className="press group flex h-[41px] w-full items-center gap-2.5 rounded-none px-3 text-left hover:bg-transparent"
-                    aria-label={`Atualizar valor já usado do cartão ${short}`}
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => navigate({ to: "/cartoes", search: { card: c.id, month } })}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        navigate({ to: "/cartoes", search: { card: c.id, month } });
+                      }
+                    }}
+                    className="press group flex h-[41px] w-full cursor-pointer items-center gap-2.5 rounded-none px-3 text-left"
+                    aria-label={`Abrir faturas do cartão ${short}`}
                   >
-                    {/* valor usado: botão alto à esquerda */}
-                    <span className="invoice-used-value inline-flex h-[28px] shrink-0 items-center rounded-full px-3 ring-1 ring-hero-foreground/10 transition-[background-color,transform] duration-200 group-active:scale-[0.96]">
+                    {/* valor usado: botão alto à esquerda — só ele abre a edição */}
+                    <button
+                      type="button"
+                      onClick={(e) => { e.stopPropagation(); setDigits(""); setEditing(c.id); }}
+                      className="invoice-used-value inline-flex h-[28px] shrink-0 items-center rounded-full px-3 ring-1 ring-hero-foreground/10 transition-[background-color,transform] duration-200 active:scale-[0.96]"
+                      aria-label={`Atualizar valor já usado do cartão ${short}`}
+                    >
                       <span className="text-sm font-semibold tabular-nums text-hero-foreground">
                         {usedWhole}
                         {usedCents && (
                           <span className="text-[9px] font-medium opacity-70">{usedCents}</span>
                         )}
                       </span>
-                    </span>
+                    </button>
 
                     {/* nome + trilha fina que parte do botão */}
                     <span className="flex min-w-0 flex-1 flex-col gap-1.5">
@@ -226,7 +239,7 @@ export function CardInvoicesPanel({
                         )}
                       </span>
                     </span>
-                  </Button>
+                  </div>
                 )}
               </li>
             );
