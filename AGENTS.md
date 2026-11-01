@@ -16,3 +16,4 @@
 - Keep completion gesture feedback in the shared SwipeRow with captured horizontal pointers and cancellable timers, so Agenda and Lançamentos stay consistent without changing finance rules.
 - All non-home content routes place QuickAddTrigger inside FilterDock; shared scroll behavior (all orientations) hides/reveals the dock without changing its reserved space or existing controls.
 - Agenda disclosure preserves the current page scroll offset in a layout effect before paint instead of navigating to the card top, preventing native anchoring jumps.
+- The home invoice panel wraps the summary as children so its month controls stay above both the summary and the expandable card rows, sharing one month selection.
