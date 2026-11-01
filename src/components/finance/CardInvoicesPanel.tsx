@@ -239,7 +239,7 @@ export function CardInvoicesPanel({
                         )}
                       </span>
                     </span>
-                  </Button>
+                  </div>
                 )}
               </li>
             );
