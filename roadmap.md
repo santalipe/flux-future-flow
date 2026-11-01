@@ -33,3 +33,4 @@
 - [x] Inicial: trocar a lista de itens previstos por uma visão mensal com total previsto, composição usado/previsto e saldo disponível, navegando para o mês em Cartões.
 - [x] Inicial: mover a chave de meses da Agenda para a linha da data e dispensar o título "Agenda".
 - [x] Inicial: linhas de fatura por cartão só com o valor usado em botão alto à esquerda, nome e trilha fina, sem disponível/previstos/percentual.
+- [x] Inicial: linha do cartão abre /cartoes no cartão e mês; só a caixinha do valor abre a edição.
