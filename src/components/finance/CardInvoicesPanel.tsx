@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
+import { useNavigate } from "@tanstack/react-router";
 import { ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useFinance } from "@/lib/finance/store";
@@ -69,6 +70,7 @@ export function CardInvoicesPanel({
 }) {
   const state = useFinance();
   const brl = useBrl();
+  const navigate = useNavigate();
   const isDark = useIsDark();
   const cards = cardCategories(state);
   const [stamps, setStamps] = useState<Record<string, string>>({});
