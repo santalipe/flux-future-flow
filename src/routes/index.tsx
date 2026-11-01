@@ -186,6 +186,13 @@ function Dashboard() {
               className="pointer-events-none absolute -top-24 -right-16 h-56 w-56 rounded-full opacity-20 blur-3xl"
               style={{ background: "var(--hero-accum)" }}
             />
+            <CardInvoicesPanel
+              month={simMonth}
+              onMonthChange={setSimMonth}
+              baseYear={now.year}
+              open={invoicesOpen}
+              onToggle={() => setInvoicesOpen(!invoicesOpen)}
+            >
             <CardProgressCard
               summary={cardSim}
               monthLabel={monthNamesLong[Number(simMonth.slice(5, 7)) - 1]?.slice(0, 3).toLowerCase()}
@@ -200,13 +207,7 @@ function Dashboard() {
                 setCardAction("previsto");
               }}
             />
-            <CardInvoicesPanel
-              month={simMonth}
-              onMonthChange={setSimMonth}
-              baseYear={now.year}
-              open={invoicesOpen}
-              onToggle={() => setInvoicesOpen(!invoicesOpen)}
-            />
+            </CardInvoicesPanel>
           </div>
           <CardActionSheet
             action={cardAction}

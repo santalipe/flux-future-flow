@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { useFinance } from "@/lib/finance/store";
 import { brl, centsToNumber, maskCents, monthNames, onlyDigits } from "@/lib/finance/calc";
 import { useBrl } from "@/lib/finance/money";
@@ -55,6 +57,7 @@ export function CardInvoicesPanel({
   onMonthChange,
   open,
   onToggle,
+  children,
 }: {
   month: string;
   onMonthChange: (key: string) => void;
@@ -62,6 +65,7 @@ export function CardInvoicesPanel({
   open: boolean;
   onToggle: () => void;
   minimal?: boolean;
+  children?: ReactNode;
 }) {
   const state = useFinance();
   const brl = useBrl();
@@ -81,22 +85,23 @@ export function CardInvoicesPanel({
   };
 
   return (
-    <div className="border-t border-hero-foreground/10">
+    <div className="relative">
 
 
       {/* Cabeçalho: chips de mês no lugar do título + seta de expandir */}
-      <div className="flex items-center gap-1 pr-3 pl-3">
+      <div className="flex items-center gap-1 border-b border-hero-foreground/10 pr-3 pl-3">
         <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto py-2.5">
           {cardMonthOptions().map((m) => {
             const active = m.key === month;
             return (
-              <button
+              <Button
+                variant="ghost"
                 key={m.key}
                 type="button"
                 onClick={() => {
                   onMonthChange(m.key);
                 }}
-                className={`press shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-medium tabular-nums transition-all ${
+                className={`press h-auto shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-medium tabular-nums transition-all ${
                   active
                     ? "border-transparent bg-foreground text-background"
                     : "border-transparent bg-muted/50 text-muted-foreground"
@@ -104,20 +109,23 @@ export function CardInvoicesPanel({
                 aria-pressed={active}
               >
                 {monthNames[m.month]}/{String(m.year).slice(2)}
-              </button>
+              </Button>
             );
           })}
         </div>
-        <button
+        <Button
+          variant="ghost"
           type="button"
           onClick={onToggle}
           aria-expanded={open}
           aria-label="Faturas por cartão"
-          className="press shrink-0 rounded-full p-1.5 hover:bg-hero-foreground/5"
+          className="press h-auto shrink-0 rounded-full p-1.5 hover:bg-hero-foreground/5"
         >
           <ChevronDown className={`h-4 w-4 text-hero-foreground/60 transition-transform ${open ? "rotate-180" : ""}`} />
-        </button>
+        </Button>
       </div>
+
+      {children}
 
       {open && (
         <ul className="border-t border-hero-foreground/10 pt-2 pb-2">
@@ -140,7 +148,7 @@ export function CardInvoicesPanel({
             const usedCents = comma === -1 ? "" : usedRaw.slice(comma);
             const short = c.name.replace("Cartão ", "");
             return (
-              <li key={c.id}>
+              <li key={c.id} style={{ "--invoice-color": color } as CSSProperties}>
                 {isEditing ? (
                   <form
                     onSubmit={(e) => { e.preventDefault(); save(c.id); }}
@@ -162,14 +170,15 @@ export function CardInvoicesPanel({
                     />
                   </form>
                 ) : (
-                  <button
+                  <Button
+                    variant="ghost"
                     type="button"
                     onClick={() => { setDigits(""); setEditing(c.id); }}
-                    className="press group flex h-[41px] w-full items-center gap-2.5 px-3 text-left"
+                    className="press group flex h-[41px] w-full items-center gap-2.5 rounded-none px-3 text-left hover:bg-transparent"
                     aria-label={`Atualizar valor já usado do cartão ${short}`}
                   >
                     {/* valor usado: botão alto à esquerda */}
-                    <span className="inline-flex h-[28px] shrink-0 items-center rounded-full bg-hero-foreground/[0.07] px-3 ring-1 ring-hero-foreground/10 transition-[background-color,transform] duration-200 group-hover:bg-hero-foreground/[0.13] group-active:scale-[0.96]">
+                    <span className="invoice-used-value inline-flex h-[28px] shrink-0 items-center rounded-full px-3 ring-1 ring-hero-foreground/10 transition-[background-color,transform] duration-200 group-active:scale-[0.96]">
                       <span className="text-sm font-semibold tabular-nums text-hero-foreground">
                         {usedWhole}
                         {usedCents && (
@@ -217,7 +226,7 @@ export function CardInvoicesPanel({
                         )}
                       </span>
                     </span>
-                  </button>
+                  </Button>
                 )}
               </li>
             );
