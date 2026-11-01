@@ -28,13 +28,14 @@ import { InvoiceMonthsList } from "@/components/finance/InvoiceMonthsList";
 import type { CardEntry, Category } from "@/lib/finance/types";
 
 export const Route = createFileRoute("/cartoes")({
-  validateSearch: (search: Record<string, unknown>): { action?: "usado" | "previsto"; month?: string } => ({
+  validateSearch: (search: Record<string, unknown>): { action?: "usado" | "previsto"; month?: string; card?: string } => ({
     action: search.action === "usado" || search.action === "previsto"
       ? (search.action as "usado" | "previsto")
       : undefined,
     month: typeof search.month === "string" && /^\d{4}-\d{2}$/.test(search.month)
       ? search.month
       : undefined,
+    card: typeof search.card === "string" && search.card ? search.card : undefined,
   }),
 
   head: () => ({
@@ -102,8 +103,14 @@ function CartoesPage() {
   useEffect(() => {
     if (!search.month || !cardMonthOptions().some((item) => item.key === search.month)) return;
     setMonth(search.month);
-    setFilter("all");
-  }, [search.month, setMonth]);
+    if (!search.card) setFilter("all");
+  }, [search.month, search.card, setMonth]);
+
+  // Vindo da home (?card=...): abre direto no cartão escolhido.
+  useEffect(() => {
+    if (!search.card) return;
+    if (cards.some((c) => c.id === search.card)) setFilter(search.card);
+  }, [search.card, cards]);
 
   const closeAction = () => {
     setAction(null);
