@@ -120,6 +120,23 @@ export function pendingTransactions(state: FinanceState): Transaction[] {
   return activeTransactions(state).filter((t) => !t.done);
 }
 
+/** Que meses (índices relativos) têm lançamento, para a trilha de meses dos cards. */
+export type MonthLaunchKind = "all" | "pending" | "expense";
+
+export function monthsWithLaunches(
+  state: FinanceState,
+  kind: MonthLaunchKind = "all",
+  baseYear = currentDateParts().year,
+): Set<number> {
+  const months = new Set<number>();
+  for (const t of activeTransactions(state)) {
+    if (kind === "pending" && (t.done || t.type === "transferencia")) continue;
+    if (kind === "expense" && t.type !== "despesa") continue;
+    months.add(relMonthOfISO(t.date, baseYear));
+  }
+  return months;
+}
+
 /** Primeiro dia do mês atual: tudo a partir daqui é projeção. */
 export function currentMonthStartISO() {
   const now = currentDateParts();
