@@ -596,17 +596,18 @@ function EntriesList({
         {groups.map((g) => {
           const open = openGroups[g.key] ?? true;
           const pct = g.planned > 0 ? Math.min(100, Math.round((g.used / g.planned) * 100)) : (g.used > 0 ? 100 : 0);
+          const color = displayColor(g.color, isDark);
           return (
             <div key={g.key}>
               <button
                 type="button"
                 onClick={() => setOpenGroups((p) => ({ ...p, [g.key]: !open }))}
                 aria-expanded={open}
-                className={`press flex h-10 w-full items-center gap-2.5 px-3 text-left ${g.planned > 0 ? "" : "opacity-60"}`}
+                className={`press group flex h-10 w-full items-center gap-2.5 px-3 text-left ${g.planned > 0 ? "" : "opacity-60"}`}
               >
                 <span
-                  className="inline-flex h-7 w-[92px] shrink-0 items-center justify-center rounded-full text-sm font-semibold tabular-nums text-foreground ring-1 ring-foreground/10"
-                  style={{ backgroundColor: `${g.color}24` }}
+                  className="invoice-used-value inline-flex h-7 w-[92px] shrink-0 items-center justify-center rounded-full text-sm font-semibold tabular-nums text-foreground ring-1 ring-foreground/10"
+                  style={{ "--invoice-color": color } as CSSProperties}
                 >
                   <MoneyWithCents value={g.used} brlFn={brl} />
                 </span>
@@ -618,12 +619,12 @@ function EntriesList({
                   <span aria-hidden className="relative block h-[2px] rounded-full bg-foreground/10">
                     <span
                       className="absolute inset-y-0 left-0 rounded-full transition-[width] duration-500 ease-out"
-                      style={{ width: `${pct}%`, background: g.remaining < 0 ? "var(--expense)" : g.color }}
+                      style={{ width: `${pct}%`, background: g.remaining < 0 ? "var(--expense)" : color }}
                     />
                     {pct > 0 && (
                       <span
                         className="absolute top-1/2 h-[6px] w-[6px] -translate-x-1/2 -translate-y-1/2 rounded-full"
-                        style={{ left: `${pct}%`, background: g.remaining < 0 ? "var(--expense)" : g.color }}
+                        style={{ left: `${pct}%`, background: g.remaining < 0 ? "var(--expense)" : color }}
                       />
                     )}
                   </span>

@@ -8,6 +8,7 @@ import { brl, centsToNumber, maskCents, monthNames, onlyDigits } from "@/lib/fin
 import { useBrl } from "@/lib/finance/money";
 import { cardCategories, cardMonthOptions, cardSummary } from "@/lib/finance/cards";
 import { setCardUsedTotal } from "@/components/finance/CardActionSheet";
+import { displayColor, useIsDark } from "@/lib/finance/display-color";
 
 const STAMP_KEY = "ora.usedStamps";
 const readStamps = (): Record<string, string> => {
