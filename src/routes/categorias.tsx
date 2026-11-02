@@ -147,7 +147,7 @@ function CategoriasPage() {
               </ResponsiveContainer>
             </div>
 
-            <ul className="mt-3 divide-y">
+            <ul className="mt-3">
               {breakdown.map((c) => {
                 const cat = c.category;
                 const pct = total > 0 ? (c.value / total) * 100 : 0;
@@ -158,7 +158,7 @@ function CategoriasPage() {
                     <button
                       type="button"
                       onClick={() => setOpen(expanded ? null : c.id)}
-                      className="w-full py-3 text-left"
+                      className="w-full py-1 text-left"
                       aria-expanded={expanded}
                     >
                       <div className="flex items-center gap-3">
@@ -170,7 +170,7 @@ function CategoriasPage() {
                         <span className="text-sm font-semibold tabular-nums whitespace-nowrap">{brl(c.value)}</span>
                         <span className="w-10 text-right text-[11px] tabular-nums text-muted-foreground">{pct.toFixed(0)}%</span>
                       </div>
-                      <div className="mt-2 ml-5 h-1.5 rounded-full bg-muted overflow-hidden">
+                      <div className="mt-1.5 ml-5 h-1 rounded-full bg-muted overflow-hidden">
                         <span className="block h-full rounded-full" style={{ width: `${pct}%`, background: cat?.color ?? "#94a3b8" }} />
                       </div>
                     </button>
@@ -293,7 +293,7 @@ function CardAnalysis({ rows, label, brl }: {
               </ResponsiveContainer>
             </div>
           )}
-          <ul className="mt-3 divide-y">
+          <ul className="mt-3">
             {rows.map((r) => {
               const color = r.cat.color;
               const unplanned = r.planned <= 0;
@@ -306,7 +306,7 @@ function CardAnalysis({ rows, label, brl }: {
                     type="button"
                     onClick={() => setOpen(expanded ? null : r.cat.id)}
                     aria-expanded={expanded}
-                    className="w-full py-3 text-left"
+                    className="w-full py-1 text-left"
                   >
                     <div className="flex items-center gap-3">
                       <span className="h-2.5 w-2.5 rounded-full shrink-0" style={{ background: color }} />
@@ -317,7 +317,7 @@ function CardAnalysis({ rows, label, brl }: {
                       <span className={`text-sm font-semibold tabular-nums whitespace-nowrap ${over ? "text-expense" : ""}`}>{brl(r.used)}</span>
                       {r.used > 0 && <span className="w-10 text-right text-[11px] tabular-nums text-muted-foreground">{pct.toFixed(0)}%</span>}
                     </div>
-                    <div className="mt-2 ml-5 h-1.5 rounded-full bg-muted overflow-hidden">
+                    <div className="mt-1.5 ml-5 h-1 rounded-full bg-muted overflow-hidden">
                       <span className="block h-full rounded-full" style={{ width: `${pct}%`, background: color }} />
                     </div>
                   </button>

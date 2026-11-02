@@ -590,7 +590,7 @@ function EntriesList({
 
   return (
     <>
-      <section className="rounded-3xl border bg-card shadow-soft overflow-hidden divide-y">
+      <section className="rounded-3xl border bg-card shadow-soft overflow-hidden py-1">
         {groups.map((g) => {
           const open = openGroups[g.key] ?? true;
           const pct = g.planned > 0 ? Math.min(100, Math.round((g.used / g.planned) * 100)) : (g.used > 0 ? 100 : 0);
@@ -600,34 +600,38 @@ function EntriesList({
                 type="button"
                 onClick={() => setOpenGroups((p) => ({ ...p, [g.key]: !open }))}
                 aria-expanded={open}
-                className={`press relative w-full overflow-hidden px-4 text-left ${g.planned > 0 ? "bg-muted/70 py-3.5" : "bg-transparent py-2.5 opacity-60"}`}
+                className={`press flex h-10 w-full items-center gap-2.5 px-3 text-left ${g.planned > 0 ? "" : "opacity-60"}`}
               >
-                <span aria-hidden className="absolute inset-0">
-                  <span
-                    className="absolute inset-y-0 left-0 rounded-r-full transition-[width] duration-500 ease-out"
-                    style={{ width: `${pct}%`, background: `linear-gradient(90deg, ${g.color}70, ${g.color}28)` }}
-                  />
+                <span
+                  className="inline-flex h-7 w-[92px] shrink-0 items-center justify-center rounded-full text-sm font-semibold tabular-nums text-foreground ring-1 ring-foreground/10"
+                  style={{ backgroundColor: `${g.color}24` }}
+                >
+                  <MoneyWithCents value={g.used} brlFn={brl} />
                 </span>
-                <span className="relative flex min-w-0 items-center gap-2">
-                  <span
-                    className="w-9 shrink-0 rounded-full py-0.5 text-center text-[10px] font-bold tabular-nums"
-                    style={{ backgroundColor: `${g.color}2E`, color: g.color }}
-                  >
-                    {pct}%
+                <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+                  <span className="flex items-baseline gap-1.5 leading-none">
+                    <span className="truncate text-[11px] font-medium text-foreground/80">{g.title}</span>
+                    <span className="shrink-0 text-[10px] tabular-nums text-muted-foreground">{pct}%</span>
                   </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[14px] font-bold tracking-tight text-foreground">{g.title}</span>
-                    <span className="block whitespace-nowrap text-[10px] leading-tight tabular-nums text-muted-foreground">
-                      <MoneyWithCents value={g.used} brlFn={brl} /> usados · <MoneyWithCents value={g.planned} brlFn={brl} /> planejados
-                    </span>
+                  <span aria-hidden className="relative block h-[2px] rounded-full bg-foreground/10">
+                    <span
+                      className="absolute inset-y-0 left-0 rounded-full transition-[width] duration-500 ease-out"
+                      style={{ width: `${pct}%`, background: g.remaining < 0 ? "var(--expense)" : g.color }}
+                    />
+                    {pct > 0 && (
+                      <span
+                        className="absolute top-1/2 h-[6px] w-[6px] -translate-x-1/2 -translate-y-1/2 rounded-full"
+                        style={{ left: `${pct}%`, background: g.remaining < 0 ? "var(--expense)" : g.color }}
+                      />
+                    )}
                   </span>
-                  <RemainingCents value={g.remaining} />
                 </span>
+                <span className="shrink-0 text-right"><RemainingCents value={g.remaining} /></span>
               </button>
               <div className={`grid transition-[grid-template-rows,opacity] duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
               <div className="min-h-0 overflow-hidden" inert={!open || undefined}>
               {(
-                <ul className="mx-3.5 mb-4 mt-1 divide-y divide-foreground/[0.07]">
+                <ul className="mx-1 mb-2">
                   {g.items.map((e, i) => (
                     <li key={e.id} className="anim-row-in" style={{ animationDelay: `${Math.min(i, 10) * 35}ms` }}>
                       <EntryRow
@@ -672,12 +676,12 @@ function EntryRow({
   const previsto = entry.status === "previsto";
   return (
     <SwipeRow onSwipeLeft={onEdit}>
-      <div className="flex items-center gap-3 px-3 py-2.5">
+      <div className="flex h-10 items-center gap-2.5 px-3">
         <button
           type="button"
           onClick={() => onRemove("one")}
           aria-label={previsto ? "Excluir item planejado desta fatura" : "Excluir item já gasto desta fatura"}
-          className={`press grid h-8 w-8 shrink-0 place-items-center rounded-full transition-colors ${
+          className={`press grid h-7 w-7 shrink-0 place-items-center rounded-full transition-colors ${
             previsto
               ? "border border-expense/15 bg-tint-expense text-expense hover:bg-expense-soft"
               : "border border-income/15 bg-tint-income text-income hover:bg-income-soft"
