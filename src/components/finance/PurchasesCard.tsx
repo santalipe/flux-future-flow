@@ -1,4 +1,6 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { setCardUsedTotal } from "@/components/finance/CardActionSheet";
+import { cardSummary } from "@/lib/finance/cards";
 import { Check, ChevronDown, EyeOff, Plus, Undo2, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { SwipeRow } from "@/components/finance/SwipeRow";
@@ -80,6 +82,15 @@ export function PurchasesCard({ card, firstCardId, month }: { card: Category; fi
   const ignored = monthItems.filter((p) => !assigned[key(p)] && dismissed[key(p)]);
   const total = monthItems.filter((p) => !dismissed[key(p)]).reduce((s, p) => s + p.amount, 0);
   const stamp = importedAt[bucket];
+  const usedNow = cardSummary(state, month, card.id).used;
+  const totalCents = Math.round(total * 100);
+  const usedCents = Math.round(usedNow * 100);
+  // Importação maior que o "já usado" manual: o total do CSV passa a valer.
+  useEffect(() => {
+    if (monthItems.length > 0 && totalCents > usedCents) setCardUsedTotal(state, month, card.id, totalCents / 100);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [totalCents, usedCents, month, card.id, monthItems.length]);
+  const outdated = monthItems.length > 0 && usedCents > totalCents;
 
   const planned = useMemo(() => {
     const ids = new Set(
@@ -184,6 +195,11 @@ export function PurchasesCard({ card, firstCardId, month }: { card: Category; fi
           {open
             ? <span className="truncate whitespace-nowrap text-xs text-muted-foreground tabular-nums">{stampLabel ? `Atualizado ${stampLabel}` : "Sem importação"}</span>
             : <span className="text-sm font-semibold">Compras da fatura</span>}
+          {outdated && (
+            <span className="shrink-0 rounded-full bg-expense/15 px-2 py-0.5 text-[10px] font-semibold text-expense" title={`Já usado: ${brl(usedNow)}`}>
+              desatualizado
+            </span>
+          )}
         </button>
         {open && <span className="text-sm font-semibold tabular-nums">{brl(total)}</span>}
         <button type="button" aria-label="Importar CSV" onClick={() => fileRef.current?.click()} className="press p-1 text-muted-foreground/70">
