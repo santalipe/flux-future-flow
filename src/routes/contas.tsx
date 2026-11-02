@@ -4,7 +4,6 @@ import { AppShell } from "@/components/finance/AppShell";
 import { FilterDock, HomeDockRow } from "@/components/finance/FilterDock";
 import { QuickAddTrigger } from "@/components/finance/QuickAddFab";
 import { SyncCard } from "@/components/finance/SyncCard";
-import { PluggyConnectLink } from "@/components/finance/PluggyConnectLink";
 import { useFinance } from "@/lib/finance/store";
 import { accountBalances, centsToNumber, maskCents, numberToCents, onlyDigits } from "@/lib/finance/calc";
 import { useBrl } from "@/lib/finance/money";
@@ -259,7 +258,6 @@ function Contas() {
       </Sheet>
 
       <SyncCard />
-      <PluggyConnectLink />
       <FilterDock>
         <HomeDockRow>
           <QuickAddTrigger dock />

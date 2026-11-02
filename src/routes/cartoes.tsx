@@ -24,7 +24,7 @@ import {
 import { useBrl, useBrlShort } from "@/lib/finance/money";
 import { cardCategories, cardEntrySeries, cardMonthOptions, cardSummary, nextMonthKey, plannedInvoice } from "@/lib/finance/cards";
 import { removeCardEntriesWithUndo } from "@/lib/finance/undo";
-import { PluggyPurchasesCard } from "@/components/finance/PluggyPurchasesCard";
+import { PurchasesCard } from "@/components/finance/PurchasesCard";
 import { InvoiceMonthsList } from "@/components/finance/InvoiceMonthsList";
 import type { CardEntry, Category } from "@/lib/finance/types";
 
@@ -279,7 +279,7 @@ function CartoesPage() {
           </div>
           </div>
 
-          {activeFilter === "all" && <PluggyPurchasesCard cards={cards} month={month} />}
+          {activeFilter === "all" && <PurchasesCard cards={cards} month={month} />}
 
           <EntriesList
             entries={summary.entries}
