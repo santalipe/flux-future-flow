@@ -16,6 +16,7 @@ import type {
   Scenario,
   Transaction,
 } from "./types";
+import { patchAccount, withBalanceStamp } from "./account";
 import { currentDateParts, daysInMonth, horizonEndRel, isoDate } from "./calc";
 import { cardEntrySeries, MANUAL_USED_LABEL } from "./cards";
 import {
@@ -412,11 +413,10 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
             doneDelta.size > 0
               ? s.accounts.map((a) =>
                   doneDelta.has(a.id)
-                    ? {
-                        ...a,
-                        initialBalance: (a.initialBalance || 0) + doneDelta.get(a.id)!,
-                        balanceUpdatedAt: doneAt,
-                      }
+                    ? withBalanceStamp(
+                        { ...a, initialBalance: (a.initialBalance || 0) + doneDelta.get(a.id)! },
+                        doneAt,
+                      )
                     : a,
                 )
               : s.accounts,
@@ -503,11 +503,10 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
               tx.accountId && delta !== 0
                 ? s.accounts.map((a) =>
                     a.id === tx.accountId
-                      ? {
-                          ...a,
-                          initialBalance: (a.initialBalance || 0) + delta,
-                          balanceUpdatedAt: new Date().toISOString(),
-                        }
+                      ? withBalanceStamp(
+                          { ...a, initialBalance: (a.initialBalance || 0) + delta },
+                          new Date().toISOString(),
+                        )
                       : a,
                   )
                 : s.accounts,
