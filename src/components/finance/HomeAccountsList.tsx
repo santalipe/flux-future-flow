@@ -6,7 +6,7 @@ import { useFinance } from "@/lib/finance/store";
 import { accountBalances, centsToNumber, maskCents, onlyDigits } from "@/lib/finance/calc";
 import { useBrl } from "@/lib/finance/money";
 import { displayColor, useIsDark } from "@/lib/finance/display-color";
-import { BalanceProjectionChart, type ProjectionPoint } from "@/components/finance/BalanceProjectionChart";
+import type { ProjectionPoint } from "@/components/finance/BalanceProjectionChart";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
