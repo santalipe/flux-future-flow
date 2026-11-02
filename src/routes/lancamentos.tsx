@@ -275,7 +275,7 @@ function Lancamentos() {
               </div>
             </button>
             {open && (
-            <ul className="divide-y">
+            <ul>
               {items.map((t) => {
                 const cat = state.categories.find((c) => c.id === t.categoryId);
                 const sign = t.type === "receita" ? "+" : t.type === "despesa" ? "−" : "";
