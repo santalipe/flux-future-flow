@@ -100,7 +100,7 @@ export function CardEntryEditSheet({
                   status === s ? "bg-foreground text-background border-transparent" : "bg-muted/40 text-muted-foreground"
                 }`}
               >
-                {s === "usado" ? "já usado" : "previsto"}
+                {s === "usado" ? "já usado" : "planejado"}
               </button>
             ))}
           </div>

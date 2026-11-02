@@ -277,7 +277,6 @@ function Lancamentos() {
             {open && (
             <ul className="divide-y">
               {items.map((t) => {
-                const acc = state.accounts.find((a) => a.id === t.accountId);
                 const cat = state.categories.find((c) => c.id === t.categoryId);
                 const sign = t.type === "receita" ? "+" : t.type === "despesa" ? "−" : "";
                 const tone = t.type === "receita" ? "text-income" : t.type === "despesa" ? "text-expense" : "text-foreground";
@@ -308,9 +307,9 @@ function Lancamentos() {
                       </>
                     }
                   >
-                    <div className={`grid grid-cols-[28px_1fr_auto] items-center gap-2.5 py-3 pl-3 pr-4 transition-opacity ${t.done ? "opacity-55" : ""} ${urgencyRowClass(urgency)}`}>
+                    <div className={`flex items-center gap-2.5 py-1.5 px-5 transition-opacity ${t.done ? "opacity-55" : ""} ${urgencyRowClass(urgency)}`}>
                       <div
-                        className="h-7 w-7 rounded-full grid place-items-center text-[11px] font-semibold"
+                        className="h-7 w-7 shrink-0 rounded-full grid place-items-center text-xs font-semibold tabular-nums"
                         style={
                           t.done
                             ? undefined
@@ -319,22 +318,13 @@ function Lancamentos() {
                       >
                         {t.done
                           ? <span className="h-7 w-7 rounded-full grid place-items-center bg-income-soft"><Check className="h-3.5 w-3.5 text-income" /></span>
-                          : (cat?.name ?? t.description).slice(0, 1)}
+                          : Number(t.date.slice(8, 10)) || 1}
                       </div>
-                      <div className="min-w-0 overflow-hidden">
-                        <div className="flex items-center min-w-0">
-                          <span className={`text-sm font-medium truncate whitespace-nowrap ${t.done ? "line-through decoration-[1.5px] decoration-muted-foreground/70" : ""}`}>
-                            {t.description}
-                          </span>
-                          <DueTag urgency={urgency} />
-                        </div>
-
-                        <div className="text-[11px] text-muted-foreground truncate whitespace-nowrap">
-                          <span className="font-medium text-foreground/70">dia {Number(t.date.slice(8, 10)) || 1}</span>
-                          {acc?.name ? <span> · {acc.name}</span> : null}
-                          {t.done && <span className="ml-1 text-income">· concluído</span>}
-                          {t.scenarioId && <span className="ml-1 text-info">· cenário</span>}
-                        </div>
+                      <div className="min-w-0 flex-1 flex items-center">
+                        <span className={`text-sm font-medium truncate whitespace-nowrap ${t.done ? "line-through decoration-[1.5px] decoration-muted-foreground/70" : ""}`}>
+                          {t.description}
+                        </span>
+                        <DueTag urgency={urgency} />
                       </div>
                       <div className={`text-sm font-semibold tabular-nums text-right whitespace-nowrap ${t.done ? "text-muted-foreground line-through decoration-[1.5px]" : tone}`}>
                         {sign}{brl(t.amount)}
