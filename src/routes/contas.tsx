@@ -11,7 +11,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { useKeyboardInset, scrollFieldIntoView } from "@/lib/use-keyboard-inset";
 
 const kinds = [
@@ -186,9 +186,6 @@ function Contas() {
                 <div className="h-full rounded-full" style={{ width: `${Math.min(100, Math.max(0, pct))}%`, background: account.color }} />
               </div>
               <div className="mt-3 flex items-center justify-end gap-2">
-                <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                  <Pencil className="h-3 w-3" /> toque para editar
-                </span>
                 <button
                   onClick={(e) => { e.stopPropagation(); state.removeAccount(account.id); }}
                   className="h-8 w-8 grid place-items-center rounded-full hover:bg-expense-soft"
@@ -212,9 +209,6 @@ function Contas() {
             <SheetTitle>Atualizar saldo{editing ? ` · ${editing.name}` : ""}</SheetTitle>
           </SheetHeader>
           <div className="mt-4 space-y-4">
-            <p className="text-xs text-muted-foreground">
-              Atualize o nome e o saldo atual desta conta. A projeção passa a considerar esse valor como ponto de partida do mês corrente.
-            </p>
             <div className="space-y-2">
               <Label>Nome</Label>
               <Input
