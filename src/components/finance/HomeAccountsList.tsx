@@ -1,3 +1,4 @@
+import { LandscapeProjectionChart } from "./LandscapeProjectionChart";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Pencil, Plus, Settings2, Trash2, X } from "lucide-react";
@@ -211,17 +212,17 @@ export function ChartFullscreen({ data, goal, onGoalChange, onClose }: { data: P
 
   return createPortal(
     <div className="fixed inset-0 z-[100] bg-background">
-      <div className="absolute flex flex-col p-4" style={box}>
+      <div className="absolute flex flex-col" style={{ ...box, padding: "max(16px, env(safe-area-inset-top)) max(28px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(28px, env(safe-area-inset-left))" }}>
         <button
           type="button"
           onClick={onClose}
           aria-label="Fechar gráfico"
-          className="press absolute right-3 top-3 z-10 grid h-9 w-9 place-items-center rounded-full bg-muted"
+          className="press absolute right-4 top-4 z-10 grid h-9 w-9 place-items-center rounded-full bg-muted"
         >
           <X className="h-4 w-4" />
         </button>
         {onGoalChange && (
-          <div className="absolute left-3 top-3 z-10">
+          <div className="absolute left-7 top-4 z-10">
             {editingGoal ? (
               <input
                 autoFocus
@@ -248,10 +249,8 @@ export function ChartFullscreen({ data, goal, onGoalChange, onClose }: { data: P
             )}
           </div>
         )}
-        <div className="flex min-h-0 flex-1 items-center">
-          <div className="w-full">
-            <BalanceProjectionChart data={data} goal={goal} />
-          </div>
+        <div className={`flex min-h-0 flex-1 ${onGoalChange ? "pt-10" : ""}`}>
+          <LandscapeProjectionChart data={data} goal={goal} />
         </div>
       </div>
     </div>,
