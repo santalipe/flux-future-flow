@@ -277,7 +277,6 @@ function Lancamentos() {
             {open && (
             <ul className="divide-y">
               {items.map((t) => {
-                const acc = state.accounts.find((a) => a.id === t.accountId);
                 const cat = state.categories.find((c) => c.id === t.categoryId);
                 const sign = t.type === "receita" ? "+" : t.type === "despesa" ? "−" : "";
                 const tone = t.type === "receita" ? "text-income" : t.type === "despesa" ? "text-expense" : "text-foreground";
