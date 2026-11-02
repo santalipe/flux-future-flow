@@ -15,7 +15,6 @@ import type { Category } from "@/lib/finance/types";
 export function PurchasesCard({ cards, month }: { cards: Category[]; month: string }) {
   const state = useFinance();
   const brl = useBrl();
-  const fetchFn = useServerFn(listCsvPurchases);
   const [open, setOpen] = usePersistedState<boolean>("ora.purchasesCardOpen", true);
   const [cardId, setCardId] = usePersistedState<string>("ora.purchasesCardId", cards[0]?.id ?? "");
   const [assigned, setAssigned] = usePersistedState<Record<string, string>>("ora.purchasesAssigned", {});
