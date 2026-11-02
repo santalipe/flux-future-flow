@@ -64,21 +64,33 @@ function Dashboard() {
   const now = useMemo(() => currentDateParts(), []);
   const [showPast] = usePersistedState("ora.showPast", false);
   const firstMonth = showPast ? 0 : now.month;
+  const allMonthOptions = useMemo(() => {
+    const end = horizonEndRel(now.year);
+    return Array.from({ length: Math.max(1, end - firstMonth + 1) }, (_, i) => firstMonth + i);
+  }, [firstMonth, now.year]);
+  // Mês vazio fica de fora: despesas no card de categorias, pendências no de agenda.
+  const expenseMonths = useMemo(() => monthsWithLaunches(state, "expense", now.year), [state, now.year]);
+  const pendingMonths = useMemo(() => monthsWithLaunches(state, "pending", now.year), [state, now.year]);
+  const catMonthOptions = useMemo(
+    () => allMonthOptions.filter((m) => m === now.month || expenseMonths.has(m)),
+    [allMonthOptions, expenseMonths, now.month],
+  );
+  const agendaMonthOptions = useMemo(
+    () => allMonthOptions.filter((m) => m === now.month || pendingMonths.has(m)),
+    [allMonthOptions, pendingMonths, now.month],
+  );
   const [catMonthRaw, setCatMonth] = usePersistedState<number | "all">(
     "ora.catMonth",
     now.month,
     (v) => v === "all" || (typeof v === "number" && v >= 0 && v <= horizonEndRel(now.year)),
   );
-  const catMonth = catMonthRaw !== "all" && catMonthRaw < firstMonth ? now.month : catMonthRaw;
+  const catMonth =
+    catMonthRaw !== "all" && !catMonthOptions.includes(catMonthRaw) ? now.month : catMonthRaw;
   const cat = useMemo(
     () => categoryBreakdown(state, catMonth === "all" ? null : catMonth).slice(0, 5),
     [state, catMonth],
   );
   const catTotal = useMemo(() => cat.reduce((s, c) => s + c.value, 0), [cat]);
-  const catMonthOptions = useMemo(() => {
-    const end = horizonEndRel(now.year);
-    return Array.from({ length: Math.max(1, end - firstMonth + 1) }, (_, i) => firstMonth + i);
-  }, [firstMonth, now.year]);
   const monthStart = useMemo(() => currentMonthStartISO(), []);
   const [editing, setEditing] = useState<Transaction | null>(null);
   const [dayEditing, setDayEditing] = useState<Transaction | null>(null);
@@ -97,7 +109,7 @@ function Dashboard() {
     now.month,
     (v) => typeof v === "number" && v >= 0 && v <= horizonEndRel(now.year),
   );
-  const agendaMonth = agendaMonthRaw < firstMonth ? now.month : agendaMonthRaw;
+  const agendaMonth = agendaMonthOptions.includes(agendaMonthRaw) ? agendaMonthRaw : now.month;
   const agendaTxs = useMemo(
     () =>
       state.transactions
@@ -227,7 +239,7 @@ function Dashboard() {
       <div className="rounded-3xl border bg-card shadow-soft overflow-hidden">
         <div className="flex items-center gap-3 px-5 pt-4 pb-2">
           <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto no-scrollbar rail-fade-end">
-            {catMonthOptions.map((m) => (
+            {agendaMonthOptions.map((m) => (
               <button
                 key={m}
                 onClick={() => setAgendaMonth(m)}
