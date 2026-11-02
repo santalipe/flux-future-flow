@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import {
   ArrowDown, ArrowUp, Check, ChevronDown, ChevronUp, Pencil, Plus, Settings2, Trash2, X,
 } from "lucide-react";
@@ -26,6 +26,7 @@ import { cardCategories, cardEntrySeries, cardMonthOptions, cardSummary, nextMon
 import { removeCardEntriesWithUndo } from "@/lib/finance/undo";
 import { PurchasesCard } from "@/components/finance/PurchasesCard";
 import { InvoiceMonthsList } from "@/components/finance/InvoiceMonthsList";
+import { displayColor, useIsDark } from "@/lib/finance/display-color";
 import type { CardEntry, Category } from "@/lib/finance/types";
 
 export const Route = createFileRoute("/cartoes")({
@@ -540,6 +541,7 @@ function EntriesList({
 }) {
 
   const brl = useBrl();
+  const isDark = useIsDark();
   const [editing, setEditing] = useState<CardEntry | null>(null);
   const [openGroups, setOpenGroups] = usePersistedState<Record<string, boolean>>(
     "ora.cardEntryGroupsOpen",
