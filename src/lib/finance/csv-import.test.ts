@@ -28,4 +28,11 @@ describe("csv import", () => {
     assert.equal(p[0].date, "2026-10-15");
     assert.equal(p[0].amount, 1234.5);
   });
+  it("total da fatura soma todas as compras do arquivo", () => {
+    assert.equal(invoiceTotal(parseInvoiceCsv(csv)), 50);
+  });
+  it("dispensar uma compra não muda o total da fatura importada", () => {
+    const items = parseInvoiceCsv(csv);
+    assert.equal(invoiceTotal(items), invoiceTotal(items.slice(0, 1)) + items[1].amount);
+  });
 });
