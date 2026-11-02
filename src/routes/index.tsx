@@ -490,17 +490,6 @@ function Dashboard() {
           <div>
             <div className="flex items-center gap-1.5">
               <div className="text-[9px] uppercase tracking-[0.12em] opacity-60 whitespace-nowrap leading-none">SALDO ATUAL</div>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  void navigate({ to: "/contas" });
-                }}
-                className="press flex w-fit shrink-0 items-center gap-1 rounded-full border border-current/20 px-1.5 py-0.5 text-[8px] opacity-70 hover:opacity-100 whitespace-nowrap"
-              >
-                <Pencil className="h-2 w-2 shrink-0" /> editar
-              </button>
             </div>
             <div className="mt-1.5 text-2xl font-semibold tracking-tight tabular-nums">{brlShort(balance)}</div>
             <div
