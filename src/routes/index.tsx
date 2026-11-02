@@ -22,7 +22,7 @@ import { toggleDoneWithUndo } from "@/lib/finance/undo";
 import { TransactionDeleteButton } from "@/components/finance/TransactionDeleteAction";
 
 import { Cell, Pie, PieChart, ResponsiveContainer } from "recharts";
-import { ChartFullscreen, HomeAccountsList } from "@/components/finance/HomeAccountsList";
+import { ChartFullscreen, HomeAccountsList, ManageAccountsButton } from "@/components/finance/HomeAccountsList";
 import { LineChart } from "lucide-react";
 import { cardCategories, cardMonthOptions, cardSummary, nextMonthKey } from "@/lib/finance/cards";
 import { usePersistedState } from "@/lib/use-persisted-state";
@@ -446,6 +446,7 @@ function Dashboard() {
           >
             <LineChart className="h-3.5 w-3.5" />
           </button>
+          <ManageAccountsButton />
           <button
             type="button"
             onClick={(e) => { e.preventDefault(); e.stopPropagation(); setChartCollapsed((v) => !v); }}
