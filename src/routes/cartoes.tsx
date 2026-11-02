@@ -280,7 +280,7 @@ function CartoesPage() {
           </div>
 
           {(() => {
-            const pc = cards.find((c) => c.id === activeFilter) ?? cards[0];
+            const pc = cards[0];
             return pc ? <PurchasesCard card={pc} firstCardId={cards[0].id} month={month} /> : null;
           })()}
 
