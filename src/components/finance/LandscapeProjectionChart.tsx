@@ -82,7 +82,8 @@ export function LandscapeProjectionChart({ data, goal }: { data: ProjectionPoint
             <YAxis yAxisId="bar" hide domain={[-barMax * 3, barMax * 1.2]} />
             <Tooltip
               cursor={{ fill: "var(--muted)", opacity: 0.5, radius: 12 } as object}
-              contentStyle={{ borderRadius: 16, border: "1px solid var(--border)", background: "var(--popover)", fontSize: 12 }}
+              contentStyle={{ borderRadius: 16, border: "1px solid var(--border)", background: "var(--popover)", fontSize: 12, color: "var(--popover-foreground)" }}
+              itemStyle={{ color: "var(--popover-foreground)" }}
               formatter={(v: number, name: string) => [brl(v), name === "acumulado" ? "Acumulado" : "Saldo do mês"]}
             />
             <Bar yAxisId="bar" dataKey="saldoMes" radius={[6, 6, 6, 6]} barSize={14} animationDuration={900}>
