@@ -559,22 +559,14 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
           ...s,
           accounts: [
             ...s.accounts,
-            { ...a, balanceUpdatedAt: new Date().toISOString(), id: uid() },
+            withBalanceStamp({ ...a, id: uid() }, new Date().toISOString()),
           ],
         })),
       updateAccount: (id, patch) =>
         mutate((s) => ({
           ...s,
           accounts: s.accounts.map((a) =>
-            a.id === id
-              ? {
-                  ...a,
-                  ...patch,
-                  ...("initialBalance" in patch
-                    ? { balanceUpdatedAt: new Date().toISOString() }
-                    : {}),
-                }
-              : a,
+            a.id === id ? patchAccount(a, patch, new Date().toISOString()) : a,
           ),
         })),
       removeAccount: (id) =>
