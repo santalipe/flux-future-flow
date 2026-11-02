@@ -61,11 +61,14 @@ function Dashboard() {
   const balance = currentBalance(state);
   const months = useMemo(() => projectMonths(state), [state]);
   const now = useMemo(() => currentDateParts(), []);
-  const [catMonth, setCatMonth] = usePersistedState<number | "all">(
+  const [showPast] = usePersistedState("ora.showPast", false);
+  const firstMonth = showPast ? 0 : now.month;
+  const [catMonthRaw, setCatMonth] = usePersistedState<number | "all">(
     "ora.catMonth",
     now.month,
-    (v) => v === "all" || (typeof v === "number" && v >= now.month && v <= horizonEndRel(now.year)),
+    (v) => v === "all" || (typeof v === "number" && v >= 0 && v <= horizonEndRel(now.year)),
   );
+  const catMonth = catMonthRaw !== "all" && catMonthRaw < firstMonth ? now.month : catMonthRaw;
   const cat = useMemo(
     () => categoryBreakdown(state, catMonth === "all" ? null : catMonth).slice(0, 5),
     [state, catMonth],
@@ -73,8 +76,8 @@ function Dashboard() {
   const catTotal = useMemo(() => cat.reduce((s, c) => s + c.value, 0), [cat]);
   const catMonthOptions = useMemo(() => {
     const end = horizonEndRel(now.year);
-    return Array.from({ length: Math.max(1, end - now.month + 1) }, (_, i) => now.month + i);
-  }, [now.month, now.year]);
+    return Array.from({ length: Math.max(1, end - firstMonth + 1) }, (_, i) => firstMonth + i);
+  }, [firstMonth, now.year]);
   const monthStart = useMemo(() => currentMonthStartISO(), []);
   const [editing, setEditing] = useState<Transaction | null>(null);
   const [dayEditing, setDayEditing] = useState<Transaction | null>(null);
@@ -88,11 +91,12 @@ function Dashboard() {
     window.scrollTo({ top: scrollY, behavior: "instant" });
   }, [agendaExpanded]);
   // Mês escolhido na chave do card Agenda: lista só os não concluídos dele.
-  const [agendaMonth, setAgendaMonth] = usePersistedState<number>(
+  const [agendaMonthRaw, setAgendaMonth] = usePersistedState<number>(
     "ora.agendaMonth",
     now.month,
-    (v) => typeof v === "number" && v >= now.month && v <= horizonEndRel(now.year),
+    (v) => typeof v === "number" && v >= 0 && v <= horizonEndRel(now.year),
   );
+  const agendaMonth = agendaMonthRaw < firstMonth ? now.month : agendaMonthRaw;
   const agendaTxs = useMemo(
     () =>
       state.transactions
