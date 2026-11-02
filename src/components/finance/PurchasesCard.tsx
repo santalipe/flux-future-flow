@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { useFinance } from "@/lib/finance/store";
 import { useBrl } from "@/lib/finance/money";
 import { usePersistedState } from "@/lib/use-persisted-state";
-import { mergePurchases, parseInvoiceCsv, type CsvPurchase } from "@/lib/finance/csv-import";
+import { invoiceTotal, mergePurchases, parseInvoiceCsv, type CsvPurchase } from "@/lib/finance/csv-import";
 import type { Category } from "@/lib/finance/types";
 
 type Assigned = string | { name: string; group: string };
@@ -83,14 +83,16 @@ export function PurchasesCard({ card, firstCardId, month }: { card: Category; fi
   const total = monthItems.filter((p) => !dismissed[key(p)]).reduce((s, p) => s + p.amount, 0);
   const stamp = importedAt[bucket];
   const usedNow = cardSummary(state, month, card.id).used;
-  const totalCents = Math.round(total * 100);
+  // Comparação com o "já usado" manual: sempre o total da última fatura importada,
+  // somando todas as compras do arquivo — inclusive as dispensadas.
+  const invoiceCents = Math.round(invoiceTotal(monthItems) * 100);
   const usedCents = Math.round(usedNow * 100);
   // Importação maior que o "já usado" manual: o total do CSV passa a valer.
   useEffect(() => {
-    if (monthItems.length > 0 && totalCents > usedCents) setCardUsedTotal(state, month, card.id, totalCents / 100);
+    if (monthItems.length > 0 && invoiceCents > usedCents) setCardUsedTotal(state, month, card.id, invoiceCents / 100);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [totalCents, usedCents, month, card.id, monthItems.length]);
-  const outdated = monthItems.length > 0 && usedCents > totalCents;
+  }, [invoiceCents, usedCents, month, card.id, monthItems.length]);
+  const outdated = monthItems.length > 0 && usedCents > invoiceCents;
 
   const planned = useMemo(() => {
     const ids = new Set(
@@ -196,7 +198,7 @@ export function PurchasesCard({ card, firstCardId, month }: { card: Category; fi
             ? <span className="truncate whitespace-nowrap text-xs text-muted-foreground tabular-nums">{stampLabel ? `Atualizado ${stampLabel}` : "Sem importação"}</span>
             : <span className="text-sm font-semibold">Compras da fatura</span>}
           {outdated && (
-            <span className="shrink-0 rounded-full bg-expense/15 px-2 py-0.5 text-[10px] font-semibold text-expense" title={`Já usado: ${brl(usedNow)}`}>
+            <span className="shrink-0 rounded-full bg-expense/15 px-2 py-0.5 text-[10px] font-semibold text-expense" title={`Já usado: ${brl(usedNow)} · fatura importada: ${brl(invoiceTotal(monthItems))}`}>
               desatualizado
             </span>
           )}
