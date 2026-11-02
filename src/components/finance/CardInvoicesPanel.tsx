@@ -90,8 +90,10 @@ export function CardInvoicesPanel({
     <div className="relative">
 
 
+      {children}
+
       {/* Cabeçalho: chips de mês no lugar do título + seta de expandir */}
-      <div className="flex items-center gap-1 border-b border-hero-foreground/10 pr-3 pl-3">
+      <div className="flex items-center gap-1 border-t border-hero-foreground/10 pr-3 pl-3">
         <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto py-2.5">
           {cardMonthOptions().map((m) => {
             const active = m.key === month;
@@ -127,7 +129,6 @@ export function CardInvoicesPanel({
         </Button>
       </div>
 
-      {children}
 
       {open && (
         <ul className="border-t border-hero-foreground/10 pt-2 pb-2">
