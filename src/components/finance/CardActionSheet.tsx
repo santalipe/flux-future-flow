@@ -51,7 +51,7 @@ export function CardActionSheet({
       >
         <SheetHeader>
           <SheetTitle>
-            {action === "usado" ? "Total já usado" : "Nova despesa prevista"}
+            {action === "usado" ? "Total já usado" : "Nova despesa planejada"}
           </SheetTitle>
         </SheetHeader>
 
