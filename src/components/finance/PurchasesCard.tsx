@@ -181,8 +181,9 @@ export function PurchasesCard({ card, firstCardId, month }: { card: Category; fi
     <section className="rounded-3xl border bg-card shadow-soft overflow-hidden">
       <div className="flex items-center gap-2 px-5 py-4">
         <button type="button" onClick={() => setOpen(!open)} className="press flex min-w-0 flex-1 items-center gap-2 text-left">
-          <span className="text-sm font-semibold">Compras da fatura</span>
-          {open && <span className="truncate text-[11px] text-muted-foreground tabular-nums">{stampLabel ?? "sem importação"}</span>}
+          {open
+            ? <span className="truncate whitespace-nowrap text-xs text-muted-foreground tabular-nums">{stampLabel ? `Atualizado ${stampLabel}` : "Sem importação"}</span>
+            : <span className="text-sm font-semibold">Compras da fatura</span>}
         </button>
         {open && <span className="text-sm font-semibold tabular-nums">{brl(total)}</span>}
         <button type="button" aria-label="Importar CSV" onClick={() => fileRef.current?.click()} className="press p-1 text-muted-foreground/70">
