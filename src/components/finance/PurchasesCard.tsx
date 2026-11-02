@@ -1,7 +1,5 @@
-import { useMemo, useState } from "react";
-import { useServerFn } from "@tanstack/react-start";
-import { useQuery } from "@tanstack/react-query";
-import { Check, ChevronDown, Loader2, Plus, RefreshCw } from "lucide-react";
+import { useMemo, useRef, useState } from "react";
+import { Check, ChevronDown, Plus, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { SwipeRow } from "@/components/finance/SwipeRow";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -10,30 +8,40 @@ import { Input } from "@/components/ui/input";
 import { useFinance } from "@/lib/finance/store";
 import { useBrl } from "@/lib/finance/money";
 import { usePersistedState } from "@/lib/use-persisted-state";
-import { listPluggyPurchases, type PluggyPurchase } from "@/lib/pluggy.functions";
-import { PLUGGY_ITEM_KEY } from "@/components/finance/PluggyConnectLink";
+import { mergePurchases, parseInvoiceCsv, type CsvPurchase } from "@/lib/finance/csv-import";
 import type { Category } from "@/lib/finance/types";
 
-/** Compras da fatura (Open Finance) — swipe para associar a uma categoria do planejamento. */
-export function PluggyPurchasesCard({ cards, month }: { cards: Category[]; month: string }) {
+/** Compras da fatura (importadas por CSV no mês selecionado) — swipe para associar a uma categoria do planejamento. */
+export function PurchasesCard({ cards, month }: { cards: Category[]; month: string }) {
   const state = useFinance();
   const brl = useBrl();
-  const fetchFn = useServerFn(listPluggyPurchases);
-  const [open, setOpen] = usePersistedState<boolean>("ora.pluggyCardOpen", true);
-  const [cardId, setCardId] = usePersistedState<string>("ora.pluggyCardId", cards[0]?.id ?? "");
-  const [assigned, setAssigned] = usePersistedState<Record<string, string>>("ora.pluggyAssigned", {});
-  const [picking, setPicking] = useState<PluggyPurchase | null>(null);
+  const [open, setOpen] = usePersistedState<boolean>("ora.purchasesCardOpen", true);
+  const [cardId, setCardId] = usePersistedState<string>("ora.purchasesCardId", cards[0]?.id ?? "");
+  const [assigned, setAssigned] = usePersistedState<Record<string, string>>("ora.purchasesAssigned", {});
+  const [picking, setPicking] = useState<CsvPurchase | null>(null);
   const [newCat, setNewCat] = useState("");
   const [showDone, setShowDone] = useState(false);
 
-  const q = useQuery({
-    queryKey: ["pluggy-purchases"],
-    queryFn: () => fetchFn({ data: { itemId: localStorage.getItem(PLUGGY_ITEM_KEY) } }),
-    staleTime: 5 * 60_000,
-  });
+  const [byMonth, setByMonth] = usePersistedState<Record<string, CsvPurchase[]>>("ora.csvPurchases", {});
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const onFile = async (file: File) => {
+    try {
+      const incoming = parseInvoiceCsv(await file.text());
+      if (incoming.length === 0) { toast.error("Nenhuma compra encontrada no arquivo"); return; }
+      const { merged, added, kept } = mergePurchases(byMonth[month] ?? [], incoming);
+      const label = new Date(`${month}-01T12:00:00`).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+      if (added === 0) { toast(`Nada novo — ${kept} compras já estavam na fatura de ${label}`); return; }
+      if (!window.confirm(`${incoming.length} compras lidas. ${kept} já cadastradas, ${added} novas serão adicionadas à fatura de ${label}. Confirmar?`)) return;
+      setByMonth({ ...byMonth, [month]: merged });
+      toast.success(`${added} compras adicionadas`);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Não foi possível ler o arquivo");
+    }
+  };
 
   const card = cards.find((c) => c.id === cardId) ?? cards[0];
-  const monthItems = (q.data?.items ?? []).filter((p) => p.month === month);
+  const monthItems = [...(byMonth[month] ?? [])].sort((a, b) => b.date.localeCompare(a.date));
   const pending = monthItems.filter((p) => !assigned[p.id]);
   const done = monthItems.filter((p) => assigned[p.id]);
 
@@ -48,7 +56,7 @@ export function PluggyPurchasesCard({ cards, month }: { cards: Category[]; month
     return { planned: cats.filter((c) => ids.has(c.id)), extra: cats.filter((c) => !ids.has(c.id)) };
   }, [state, card, month]);
 
-  const assign = (p: PluggyPurchase, cat: Category) => {
+  const assign = (p: CsvPurchase, cat: Category) => {
     if (!card) return;
     state.addCardEntry({
       cardId: card.id, categoryId: cat.id, month, description: p.description,
@@ -68,19 +76,14 @@ export function PluggyPurchasesCard({ cards, month }: { cards: Category[]; month
     assign(picking, { id, name, kind: "despesa", color } as Category);
   };
 
-  const fmt = (iso: string) =>
-    new Date(iso).toLocaleString("pt-BR", {
-      day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo",
-    });
+  const fmt = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 
-  const Row = ({ p }: { p: PluggyPurchase }) => (
+  const Row = ({ p }: { p: CsvPurchase }) => (
     <div className="flex items-center gap-3 px-5 py-2.5 bg-card">
       <div className="min-w-0 flex-1">
         <div className="truncate text-sm font-medium">{p.description}</div>
         <div className="truncate text-[10px] text-muted-foreground">
           {fmt(p.date)}
-          {p.installment && ` · ${p.installment}`}
-          {p.merchant && <span className="opacity-60"> · {p.merchant}</span>}
           {assigned[p.id] && <span className="text-foreground/70"> · {assigned[p.id]}</span>}
         </div>
       </div>
@@ -97,9 +100,11 @@ export function PluggyPurchasesCard({ cards, month }: { cards: Category[]; month
             <span className="rounded-full bg-muted px-1.5 text-[10px] tabular-nums">{pending.length}</span>
           )}
         </button>
-        <button type="button" aria-label="Atualizar" onClick={() => q.refetch()} className="press p-1 text-muted-foreground">
-          {q.isFetching ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
+        <button type="button" aria-label="Importar CSV" onClick={() => fileRef.current?.click()} className="press flex items-center gap-1 p-1 text-[11px] text-muted-foreground">
+          <Upload className="h-3.5 w-3.5" /> CSV
         </button>
+        <input ref={fileRef} type="file" accept=".csv,text/csv" className="hidden"
+          onChange={(e) => { const f = e.target.files?.[0]; if (f) onFile(f); e.target.value = ""; }} />
         <ChevronDown className={`h-4 w-4 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />
       </div>
       {open && (
@@ -114,16 +119,8 @@ export function PluggyPurchasesCard({ cards, month }: { cards: Category[]; month
               ))}
             </div>
           )}
-          {q.isLoading ? (
-            <p className="px-5 py-3 text-xs text-muted-foreground">Carregando compras…</p>
-          ) : q.data?.error ? (
-            <p className="px-5 py-3 text-xs text-muted-foreground">
-              {q.data.error === "not_connected" || q.data.error === "no_card"
-                ? "Conecte o cartão em Contas → Conectar cartão (Open Finance)."
-                : "Não foi possível buscar as compras agora."}
-            </p>
-          ) : monthItems.length === 0 ? (
-            <p className="px-5 py-3 text-xs text-muted-foreground">Nenhuma compra nesta fatura.</p>
+          {monthItems.length === 0 ? (
+            <p className="px-5 py-3 text-xs text-muted-foreground">Nenhuma compra nesta fatura. Toque em CSV para importar.</p>
           ) : (
             <>
               <ul>

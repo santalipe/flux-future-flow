@@ -1,0 +1,72 @@
+/** Leitor de CSV de fatura (Nubank e similares): data, título, valor. */
+export type CsvPurchase = { id: string; date: string; description: string; amount: number };
+
+const norm = (s: string) =>
+  s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
+
+function splitLine(line: string, sep: string): string[] {
+  const out: string[] = [];
+  let cur = "";
+  let q = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') {
+      if (q && line[i + 1] === '"') { cur += '"'; i++; } else q = !q;
+    } else if (ch === sep && !q) { out.push(cur); cur = ""; }
+    else cur += ch;
+  }
+  out.push(cur);
+  return out.map((c) => c.trim());
+}
+
+function parseDate(s: string): string | null {
+  let m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+  m = s.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+  if (m) return `${m[3]}-${m[2]}-${m[1]}`;
+  return null;
+}
+
+export function parseAmount(s: string): number | null {
+  let t = s.replace(/[R$\s]/g, "");
+  if (!t) return null;
+  if (t.includes(",") && t.includes(".")) {
+    t = t.lastIndexOf(",") > t.lastIndexOf(".") ? t.replace(/\./g, "").replace(",", ".") : t.replace(/,/g, "");
+  } else if (t.includes(",")) t = t.replace(",", ".");
+  const n = Number(t);
+  return Number.isFinite(n) ? n : null;
+}
+
+/** Lê o texto do CSV. Ignora valores negativos/zero (pagamentos, estornos). */
+export function parseInvoiceCsv(text: string): CsvPurchase[] {
+  const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/).filter((l) => l.trim());
+  if (lines.length < 2) return [];
+  const sep = (lines[0].match(/;/g)?.length ?? 0) > (lines[0].match(/,/g)?.length ?? 0) ? ";" : ",";
+  const head = splitLine(lines[0], sep).map(norm);
+  const find = (names: string[]) => head.findIndex((h) => names.includes(h));
+  const di = find(["date", "data"]);
+  const ti = find(["title", "titulo", "descricao", "description", "estabelecimento"]);
+  const ai = find(["amount", "valor", "value"]);
+  if (di < 0 || ti < 0 || ai < 0) throw new Error("Colunas data, título e valor não encontradas");
+  const counts = new Map<string, number>();
+  const out: CsvPurchase[] = [];
+  for (const line of lines.slice(1)) {
+    const cols = splitLine(line, sep);
+    const date = parseDate(cols[di] ?? "");
+    const amount = parseAmount(cols[ai] ?? "");
+    const description = (cols[ti] ?? "").trim();
+    if (!date || amount == null || amount <= 0 || !description) continue;
+    const base = `${date}|${norm(description)}|${amount.toFixed(2)}`;
+    const n = (counts.get(base) ?? 0) + 1;
+    counts.set(base, n);
+    out.push({ id: `${base}|${n}`, date, description, amount });
+  }
+  return out;
+}
+
+/** Junta sem duplicar: mesma data+título+valor só entra se for uma ocorrência nova. */
+export function mergePurchases(existing: CsvPurchase[], incoming: CsvPurchase[]) {
+  const ids = new Set(existing.map((p) => p.id));
+  const added = incoming.filter((p) => !ids.has(p.id));
+  return { merged: [...existing, ...added], added: added.length, kept: incoming.length - added.length };
+}
