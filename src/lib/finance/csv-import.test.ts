@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { mergePurchases, parseInvoiceCsv } from "./csv-import";
 
 const csv = `date,title,amount
