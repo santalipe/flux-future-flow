@@ -16,9 +16,9 @@ export function PurchasesCard({ cards, month }: { cards: Category[]; month: stri
   const state = useFinance();
   const brl = useBrl();
   const fetchFn = useServerFn(listCsvPurchases);
-  const [open, setOpen] = usePersistedState<boolean>("ora.pluggyCardOpen", true);
-  const [cardId, setCardId] = usePersistedState<string>("ora.pluggyCardId", cards[0]?.id ?? "");
-  const [assigned, setAssigned] = usePersistedState<Record<string, string>>("ora.pluggyAssigned", {});
+  const [open, setOpen] = usePersistedState<boolean>("ora.purchasesCardOpen", true);
+  const [cardId, setCardId] = usePersistedState<string>("ora.purchasesCardId", cards[0]?.id ?? "");
+  const [assigned, setAssigned] = usePersistedState<Record<string, string>>("ora.purchasesAssigned", {});
   const [picking, setPicking] = useState<CsvPurchase | null>(null);
   const [newCat, setNewCat] = useState("");
   const [showDone, setShowDone] = useState(false);
