@@ -11,6 +11,8 @@ import { activeTransactions, categoryBreakdown, currentDateParts, horizonEndRel,
 import { Switch } from "@/components/ui/switch";
 import { useBrl } from "@/lib/finance/money";
 import type { Category } from "@/lib/finance/types";
+import { monthKey } from "@/lib/finance/cards";
+import { splitRelMonth } from "@/lib/finance/calc";
 
 export const Route = createFileRoute("/categorias")({
   head: () => ({
@@ -76,17 +78,46 @@ function CategoriasPage() {
   }, [visibleState, month, now.month, now.year]);
 
   const [open, setOpen] = useState<string | null>(null);
+  const [view, setView] = usePersistedState<"vista" | "cartao">("ora.catView", "vista");
+
+  // Cartão: previsto x usado por categoria nos lançamentos de fatura
+  const cardRows = useMemo(() => {
+    const keys = new Set(
+      (month === "all" ? monthOptions : [month]).map((m) => { const p = splitRelMonth(now.year, m); return monthKey(p.year, p.month); }),
+    );
+    const map = new Map<string, { cat?: Category; planned: number; used: number }>();
+    for (const e of state.cardEntries) {
+      if (!keys.has(e.month) || !e.categoryId) continue;
+      const cat = state.categories.find((c) => c.id === e.categoryId);
+      if (!cat || cat.isCard) continue;
+      const r = map.get(cat.id) ?? { cat, planned: 0, used: 0 };
+      if (e.status === "usado") r.used += e.amount; else r.planned += e.amount;
+      map.set(cat.id, r);
+    }
+    return [...map.values()].sort((a, b) => Math.max(b.planned, b.used) - Math.max(a.planned, a.used));
+  }, [state.cardEntries, state.categories, month, monthOptions, now.year]);
 
   return (
     <AppShell title="Categorias" subtitle="Gastos detalhados">
 
-      <div className="flex items-center rounded-2xl border bg-card px-4 py-2.5 shadow-soft">
+      <div className="flex items-center justify-between gap-3 rounded-2xl border bg-card px-4 py-2.5 shadow-soft">
+        <div className="flex rounded-full bg-muted p-0.5 text-[11px] font-medium">
+          {(["vista", "cartao"] as const).map((v) => (
+            <button key={v} type="button" onClick={() => setView(v)}
+              className={`press rounded-full px-3 py-1 ${view === v ? "bg-card text-foreground shadow-soft" : "text-muted-foreground"}`}>
+              {v === "vista" ? "À vista" : "Cartão"}
+            </button>
+          ))}
+        </div>
         <label className="flex items-center gap-2 text-[11px] font-medium text-muted-foreground">
           <Switch checked={showDone} onCheckedChange={setShowDone} aria-label="Exibir concluídos" />
           Concluídos
         </label>
       </div>
 
+      {view === "cartao" ? (
+        <CardAnalysis rows={cardRows} label={month === "all" ? "todos os meses" : monthLabelRel(month, now.year, true)} brl={brl} />
+      ) : (
       <section className="rounded-3xl border bg-card p-5 shadow-soft">
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -175,6 +206,7 @@ function CategoriasPage() {
           </>
         )}
       </section>
+      )}
 
       <div className="pt-1">
         <button
@@ -221,6 +253,53 @@ function CategoriasPage() {
         </HomeDockRow>
       </FilterDock>
     </AppShell>
+  );
+}
+
+function CardAnalysis({ rows, label, brl }: {
+  rows: { cat?: Category; planned: number; used: number }[]; label: string; brl: (n: number) => string;
+}) {
+  const used = rows.reduce((s, r) => s + r.used, 0);
+  const planned = rows.reduce((s, r) => s + r.planned, 0);
+  return (
+    <section className="rounded-3xl border bg-card p-5 shadow-soft">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Cartão · usado</div>
+          <div className="text-2xl font-semibold tabular-nums text-expense">{brl(used)}</div>
+          <div className="text-[11px] text-muted-foreground tabular-nums">de {brl(planned)} planejados</div>
+        </div>
+        <div className="text-[10px] uppercase tracking-wider text-muted-foreground text-right">{label}</div>
+      </div>
+      {rows.length === 0 ? (
+        <div className="mt-4 text-sm text-muted-foreground">Sem lançamentos de cartão neste período.</div>
+      ) : (
+        <ul className="mt-4 divide-y">
+          {rows.map((r) => {
+            const color = r.cat?.color ?? "#94a3b8";
+            const unplanned = r.planned <= 0;
+            const pct = unplanned ? 100 : Math.min(100, (r.used / r.planned) * 100);
+            const over = !unplanned && r.used > r.planned;
+            return (
+              <li key={r.cat?.id} className={`py-3 ${unplanned ? "opacity-60" : ""}`}>
+                <div className="flex items-center gap-3">
+                  <span className="h-2.5 w-2.5 rounded-full shrink-0" style={{ background: color }} />
+                  <span className="text-sm font-medium truncate flex-1 min-w-0">
+                    {r.cat?.name}
+                    {unplanned && <span className="ml-1.5 text-[10px] font-normal text-muted-foreground">sem planejamento</span>}
+                  </span>
+                  <span className={`text-sm font-semibold tabular-nums whitespace-nowrap ${over ? "text-expense" : ""}`}>{brl(r.used)}</span>
+                  {!unplanned && <span className="text-[11px] tabular-nums text-muted-foreground whitespace-nowrap">/ {brl(r.planned)}</span>}
+                </div>
+                <div className="mt-2 ml-5 h-1.5 rounded-full bg-muted overflow-hidden">
+                  <span className="block h-full rounded-full" style={{ width: `${pct}%`, background: color }} />
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
   );
 }
 
