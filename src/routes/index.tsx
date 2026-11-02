@@ -22,7 +22,8 @@ import { toggleDoneWithUndo } from "@/lib/finance/undo";
 import { TransactionDeleteButton } from "@/components/finance/TransactionDeleteAction";
 
 import { Cell, Pie, PieChart, ResponsiveContainer } from "recharts";
-import { BalanceProjectionChart } from "@/components/finance/BalanceProjectionChart";
+import { ChartFullscreen, HomeAccountsList } from "@/components/finance/HomeAccountsList";
+import { LineChart } from "lucide-react";
 import { cardCategories, cardMonthOptions, cardSummary, nextMonthKey } from "@/lib/finance/cards";
 import { usePersistedState } from "@/lib/use-persisted-state";
 import { CardProgressCard } from "@/components/finance/CardProgressCard";
@@ -183,6 +184,7 @@ function Dashboard() {
     false,
     (v) => typeof v === "boolean",
   );
+  const [chartFull, setChartFull] = useState(false);
   const [chartCollapsed, setChartCollapsed] = usePersistedState<boolean>(
     "ora.chartCollapsed",
     true,
@@ -464,6 +466,14 @@ function Dashboard() {
           )}
           <button
             type="button"
+            onClick={(e) => { e.preventDefault(); e.stopPropagation(); setChartFull(true); }}
+            aria-label="Ver gráfico na horizontal"
+            className="press inline-flex items-center justify-center rounded-full border border-current/20 p-1.5 opacity-70 hover:opacity-100"
+          >
+            <LineChart className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
             onClick={(e) => { e.preventDefault(); e.stopPropagation(); setChartCollapsed((v) => !v); }}
             aria-label={chartCollapsed ? "Expandir gráfico" : "Ocultar gráfico"}
             className="press inline-flex items-center justify-center rounded-full border border-current/20 p-1.5 text-[11px] opacity-70 hover:opacity-100"
@@ -521,11 +531,14 @@ function Dashboard() {
           </div>
         </Link>
 
-        {/* gráfico colapsável abaixo dos big numbers */}
+        {/* contas ao expandir */}
         {!chartCollapsed && (
-          <div className="relative mt-5 border-t border-current/15 pt-4">
-            <BalanceProjectionChart data={chartData} goal={goal} />
+          <div className="relative mt-4 border-t border-current/15 pt-1">
+            <HomeAccountsList />
           </div>
+        )}
+        {chartFull && (
+          <ChartFullscreen data={chartData} goal={goal} onClose={() => setChartFull(false)} />
         )}
       </div>
 
