@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { Plus, Settings2, Trash2, X } from "lucide-react";
+import { Pencil, Plus, Settings2, Trash2, X } from "lucide-react";
 import { useFinance } from "@/lib/finance/store";
 import { accountBalances, centsToNumber, maskCents, onlyDigits } from "@/lib/finance/calc";
 import { useBrl } from "@/lib/finance/money";
@@ -43,6 +43,16 @@ export function HomeAccountsList() {
 
   return (
     <div onClick={stop}>
+      <div className="flex justify-end pb-1">
+        <button
+          type="button"
+          onClick={(e) => { stop(e); setManage(true); }}
+          aria-label="Gerenciar contas"
+          className="press grid h-7 w-7 place-items-center rounded-full border border-current/20 opacity-60 hover:opacity-100"
+        >
+          <Settings2 className="h-3.5 w-3.5" />
+        </button>
+      </div>
       <ul className="-mx-3">
         {rows.map(({ account, balance }) => (
           <li key={account.id} className="flex h-10 items-center gap-2.5 px-3">
@@ -98,16 +108,6 @@ export function HomeAccountsList() {
           </li>
         ))}
       </ul>
-      <div className="flex justify-end pt-1">
-        <button
-          type="button"
-          onClick={(e) => { stop(e); setManage(true); }}
-          aria-label="Gerenciar contas"
-          className="press grid h-7 w-7 place-items-center rounded-full border border-current/20 opacity-60 hover:opacity-100"
-        >
-          <Settings2 className="h-3.5 w-3.5" />
-        </button>
-      </div>
       <ManageAccountsSheet open={manage} onOpenChange={setManage} />
     </div>
   );
@@ -179,8 +179,9 @@ function ManageAccountsSheet({ open, onOpenChange }: { open: boolean; onOpenChan
 }
 
 /** Gráfico da projeção sempre na horizontal, em tela cheia. */
-export function ChartFullscreen({ data, goal, onClose }: { data: ProjectionPoint[]; goal: number; onClose: () => void }) {
+export function ChartFullscreen({ data, goal, onGoalChange, onClose }: { data: ProjectionPoint[]; goal: number; onGoalChange?: (v: number) => void; onClose: () => void }) {
   const [portrait, setPortrait] = useState(false);
+  const [editingGoal, setEditingGoal] = useState(false);
   useEffect(() => {
     const mq = window.matchMedia("(orientation: portrait)");
     const apply = () => setPortrait(mq.matches);
@@ -213,6 +214,34 @@ export function ChartFullscreen({ data, goal, onClose }: { data: ProjectionPoint
         >
           <X className="h-4 w-4" />
         </button>
+        {onGoalChange && (
+          <div className="absolute left-3 top-3 z-10">
+            {editingGoal ? (
+              <input
+                autoFocus
+                type="tel"
+                inputMode="numeric"
+                defaultValue={goal > 0 ? String(Math.round(goal)) : ""}
+                placeholder="Meta em R$"
+                onBlur={(e) => {
+                  const v = Number(e.target.value.replace(/\D/g, ""));
+                  onGoalChange(Number.isFinite(v) ? v : 0);
+                  setEditingGoal(false);
+                }}
+                onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }}
+                className="h-9 w-32 rounded-full border border-current/20 bg-transparent px-3 text-sm outline-none tabular-nums"
+              />
+            ) : (
+              <button
+                type="button"
+                onClick={() => setEditingGoal(true)}
+                className="press inline-flex items-center gap-1 rounded-full border border-current/20 px-2.5 py-1 text-[11px] opacity-70 hover:opacity-100"
+              >
+                <Pencil className="h-2.5 w-2.5" /> {goal > 0 ? "editar meta" : "definir meta"}
+              </button>
+            )}
+          </div>
+        )}
         <div className="flex min-h-0 flex-1 items-center">
           <div className="w-full">
             <BalanceProjectionChart data={data} goal={goal} />

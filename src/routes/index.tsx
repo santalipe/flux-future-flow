@@ -177,7 +177,6 @@ function Dashboard() {
 
 
 
-  const [editingGoal, setEditingGoal] = useState(false);
   const [cardAction, setCardAction] = useState<"usado" | "previsto" | null>(null);
   const [invoicesOpen, setInvoicesOpen] = usePersistedState<boolean>(
     "ora.homeInvoicesOpen",
@@ -439,31 +438,6 @@ function Dashboard() {
       >
 
         <div className="relative flex items-center justify-start gap-2">
-          {editingGoal ? (
-            <input
-              autoFocus
-              type="tel"
-              inputMode="numeric"
-              defaultValue={goal > 0 ? String(Math.round(goal)) : ""}
-              placeholder="Meta em R$"
-              onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
-              onBlur={(e) => {
-                const v = Number(e.target.value.replace(/\D/g, ""));
-                setGoal(Number.isFinite(v) ? v : 0);
-                setEditingGoal(false);
-              }}
-              onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }}
-              className="h-6 w-24 rounded-full border border-current/20 bg-transparent px-2 text-[10px] outline-none tabular-nums"
-            />
-          ) : (
-            <button
-              type="button"
-              onClick={(e) => { e.preventDefault(); e.stopPropagation(); setEditingGoal(true); }}
-              className="press inline-flex items-center gap-1 rounded-full border border-current/20 px-2 py-0.5 text-[11px] opacity-70 hover:opacity-100"
-            >
-              <Pencil className="h-2.5 w-2.5" /> {goal > 0 ? "editar meta" : "definir meta"}
-            </button>
-          )}
           <button
             type="button"
             onClick={(e) => { e.preventDefault(); e.stopPropagation(); setChartFull(true); }}
@@ -527,7 +501,7 @@ function Dashboard() {
           </div>
         )}
         {chartFull && (
-          <ChartFullscreen data={chartData} goal={goal} onClose={() => setChartFull(false)} />
+          <ChartFullscreen data={chartData} goal={goal} onGoalChange={setGoal} onClose={() => setChartFull(false)} />
         )}
       </div>
 
