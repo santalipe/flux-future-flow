@@ -1,59 +1,165 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { X } from "lucide-react";
+import { Plus, Settings2, Trash2, X } from "lucide-react";
 import { useFinance } from "@/lib/finance/store";
-import { accountBalances } from "@/lib/finance/calc";
+import { accountBalances, centsToNumber, maskCents, onlyDigits } from "@/lib/finance/calc";
 import { useBrl } from "@/lib/finance/money";
 import { displayColor, useIsDark } from "@/lib/finance/display-color";
 import { BalanceProjectionChart, type ProjectionPoint } from "@/components/finance/BalanceProjectionChart";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { SyncCard } from "@/components/finance/SyncCard";
 
 const palette = ["#8a05be", "#ec7000", "#5b6cff", "#22c55e", "#f97316", "#0ea5e9", "#ef4444", "#8a8f98"];
 
-/** Contas do card de saldo: linhas padronizadas; o círculo troca a cor. */
+const stop = (e: { preventDefault: () => void; stopPropagation: () => void }) => { e.preventDefault(); e.stopPropagation(); };
+
+/** Contas do card de saldo: toque na linha edita o saldo; o círculo troca a cor. */
 export function HomeAccountsList() {
   const state = useFinance();
   const brl = useBrl();
   const isDark = useIsDark();
   const [picking, setPicking] = useState<string | null>(null);
+  const [editing, setEditing] = useState<string | null>(null);
+  const [digits, setDigits] = useState("");
+  const [manage, setManage] = useState(false);
   const rows = accountBalances(state);
 
+  const save = (id: string) => {
+    if (digits) state.updateAccount(id, { initialBalance: centsToNumber(digits) });
+    setEditing(null);
+  };
+
   return (
-    <ul className="-mx-3">
-      {rows.map(({ account, balance }) => (
-        <li key={account.id} className="flex h-10 items-center gap-2.5 px-3">
-          <button
-            type="button"
-            onClick={(e) => { e.preventDefault(); e.stopPropagation(); setPicking(picking === account.id ? null : account.id); }}
-            aria-label={`Trocar cor de ${account.name}`}
-            className="press h-4 w-4 shrink-0 rounded-full ring-1 ring-foreground/10"
-            style={{ background: displayColor(account.color, isDark) }}
-          />
-          {picking === account.id ? (
-            <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-2 overflow-x-auto">
-              {palette.map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  aria-label={c}
-                  onClick={(e) => {
-                    e.preventDefault(); e.stopPropagation();
-                    state.updateAccount(account.id, { color: c });
-                    setPicking(null);
-                  }}
-                  className={`press h-6 w-6 shrink-0 rounded-full ${account.color === c ? "ring-2 ring-foreground ring-offset-1 ring-offset-card" : ""}`}
-                  style={{ background: displayColor(c, isDark) }}
+    <div onClick={stop}>
+      <ul className="-mx-3">
+        {rows.map(({ account, balance }) => (
+          <li key={account.id} className="flex h-10 items-center gap-2.5 px-3">
+            <button
+              type="button"
+              onClick={(e) => { stop(e); setPicking(picking === account.id ? null : account.id); }}
+              aria-label={`Trocar cor de ${account.name}`}
+              className="press h-4 w-4 shrink-0 rounded-full ring-1 ring-foreground/10"
+              style={{ background: displayColor(account.color, isDark) }}
+            />
+            {picking === account.id ? (
+              <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-2 overflow-x-auto">
+                {palette.map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    aria-label={c}
+                    onClick={(e) => { stop(e); state.updateAccount(account.id, { color: c }); setPicking(null); }}
+                    className={`press h-6 w-6 shrink-0 rounded-full ${account.color === c ? "ring-2 ring-foreground ring-offset-1 ring-offset-card" : ""}`}
+                    style={{ background: displayColor(c, isDark) }}
+                  />
+                ))}
+              </div>
+            ) : editing === account.id ? (
+              <form onSubmit={(e) => { stop(e); save(account.id); }} className="flex min-w-0 flex-1 items-center gap-2">
+                <span className="min-w-0 flex-1 truncate text-sm">{account.name}</span>
+                <input
+                  autoFocus
+                  inputMode="numeric"
+                  value={digits ? maskCents(digits) : ""}
+                  placeholder={brl(balance)}
+                  onChange={(e) => setDigits(onlyDigits(e.target.value))}
+                  onBlur={() => save(account.id)}
+                  className="w-28 rounded-lg bg-muted px-2 py-1 text-right text-sm tabular-nums outline-none focus:ring-1 focus:ring-foreground/30"
                 />
-              ))}
-            </div>
-          ) : (
-            <>
-              <span className="min-w-0 flex-1 truncate text-sm">{account.name}</span>
-              <span className="shrink-0 text-sm font-semibold tabular-nums">{brl(balance)}</span>
-            </>
-          )}
-        </li>
-      ))}
-    </ul>
+              </form>
+            ) : (
+              <button
+                type="button"
+                onClick={(e) => { stop(e); setDigits(""); setEditing(account.id); }}
+                aria-label={`Editar saldo de ${account.name}`}
+                className="press flex h-full min-w-0 flex-1 items-center gap-2 text-left"
+              >
+                <span className="min-w-0 flex-1 truncate text-sm">{account.name}</span>
+                <span className="shrink-0 text-sm font-semibold tabular-nums">{brl(balance)}</span>
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+      <div className="flex justify-end pt-1">
+        <button
+          type="button"
+          onClick={(e) => { stop(e); setManage(true); }}
+          aria-label="Gerenciar contas"
+          className="press grid h-7 w-7 place-items-center rounded-full border border-current/20 opacity-60 hover:opacity-100"
+        >
+          <Settings2 className="h-3.5 w-3.5" />
+        </button>
+      </div>
+      <ManageAccountsSheet open={manage} onOpenChange={setManage} />
+    </div>
+  );
+}
+
+function ManageAccountsSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
+  const state = useFinance();
+  const isDark = useIsDark();
+  const [name, setName] = useState("");
+  const [digits, setDigits] = useState("");
+
+  const add = () => {
+    if (!name.trim()) return;
+    state.addAccount({
+      name: name.trim(),
+      initialBalance: centsToNumber(digits),
+      color: palette[state.accounts.length % palette.length],
+      kind: "conta",
+    });
+    setName(""); setDigits("");
+  };
+
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent side="bottom" className="max-h-[85dvh] overflow-y-auto rounded-t-3xl">
+        <SheetHeader>
+          <SheetTitle>Contas</SheetTitle>
+        </SheetHeader>
+        <ul className="mt-3">
+          {state.accounts.map((a) => (
+            <li key={a.id} className="flex h-10 items-center gap-2.5">
+              <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: displayColor(a.color, isDark) }} />
+              <input
+                defaultValue={a.name}
+                onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== a.name) state.updateAccount(a.id, { name: v }); }}
+                aria-label="Nome da conta"
+                className="min-w-0 flex-1 bg-transparent text-sm outline-none focus:underline"
+              />
+              <button
+                type="button"
+                onClick={() => state.removeAccount(a.id)}
+                aria-label={`Excluir ${a.name}`}
+                className="press grid h-8 w-8 place-items-center rounded-full hover:bg-expense-soft"
+              >
+                <Trash2 className="h-3.5 w-3.5 text-expense" />
+              </button>
+            </li>
+          ))}
+        </ul>
+        <form onSubmit={(e) => { e.preventDefault(); add(); }} className="mt-3 flex items-center gap-2">
+          <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Nova conta" className="flex-1" />
+          <Input
+            inputMode="numeric"
+            value={digits ? maskCents(digits) : ""}
+            onChange={(e) => setDigits(onlyDigits(e.target.value))}
+            placeholder="R$ 0,00"
+            className="w-28 text-right tabular-nums"
+          />
+          <Button type="submit" size="icon" className="shrink-0 rounded-full" aria-label="Adicionar conta">
+            <Plus className="h-4 w-4" />
+          </Button>
+        </form>
+        <div className="mt-5">
+          <SyncCard />
+        </div>
+      </SheetContent>
+    </Sheet>
   );
 }
 
