@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { mergePurchases, parseInvoiceCsv } from "./csv-import";
+import { invoiceTotal, mergePurchases, parseInvoiceCsv } from "./csv-import";
 
 const csv = `date,title,amount
 2026-10-15,Uber,25.00

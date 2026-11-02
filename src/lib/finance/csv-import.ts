@@ -70,3 +70,12 @@ export function mergePurchases(existing: CsvPurchase[], incoming: CsvPurchase[])
   const added = incoming.filter((p) => !ids.has(p.id));
   return { merged: [...existing, ...added], added: added.length, kept: incoming.length - added.length };
 }
+
+/**
+ * Total da fatura importada: todas as compras do arquivo, inclusive as
+ * dispensadas. É a base de comparação com o "já usado" lançado manualmente.
+ */
+export function invoiceTotal(purchases: CsvPurchase[]): number {
+  return purchases.reduce((s, p) => s + p.amount, 0);
+}
+
