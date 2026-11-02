@@ -609,23 +609,17 @@ function EntriesList({
                   />
                 </span>
                 <span className="relative flex min-w-0 items-center gap-2">
-                  <ChevronDown className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${open ? "" : "-rotate-90"}`} />
                   <span
-                    aria-hidden
-                    className="h-2 w-2 shrink-0 rounded-full"
-                    style={{ background: g.color }}
-                  />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[14px] font-bold tracking-tight text-foreground">{g.title}</span>
-                    <span className="block truncate text-[10px] leading-tight tabular-nums text-muted-foreground">
-                      <MoneyWithCents value={g.used} brlFn={brl} /> usados · <MoneyWithCents value={g.planned} brlFn={brl} /> previstos
-                    </span>
-                  </span>
-                  <span
-                    className="shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums"
+                    className="w-9 shrink-0 rounded-full py-0.5 text-center text-[10px] font-bold tabular-nums"
                     style={{ backgroundColor: `${g.color}2E`, color: g.color }}
                   >
                     {pct}%
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[14px] font-bold tracking-tight text-foreground">{g.title}</span>
+                    <span className="block whitespace-nowrap text-[10px] leading-tight tabular-nums text-muted-foreground">
+                      <MoneyWithCents value={g.used} brlFn={brl} /> usados · <MoneyWithCents value={g.planned} brlFn={brl} /> planejados
+                    </span>
                   </span>
                   <RemainingCents value={g.remaining} />
                 </span>
@@ -682,7 +676,7 @@ function EntryRow({
         <button
           type="button"
           onClick={() => onRemove("one")}
-          aria-label={previsto ? "Excluir item previsto desta fatura" : "Excluir item já gasto desta fatura"}
+          aria-label={previsto ? "Excluir item planejado desta fatura" : "Excluir item já gasto desta fatura"}
           className={`press grid h-8 w-8 shrink-0 place-items-center rounded-full transition-colors ${
             previsto
               ? "border border-expense/15 bg-tint-expense text-expense hover:bg-expense-soft"
@@ -699,7 +693,7 @@ function EntryRow({
           type="button"
           onClick={onEdit}
           className="w-[96px] shrink-0 pr-2.5 text-right"
-          aria-label={previsto ? "Valor previsto" : "Valor já gasto"}
+          aria-label={previsto ? "Valor planejado" : "Valor já gasto"}
         >
           <span
             className={`block text-[14px] font-semibold tabular-nums ${
