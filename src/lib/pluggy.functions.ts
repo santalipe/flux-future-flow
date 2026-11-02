@@ -74,23 +74,29 @@ export const listPluggyPurchases = createServerFn({ method: "POST" })
         const bills = (await billsRes.json()) as { results: { id: string; dueDate: string }[] };
         for (const b of bills.results ?? []) billMonth.set(b.id, b.dueDate.slice(0, 7));
       }
-      const from = new Date(Date.now() - 120 * 864e5).toISOString().slice(0, 10);
+      const from = new Date(Date.now() - 120 * 864e5).toISOString();
       const items: PluggyPurchase[] = [];
-      for (let page = 1; page <= 5; page++) {
-        const r = await fetch(
-          `https://api.pluggy.ai/transactions?accountId=${acc.id}&from=${from}&pageSize=500&page=${page}`,
-          { headers: h },
-        );
-        if (!r.ok) break;
+      let query: string | null = `?accountId=${acc.id}`;
+      for (let page = 0; page < 4 && query; page++) {
+        const r = await fetch(`https://api.pluggy.ai/v2/transactions${query}`, { headers: h });
+        if (!r.ok) {
+          console.error("Pluggy transactions failed", r.status);
+          break;
+        }
         const j = (await r.json()) as {
-          totalPages: number;
+          next?: string | null;
           results: {
             id: string; description: string; amount: number; date: string;
             merchant?: { name?: string; businessName?: string } | null;
-            creditCardMetadata?: { billId?: string; installmentNumber?: number; totalInstallments?: number } | null;
+            creditCardMetadata?: {
+              billId?: string; billForecastDate?: string;
+              installmentNumber?: number; totalInstallments?: number;
+            } | null;
           }[];
         };
+        let reachedOld = false;
         for (const t of j.results ?? []) {
+          if (t.date < from) { reachedOld = true; continue; }
           if (t.amount <= 0) continue; // ignora pagamentos/estornos
           const md = t.creditCardMetadata;
           items.push({
@@ -99,12 +105,13 @@ export const listPluggyPurchases = createServerFn({ method: "POST" })
             merchant: t.merchant?.businessName ?? t.merchant?.name ?? null,
             date: t.date,
             amount: Math.round(t.amount * 100) / 100,
-            month: (md?.billId && billMonth.get(md.billId)) || t.date.slice(0, 7),
+            month: (md?.billId && billMonth.get(md.billId)) || md?.billForecastDate?.slice(0, 7) || t.date.slice(0, 7),
             installment: md?.totalInstallments && md.totalInstallments > 1
               ? `${md.installmentNumber ?? 1}/${md.totalInstallments}` : null,
           });
         }
-        if (page >= (j.totalPages ?? 1)) break;
+        if (reachedOld) break;
+        query = j.next ? (j.next.startsWith("?") ? j.next : `?${j.next.split("?")[1] ?? ""}`) : null;
       }
       items.sort((a, b) => b.date.localeCompare(a.date));
       return { items, error: null };
