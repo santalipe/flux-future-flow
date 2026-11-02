@@ -33,7 +33,6 @@ export function HomeAccountsList() {
   const [picking, setPicking] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const [digits, setDigits] = useState("");
-  const [manage, setManage] = useState(false);
   const rows = accountBalances(state);
 
   const save = (id: string) => {
@@ -43,16 +42,6 @@ export function HomeAccountsList() {
 
   return (
     <div onClick={stop}>
-      <div className="flex justify-end pb-1">
-        <button
-          type="button"
-          onClick={(e) => { stop(e); setManage(true); }}
-          aria-label="Gerenciar contas"
-          className="press grid h-7 w-7 place-items-center rounded-full border border-current/20 opacity-60 hover:opacity-100"
-        >
-          <Settings2 className="h-3.5 w-3.5" />
-        </button>
-      </div>
       <ul className="-mx-3">
         {rows.map(({ account, balance }) => (
           <li key={account.id} className="flex h-10 items-center gap-2.5 px-3">
@@ -108,8 +97,25 @@ export function HomeAccountsList() {
           </li>
         ))}
       </ul>
-      <ManageAccountsSheet open={manage} onOpenChange={setManage} />
     </div>
+  );
+}
+
+/** Botão discreto que abre a janela de contas (renomear, excluir, incluir). */
+export function ManageAccountsButton() {
+  const [manage, setManage] = useState(false);
+  return (
+    <>
+      <button
+        type="button"
+        onClick={(e) => { stop(e); setManage(true); }}
+        aria-label="Gerenciar contas"
+        className="press inline-flex items-center justify-center rounded-full border border-current/20 p-1.5 opacity-70 hover:opacity-100"
+      >
+        <Settings2 className="h-3.5 w-3.5" />
+      </button>
+      <ManageAccountsSheet open={manage} onOpenChange={setManage} />
+    </>
   );
 }
 
