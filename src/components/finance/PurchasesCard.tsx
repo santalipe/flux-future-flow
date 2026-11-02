@@ -161,16 +161,14 @@ export function PurchasesCard({ card, firstCardId, month }: { card: Category; fi
   const Row = ({ p, tag }: { p: CsvPurchase; tag?: string }) => {
     const changed = renamed[key(p)];
     return (
-      <div className="flex items-center gap-3 px-5 py-2.5">
-        <div className="min-w-0 flex-1">
-          <div className="truncate text-sm font-medium">{nameOf(p)}</div>
-          <div className="truncate text-[10px] text-muted-foreground">
-            {fmt(p.date)}
-            {changed && <span className="opacity-60"> · {p.description}</span>}
-            {tag && <span className="text-foreground/70"> · {tag}</span>}
-          </div>
-        </div>
-        <span className="text-sm tabular-nums whitespace-nowrap">{brl(p.amount)}</span>
+      <div className="flex h-10 items-center gap-2.5 bg-card px-5">
+        <span className="w-9 shrink-0 text-[11px] tabular-nums text-muted-foreground">{fmt(p.date).slice(0, 5)}</span>
+        <span className="min-w-0 flex-1 truncate text-sm font-medium">
+          {nameOf(p)}
+          {changed && <span className="ml-1.5 text-[10px] font-normal text-muted-foreground/60">{p.description}</span>}
+          {tag && <span className="ml-1.5 text-[10px] font-normal text-muted-foreground">· {tag}</span>}
+        </span>
+        <span className="text-sm font-semibold tabular-nums whitespace-nowrap">{brl(p.amount)}</span>
       </div>
     );
   };
@@ -181,38 +179,27 @@ export function PurchasesCard({ card, firstCardId, month }: { card: Category; fi
 
   return (
     <section className="rounded-3xl border bg-card shadow-soft overflow-hidden">
-      <button type="button" onClick={() => setOpen(!open)} className="press flex w-full items-center justify-between px-5 py-4 text-left">
-        <span className="text-sm font-semibold">Compras da fatura</span>
-        <span className="flex items-center gap-2">
-          {pending.length > 0 && (
-            <span className="rounded-full bg-muted px-1.5 text-[10px] tabular-nums text-muted-foreground">{pending.length}</span>
-          )}
+      <div className="flex items-center gap-2 px-5 py-4">
+        <button type="button" onClick={() => setOpen(!open)} className="press flex min-w-0 flex-1 items-center gap-2 text-left">
+          <span className="text-sm font-semibold">Compras da fatura</span>
+          {open && <span className="truncate text-[11px] text-muted-foreground tabular-nums">{stampLabel ?? "sem importação"}</span>}
+        </button>
+        {open && <span className="text-sm font-semibold tabular-nums">{brl(total)}</span>}
+        <button type="button" aria-label="Importar CSV" onClick={() => fileRef.current?.click()} className="press p-1 text-muted-foreground/70">
+          <Upload className="h-3.5 w-3.5" />
+        </button>
+        <button type="button" aria-label={open ? "Recolher" : "Expandir"} onClick={() => setOpen(!open)} className="press p-1">
           <ChevronDown className={`h-4 w-4 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />
-        </span>
-      </button>
+        </button>
+      </div>
       <input ref={fileRef} type="file" accept=".csv,text/csv" className="hidden"
         onChange={(e) => { const f = e.target.files?.[0]; if (f) onFile(f); e.target.value = ""; }} />
       {open && (
-        <div className="grid grid-cols-2 gap-2 px-5 pb-3">
-          <div className="rounded-2xl bg-muted/60 px-3 py-2">
-            <div className="text-[10px] text-muted-foreground">Total</div>
-            <div className="text-sm font-semibold tabular-nums">{brl(total)}</div>
-          </div>
-          <button type="button" onClick={() => fileRef.current?.click()} className="press rounded-2xl bg-muted/60 px-3 py-2 text-left">
-            <div className="flex items-center gap-1 text-[10px] text-muted-foreground"><Upload className="h-3 w-3" /> Atualizado</div>
-            <div className="text-sm font-semibold tabular-nums">{stampLabel ?? "Importar CSV"}</div>
-          </button>
-        </div>
-      )}
-      {open && (
         <div className="pb-2">
           {monthItems.length === 0 ? (
-            <p className="px-5 py-3 text-xs text-muted-foreground">Nenhuma compra nesta fatura. Toque em Atualizado para importar o CSV.</p>
+            <p className="px-5 py-3 text-xs text-muted-foreground">Nenhuma compra nesta fatura.</p>
           ) : (
             <>
-              {pending.length > 0 && (
-                <p className="px-5 pb-1 text-[10px] text-muted-foreground/60">toque categoriza · → desconsidera · ← renomeia</p>
-              )}
               <ul>
                 {pending.map((p) => (
                   <SwipeRow key={p.id} onSwipeRight={() => dismiss(p)} onSwipeLeft={() => openRename(p)}>
