@@ -405,13 +405,18 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
             doneDelta.set(item.accountId, (doneDelta.get(item.accountId) ?? 0) + signed);
           }
         }
+        const doneAt = new Date().toISOString();
         mutate((s) => ({
           ...s,
           accounts:
             doneDelta.size > 0
               ? s.accounts.map((a) =>
                   doneDelta.has(a.id)
-                    ? { ...a, initialBalance: (a.initialBalance || 0) + doneDelta.get(a.id)! }
+                    ? {
+                        ...a,
+                        initialBalance: (a.initialBalance || 0) + doneDelta.get(a.id)!,
+                        balanceUpdatedAt: doneAt,
+                      }
                     : a,
                 )
               : s.accounts,
@@ -498,7 +503,11 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
               tx.accountId && delta !== 0
                 ? s.accounts.map((a) =>
                     a.id === tx.accountId
-                      ? { ...a, initialBalance: (a.initialBalance || 0) + delta }
+                      ? {
+                          ...a,
+                          initialBalance: (a.initialBalance || 0) + delta,
+                          balanceUpdatedAt: new Date().toISOString(),
+                        }
                       : a,
                   )
                 : s.accounts,
@@ -546,11 +555,28 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
           return { ...s, transactions: [...s.transactions, ...items.filter((t) => !existing.has(t.id))] };
         });
       },
-      addAccount: (a) => mutate((s) => ({ ...s, accounts: [...s.accounts, { ...a, id: uid() }] })),
+      addAccount: (a) =>
+        mutate((s) => ({
+          ...s,
+          accounts: [
+            ...s.accounts,
+            { ...a, balanceUpdatedAt: new Date().toISOString(), id: uid() },
+          ],
+        })),
       updateAccount: (id, patch) =>
         mutate((s) => ({
           ...s,
-          accounts: s.accounts.map((a) => (a.id === id ? { ...a, ...patch } : a)),
+          accounts: s.accounts.map((a) =>
+            a.id === id
+              ? {
+                  ...a,
+                  ...patch,
+                  ...("initialBalance" in patch
+                    ? { balanceUpdatedAt: new Date().toISOString() }
+                    : {}),
+                }
+              : a,
+          ),
         })),
       removeAccount: (id) =>
         mutate((s) => ({ ...s, accounts: s.accounts.filter((a) => a.id !== id) })),

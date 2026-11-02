@@ -23,6 +23,8 @@ export interface Account {
   initialBalance: number;
   color: string;
   kind?: "conta" | "cartao" | "investimento" | "carteira";
+  /** ISO de quando o saldo foi atualizado por último. */
+  balanceUpdatedAt?: string;
 }
 
 export interface Category {

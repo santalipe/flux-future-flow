@@ -15,6 +15,16 @@ const palette = ["#8a05be", "#ec7000", "#5b6cff", "#22c55e", "#f97316", "#0ea5e9
 
 const stop = (e: { preventDefault: () => void; stopPropagation: () => void }) => { e.preventDefault(); e.stopPropagation(); };
 
+const stampLabel = (iso?: string) =>
+  iso
+    ? new Date(iso).toLocaleString("pt-BR", {
+        day: "2-digit",
+        month: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+      })
+    : "";
+
 /** Contas do card de saldo: toque na linha edita o saldo; o círculo troca a cor. */
 export function HomeAccountsList() {
   const state = useFinance();
@@ -77,6 +87,11 @@ export function HomeAccountsList() {
                 className="press flex h-full min-w-0 flex-1 items-center gap-2 text-left"
               >
                 <span className="min-w-0 flex-1 truncate text-sm">{account.name}</span>
+                {account.balanceUpdatedAt && (
+                  <span className="shrink-0 text-[10px] tabular-nums text-muted-foreground/70">
+                    {stampLabel(account.balanceUpdatedAt)}
+                  </span>
+                )}
                 <span className="shrink-0 text-sm font-semibold tabular-nums">{brl(balance)}</span>
               </button>
             )}

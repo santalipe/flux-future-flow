@@ -41,6 +41,7 @@ export function buildWorkbook(state: FinanceState): XLSX.WorkBook {
     "Saldo inicial": a.initialBalance,
     Cor: a.color,
     Tipo: a.kind ?? "conta",
+    "Atualizado em": a.balanceUpdatedAt ?? "",
   }));
 
   const categories = state.categories.map((c) => ({
@@ -159,6 +160,7 @@ export async function parseXlsxToState(file: File, current: FinanceState): Promi
       kind: (["conta", "cartao", "investimento", "carteira"].includes(str(r["Tipo"]))
         ? (str(r["Tipo"]) as "conta")
         : "conta"),
+      ...(str(r["Atualizado em"]) ? { balanceUpdatedAt: str(r["Atualizado em"]) } : {}),
     }));
 
   const categories = catRows
