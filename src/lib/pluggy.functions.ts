@@ -32,3 +32,84 @@ export const createPluggyConnectToken = createServerFn({ method: "POST" }).handl
     return { token: null, error: "Serviço indisponível" };
   }
 });
+
+export type PluggyPurchase = {
+  id: string;
+  description: string;
+  merchant: string | null;
+  date: string; // ISO
+  amount: number; // positivo = compra
+  month: string; // "YYYY-MM" da fatura
+  installment: string | null;
+};
+
+/** Lista as compras do cartão de crédito conectado (últimos ~4 meses). */
+export const listPluggyPurchases = createServerFn({ method: "POST" })
+  .inputValidator((d: { itemId?: string | null }) => ({
+    itemId: typeof d?.itemId === "string" && /^[0-9a-f-]{36}$/i.test(d.itemId) ? d.itemId : null,
+  }))
+  .handler(async ({ data }) => {
+    const clientId = process.env["PLUGGY_CLIENT_ID"];
+    const clientSecret = process.env["PLUGGY_CLIENT_SECRET"];
+    const itemId = data.itemId ?? process.env["PLUGGY_ITEM_ID"] ?? null;
+    if (!clientId || !clientSecret || !itemId) return { items: [] as PluggyPurchase[], error: "not_connected" };
+    try {
+      const auth = await fetch("https://api.pluggy.ai/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ clientId, clientSecret }),
+      });
+      if (!auth.ok) return { items: [], error: "auth" };
+      const { apiKey } = (await auth.json()) as { apiKey: string };
+      const h = { "X-API-KEY": apiKey };
+      const accRes = await fetch(`https://api.pluggy.ai/accounts?itemId=${itemId}&type=CREDIT`, { headers: h });
+      if (!accRes.ok) return { items: [], error: "not_connected" };
+      const accs = (await accRes.json()) as { results: { id: string }[] };
+      const acc = accs.results?.[0];
+      if (!acc) return { items: [], error: "no_card" };
+
+      const billMonth = new Map<string, string>();
+      const billsRes = await fetch(`https://api.pluggy.ai/bills?accountId=${acc.id}`, { headers: h });
+      if (billsRes.ok) {
+        const bills = (await billsRes.json()) as { results: { id: string; dueDate: string }[] };
+        for (const b of bills.results ?? []) billMonth.set(b.id, b.dueDate.slice(0, 7));
+      }
+      const from = new Date(Date.now() - 120 * 864e5).toISOString().slice(0, 10);
+      const items: PluggyPurchase[] = [];
+      for (let page = 1; page <= 5; page++) {
+        const r = await fetch(
+          `https://api.pluggy.ai/transactions?accountId=${acc.id}&from=${from}&pageSize=500&page=${page}`,
+          { headers: h },
+        );
+        if (!r.ok) break;
+        const j = (await r.json()) as {
+          totalPages: number;
+          results: {
+            id: string; description: string; amount: number; date: string;
+            merchant?: { name?: string; businessName?: string } | null;
+            creditCardMetadata?: { billId?: string; installmentNumber?: number; totalInstallments?: number } | null;
+          }[];
+        };
+        for (const t of j.results ?? []) {
+          if (t.amount <= 0) continue; // ignora pagamentos/estornos
+          const md = t.creditCardMetadata;
+          items.push({
+            id: t.id,
+            description: t.description,
+            merchant: t.merchant?.businessName ?? t.merchant?.name ?? null,
+            date: t.date,
+            amount: Math.round(t.amount * 100) / 100,
+            month: (md?.billId && billMonth.get(md.billId)) || t.date.slice(0, 7),
+            installment: md?.totalInstallments && md.totalInstallments > 1
+              ? `${md.installmentNumber ?? 1}/${md.totalInstallments}` : null,
+          });
+        }
+        if (page >= (j.totalPages ?? 1)) break;
+      }
+      items.sort((a, b) => b.date.localeCompare(a.date));
+      return { items, error: null };
+    } catch (e) {
+      console.error("Pluggy purchases error", e);
+      return { items: [], error: "unavailable" };
+    }
+  });
