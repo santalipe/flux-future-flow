@@ -279,7 +279,10 @@ function CartoesPage() {
           </div>
           </div>
 
-          {activeFilter === "all" && <PurchasesCard cards={cards} month={month} />}
+          {(() => {
+            const pc = cards.find((c) => c.id === activeFilter) ?? cards[0];
+            return pc ? <PurchasesCard card={pc} firstCardId={cards[0].id} month={month} /> : null;
+          })()}
 
           <EntriesList
             entries={summary.entries}
@@ -597,7 +600,7 @@ function EntriesList({
                 type="button"
                 onClick={() => setOpenGroups((p) => ({ ...p, [g.key]: !open }))}
                 aria-expanded={open}
-                className="press relative w-full overflow-hidden bg-muted/70 px-4 py-3.5 text-left"
+                className={`press relative w-full overflow-hidden px-4 text-left ${g.planned > 0 ? "bg-muted/70 py-3.5" : "bg-transparent py-2.5 opacity-60"}`}
               >
                 <span aria-hidden className="absolute inset-0">
                   <span
