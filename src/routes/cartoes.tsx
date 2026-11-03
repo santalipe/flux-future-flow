@@ -620,7 +620,7 @@ function EntriesList({
                   <span className="flex items-baseline gap-1.5 leading-none">
                     <span className="truncate text-[11px] font-medium text-foreground/80">{g.title}</span>
                     <span className="shrink-0 whitespace-nowrap text-[10px] tabular-nums text-muted-foreground">
-                      {pct}%{g.planned > 0 ? ` (${brlShort(g.used)})` : ""}
+                      {pct}%{g.planned > 0 ? ` (${brl(g.used).replace(/^R\$\s?/, "")})` : ""}
                     </span>
                   </span>
                   <span aria-hidden className="relative block h-[2px] rounded-full bg-foreground/10">
