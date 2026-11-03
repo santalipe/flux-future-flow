@@ -23,7 +23,6 @@ import { TransactionDeleteButton } from "@/components/finance/TransactionDeleteA
 
 import { Cell, Pie, PieChart, ResponsiveContainer } from "recharts";
 import { ChartFullscreen, HomeAccountsList, ManageAccountsButton } from "@/components/finance/HomeAccountsList";
-import { LineChart } from "lucide-react";
 import { cardCategories, cardMonthOptions, cardSummary, nextMonthKey } from "@/lib/finance/cards";
 import { usePersistedState } from "@/lib/use-persisted-state";
 import { CardProgressCard } from "@/components/finance/CardProgressCard";
@@ -493,7 +492,7 @@ function Dashboard() {
               <span>{delta >= 0 ? "+" : "−"}{Math.abs(deltaPct).toFixed(0)}% até dez.</span>
             </div>
           </div>
-        </Link>
+        </button>
 
         {/* contas ao expandir */}
         {!chartCollapsed && (
