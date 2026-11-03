@@ -28,6 +28,11 @@ export function PurchasesCard({ card, firstCardId, month }: { card: Category; fi
   const [renamed, setRenamed] = usePersistedState<Record<string, string>>("ora.purchasesRenamed", {});
   const [byMonth, setByMonth] = usePersistedState<Record<string, CsvPurchase[]>>("ora.csvPurchases", {});
   const [importedAt, setImportedAt] = usePersistedState<Record<string, string>>("ora.csvImportedAt", {});
+  // Compras trazidas pela última importação de cada cartão/mês.
+  const [fresh, setFresh] = usePersistedState<Record<string, string[]>>("ora.csvNewPurchases", {});
+  const [flash, setFlash] = useState<string[]>([]);
+  const flashTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(flashTimer.current), []);
   const [picking, setPicking] = useState<CsvPurchase | null>(null);
   const [renaming, setRenaming] = useState<CsvPurchase | null>(null);
   const [renameText, setRenameText] = useState("");
@@ -51,12 +56,12 @@ export function PurchasesCard({ card, firstCardId, month }: { card: Category; fi
       const label = new Date(`${month}-01T12:00:00`).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
       const cardLabel = card.name.replace("Cartão ", "");
       const now = new Date().toISOString();
-      if (added === 0) {
+      if (added.length === 0) {
         setImportedAt({ ...importedAt, [bucket]: now });
         toast(`Nada novo — ${kept} compras já estavam na fatura ${cardLabel} de ${label}`);
         return;
       }
-      if (!window.confirm(`${incoming.length} compras lidas. ${kept} já cadastradas, ${added} novas serão adicionadas à fatura ${cardLabel} de ${label}. Confirmar?`)) return;
+      if (!window.confirm(`${incoming.length} compras lidas. ${kept} já cadastradas, ${added.length} novas serão adicionadas à fatura ${cardLabel} de ${label}. Confirmar?`)) return;
       const next = { ...byMonth, [bucket]: merged };
       // Migra chaves antigas do primeiro cartão para o formato por cartão.
       if (!byMonth[bucket] && card.id === firstCardId && byMonth[month]) {
@@ -70,13 +75,25 @@ export function PurchasesCard({ card, firstCardId, month }: { card: Category; fi
       }
       setByMonth(next);
       setImportedAt({ ...importedAt, [bucket]: now });
-      toast.success(`${added} compras adicionadas`);
+      const addedIds = added.map((p) => p.id);
+      setFresh({ ...fresh, [bucket]: addedIds });
+      setFlash(addedIds);
+      window.clearTimeout(flashTimer.current);
+      flashTimer.current = window.setTimeout(() => setFlash([]), 1600);
+      toast.success(`${added.length} compras adicionadas`);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Não foi possível ler o arquivo");
     }
   };
 
   const monthItems = [...stored].sort((a, b) => b.date.localeCompare(a.date));
+  const freshIds = new Set(fresh[bucket] ?? []);
+  const freshCount = monthItems.filter((p) => freshIds.has(p.id)).length;
+  const clearFresh = (p: CsvPurchase) => {
+    const list = fresh[bucket];
+    if (!list?.includes(p.id)) return;
+    setFresh({ ...fresh, [bucket]: list.filter((id) => id !== p.id) });
+  };
   const pending = monthItems.filter((p) => !assigned[key(p)] && !dismissed[key(p)]);
   const done = monthItems.filter((p) => assigned[key(p)]);
   const ignored = monthItems.filter((p) => !assigned[key(p)] && dismissed[key(p)]);
@@ -115,6 +132,7 @@ export function PurchasesCard({ card, firstCardId, month }: { card: Category; fi
 
   const assign = (p: CsvPurchase, cat: Category) => {
     removeEntryFor(p);
+    clearFresh(p);
     const group = `csv:${card.id}|${p.id}`;
     state.addCardEntry({
       cardId: card.id, categoryId: cat.id, month, description: nameOf(p),
@@ -137,6 +155,7 @@ export function PurchasesCard({ card, firstCardId, month }: { card: Category; fi
   };
 
   const dismiss = (p: CsvPurchase) => {
+    clearFresh(p);
     setDismissed({ ...dismissed, [key(p)]: true });
     toast(`${nameOf(p)} desconsiderada`, { action: { label: "Desfazer", onClick: () => restore(p) } });
   };
@@ -171,10 +190,11 @@ export function PurchasesCard({ card, firstCardId, month }: { card: Category; fi
   const fmt = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
   const openRename = (p: CsvPurchase) => { setRenameText(nameOf(p)); setRenaming(p); };
 
-  const Row = ({ p, tag }: { p: CsvPurchase; tag?: string }) => {
+  const Row = ({ p, tag, isNew, glow }: { p: CsvPurchase; tag?: string; isNew?: boolean; glow?: boolean }) => {
     const changed = renamed[key(p)];
     return (
-      <div className="flex h-10 items-center gap-2.5 bg-card px-5">
+      <div className={`relative flex h-10 items-center gap-2.5 bg-card px-5 ${glow ? "new-purchase-in" : ""}`}>
+        {isNew && <span aria-hidden className="absolute left-2 top-1/2 h-4 w-[3px] -translate-y-1/2 rounded-full bg-home-accent" />}
         <span className="w-9 shrink-0 text-[11px] tabular-nums text-muted-foreground">{fmt(p.date).slice(0, 5)}</span>
         <span className="min-w-0 flex-1 truncate text-sm font-medium">
           {nameOf(p)}
@@ -197,6 +217,7 @@ export function PurchasesCard({ card, firstCardId, month }: { card: Category; fi
           {open
             ? <span className="truncate whitespace-nowrap text-xs text-muted-foreground tabular-nums">{stampLabel ? `Atualizado ${stampLabel}` : "Sem importação"}</span>
             : <span className="text-sm font-semibold">Compras da fatura</span>}
+          {freshCount > 0 && <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-home-accent" />}
           {outdated && (
             <span className="shrink-0 rounded-full bg-expense/15 px-2 py-0.5 text-[10px] font-semibold text-expense" title={`Já usado: ${brl(usedNow)} · fatura importada: ${brl(invoiceTotal(monthItems))}`}>
               desatualizado
@@ -223,7 +244,7 @@ export function PurchasesCard({ card, firstCardId, month }: { card: Category; fi
                 {pending.map((p) => (
                   <SwipeRow key={p.id} onSwipeRight={() => dismiss(p)} onSwipeLeft={() => openRename(p)}>
                     <button type="button" className="w-full text-left" onClick={() => setPicking(p)}>
-                      <Row p={p} />
+                      <Row p={p} isNew={freshIds.has(p.id)} glow={flash.includes(p.id)} />
                     </button>
                   </SwipeRow>
                 ))}
@@ -240,7 +261,7 @@ export function PurchasesCard({ card, firstCardId, month }: { card: Category; fi
                       {done.map((p) => (
                         <SwipeRow key={p.id} done onSwipeRight={() => unassign(p)} onSwipeLeft={() => openRename(p)}>
                           <button type="button" className="w-full text-left" onClick={() => setPicking(p)}>
-                            <Row p={p} tag={catName(assigned[key(p)])} />
+                            <Row p={p} tag={catName(assigned[key(p)])} isNew={freshIds.has(p.id)} glow={flash.includes(p.id)} />
                           </button>
                         </SwipeRow>
                       ))}
@@ -260,7 +281,7 @@ export function PurchasesCard({ card, firstCardId, month }: { card: Category; fi
                       {ignored.map((p) => (
                         <SwipeRow key={p.id} done onSwipeRight={() => restore(p)} onSwipeLeft={() => openRename(p)}>
                           <button type="button" className="w-full text-left line-through decoration-1" onClick={() => restore(p)}>
-                            <Row p={p} />
+                            <Row p={p} isNew={freshIds.has(p.id)} glow={flash.includes(p.id)} />
                           </button>
                         </SwipeRow>
                       ))}
