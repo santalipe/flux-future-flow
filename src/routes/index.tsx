@@ -75,10 +75,13 @@ function Dashboard() {
     () => allMonthOptions.filter((m) => m === now.month || expenseMonths.has(m)),
     [allMonthOptions, expenseMonths, now.month],
   );
-  const agendaMonthOptions = useMemo(
-    () => allMonthOptions.filter((m) => m === now.month || pendingMonths.has(m)),
-    [allMonthOptions, pendingMonths, now.month],
-  );
+  // A trilha da Agenda ignora a chave de histórico: qualquer mês com pendência aparece.
+  const agendaMonthOptions = useMemo(() => {
+    const end = horizonEndRel(now.year);
+    return Array.from({ length: Math.max(1, end + 1) }, (_, i) => i).filter(
+      (m) => m === now.month || pendingMonths.has(m),
+    );
+  }, [now.year, now.month, pendingMonths]);
   const [catMonthRaw, setCatMonth] = usePersistedState<number | "all">(
     "ora.catMonth",
     now.month,

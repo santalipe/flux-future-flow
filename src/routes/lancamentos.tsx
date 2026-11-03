@@ -129,7 +129,8 @@ function Lancamentos() {
       if (filter === "Despesas" && (t.type !== "despesa" || isInvoice)) return false;
       if (filter === "Faturas" && !isInvoice) return false;
       if (filter === "Investimentos" && t.type !== "investimento") return false;
-      if (!showPast && t.date < monthStart) return false;
+      // Meses passados com algo não concluído sempre aparecem, mesmo com o histórico desligado.
+      if (!showPast && t.date < monthStart && t.done) return false;
       if (q.trim() && !t.description.toLowerCase().includes(q.toLowerCase())) return false;
       return true;
     };
@@ -209,7 +210,7 @@ function Lancamentos() {
           onClick={() => void enterFullscreen()}
           aria-label="Abrir tabela em tela cheia"
           title="Tabela em tela cheia"
-          className="press rounded-full text-muted-foreground hover:text-foreground"
+          className="press rounded-full border-primary/40 bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary"
         >
           <Maximize2 className="h-4 w-4" />
         </Button>
