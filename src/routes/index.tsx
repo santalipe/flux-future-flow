@@ -385,7 +385,7 @@ function Dashboard() {
         />
         <div className="relative flex items-center justify-between gap-3">
           <div className="text-[11px] font-medium uppercase tracking-[0.18em] opacity-60 capitalize">
-            {monthLabelRel(now.month, now.year, true)}
+            {catLabel}{catMode === "cartao" ? ` · ${catCardMode}` : ""}
           </div>
           <div className="flex rounded-full border border-current/15 bg-white/5 p-0.5" role="group" aria-label="Tipo de gasto">
             {(["vista", "cartao"] as const).map((mode) => (
