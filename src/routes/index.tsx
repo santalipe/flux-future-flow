@@ -373,9 +373,8 @@ function Dashboard() {
         className="press block rounded-3xl border bg-card p-5 shadow-soft hover:bg-muted/30"
       >
         <div className="flex items-center justify-between gap-3">
-          <div>
-            <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Gastos</div>
-            <div className="text-base font-semibold">Por categoria</div>
+          <div className="text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground capitalize">
+            {monthLabelRel(now.month, now.year, true)}
           </div>
           <div className="flex rounded-full border bg-muted/40 p-0.5" role="group" aria-label="Tipo de gasto">
             {(["vista", "cartao"] as const).map((mode) => (
@@ -399,8 +398,8 @@ function Dashboard() {
             Sem despesas {catMode === "cartao" ? "no cartão" : "à vista"} este mês.
           </div>
         ) : (
-          <>
-            <div className="relative mx-auto mt-2 h-40 w-40">
+          <div className="mt-3 flex items-center gap-4">
+            <div className="h-32 w-32 shrink-0">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
@@ -420,25 +419,16 @@ function Dashboard() {
                   </Pie>
                 </PieChart>
               </ResponsiveContainer>
-              <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                <span className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-                  {catMode === "cartao" ? "no cartão" : "à vista"}
-                </span>
-                <span className="text-sm font-semibold capitalize">{monthLabelRel(now.month, now.year, true)}</span>
-              </div>
             </div>
-            <div className="mt-3 flex flex-wrap justify-center gap-1.5">
+            <ul className="flex-1 space-y-2 min-w-0">
               {cat.map((c) => (
-                <span
-                  key={c.id}
-                  className="inline-flex items-center gap-1.5 rounded-full border bg-muted/40 px-2.5 py-1 text-[11px] font-medium"
-                >
+                <li key={c.id} className="flex items-center gap-2 text-xs font-medium">
                   <span className="h-2 w-2 rounded-full shrink-0" style={{ background: c.category?.color }} />
-                  <span className="max-w-28 truncate">{c.category?.name ?? "Outros"}</span>
-                </span>
+                  <span className="truncate">{c.category?.name ?? "Outros"}</span>
+                </li>
               ))}
-            </div>
-          </>
+            </ul>
+          </div>
         )}
       </Link>
 
