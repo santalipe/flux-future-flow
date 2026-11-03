@@ -142,6 +142,35 @@ export function LandscapeProjectionChart({
 
       {/* gráfico */}
       <div className="relative min-h-0 flex-1 rounded-3xl border border-border/60 bg-card/60 p-2 pt-4 shadow-sm animate-in fade-in zoom-in-95 duration-700">
+        {(goal > 0 || onGoalChange) && (
+          <div className="absolute right-4 top-3 z-10">
+            {editingGoal && onGoalChange ? (
+              <input
+                autoFocus
+                type="tel"
+                inputMode="numeric"
+                defaultValue={goal > 0 ? String(Math.round(goal)) : ""}
+                placeholder="Meta em R$"
+                onBlur={(e) => {
+                  const v = Number(e.target.value.replace(/\D/g, ""));
+                  onGoalChange(Number.isFinite(v) ? v : 0);
+                  setEditingGoal(false);
+                }}
+                onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }}
+                className="h-7 w-28 rounded-full border border-border bg-transparent px-3 text-xs outline-none tabular-nums"
+              />
+            ) : (
+              <button
+                type="button"
+                onClick={() => onGoalChange && setEditingGoal(true)}
+                className="press inline-flex items-center gap-1 text-[11px] font-semibold tabular-nums"
+                style={{ color: "var(--hero-income)" }}
+              >
+                {goal > 0 ? <>Meta {compact(goal)}</> : "definir meta"} {onGoalChange && <Pencil className="h-2.5 w-2.5" />}
+              </button>
+            )}
+          </div>
+        )}
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={rows} margin={{ top: 22, right: 22, bottom: 4, left: 22 }}>
             <defs>
