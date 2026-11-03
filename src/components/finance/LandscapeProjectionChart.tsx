@@ -70,9 +70,22 @@ export function LandscapeProjectionChart({
   const final = last?.acumulado ?? 0;
   const initial = first ? first.acumulado - first.saldoMes : 0;
   const growth = final - initial;
-  const goalPct = goal > 0 ? Math.min(100, Math.max(0, Math.round((final / goal) * 100))) : null;
   const fatMax = Math.max(1, ...data.map((d) => d.faturas));
   const hasFaturas = data.some((d) => d.faturas > 0);
+
+  // domínio do patrimônio com respiro para os rótulos; base das barras de fatura alinhada à linha do zero
+  const { accMin, accMax, fatMin, fatTop } = useMemo(() => {
+    const vals = data.map((d) => d.acumulado);
+    if (snap) vals.push(...Object.values(snap.values));
+    if (goal > 0) vals.push(goal);
+    const lo = Math.min(0, ...vals);
+    const hi = Math.max(0, ...vals);
+    const span = Math.max(1, hi - lo);
+    const top = hi + span * 0.14;
+    const bottom = lo - span * 0.04;
+    const topFat = fatMax * 4;
+    return { accMin: bottom, accMax: top, fatMin: bottom < 0 ? (topFat * bottom) / top : 0, fatTop: topFat };
+  }, [data, snap, goal, fatMax]);
   const snapLabel = snap
     ? new Date(snap.takenAt).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })
     : null;
@@ -83,15 +96,13 @@ export function LandscapeProjectionChart({
       <div className="flex shrink-0 items-end gap-4 pr-12 pl-1 animate-in fade-in slide-in-from-top-2 duration-500">
         <div className="min-w-0">
           <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Saldo inicial</div>
-          <div className="text-base font-semibold leading-none tabular-nums text-muted-foreground">
+          <div className="text-lg font-bold leading-none tabular-nums text-muted-foreground">
             <SmallCents text={brl(initial)} />
           </div>
         </div>
         <div className="min-w-0">
-          <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-            Saldo em {last?.label ?? ""}
-          </div>
-          <div className="text-xl font-bold leading-none tabular-nums" style={{ color: "var(--hero-accum)" }}>
+          <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Saldo final</div>
+          <div className="text-lg font-bold leading-none tabular-nums" style={{ color: "var(--hero-accum)" }}>
             <SmallCents text={brl(final)} />
           </div>
         </div>
@@ -139,17 +150,6 @@ export function LandscapeProjectionChart({
               </button>
             )
           )}
-          {goalPct != null && (
-            <div className="flex items-center gap-2">
-              <div className="h-2 w-28 overflow-hidden rounded-full bg-muted">
-                <div
-                  className="h-full rounded-full transition-[width] duration-1000 ease-out"
-                  style={{ width: `${goalPct}%`, background: "linear-gradient(90deg, var(--hero-accum), var(--hero-income))" }}
-                />
-              </div>
-              <span className="text-[11px] font-semibold tabular-nums text-muted-foreground">{goalPct}%</span>
-            </div>
-          )}
         </div>
       </div>
 
@@ -171,17 +171,9 @@ export function LandscapeProjectionChart({
               tick={{ fill: "var(--muted-foreground)", fontSize: 10, fontWeight: 600 }}
               tickFormatter={(v: string) => String(v).slice(0, 3)}
             />
-            <YAxis
-              yAxisId="acc"
-              hide
-              domain={[
-                (m: number) => Math.min(m, 0, goal > 0 ? goal : m),
-                (m: number) => Math.max(m, 0, goal > 0 ? goal : m),
-              ]}
-              padding={{ top: 28, bottom: 8 }}
-            />
-            {/* faturas ocupam só a faixa inferior do gráfico */}
-            <YAxis yAxisId="fat" hide domain={[0, fatMax * 4]} />
+            <YAxis yAxisId="acc" hide domain={[accMin, accMax]} />
+            {/* faturas ocupam só a faixa inferior do gráfico, com a base na linha do zero */}
+            <YAxis yAxisId="fat" hide domain={[fatMin, fatTop]} />
             <Tooltip
               cursor={{ fill: "var(--muted)", opacity: 0.5, radius: 12 } as object}
               content={<LandTooltip />}
@@ -193,24 +185,6 @@ export function LandscapeProjectionChart({
                 {rows.map((d, i) => (
                   <Cell key={i} fill="var(--hero-expense)" fillOpacity={d.isCurrent ? 0.55 : 0.22} />
                 ))}
-                <LabelList
-                  dataKey="faturas"
-                  content={(p: LabelProps) => {
-                    const v = Number(p.value ?? 0);
-                    if (!v || p.x == null || p.y == null) return null;
-                    return (
-                      <text
-                        key={p.index}
-                        x={Number(p.x) + Number(p.width ?? 0) / 2}
-                        y={Number(p.y) - 4}
-                        textAnchor="middle"
-                        style={{ fill: "var(--hero-expense)", fontSize: 8, fontWeight: 600, opacity: 0.7 }}
-                      >
-                        {compact(v)}
-                      </text>
-                    );
-                  }}
-                />
               </Bar>
             )}
             {goal > 0 && (
@@ -314,8 +288,6 @@ function LandTooltip({
       <div className="mb-1 text-[11px] font-semibold uppercase tracking-[0.12em]">{label}</div>
       {line("Patrimônio", row.acumulado, "var(--hero-accum)", true)}
       {row.foto != null && line("Fotografia", row.foto, "var(--muted-foreground)")}
-      {line("Receitas", row.receitas, "var(--hero-income)")}
-      {line("Despesas", row.despesas, "var(--hero-expense)")}
       {line("Saldo do mês", row.saldoMes, row.saldoMes >= 0 ? "var(--hero-income)" : "var(--hero-expense)")}
       {row.faturas > 0 && line("Faturas", row.faturas, "var(--hero-expense)")}
     </div>
