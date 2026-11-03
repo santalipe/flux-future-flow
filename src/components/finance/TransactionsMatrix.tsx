@@ -19,6 +19,7 @@ import { useBrlShort } from "@/lib/finance/money";
 import type { Transaction, TxType } from "@/lib/finance/types";
 import { groupMatrixTransactions, matrixGroup, matrixLabel } from "@/lib/finance/matrix-grouping";
 import { matrixTotal } from "@/lib/finance/matrix-totals";
+import { matrixNetWorthSeries } from "@/lib/finance/matrix-net-worth";
 
 type GroupKey = "receita" | "despesa" | "fatura" | "investimento";
 
@@ -127,12 +128,10 @@ export function TransactionsMatrix({
   const footer = useMemo(() => {
     const income = groups.find((g) => g.key === "receita");
     const outs = groups.filter((g) => g.key === "despesa" || g.key === "fatura");
-    let acc = 0;
     const rows = months.map((m) => {
       const inc = income?.perMonth[m] ?? 0;
       const out = outs.reduce((s, g) => s + (g.perMonth[m] ?? 0), 0);
-      acc += inc - out;
-      return { m, inc, out, net: inc - out, acc };
+      return { m, inc, out, net: inc - out };
     });
     return {
       rows,
@@ -202,7 +201,9 @@ export function TransactionsMatrix({
   // em vez de comprimir/sobrepor os valores quando há muitos meses.
   const tableMinWidth = 160 + (months.length + 1) * 92;
 
-  const finalBalance = footer.rows.at(-1)?.acc ?? 0;
+  // Patrimônio projetado no fim de cada mês: mesma conta do card inicial e da Evolução.
+  const netWorth = useMemo(() => matrixNetWorthSeries(state, months), [state, months]);
+  const finalNetWorth = [...netWorth].reverse().find((v) => v !== null) ?? 0;
 
   const currentYear = currentDateParts().year;
   const monthLabel = (m: string) => {
@@ -377,19 +378,24 @@ export function TransactionsMatrix({
               </tr>
               <tr>
                 <td className={`${firstColClass} ${surface} py-2 text-[10px] font-semibold uppercase tracking-wide`}>
-                  <span className="block">Saldo final</span>
-                  <span className="block text-[9px] font-medium normal-case tracking-normal text-muted-foreground">acumulado</span>
+                  <span className="block">Patrimônio</span>
+                  <span className="block text-[9px] font-medium normal-case tracking-normal text-muted-foreground">projetado</span>
                 </td>
-                {footer.rows.map((r) => (
-                  <td
-                    key={r.m}
-                    className={`${colClass} ${padClass} ${surface} py-2 text-[11px] font-semibold tabular-nums ${r.acc >= 0 ? "text-income" : "text-expense"}`}
-                  >
-                    {brlShort(r.acc)}
-                  </td>
-                ))}
-                <td className={`${lastColClass} ${padClass} ${surface} py-2 text-[11px] font-semibold tabular-nums ${finalBalance >= 0 ? "text-income" : "text-expense"}`}>
-                  {brlShort(finalBalance)}
+                {months.map((m, i) => {
+                  const v = netWorth[i];
+                  return (
+                    <td
+                      key={m}
+                      className={`${colClass} ${padClass} ${surface} py-2 text-[11px] font-semibold tabular-nums ${
+                        v === null ? "text-muted-foreground/40" : v < 0 ? "text-expense" : "text-foreground"
+                      }`}
+                    >
+                      {v === null ? "—" : brlShort(v)}
+                    </td>
+                  );
+                })}
+                <td className={`${lastColClass} ${padClass} ${surface} py-2 text-[11px] font-semibold tabular-nums ${finalNetWorth < 0 ? "text-expense" : "text-foreground"}`}>
+                  {brlShort(finalNetWorth)}
                 </td>
               </tr>
             </tfoot>
