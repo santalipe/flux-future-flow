@@ -108,51 +108,36 @@ export function LandscapeProjectionChart({
             <SmallCents text={brl(final)} />
           </div>
         </div>
-        <span
-          className="mb-0.5 rounded-full px-2.5 py-1 text-[11px] font-semibold tabular-nums"
-          style={{
-            color: growth >= 0 ? "var(--hero-income)" : "var(--hero-expense)",
-            background: `color-mix(in oklab, ${growth >= 0 ? "var(--hero-income)" : "var(--hero-expense)"} 14%, transparent)`,
-          }}
-        >
-          {growth >= 0 ? "▲" : "▼"} {compact(Math.abs(growth))}
-        </span>
+        <div className="min-w-0">
+          <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Crescimento</div>
+          <div
+            className="text-lg font-bold leading-none tabular-nums"
+            style={{ color: growth >= 0 ? "var(--hero-income)" : "var(--hero-expense)" }}
+          >
+            {growth >= 0 ? "▲ " : "▼ "}
+            <SmallCents text={brl(Math.abs(growth))} />
+          </div>
+        </div>
+        {snapDiff != null && (
+          <div className="min-w-0">
+            <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Vs. foto</div>
+            <div
+              className="text-lg font-bold leading-none tabular-nums"
+              style={{ color: snapDiff >= 0 ? "var(--hero-income)" : "var(--hero-expense)" }}
+            >
+              {snapDiff >= 0 ? "+" : "−"}
+              <SmallCents text={brl(Math.abs(snapDiff))} />
+            </div>
+          </div>
+        )}
         <button
           type="button"
           onClick={takeSnapshot}
-          className="press mb-0.5 inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1 text-[11px] text-muted-foreground"
+          className="press mb-0.5 ml-auto inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1 text-[11px] text-muted-foreground"
           aria-label="Fotografar projeção"
         >
           <Camera className="h-3 w-3" /> {snapLabel ? `foto ${snapLabel}` : "fotografar"}
         </button>
-        <div className="mb-0.5 ml-auto flex flex-col items-end gap-1">
-          {onGoalChange && (
-            editingGoal ? (
-              <input
-                autoFocus
-                type="tel"
-                inputMode="numeric"
-                defaultValue={goal > 0 ? String(Math.round(goal)) : ""}
-                placeholder="Meta em R$"
-                onBlur={(e) => {
-                  const v = Number(e.target.value.replace(/\D/g, ""));
-                  onGoalChange(Number.isFinite(v) ? v : 0);
-                  setEditingGoal(false);
-                }}
-                onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }}
-                className="h-7 w-28 rounded-full border border-border bg-transparent px-3 text-xs outline-none tabular-nums"
-              />
-            ) : (
-              <button
-                type="button"
-                onClick={() => setEditingGoal(true)}
-                className="press inline-flex items-center gap-1 text-[11px] font-semibold tabular-nums text-muted-foreground"
-              >
-                {goal > 0 ? <>Meta {compact(goal)}</> : "definir meta"} <Pencil className="h-2.5 w-2.5" />
-              </button>
-            )
-          )}
-        </div>
       </div>
 
       {/* gráfico */}
