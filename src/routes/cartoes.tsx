@@ -282,7 +282,10 @@ function CartoesPage() {
 
           {(() => {
             const pc = cards[0];
-            return pc ? <PurchasesCard card={pc} firstCardId={cards[0].id} month={month} /> : null;
+            // O card de compras pertence só ao primeiro cartão: aparece em "Todas as Faturas"
+            // e na aba dele, nunca nos demais cartões.
+            const show = !!pc && (activeFilter === "all" || activeFilter === pc.id);
+            return show ? <PurchasesCard card={pc} firstCardId={pc.id} month={month} /> : null;
           })()}
 
           <EntriesList
