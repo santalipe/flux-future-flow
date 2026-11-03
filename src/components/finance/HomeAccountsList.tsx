@@ -188,7 +188,6 @@ function ManageAccountsSheet({ open, onOpenChange }: { open: boolean; onOpenChan
 /** Gráfico da projeção sempre na horizontal, em tela cheia. */
 export function ChartFullscreen({ data, goal, onGoalChange, onClose }: { data: ProjectionPoint[]; goal: number; onGoalChange?: (v: number) => void; onClose: () => void }) {
   const [portrait, setPortrait] = useState(false);
-  const [editingGoal, setEditingGoal] = useState(false);
   useEffect(() => {
     const mq = window.matchMedia("(orientation: portrait)");
     const apply = () => setPortrait(mq.matches);
