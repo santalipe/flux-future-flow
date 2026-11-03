@@ -126,7 +126,7 @@
   /* Brilho dos cards hero: luz branca no claro, azul-arroxeado no escuro */
   --hero-glow: oklch(1 0 0 / 92%);
   /* Realce da superfície elevada: luz branca no claro, brilho frio discreto no escuro */
-  --hero-sheen: oklch(1 0 0 / 85%);
+  --hero-sheen: oklch(1 0 0 / 60%);
   --hero-line: oklch(0.35 0.03 260);
   --hero-grid: oklch(0.22 0.02 260 / 8%);
   --hero-axis: oklch(0.35 0.03 260 / 55%);
@@ -188,7 +188,7 @@
   --hero-bg: oklch(0.15 0 0);
   --hero-fg: oklch(0.97 0 0);
   --hero-glow: color-mix(in oklab, var(--hero-accum) 55%, var(--investment));
-  --hero-sheen: oklch(1 0 0 / 14%);
+  --hero-sheen: oklch(1 0 0 / 20%);
   --hero-line: oklch(0.95 0 0);
   --hero-grid: oklch(1 0 0 / 8%);
   --hero-axis: oklch(1 0 0 / 45%);
@@ -229,15 +229,30 @@
 
 @utility shadow-soft { box-shadow: 0 1px 2px oklch(0 0 0 / 0.05), 0 8px 24px oklch(0 0 0 / 0.08); }
 @utility shadow-card { box-shadow: 0 1px 2px oklch(0 0 0 / 0.06), 0 12px 32px oklch(0 0 0 / 0.12); }
-/* Superfície do hero com volume discreto: luz suave no topo, um sopro de cor no
-   canto e gradiente quase imperceptível. Mesma família do primeiro card. */
+/* Superfície do hero com volume: varredura diagonal de luz, bloom no canto,
+   sopro de cor no lado oposto e realce fino no topo. Mesma família do primeiro card. */
 @utility bg-hero-raised {
   background-image:
-    radial-gradient(110% 80% at 50% -35%, oklch(1 0 0 / 5%), transparent 70%),
-    radial-gradient(80% 90% at 6% -12%, color-mix(in oklab, var(--hero-glow) 14%, transparent) 0%, transparent 68%),
-    linear-gradient(180deg, color-mix(in oklab, var(--hero-fg) 6%, var(--hero-bg)) 0%, color-mix(in oklab, var(--hero-fg) 3%, var(--hero-bg)) 60%, color-mix(in oklab, var(--hero-fg) 4%, var(--hero-bg)) 100%);
-  border: 1px solid color-mix(in oklab, var(--hero-fg) 8%, transparent);
+    linear-gradient(112deg, transparent 0%, color-mix(in oklab, var(--hero-sheen) 45%, transparent) 13%, transparent 32%),
+    radial-gradient(85% 120% at 4% -18%, color-mix(in oklab, var(--hero-glow) 30%, transparent) 0%, transparent 62%),
+    radial-gradient(72% 110% at 100% 6%, color-mix(in oklab, var(--home-accent) 10%, transparent) 0%, transparent 58%),
+    linear-gradient(180deg, color-mix(in oklab, var(--hero-fg) 5%, var(--hero-bg)) 0%, var(--hero-bg) 52%, color-mix(in oklab, var(--hero-fg) 8%, var(--hero-bg)) 100%);
+  border: 1px solid color-mix(in oklab, var(--hero-fg) 11%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--hero-sheen) 60%, transparent);
 }
+
+/* Brilho que respira devagar sobre a superfície elevada */
+@keyframes hero-breathe {
+  from { opacity: 0.55; transform: translate3d(0, 0, 0) scale(1); }
+  to { opacity: 1; transform: translate3d(-6%, 5%, 0) scale(1.14); }
+}
+.hero-blob {
+  animation: hero-breathe 11s ease-in-out infinite alternate;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-blob { animation: none; }
+}
+
 
 /* Mantém o dia de vencimento legível mesmo quando a categoria usa uma cor muito escura. */
 .agenda-date-badge {
