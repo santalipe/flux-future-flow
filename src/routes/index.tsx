@@ -456,10 +456,11 @@ function Dashboard() {
           </button>
         </div>
 
-        <Link
-          to="/evolucao"
-          aria-label="Ver evolução do saldo mês a mês"
-          className="press relative grid grid-cols-[1.65fr_1fr] items-end gap-3 pt-3"
+        <button
+          type="button"
+          onClick={() => setChartFull(true)}
+          aria-label="Ver gráfico na horizontal"
+          className="press relative grid w-full grid-cols-[1.65fr_1fr] items-end gap-3 pt-3 text-left"
         >
           <div>
             <div className="flex items-center gap-1.5">
