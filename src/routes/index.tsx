@@ -380,9 +380,15 @@ function Dashboard() {
       >
         <div
           aria-hidden
-          className="pointer-events-none absolute -bottom-32 -left-24 h-64 w-64 rounded-full opacity-12 blur-3xl"
+          className="hero-blob pointer-events-none absolute -bottom-32 -left-24 h-64 w-64 rounded-full opacity-25 blur-3xl"
           style={{ background: "var(--hero-glow)" }}
         />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -top-24 -right-16 h-52 w-52 rounded-full opacity-15 blur-3xl"
+          style={{ background: "var(--home-accent)" }}
+        />
+
         <div className="relative flex items-center justify-between gap-3">
           <div className="text-[11px] font-medium uppercase tracking-[0.18em] opacity-60 capitalize">
             {catLabel}{catMode === "cartao" ? ` · ${catCardMode}` : ""}
