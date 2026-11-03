@@ -121,6 +121,8 @@
   /* Cores do hero no tema claro: superfície clara com gráficos legíveis */
   --hero-bg: oklch(0.97 0.005 260);
   --hero-fg: oklch(0.22 0.02 260);
+  /* Brilho dos cards hero: luz branca no claro, azul-arroxeado no escuro */
+  --hero-glow: oklch(1 0 0 / 92%);
   --hero-line: oklch(0.35 0.03 260);
   --hero-grid: oklch(0.22 0.02 260 / 8%);
   --hero-axis: oklch(0.35 0.03 260 / 55%);
@@ -179,6 +181,7 @@
   --ring: oklch(0.6 0 0);
   --hero-bg: oklch(0.15 0 0);
   --hero-fg: oklch(0.97 0 0);
+  --hero-glow: color-mix(in oklab, var(--hero-accum) 55%, var(--investment));
   --hero-line: oklch(0.95 0 0);
   --hero-grid: oklch(1 0 0 / 8%);
   --hero-axis: oklch(1 0 0 / 45%);
