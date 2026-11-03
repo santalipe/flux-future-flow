@@ -28,7 +28,7 @@ import { usePersistedState } from "@/lib/use-persisted-state";
 import { CardProgressCard } from "@/components/finance/CardProgressCard";
 import { CardActionSheet } from "@/components/finance/CardActionSheet";
 import { CardInvoicesPanel } from "@/components/finance/CardInvoicesPanel";
-import { CalendarDays, Pencil, TrendingUp, TrendingDown, ChevronDown, ChevronUp } from "lucide-react";
+import { CalendarDays, Pencil, TrendingUp, TrendingDown, ChevronDown, ChevronUp, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SwipeRow } from "@/components/finance/SwipeRow";
 import { DaySheet } from "@/components/finance/DaySheet";
