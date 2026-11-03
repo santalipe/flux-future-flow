@@ -216,7 +216,7 @@ export function PurchasesCard({ card, firstCardId, month }: { card: Category; fi
         <button type="button" onClick={() => setOpen(!open)} className="press flex min-w-0 flex-1 items-center gap-2 text-left">
           {open
             ? <span className="truncate whitespace-nowrap text-xs text-muted-foreground tabular-nums">{stampLabel ? `Atualizado ${stampLabel}` : "Sem importação"}</span>
-            : <span className="text-sm font-semibold">Compras da fatura</span>}
+            : <span className="text-sm font-semibold">Compras {card.name.replace("Cartão ", "")}</span>}
           {freshCount > 0 && <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-home-accent" />}
           {outdated && (
             <span className="shrink-0 rounded-full bg-expense/15 px-2 py-0.5 text-[10px] font-semibold text-expense" title={`Já usado: ${brl(usedNow)} · fatura importada: ${brl(invoiceTotal(monthItems))}`}>
