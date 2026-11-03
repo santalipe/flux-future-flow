@@ -28,7 +28,7 @@ import { usePersistedState } from "@/lib/use-persisted-state";
 import { CardProgressCard } from "@/components/finance/CardProgressCard";
 import { CardActionSheet } from "@/components/finance/CardActionSheet";
 import { CardInvoicesPanel } from "@/components/finance/CardInvoicesPanel";
-import { CalendarDays, Pencil, TrendingUp, TrendingDown, ChevronDown, ChevronUp } from "lucide-react";
+import { CalendarDays, Pencil, TrendingUp, TrendingDown, ChevronDown, ChevronUp, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SwipeRow } from "@/components/finance/SwipeRow";
 import { DaySheet } from "@/components/finance/DaySheet";
@@ -442,10 +442,10 @@ function Dashboard() {
         <div className="relative flex items-center justify-start gap-2">
           <Link
             to="/evolucao"
-            aria-label="Ver evolução do saldo mês a mês"
+            aria-label="Abrir simulações de cenários"
             className="press inline-flex items-center justify-center rounded-full border border-current/20 p-1.5 opacity-70 hover:opacity-100"
           >
-            <TrendingUp className="h-3.5 w-3.5" />
+            <SlidersHorizontal className="h-3.5 w-3.5" />
           </Link>
           <ManageAccountsButton />
           <button
