@@ -271,7 +271,7 @@ function CardAnalysis({ rows, label, brl }: {
       <div className="flex items-start justify-between gap-3">
         <div>
           <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Cartão · usado</div>
-          <div className="text-2xl font-semibold tabular-nums text-expense">{brl(used)}</div>
+          <div className="text-lg font-semibold tabular-nums text-expense">{brl(used)}</div>
           <div className="text-[11px] text-muted-foreground tabular-nums">de {brl(planned)} planejados</div>
         </div>
         <div className="text-[10px] uppercase tracking-wider text-muted-foreground text-right">{label}</div>
