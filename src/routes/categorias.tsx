@@ -151,14 +151,14 @@ function CategoriasPage() {
                       className="w-full py-1 text-left"
                       aria-expanded={expanded}
                     >
-                      <div className="flex items-center gap-3">
-                        <span className="h-2.5 w-2.5 rounded-full shrink-0" style={{ background: cat?.color ?? "#94a3b8" }} />
-                        <span className="text-sm font-medium truncate flex-1 min-w-0">
+                      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto_2.5rem] items-center gap-3">
+                        <span className="h-2.5 w-2.5 rounded-full" style={{ background: cat?.color ?? "#94a3b8" }} />
+                        <span className="text-sm font-medium truncate">
                           {cat?.name ?? "Outros"}
                           {cat?.isCard && <CreditCard className="inline ml-1.5 h-3 w-3 text-muted-foreground align-[-1px]" />}
                         </span>
-                        <span className="text-sm font-semibold tabular-nums whitespace-nowrap">{brl(c.value)}</span>
-                        <span className="w-10 text-right text-[11px] tabular-nums text-muted-foreground">{pct.toFixed(0)}%</span>
+                        <span className="text-right text-sm font-semibold tabular-nums whitespace-nowrap">{brl(c.value)}</span>
+                        <span className="text-right text-[11px] tabular-nums text-muted-foreground">{pct.toFixed(0)}%</span>
                       </div>
                       <div className="mt-1.5 ml-5 h-1 rounded-full bg-muted overflow-hidden">
                         <span className="block h-full rounded-full" style={{ width: `${pct}%`, background: cat?.color ?? "#94a3b8" }} />
