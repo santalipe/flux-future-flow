@@ -545,6 +545,7 @@ function EntriesList({
 }) {
 
   const brl = useBrl();
+  const brlShort = useBrlShort();
   const isDark = useIsDark();
   const [editing, setEditing] = useState<CardEntry | null>(null);
   const [openGroups, setOpenGroups] = usePersistedState<Record<string, boolean>>(
@@ -613,12 +614,14 @@ function EntriesList({
                   className="invoice-used-value inline-flex h-7 w-[92px] shrink-0 items-center justify-center rounded-full text-sm font-semibold tabular-nums text-foreground ring-1 ring-foreground/10"
                   style={{ "--invoice-color": color } as CSSProperties}
                 >
-                  <MoneyWithCents value={g.used} brlFn={brl} />
+                  <MoneyWithCents value={g.planned > 0 ? g.planned : g.used} brlFn={brl} />
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col gap-1.5">
                   <span className="flex items-baseline gap-1.5 leading-none">
                     <span className="truncate text-[11px] font-medium text-foreground/80">{g.title}</span>
-                    <span className="shrink-0 text-[10px] tabular-nums text-muted-foreground">{pct}%</span>
+                    <span className="shrink-0 whitespace-nowrap text-[10px] tabular-nums text-muted-foreground">
+                      {pct}%{g.planned > 0 ? ` (${brlShort(g.used)})` : ""}
+                    </span>
                   </span>
                   <span aria-hidden className="relative block h-[2px] rounded-full bg-foreground/10">
                     <span
