@@ -332,29 +332,16 @@ export function TransactionSheet({
 
 
           <div className="grid grid-cols-3 items-end gap-2">
-            <div className="space-y-1">
-              <select
-                value={safeDay}
-                onChange={(e) => setDay(Number(e.target.value))}
-                aria-label="Dia"
-                className="w-full h-11 rounded-xl border bg-background px-3 text-sm tabular-nums"
-              >
-                {Array.from({ length: maxDay }, (_, i) => i + 1).map((d) => (
-                  <option key={d} value={d}>{d}</option>
-                ))}
-              </select>
-            </div>
-            <div className="space-y-1">
-              <select
-                value={month}
-                onChange={(e) => setMonth(Number(e.target.value))}
-                aria-label="Mês"
-                className="w-full h-11 rounded-xl border bg-background px-3 text-sm capitalize"
-              >
-                {monthOptions.map((m) => (
-                  <option key={m} value={m} className="capitalize">{monthLabelRel(m, now.year, true)}</option>
-                ))}
-              </select>
+            <div className="col-span-2 space-y-1">
+              <DatePickerField
+                value={date}
+                minDate={isoDate(splitRelMonth(now.year, baseMonth).year, splitRelMonth(now.year, baseMonth).month, 1)}
+                maxDate={isoDate(splitRelMonth(now.year, horizonEnd).year, splitRelMonth(now.year, horizonEnd).month, daysInMonth(splitRelMonth(now.year, horizonEnd).year, splitRelMonth(now.year, horizonEnd).month))}
+                onChange={(iso) => {
+                  setDay(dayOfISO(iso));
+                  setMonth(relMonth(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, now.year));
+                }}
+              />
             </div>
             <div className="space-y-1">
               {isMove && (
