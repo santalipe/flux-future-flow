@@ -16,12 +16,17 @@ describe("csv import", () => {
   });
   it("re-importing the same file adds nothing", () => {
     const first = parseInvoiceCsv(csv);
-    assert.equal(mergePurchases(first, parseInvoiceCsv(csv)).added, 0);
+    assert.equal(mergePurchases(first, parseInvoiceCsv(csv)).added.length, 0);
   });
   it("adds only the new occurrence", () => {
     const first = parseInvoiceCsv(csv);
     const more = parseInvoiceCsv(csv + "\n2026-10-15,Uber,25.00");
-    assert.equal(mergePurchases(first, more).added, 1);
+    assert.equal(mergePurchases(first, more).added.length, 1);
+  });
+  it("diz quais compras entraram, para marcar as novas", () => {
+    const first = parseInvoiceCsv(csv);
+    const more = parseInvoiceCsv(csv + "\n2026-10-15,Uber,25.00");
+    assert.deepEqual(mergePurchases(first, more).added.map((p) => p.id), ["2026-10-15|uber|25.00|3"]);
   });
   it("reads Portuguese headers with ; and comma decimals", () => {
     const p = parseInvoiceCsv("data;título;valor\n15/10/2026;Café;1.234,50");

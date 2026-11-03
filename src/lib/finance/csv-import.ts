@@ -68,7 +68,7 @@ export function parseInvoiceCsv(text: string): CsvPurchase[] {
 export function mergePurchases(existing: CsvPurchase[], incoming: CsvPurchase[]) {
   const ids = new Set(existing.map((p) => p.id));
   const added = incoming.filter((p) => !ids.has(p.id));
-  return { merged: [...existing, ...added], added: added.length, kept: incoming.length - added.length };
+  return { merged: [...existing, ...added], added, kept: incoming.length - added.length };
 }
 
 /**
