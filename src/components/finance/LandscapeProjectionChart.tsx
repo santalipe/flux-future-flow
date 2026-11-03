@@ -70,9 +70,22 @@ export function LandscapeProjectionChart({
   const final = last?.acumulado ?? 0;
   const initial = first ? first.acumulado - first.saldoMes : 0;
   const growth = final - initial;
-  const goalPct = goal > 0 ? Math.min(100, Math.max(0, Math.round((final / goal) * 100))) : null;
   const fatMax = Math.max(1, ...data.map((d) => d.faturas));
   const hasFaturas = data.some((d) => d.faturas > 0);
+
+  // domínio do patrimônio com respiro para os rótulos; base das barras de fatura alinhada à linha do zero
+  const { accMin, accMax, fatMin, fatTop } = useMemo(() => {
+    const vals = data.map((d) => d.acumulado);
+    if (snap) vals.push(...Object.values(snap.values));
+    if (goal > 0) vals.push(goal);
+    const lo = Math.min(0, ...vals);
+    const hi = Math.max(0, ...vals);
+    const span = Math.max(1, hi - lo);
+    const top = hi + span * 0.14;
+    const bottom = lo - span * 0.04;
+    const topFat = fatMax * 4;
+    return { accMin: bottom, accMax: top, fatMin: bottom < 0 ? (topFat * bottom) / top : 0, fatTop: topFat };
+  }, [data, snap, goal, fatMax]);
   const snapLabel = snap
     ? new Date(snap.takenAt).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })
     : null;
@@ -83,15 +96,13 @@ export function LandscapeProjectionChart({
       <div className="flex shrink-0 items-end gap-4 pr-12 pl-1 animate-in fade-in slide-in-from-top-2 duration-500">
         <div className="min-w-0">
           <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Saldo inicial</div>
-          <div className="text-base font-semibold leading-none tabular-nums text-muted-foreground">
+          <div className="text-lg font-bold leading-none tabular-nums text-muted-foreground">
             <SmallCents text={brl(initial)} />
           </div>
         </div>
         <div className="min-w-0">
-          <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-            Saldo em {last?.label ?? ""}
-          </div>
-          <div className="text-xl font-bold leading-none tabular-nums" style={{ color: "var(--hero-accum)" }}>
+          <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Saldo final</div>
+          <div className="text-lg font-bold leading-none tabular-nums" style={{ color: "var(--hero-accum)" }}>
             <SmallCents text={brl(final)} />
           </div>
         </div>
