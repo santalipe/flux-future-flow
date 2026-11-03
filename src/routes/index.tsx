@@ -23,7 +23,6 @@ import { TransactionDeleteButton } from "@/components/finance/TransactionDeleteA
 
 import { Cell, Pie, PieChart, ResponsiveContainer } from "recharts";
 import { ChartFullscreen, HomeAccountsList, ManageAccountsButton } from "@/components/finance/HomeAccountsList";
-import { LineChart } from "lucide-react";
 import { cardCategories, cardMonthOptions, cardSummary, nextMonthKey } from "@/lib/finance/cards";
 import { usePersistedState } from "@/lib/use-persisted-state";
 import { CardProgressCard } from "@/components/finance/CardProgressCard";
@@ -438,14 +437,13 @@ function Dashboard() {
       >
 
         <div className="relative flex items-center justify-start gap-2">
-          <button
-            type="button"
-            onClick={(e) => { e.preventDefault(); e.stopPropagation(); setChartFull(true); }}
-            aria-label="Ver gráfico na horizontal"
+          <Link
+            to="/evolucao"
+            aria-label="Ver evolução do saldo mês a mês"
             className="press inline-flex items-center justify-center rounded-full border border-current/20 p-1.5 opacity-70 hover:opacity-100"
           >
-            <LineChart className="h-3.5 w-3.5" />
-          </button>
+            <TrendingUp className="h-3.5 w-3.5" />
+          </Link>
           <ManageAccountsButton />
           <button
             type="button"
@@ -457,10 +455,11 @@ function Dashboard() {
           </button>
         </div>
 
-        <Link
-          to="/evolucao"
-          aria-label="Ver evolução do saldo mês a mês"
-          className="press relative grid grid-cols-[1.65fr_1fr] items-end gap-3 pt-3"
+        <button
+          type="button"
+          onClick={() => setChartFull(true)}
+          aria-label="Ver gráfico na horizontal"
+          className="press relative grid w-full grid-cols-[1.65fr_1fr] items-end gap-3 pt-3 text-left"
         >
           <div>
             <div className="flex items-center gap-1.5">
@@ -493,7 +492,7 @@ function Dashboard() {
               <span>{delta >= 0 ? "+" : "−"}{Math.abs(deltaPct).toFixed(0)}% até dez.</span>
             </div>
           </div>
-        </Link>
+        </button>
 
         {/* contas ao expandir */}
         {!chartCollapsed && (

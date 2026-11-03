@@ -32,6 +32,10 @@ function SmallCents({ text }: { text: string }) {
   );
 }
 
+const kpiBox = "flex min-w-0 flex-1 flex-col gap-1 rounded-2xl border border-border/60 bg-card/60 px-3 py-2";
+const kpiLabel = "truncate text-[9px] font-semibold uppercase tracking-[0.14em] text-muted-foreground";
+const kpiValue = "truncate text-sm font-bold leading-none tabular-nums";
+
 /** Gráfico horizontal em tela cheia: patrimônio acumulado, faturas, meta e fotografia comparativa. */
 export function LandscapeProjectionChart({
   data,
@@ -95,36 +99,30 @@ export function LandscapeProjectionChart({
   return (
     <div className="flex h-full min-h-0 w-full flex-col gap-3">
       {/* KPIs */}
-      <div className="flex shrink-0 items-end gap-4 pr-12 pl-1 animate-in fade-in slide-in-from-top-2 duration-500">
-        <div className="min-w-0">
-          <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Saldo inicial</div>
-          <div className="text-lg font-bold leading-none tabular-nums text-muted-foreground">
+      <div className="flex shrink-0 items-stretch gap-2 pr-12 pl-1 animate-in fade-in slide-in-from-top-2 duration-500">
+        <div className={kpiBox}>
+          <div className={kpiLabel}>Saldo inicial</div>
+          <div className={`${kpiValue} text-muted-foreground`}>
             <SmallCents text={brl(initial)} />
           </div>
         </div>
-        <div className="min-w-0">
-          <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Saldo final</div>
-          <div className="text-lg font-bold leading-none tabular-nums" style={{ color: "var(--hero-accum)" }}>
+        <div className={kpiBox}>
+          <div className={kpiLabel}>Saldo final</div>
+          <div className={kpiValue} style={{ color: "var(--hero-accum)" }}>
             <SmallCents text={brl(final)} />
           </div>
         </div>
-        <div className="min-w-0">
-          <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Crescimento</div>
-          <div
-            className="text-lg font-bold leading-none tabular-nums"
-            style={{ color: growth >= 0 ? "var(--hero-income)" : "var(--hero-expense)" }}
-          >
+        <div className={kpiBox}>
+          <div className={kpiLabel}>Crescimento</div>
+          <div className={kpiValue} style={growth < 0 ? { color: "var(--hero-expense)" } : undefined}>
             {growth >= 0 ? "▲ " : "▼ "}
             <SmallCents text={brl(Math.abs(growth))} />
           </div>
         </div>
         {snapDiff != null && (
-          <div className="min-w-0">
-            <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Vs. foto</div>
-            <div
-              className="text-lg font-bold leading-none tabular-nums"
-              style={{ color: snapDiff >= 0 ? "var(--hero-income)" : "var(--hero-expense)" }}
-            >
+          <div className={kpiBox}>
+            <div className={kpiLabel}>Vs. foto</div>
+            <div className={kpiValue} style={snapDiff < 0 ? { color: "var(--hero-expense)" } : undefined}>
               {snapDiff >= 0 ? "+" : "−"}
               <SmallCents text={brl(Math.abs(snapDiff))} />
             </div>
@@ -133,7 +131,7 @@ export function LandscapeProjectionChart({
         <button
           type="button"
           onClick={takeSnapshot}
-          className="press mb-0.5 ml-auto inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1 text-[11px] text-muted-foreground"
+          className="press ml-auto inline-flex shrink-0 items-center gap-1 self-center rounded-full border border-border px-2.5 py-1 text-[11px] text-muted-foreground"
           aria-label="Fotografar projeção"
         >
           <Camera className="h-3 w-3" /> {snapLabel ? `foto ${snapLabel}` : "fotografar"}
