@@ -150,17 +150,6 @@ export function LandscapeProjectionChart({
               </button>
             )
           )}
-          {goalPct != null && (
-            <div className="flex items-center gap-2">
-              <div className="h-2 w-28 overflow-hidden rounded-full bg-muted">
-                <div
-                  className="h-full rounded-full transition-[width] duration-1000 ease-out"
-                  style={{ width: `${goalPct}%`, background: "linear-gradient(90deg, var(--hero-accum), var(--hero-income))" }}
-                />
-              </div>
-              <span className="text-[11px] font-semibold tabular-nums text-muted-foreground">{goalPct}%</span>
-            </div>
-          )}
         </div>
       </div>
 
@@ -182,17 +171,9 @@ export function LandscapeProjectionChart({
               tick={{ fill: "var(--muted-foreground)", fontSize: 10, fontWeight: 600 }}
               tickFormatter={(v: string) => String(v).slice(0, 3)}
             />
-            <YAxis
-              yAxisId="acc"
-              hide
-              domain={[
-                (m: number) => Math.min(m, 0, goal > 0 ? goal : m),
-                (m: number) => Math.max(m, 0, goal > 0 ? goal : m),
-              ]}
-              padding={{ top: 28, bottom: 8 }}
-            />
-            {/* faturas ocupam só a faixa inferior do gráfico */}
-            <YAxis yAxisId="fat" hide domain={[0, fatMax * 4]} />
+            <YAxis yAxisId="acc" hide domain={[accMin, accMax]} />
+            {/* faturas ocupam só a faixa inferior do gráfico, com a base na linha do zero */}
+            <YAxis yAxisId="fat" hide domain={[fatMin, fatTop]} />
             <Tooltip
               cursor={{ fill: "var(--muted)", opacity: 0.5, radius: 12 } as object}
               content={<LandTooltip />}
