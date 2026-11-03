@@ -255,10 +255,11 @@ function CardAnalysis({ data, label, brl, mode, setMode }: {
   mode: CardCatMode; setMode: (m: CardCatMode) => void;
 }) {
   const [open, setOpen] = useState<string | null>(null);
-  const { rows, unassigned, total } = data;
+  const { rows, unassignedUsed, unassignedFuture, total } = data;
   const chart = [
     ...rows.filter((r) => r.value > 0).map((r) => ({ id: r.cat.id, value: r.value, color: r.cat.color })),
-    ...(unassigned > 0 ? [{ id: "__none", value: unassigned, color: "#94a3b8" }] : []),
+    ...(unassignedUsed > 0 ? [{ id: "__none", value: unassignedUsed, color: "#94a3b8" }] : []),
+    ...(unassignedFuture > 0 ? [{ id: "__future", value: unassignedFuture, color: "url(#fill-future)" }] : []),
   ];
   const pctOf = (v: number) => (total > 0 ? (v / total) * 100 : 0);
   return (
