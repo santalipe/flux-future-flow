@@ -370,9 +370,14 @@ function Dashboard() {
       <Link
         to="/categorias"
         aria-label="Ver detalhamento por categoria"
-        className="press block rounded-3xl bg-hero-raised p-5 text-hero-foreground shadow-card"
+        className="press relative block overflow-hidden rounded-3xl bg-hero-raised p-5 text-hero-foreground shadow-card"
       >
-        <div className="flex items-center justify-between gap-3">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -bottom-24 -left-16 h-56 w-56 rounded-full opacity-25 blur-3xl"
+          style={{ background: "color-mix(in oklab, var(--hero-accum) 62%, var(--investment))" }}
+        />
+        <div className="relative flex items-center justify-between gap-3">
           <div className="text-[11px] font-medium uppercase tracking-[0.18em] opacity-60 capitalize">
             {monthLabelRel(now.month, now.year, true)}
           </div>
@@ -394,11 +399,11 @@ function Dashboard() {
         </div>
 
         {cat.length === 0 ? (
-          <div className="mt-6 mb-2 text-center text-sm opacity-70">
+          <div className="relative mt-6 mb-2 text-center text-sm opacity-70">
             Sem despesas {catMode === "cartao" ? "no cartão" : "à vista"} este mês.
           </div>
         ) : (
-          <div className="mt-1 flex items-center gap-4">
+          <div className="relative mt-1 flex items-center gap-4">
             <div className="h-44 w-44 shrink-0 -my-2">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>

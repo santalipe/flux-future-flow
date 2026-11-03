@@ -219,10 +219,14 @@
 
 @utility shadow-soft { box-shadow: 0 1px 2px oklch(0 0 0 / 0.05), 0 8px 24px oklch(0 0 0 / 0.08); }
 @utility shadow-card { box-shadow: 0 1px 2px oklch(0 0 0 / 0.06), 0 12px 32px oklch(0 0 0 / 0.12); }
-/* Superfície do hero levemente levantada: destaca cards escuros do fundo da página. */
+/* Superfície do hero com volume: brilho suave no topo-esquerda, sombra no rodapé e
+   gradiente diagonal. Mesma família do primeiro card, só um tom mais levantado. */
 @utility bg-hero-raised {
-  background-color: color-mix(in oklab, var(--hero-fg) 7%, var(--hero-bg));
-  border: 1px solid color-mix(in oklab, var(--hero-fg) 12%, transparent);
+  background-image:
+    radial-gradient(120% 140% at 6% -10%, color-mix(in oklab, var(--hero-accum) 26%, transparent) 0%, transparent 58%),
+    radial-gradient(100% 120% at 105% 115%, color-mix(in oklab, var(--hero-fg) 16%, transparent) 0%, transparent 62%),
+    linear-gradient(155deg, color-mix(in oklab, var(--hero-fg) 11%, var(--hero-bg)) 0%, color-mix(in oklab, var(--hero-fg) 4%, var(--hero-bg)) 46%, color-mix(in oklab, var(--hero-bg) 92%, var(--hero-accum)) 100%);
+  border: 1px solid color-mix(in oklab, var(--hero-fg) 14%, transparent);
 }
 
 /* Mantém o dia de vencimento legível mesmo quando a categoria usa uma cor muito escura. */
