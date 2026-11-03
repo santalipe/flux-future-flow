@@ -210,7 +210,7 @@ function Lancamentos() {
           onClick={() => void enterFullscreen()}
           aria-label="Abrir tabela em tela cheia"
           title="Tabela em tela cheia"
-          className="press rounded-full border-primary/40 bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary"
+          className="press rounded-full border-transparent bg-primary text-primary-foreground shadow-sm hover:bg-primary/90"
         >
           <Maximize2 className="h-4 w-4" />
         </Button>
