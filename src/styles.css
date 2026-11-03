@@ -81,6 +81,8 @@
 }
 
 :root {
+  --future-fill: oklch(0.62 0.16 250);
+  --future-fill-bg: oklch(0.62 0.16 250 / 22%);
   --radius: 1rem;
   --background: oklch(0.99 0.003 95);
   --matrix-subtotal: oklch(0.955 0.003 95);
@@ -156,6 +158,8 @@
 }
 
 .dark {
+  --future-fill: oklch(0.7 0.15 250);
+  --future-fill-bg: oklch(0.7 0.15 250 / 22%);
   /* Tema escuro neutro: fundo preto, cards em cinza elevado, sem tom azulado */
   --background: oklch(0.13 0 0);
   --matrix-subtotal: oklch(0.095 0 0);

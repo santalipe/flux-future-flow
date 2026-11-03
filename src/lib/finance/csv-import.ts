@@ -79,3 +79,19 @@ export function invoiceTotal(purchases: CsvPurchase[]): number {
   return purchases.reduce((s, p) => s + p.amount, 0);
 }
 
+
+/** Soma bruta de todas as linhas de valor do arquivo (inclui estornos/créditos). */
+export function csvFileTotal(text: string): number {
+  const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/).filter((l) => l.trim());
+  if (lines.length < 2) return 0;
+  const sep = (lines[0].match(/;/g)?.length ?? 0) > (lines[0].match(/,/g)?.length ?? 0) ? ";" : ",";
+  const head = splitLine(lines[0], sep).map(norm);
+  const ai = head.findIndex((h) => ["amount", "valor", "value"].includes(h));
+  if (ai < 0) return 0;
+  let cents = 0;
+  for (const line of lines.slice(1)) {
+    const n = parseAmount(splitLine(line, sep)[ai] ?? "");
+    if (n != null) cents += Math.round(n * 100);
+  }
+  return cents / 100;
+}

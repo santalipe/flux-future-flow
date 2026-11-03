@@ -49,5 +49,9 @@ export function cardCategoryRows(state: FinanceState, months: string[], mode: Ca
   }
   const assigned = rows.reduce((s, r) => s + r.value, 0);
   const unassigned = Math.max(0, (mode === "usado" ? invoiceUsed : invoicePlanned) - assigned);
-  return { rows, unassigned, total: assigned + unassigned };
+  // Parte do "sem categoria" já gasta (usado total − usado atribuído); o resto é planejamento futuro.
+  const usedAssigned = rows.reduce((s, r) => s + r.used, 0);
+  const unassignedUsed = Math.min(unassigned, Math.max(0, invoiceUsed - usedAssigned));
+  const unassignedFuture = unassigned - unassignedUsed;
+  return { rows, unassigned, unassignedUsed, unassignedFuture, total: assigned + unassigned };
 }

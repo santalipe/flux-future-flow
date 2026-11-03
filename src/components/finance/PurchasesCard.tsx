@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { useFinance } from "@/lib/finance/store";
 import { useBrl } from "@/lib/finance/money";
 import { usePersistedState } from "@/lib/use-persisted-state";
-import { invoiceTotal, mergePurchases, parseInvoiceCsv, type CsvPurchase } from "@/lib/finance/csv-import";
+import { csvFileTotal, invoiceTotal, mergePurchases, parseInvoiceCsv, type CsvPurchase } from "@/lib/finance/csv-import";
 import type { Category } from "@/lib/finance/types";
 
 type Assigned = string | { name: string; group: string };
@@ -28,6 +28,8 @@ export function PurchasesCard({ card, firstCardId, month }: { card: Category; fi
   const [renamed, setRenamed] = usePersistedState<Record<string, string>>("ora.purchasesRenamed", {});
   const [byMonth, setByMonth] = usePersistedState<Record<string, CsvPurchase[]>>("ora.csvPurchases", {});
   const [importedAt, setImportedAt] = usePersistedState<Record<string, string>>("ora.csvImportedAt", {});
+  // Total bruto do último arquivo importado por cartão/mês, gravado no ato da importação.
+  const [fileTotals, setFileTotals] = usePersistedState<Record<string, number>>("ora.csvFileTotal", {});
   // Compras trazidas pela última importação de cada cartão/mês.
   const [fresh, setFresh] = usePersistedState<Record<string, string[]>>("ora.csvNewPurchases", {});
   const [flash, setFlash] = useState<string[]>([]);
@@ -50,13 +52,16 @@ export function PurchasesCard({ card, firstCardId, month }: { card: Category; fi
 
   const onFile = async (file: File) => {
     try {
-      const incoming = parseInvoiceCsv(await file.text());
+      const text = await file.text();
+      const incoming = parseInvoiceCsv(text);
       if (incoming.length === 0) { toast.error("Nenhuma compra encontrada no arquivo"); return; }
       const { merged, added, kept } = mergePurchases(stored, incoming);
       const label = new Date(`${month}-01T12:00:00`).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
       const cardLabel = card.name.replace("Cartão ", "");
       const now = new Date().toISOString();
+      const saveTotal = () => setFileTotals({ ...fileTotals, [bucket]: csvFileTotal(text) });
       if (added.length === 0) {
+        saveTotal();
         setImportedAt({ ...importedAt, [bucket]: now });
         toast(`Nada novo — ${kept} compras já estavam na fatura ${cardLabel} de ${label}`);
         return;
@@ -74,6 +79,7 @@ export function PurchasesCard({ card, firstCardId, month }: { card: Category; fi
         setAssigned(move(assigned)); setDismissed(move(dismissed)); setRenamed(move(renamed));
       }
       setByMonth(next);
+      saveTotal();
       setImportedAt({ ...importedAt, [bucket]: now });
       const addedIds = added.map((p) => p.id);
       setFresh({ ...fresh, [bucket]: addedIds });
@@ -101,7 +107,7 @@ export function PurchasesCard({ card, firstCardId, month }: { card: Category; fi
   const usedNow = cardSummary(state, month, card.id).used;
   // Comparação com o "já usado" manual: sempre o total da última fatura importada,
   // somando todas as compras do arquivo — inclusive as dispensadas.
-  const invoiceCents = Math.round(invoiceTotal(monthItems) * 100);
+  const invoiceCents = Math.round((fileTotals[bucket] ?? invoiceTotal(monthItems)) * 100);
   const usedCents = Math.round(usedNow * 100);
   // Importação maior que o "já usado" manual: o total do CSV passa a valer.
   useEffect(() => {
@@ -218,7 +224,7 @@ export function PurchasesCard({ card, firstCardId, month }: { card: Category; fi
             : <span className="text-sm font-semibold">Compras {card.name.replace("Cartão ", "")}</span>}
           {freshCount > 0 && <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-home-accent" />}
           {outdated && (
-            <span className="shrink-0 rounded-full bg-expense/15 px-2 py-0.5 text-[10px] font-semibold text-expense" title={`Já usado: ${brl(usedNow)} · fatura importada: ${brl(invoiceTotal(monthItems))}`}>
+            <span className="shrink-0 rounded-full bg-expense/15 px-2 py-0.5 text-[10px] font-semibold text-expense" title={`Já usado: ${brl(usedNow)} · fatura importada: ${brl(invoiceCents / 100)}`}>
               desatualizado
             </span>
           )}
