@@ -221,36 +221,8 @@ export function ChartFullscreen({ data, goal, onGoalChange, onClose }: { data: P
         >
           <X className="h-4 w-4" />
         </button>
-        {onGoalChange && (
-          <div className="absolute left-7 top-4 z-10">
-            {editingGoal ? (
-              <input
-                autoFocus
-                type="tel"
-                inputMode="numeric"
-                defaultValue={goal > 0 ? String(Math.round(goal)) : ""}
-                placeholder="Meta em R$"
-                onBlur={(e) => {
-                  const v = Number(e.target.value.replace(/\D/g, ""));
-                  onGoalChange(Number.isFinite(v) ? v : 0);
-                  setEditingGoal(false);
-                }}
-                onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }}
-                className="h-9 w-32 rounded-full border border-current/20 bg-transparent px-3 text-sm outline-none tabular-nums"
-              />
-            ) : (
-              <button
-                type="button"
-                onClick={() => setEditingGoal(true)}
-                className="press inline-flex items-center gap-1 rounded-full border border-current/20 px-2.5 py-1 text-[11px] opacity-70 hover:opacity-100"
-              >
-                <Pencil className="h-2.5 w-2.5" /> {goal > 0 ? "editar meta" : "definir meta"}
-              </button>
-            )}
-          </div>
-        )}
-        <div className={`flex min-h-0 flex-1 ${onGoalChange ? "pt-10" : ""}`}>
-          <LandscapeProjectionChart data={data} goal={goal} />
+        <div className="flex min-h-0 flex-1">
+          <LandscapeProjectionChart data={data} goal={goal} onGoalChange={onGoalChange} />
         </div>
       </div>
     </div>,
