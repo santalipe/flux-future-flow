@@ -63,18 +63,8 @@ function Dashboard() {
   const months = useMemo(() => projectMonths(state), [state]);
   const now = useMemo(() => currentDateParts(), []);
   const [showPast] = usePersistedState("ora.showPast", false);
-  const firstMonth = showPast ? 0 : now.month;
-  const allMonthOptions = useMemo(() => {
-    const end = horizonEndRel(now.year);
-    return Array.from({ length: Math.max(1, end - firstMonth + 1) }, (_, i) => firstMonth + i);
-  }, [firstMonth, now.year]);
-  // Mês vazio fica de fora: despesas no card de categorias, pendências no de agenda.
-  const expenseMonths = useMemo(() => monthsWithLaunches(state, "expense", now.year), [state, now.year]);
+  // Mês vazio fica de fora: pendências no card de agenda.
   const pendingMonths = useMemo(() => monthsWithLaunches(state, "pending", now.year), [state, now.year]);
-  const catMonthOptions = useMemo(
-    () => allMonthOptions.filter((m) => m === now.month || expenseMonths.has(m)),
-    [allMonthOptions, expenseMonths, now.month],
-  );
   // A trilha da Agenda ignora a chave de histórico: qualquer mês com pendência aparece.
   const agendaMonthOptions = useMemo(() => {
     const end = horizonEndRel(now.year);
@@ -82,18 +72,19 @@ function Dashboard() {
       (m) => m === now.month || pendingMonths.has(m),
     );
   }, [now.year, now.month, pendingMonths]);
-  const [catMonthRaw, setCatMonth] = usePersistedState<number | "all">(
-    "ora.catMonth",
-    now.month,
-    (v) => v === "all" || (typeof v === "number" && v >= 0 && v <= horizonEndRel(now.year)),
+  // Card de categorias: sempre o mês atual; a chave alterna à vista x cartão.
+  const [catMode, setCatMode] = usePersistedState<"vista" | "cartao">(
+    "ora.catMode",
+    "vista",
+    (v) => v === "vista" || v === "cartao",
   );
-  const catMonth =
-    catMonthRaw !== "all" && !catMonthOptions.includes(catMonthRaw) ? now.month : catMonthRaw;
   const cat = useMemo(
-    () => categoryBreakdown(state, catMonth === "all" ? null : catMonth).slice(0, 5),
-    [state, catMonth],
+    () =>
+      categoryBreakdown(state, now.month)
+        .filter((c) => (catMode === "cartao" ? Boolean(c.category?.isCard) : !c.category?.isCard))
+        .slice(0, 6),
+    [state, now.month, catMode],
   );
-  const catTotal = useMemo(() => cat.reduce((s, c) => s + c.value, 0), [cat]);
   const monthStart = useMemo(() => currentMonthStartISO(), []);
   const [editing, setEditing] = useState<Transaction | null>(null);
   const [dayEditing, setDayEditing] = useState<Transaction | null>(null);
@@ -369,68 +360,73 @@ function Dashboard() {
         aria-label="Ver detalhamento por categoria"
         className="press block rounded-3xl border bg-card p-5 shadow-soft hover:bg-muted/30"
       >
-        <div className="flex items-start justify-between gap-3">
+        <div className="flex items-center justify-between gap-3">
           <div>
             <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Gastos</div>
             <div className="text-base font-semibold">Por categoria</div>
           </div>
-          <div className="text-right">
-            <div className="text-sm font-semibold tabular-nums text-expense">{brl(catTotal)}</div>
-            <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
-              {catMonth === "all" ? "todos os meses" : monthLabelRel(catMonth, now.year, true)}
-            </div>
+          <div className="flex rounded-full border bg-muted/40 p-0.5" role="group" aria-label="Tipo de gasto">
+            {(["vista", "cartao"] as const).map((mode) => (
+              <button
+                key={mode}
+                type="button"
+                aria-pressed={catMode === mode}
+                onClick={(e) => { e.preventDefault(); e.stopPropagation(); setCatMode(mode); }}
+                className={`press rounded-full px-3 py-1 text-[11px] font-medium transition-all ${
+                  catMode === mode ? "bg-foreground text-background shadow-sm" : "text-muted-foreground"
+                }`}
+              >
+                {mode === "vista" ? "À vista" : "Cartão"}
+              </button>
+            ))}
           </div>
         </div>
 
-        <div className="mt-3 flex gap-2 overflow-x-auto -mx-5 px-5 no-scrollbar">
-          {catMonthOptions.map((m) => (
-            <button
-              key={m}
-              onClick={(e) => { e.preventDefault(); e.stopPropagation(); setCatMonth(m); }}
-              className={`shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-medium capitalize transition-all ${
-                catMonth === m ? "bg-foreground text-background border-transparent" : "bg-muted/50 text-muted-foreground"
-              }`}
-            >
-              {monthLabelRel(m, now.year)}
-            </button>
-          ))}
-          <button
-            onClick={(e) => { e.preventDefault(); e.stopPropagation(); setCatMonth("all"); }}
-            className={`shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-medium transition-all ${
-              catMonth === "all" ? "bg-foreground text-background border-transparent" : "bg-muted/50 text-muted-foreground"
-            }`}
-          >
-            todos
-          </button>
-        </div>
-
         {cat.length === 0 ? (
-          <div className="mt-4 text-sm text-muted-foreground">Sem despesas neste período.</div>
+          <div className="mt-6 mb-2 text-center text-sm text-muted-foreground">
+            Sem despesas {catMode === "cartao" ? "no cartão" : "à vista"} este mês.
+          </div>
         ) : (
-          <div className="mt-3 flex items-center gap-4">
-            <div className="h-28 w-28 shrink-0">
+          <>
+            <div className="relative mx-auto mt-2 h-40 w-40">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
-                  <Pie data={cat} dataKey="value" innerRadius={30} outerRadius={54} paddingAngle={2} stroke="none">
+                  <Pie
+                    data={cat}
+                    dataKey="value"
+                    innerRadius="62%"
+                    outerRadius="92%"
+                    paddingAngle={4}
+                    cornerRadius={8}
+                    stroke="none"
+                    animationDuration={700}
+                    animationEasing="ease-out"
+                  >
                     {cat.map((c, i) => (
                       <Cell key={i} fill={c.category?.color ?? "#94a3b8"} />
                     ))}
                   </Pie>
                 </PieChart>
               </ResponsiveContainer>
+              <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                <span className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+                  {catMode === "cartao" ? "no cartão" : "à vista"}
+                </span>
+                <span className="text-sm font-semibold capitalize">{monthLabelRel(now.month, now.year, true)}</span>
+              </div>
             </div>
-            <ul className="flex-1 space-y-1.5 min-w-0">
+            <div className="mt-3 flex flex-wrap justify-center gap-1.5">
               {cat.map((c) => (
-                <li key={c.id} className="flex items-center justify-between text-sm">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="h-2.5 w-2.5 rounded-full shrink-0" style={{ background: c.category?.color }} />
-                    <span className="truncate">{c.category?.name ?? "Outros"}</span>
-                  </div>
-                  <span className="tabular-nums text-xs text-muted-foreground">{brl(c.value)}</span>
-                </li>
+                <span
+                  key={c.id}
+                  className="inline-flex items-center gap-1.5 rounded-full border bg-muted/40 px-2.5 py-1 text-[11px] font-medium"
+                >
+                  <span className="h-2 w-2 rounded-full shrink-0" style={{ background: c.category?.color }} />
+                  <span className="max-w-28 truncate">{c.category?.name ?? "Outros"}</span>
+                </span>
               ))}
-            </ul>
-          </div>
+            </div>
+          </>
         )}
       </Link>
 
