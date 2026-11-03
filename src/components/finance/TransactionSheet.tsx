@@ -10,7 +10,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 
 import { toast } from "sonner";
-import { centsToNumber, currentDateParts, dayOfISO, daysInMonth, horizonEndRel, isoDate, maskCents, monthLabelRel, onlyDigits, relMonth, splitRelMonth } from "@/lib/finance/calc";
+import { centsToNumber, currentDateParts, dayOfISO, daysInMonth, horizonEndRel, isoDate, maskCents, onlyDigits, relMonth, splitRelMonth } from "@/lib/finance/calc";
+import { DatePickerField } from "@/components/finance/DatePickerField";
 import { scrollFieldIntoView } from "@/lib/use-keyboard-inset";
 import { usePersistedState } from "@/lib/use-persisted-state";
 
@@ -65,10 +66,6 @@ export function TransactionSheet({
     : now.month;
   const baseMonth = edit ? Math.min(editRel, now.month) : now.month;
   const horizonEnd = horizonEndRel(now.year);
-  const monthOptions = Array.from(
-    { length: Math.max(1, horizonEnd - baseMonth + 1) },
-    (_, i) => baseMonth + i,
-  );
   const maxRec = horizonEnd - month + 1;
 
   const [accountId, setAccountId] = useState(accounts[0]?.id ?? "");
