@@ -45,6 +45,6 @@ describe("csv import", () => {
 import { csvFileTotal as _fileTotal } from "./csv-import";
 describe("csvFileTotal", () => {
   it("soma todas as linhas do arquivo, inclusive estornos", () => {
-    expect(_fileTotal("date,title,amount\n2026-11-01,A,100.50\n2026-11-02,Estorno,-20.25\n")).toBe(80.25);
+    assert.equal(_fileTotal("date,title,amount\n2026-11-01,A,100.50\n2026-11-02,Estorno,-20.25\n"), 80.25);
   });
 });
