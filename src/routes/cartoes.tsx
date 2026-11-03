@@ -449,6 +449,7 @@ function CartoesPage() {
 /** Edita o valor total da fatura lançada de um cartão no mês. */
 /** Valor restante com os centavos em fonte menor (totais das categorias). */
 function RemainingCents({ value }: { value: number }) {
+  const brl = useBrl();
   const raw = brl(value);
   const comma = raw.lastIndexOf(",");
   const whole = comma === -1 ? raw : raw.slice(0, comma);
