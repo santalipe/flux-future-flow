@@ -34,7 +34,8 @@ import { Button } from "@/components/ui/button";
 import { SwipeRow } from "@/components/finance/SwipeRow";
 import { DaySheet } from "@/components/finance/DaySheet";
 import { TransactionSheet } from "@/components/finance/TransactionSheet";
-import type { Transaction } from "@/lib/finance/types";
+import type { Category, Transaction } from "@/lib/finance/types";
+import { cardCategoryRows, type CardCatMode } from "@/lib/finance/card-category-rows";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
@@ -405,7 +406,7 @@ function Dashboard() {
 
         {cat.length === 0 ? (
           <div className="relative mt-6 mb-2 text-center text-sm opacity-70">
-            Sem despesas {catMode === "cartao" ? "no cartão" : "à vista"} este mês.
+            Sem despesas {catMode === "cartao" ? "no cartão" : "à vista"} neste período.
           </div>
         ) : (
           <div className="relative mt-1 flex items-center gap-4">
