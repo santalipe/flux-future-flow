@@ -286,6 +286,12 @@ function CardAnalysis({ data, label, brl, mode, setMode }: {
           <div className="mt-4 h-52">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
+                <defs>
+                  <pattern id="fill-future" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                    <rect width="6" height="6" fill="var(--future-fill-bg)" />
+                    <rect width="3" height="6" fill="var(--future-fill)" />
+                  </pattern>
+                </defs>
                 <Pie data={chart} dataKey="value" innerRadius="62%" outerRadius="96%" paddingAngle={4} cornerRadius={8} stroke="none" animationDuration={700} animationEasing="ease-out">
                   {chart.map((r) => (
                     <Cell key={r.id} fill={r.color} />
@@ -322,10 +328,17 @@ function CardAnalysis({ data, label, brl, mode, setMode }: {
                 </li>
               );
             })}
-            {unassigned > 0 && (
+            {unassignedUsed > 0 && (
               <li className="opacity-60">
                 <div className="py-1">
-                  <CardRowLine color="#94a3b8" name="Sem categoria atribuída" value={brl(unassigned)} pct={pctOf(unassigned)} />
+                  <CardRowLine color="#94a3b8" name={mode === "planejado" ? "Gasto sem categoria" : "Sem categoria atribuída"} value={brl(unassignedUsed)} pct={pctOf(unassignedUsed)} />
+                </div>
+              </li>
+            )}
+            {unassignedFuture > 0 && (
+              <li>
+                <div className="py-1">
+                  <CardRowLine striped color="var(--future-fill)" name="A preencher" value={brl(unassignedFuture)} pct={pctOf(unassignedFuture)} />
                 </div>
               </li>
             )}
@@ -336,13 +349,14 @@ function CardAnalysis({ data, label, brl, mode, setMode }: {
   );
 }
 
-function CardRowLine({ color, name, note, value, pct, over }: {
-  color: string; name: string; note?: string; value: string; pct: number; over?: boolean;
+function CardRowLine({ color, name, note, value, pct, over, striped }: {
+  color: string; name: string; note?: string; value: string; pct: number; over?: boolean; striped?: boolean;
 }) {
+  const fill = striped ? "repeating-linear-gradient(135deg, var(--future-fill) 0 3px, var(--future-fill-bg) 3px 6px)" : color;
   return (
     <>
       <div className="grid grid-cols-[auto_minmax(0,1fr)_auto_2.5rem] items-center gap-3">
-        <span className="h-2.5 w-2.5 rounded-full" style={{ background: color }} />
+        <span className="h-2.5 w-2.5 rounded-full" style={{ background: fill }} />
         <span className="text-sm font-medium truncate">
           {name}
           {note && <span className="ml-1.5 text-[10px] font-normal text-muted-foreground">{note}</span>}
@@ -351,7 +365,7 @@ function CardRowLine({ color, name, note, value, pct, over }: {
         <span className="text-right text-[11px] tabular-nums text-muted-foreground">{pct.toFixed(0)}%</span>
       </div>
       <div className="mt-1.5 ml-5 h-1 rounded-full bg-muted overflow-hidden">
-        <span className="block h-full rounded-full" style={{ width: `${pct}%`, background: color }} />
+        <span className="block h-full rounded-full" style={{ width: `${pct}%`, background: fill }} />
       </div>
     </>
   );
