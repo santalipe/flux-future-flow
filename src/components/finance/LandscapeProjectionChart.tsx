@@ -32,6 +32,10 @@ function SmallCents({ text }: { text: string }) {
   );
 }
 
+const kpiBox = "flex min-w-0 flex-1 flex-col gap-1 rounded-2xl border border-border/60 bg-card/60 px-3 py-2";
+const kpiLabel = "truncate text-[9px] font-semibold uppercase tracking-[0.14em] text-muted-foreground";
+const kpiValue = "truncate text-sm font-bold leading-none tabular-nums";
+
 /** Gráfico horizontal em tela cheia: patrimônio acumulado, faturas, meta e fotografia comparativa. */
 export function LandscapeProjectionChart({
   data,

@@ -438,14 +438,13 @@ function Dashboard() {
       >
 
         <div className="relative flex items-center justify-start gap-2">
-          <button
-            type="button"
-            onClick={(e) => { e.preventDefault(); e.stopPropagation(); setChartFull(true); }}
-            aria-label="Ver gráfico na horizontal"
+          <Link
+            to="/evolucao"
+            aria-label="Ver evolução do saldo mês a mês"
             className="press inline-flex items-center justify-center rounded-full border border-current/20 p-1.5 opacity-70 hover:opacity-100"
           >
-            <LineChart className="h-3.5 w-3.5" />
-          </button>
+            <TrendingUp className="h-3.5 w-3.5" />
+          </Link>
           <ManageAccountsButton />
           <button
             type="button"
