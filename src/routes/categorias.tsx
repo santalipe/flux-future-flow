@@ -10,7 +10,7 @@ import { usePersistedState } from "@/lib/use-persisted-state";
 import { activeTransactions, categoryBreakdown, currentDateParts, horizonEndRel, monthLabelRel, relMonthOfISO } from "@/lib/finance/calc";
 import { Switch } from "@/components/ui/switch";
 import { useBrl } from "@/lib/finance/money";
-import type { CardEntry, Category } from "@/lib/finance/types";
+import type { Category } from "@/lib/finance/types";
 import { monthKey } from "@/lib/finance/cards";
 import { splitRelMonth } from "@/lib/finance/calc";
 
