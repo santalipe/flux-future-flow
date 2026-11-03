@@ -135,16 +135,26 @@ function CategoriasPage() {
           <div className="mt-4 text-sm text-muted-foreground">Sem despesas neste período.</div>
         ) : (
           <>
-            <div className="mt-4 h-40">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie data={breakdown} dataKey="value" innerRadius={44} outerRadius={70} paddingAngle={2} stroke="none">
-                    {breakdown.map((c, i) => (
-                      <Cell key={i} fill={c.category?.color ?? "#94a3b8"} />
-                    ))}
-                  </Pie>
-                </PieChart>
-              </ResponsiveContainer>
+            <div className="mt-4 flex items-center gap-4">
+              <div className="h-32 w-32 shrink-0">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie data={breakdown} dataKey="value" innerRadius="62%" outerRadius="92%" paddingAngle={4} cornerRadius={8} stroke="none" animationDuration={700} animationEasing="ease-out">
+                      {breakdown.map((c, i) => (
+                        <Cell key={i} fill={c.category?.color ?? "#94a3b8"} />
+                      ))}
+                    </Pie>
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+              <ul className="flex-1 space-y-2 min-w-0">
+                {breakdown.slice(0, 6).map((c) => (
+                  <li key={c.id} className="flex items-center gap-2 text-xs font-medium">
+                    <span className="h-2 w-2 rounded-full shrink-0" style={{ background: c.category?.color ?? "#94a3b8" }} />
+                    <span className="truncate">{c.category?.name ?? "Outros"}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
 
             <ul className="mt-3">
@@ -281,16 +291,26 @@ function CardAnalysis({ rows, label, brl }: {
       ) : (
         <>
           {chart.length > 0 && (
-            <div className="mt-4 h-40">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie data={chart} dataKey="used" innerRadius={44} outerRadius={70} paddingAngle={2} stroke="none">
-                    {chart.map((r) => (
-                      <Cell key={r.cat.id} fill={r.cat.color} />
-                    ))}
-                  </Pie>
-                </PieChart>
-              </ResponsiveContainer>
+            <div className="mt-4 flex items-center gap-4">
+              <div className="h-32 w-32 shrink-0">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie data={chart} dataKey="used" innerRadius="62%" outerRadius="92%" paddingAngle={4} cornerRadius={8} stroke="none" animationDuration={700} animationEasing="ease-out">
+                      {chart.map((r) => (
+                        <Cell key={r.cat.id} fill={r.cat.color} />
+                      ))}
+                    </Pie>
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+              <ul className="flex-1 space-y-2 min-w-0">
+                {chart.slice(0, 6).map((r) => (
+                  <li key={r.cat.id} className="flex items-center gap-2 text-xs font-medium">
+                    <span className="h-2 w-2 rounded-full shrink-0" style={{ background: r.cat.color }} />
+                    <span className="truncate">{r.cat.name}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
           <ul className="mt-3">
