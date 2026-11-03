@@ -374,8 +374,8 @@ function Dashboard() {
       >
         <div
           aria-hidden
-          className="pointer-events-none absolute -bottom-24 -left-16 h-56 w-56 rounded-full opacity-25 blur-3xl"
-          style={{ background: "color-mix(in oklab, var(--hero-accum) 62%, var(--investment))" }}
+          className="pointer-events-none absolute -bottom-32 -left-24 h-64 w-64 rounded-full opacity-12 blur-3xl"
+          style={{ background: "color-mix(in oklab, var(--hero-accum) 55%, var(--investment))" }}
         />
         <div className="relative flex items-center justify-between gap-3">
           <div className="text-[11px] font-medium uppercase tracking-[0.18em] opacity-60 capitalize">
