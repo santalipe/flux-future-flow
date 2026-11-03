@@ -10,7 +10,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 
 import { toast } from "sonner";
-import { centsToNumber, currentDateParts, dayOfISO, daysInMonth, horizonEndRel, isoDate, maskCents, monthLabelRel, onlyDigits, relMonth, splitRelMonth } from "@/lib/finance/calc";
+import { centsToNumber, currentDateParts, dayOfISO, daysInMonth, horizonEndRel, isoDate, maskCents, onlyDigits, relMonth, splitRelMonth } from "@/lib/finance/calc";
+import { DatePickerField } from "@/components/finance/DatePickerField";
 import { scrollFieldIntoView } from "@/lib/use-keyboard-inset";
 import { usePersistedState } from "@/lib/use-persisted-state";
 
@@ -65,10 +66,6 @@ export function TransactionSheet({
     : now.month;
   const baseMonth = edit ? Math.min(editRel, now.month) : now.month;
   const horizonEnd = horizonEndRel(now.year);
-  const monthOptions = Array.from(
-    { length: Math.max(1, horizonEnd - baseMonth + 1) },
-    (_, i) => baseMonth + i,
-  );
   const maxRec = horizonEnd - month + 1;
 
   const [accountId, setAccountId] = useState(accounts[0]?.id ?? "");
@@ -332,29 +329,16 @@ export function TransactionSheet({
 
 
           <div className="grid grid-cols-3 items-end gap-2">
-            <div className="space-y-1">
-              <select
-                value={safeDay}
-                onChange={(e) => setDay(Number(e.target.value))}
-                aria-label="Dia"
-                className="w-full h-11 rounded-xl border bg-background px-3 text-sm tabular-nums"
-              >
-                {Array.from({ length: maxDay }, (_, i) => i + 1).map((d) => (
-                  <option key={d} value={d}>{d}</option>
-                ))}
-              </select>
-            </div>
-            <div className="space-y-1">
-              <select
-                value={month}
-                onChange={(e) => setMonth(Number(e.target.value))}
-                aria-label="Mês"
-                className="w-full h-11 rounded-xl border bg-background px-3 text-sm capitalize"
-              >
-                {monthOptions.map((m) => (
-                  <option key={m} value={m} className="capitalize">{monthLabelRel(m, now.year, true)}</option>
-                ))}
-              </select>
+            <div className="col-span-2 space-y-1">
+              <DatePickerField
+                value={date}
+                minDate={isoDate(splitRelMonth(now.year, baseMonth).year, splitRelMonth(now.year, baseMonth).month, 1)}
+                maxDate={isoDate(splitRelMonth(now.year, horizonEnd).year, splitRelMonth(now.year, horizonEnd).month, daysInMonth(splitRelMonth(now.year, horizonEnd).year, splitRelMonth(now.year, horizonEnd).month))}
+                onChange={(iso) => {
+                  setDay(dayOfISO(iso));
+                  setMonth(relMonth(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, now.year));
+                }}
+              />
             </div>
             <div className="space-y-1">
               {isMove && (

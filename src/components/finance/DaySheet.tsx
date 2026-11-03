@@ -1,12 +1,16 @@
-import { useEffect, useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ptBR } from "date-fns/locale";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
 import { useFinance } from "@/lib/finance/store";
-import { dayOfISO, daysInMonth, horizonEndRel, isoDate, monthNamesLong, todayISO } from "@/lib/finance/calc";
+import { dayOfISO, daysInMonth, horizonEndRel, isoDate, monthNamesLong } from "@/lib/finance/calc";
 import type { Transaction } from "@/lib/finance/types";
 
-const WEEKDAYS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+function parseISO(iso: string): Date {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(y, (m ?? 1) - 1, d ?? 1);
+}
 
 /** Agenda mensal para escolher a data (dia/mês) de um lançamento. */
 export function DaySheet({
@@ -31,26 +35,23 @@ export function DaySheet({
   const maxAbs = transaction
     ? minAbs + horizonEndRel(Number(transaction.date.slice(0, 4)))
     : 0;
-  const abs = year * 12 + month;
   const max = transaction ? daysInMonth(year, month) : 31;
-  const shift = (n: number) => {
-    const next = abs + n;
-    setYm([Math.floor(next / 12), next % 12]);
-  };
-
-  const cells = useMemo(() => {
-    if (!transaction) return [] as Array<number | null>;
-    const firstWeekday = new Date(Date.UTC(year, month, 1)).getUTCDay();
-    return [
-      ...Array.from({ length: firstWeekday }, () => null),
-      ...Array.from({ length: max }, (_, i) => i + 1),
-    ];
-  }, [transaction, year, month, max]);
 
   if (!transaction) return null;
 
-  const today = todayISO();
   const selected = isoDate(year, month, Math.min(day, max));
+  const minDate = new Date(Math.floor(minAbs / 12), minAbs % 12, 1);
+  const maxDate = new Date(
+    Math.floor(maxAbs / 12),
+    maxAbs % 12,
+    daysInMonth(Math.floor(maxAbs / 12), maxAbs % 12),
+  );
+
+  function pick(d: Date | undefined) {
+    if (!d) return;
+    setYm([d.getFullYear(), d.getMonth()]);
+    setDay(d.getDate());
+  }
 
   function save() {
     // Aplica a data neste lançamento e propaga o dia para os meses futuros do mesmo item.
@@ -66,58 +67,18 @@ export function DaySheet({
           <p className="truncate text-sm text-muted-foreground">{transaction.description}</p>
         </SheetHeader>
 
-        <div className="mt-4 flex items-center justify-between">
-          <button
-            type="button"
-            aria-label="Mês anterior"
-            disabled={abs <= minAbs}
-            onClick={() => shift(-1)}
-            className="flex h-9 w-9 items-center justify-center rounded-full border bg-card text-muted-foreground transition-colors hover:bg-muted/50 disabled:opacity-30"
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </button>
-          <div className="text-center">
-            <p className="text-sm font-semibold capitalize">{monthNamesLong[month]}</p>
-            <p className="text-[11px] text-muted-foreground tabular-nums">{year}</p>
-          </div>
-          <button
-            type="button"
-            aria-label="Próximo mês"
-            disabled={abs >= maxAbs}
-            onClick={() => shift(1)}
-            className="flex h-9 w-9 items-center justify-center rounded-full border bg-card text-muted-foreground transition-colors hover:bg-muted/50 disabled:opacity-30"
-          >
-            <ChevronRight className="h-4 w-4" />
-          </button>
-        </div>
-
-        <div className="mt-4 grid grid-cols-7 gap-1 text-center text-[10px] uppercase tracking-wide text-muted-foreground">
-          {WEEKDAYS.map((w) => (
-            <span key={w}>{w}</span>
-          ))}
-        </div>
-
-        <div className="mt-1.5 grid grid-cols-7 gap-1.5">
-          {cells.map((d, i) =>
-            d === null ? (
-              <span key={`x${i}`} />
-            ) : (
-              <button
-                key={d}
-                type="button"
-                onClick={() => setDay(d)}
-                className={`h-10 rounded-xl border text-sm font-medium tabular-nums transition-all ${
-                  d === Math.min(day, max)
-                    ? "border-transparent bg-foreground text-background"
-                    : isoDate(year, month, d) === today
-                      ? "border-foreground/30 bg-card text-foreground"
-                      : "bg-card text-muted-foreground hover:bg-muted/50"
-                }`}
-              >
-                {d}
-              </button>
-            ),
-          )}
+        <div className="mt-4 flex justify-center">
+          <Calendar
+            mode="single"
+            locale={ptBR}
+            weekStartsOn={1}
+            selected={parseISO(selected)}
+            month={parseISO(isoDate(year, month, 1))}
+            onMonthChange={(d) => setYm([d.getFullYear(), d.getMonth()])}
+            onSelect={pick}
+            disabled={[{ before: minDate }, { after: maxDate }]}
+            className="p-0 [--cell-size:2.6rem]"
+          />
         </div>
 
         <p className="mt-4 text-xs text-muted-foreground">
