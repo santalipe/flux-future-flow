@@ -185,24 +185,6 @@ export function LandscapeProjectionChart({
                 {rows.map((d, i) => (
                   <Cell key={i} fill="var(--hero-expense)" fillOpacity={d.isCurrent ? 0.55 : 0.22} />
                 ))}
-                <LabelList
-                  dataKey="faturas"
-                  content={(p: LabelProps) => {
-                    const v = Number(p.value ?? 0);
-                    if (!v || p.x == null || p.y == null) return null;
-                    return (
-                      <text
-                        key={p.index}
-                        x={Number(p.x) + Number(p.width ?? 0) / 2}
-                        y={Number(p.y) - 4}
-                        textAnchor="middle"
-                        style={{ fill: "var(--hero-expense)", fontSize: 8, fontWeight: 600, opacity: 0.7 }}
-                      >
-                        {compact(v)}
-                      </text>
-                    );
-                  }}
-                />
               </Bar>
             )}
             {goal > 0 && (
@@ -306,8 +288,6 @@ function LandTooltip({
       <div className="mb-1 text-[11px] font-semibold uppercase tracking-[0.12em]">{label}</div>
       {line("Patrimônio", row.acumulado, "var(--hero-accum)", true)}
       {row.foto != null && line("Fotografia", row.foto, "var(--muted-foreground)")}
-      {line("Receitas", row.receitas, "var(--hero-income)")}
-      {line("Despesas", row.despesas, "var(--hero-expense)")}
       {line("Saldo do mês", row.saldoMes, row.saldoMes >= 0 ? "var(--hero-income)" : "var(--hero-expense)")}
       {row.faturas > 0 && line("Faturas", row.faturas, "var(--hero-expense)")}
     </div>
