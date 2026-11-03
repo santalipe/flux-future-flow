@@ -1,0 +1,53 @@
+import type { CardEntry, Category, FinanceState } from "./types";
+import { cardCategories, cardSummary } from "./cards";
+
+export type CardCatMode = "usado" | "planejado";
+
+export interface CardCatRow {
+  cat: Category;
+  planned: number;
+  used: number;
+  /** Valor exibido conforme o modo: usado, ou max(planejado, usado). */
+  value: number;
+  entries: CardEntry[];
+}
+
+/**
+ * Categorias de consumo das faturas nos meses (YYYY-MM) informados.
+ * `unassigned` fecha a conta com o total da fatura:
+ * - usado: total já usado das faturas − usado atribuído às categorias;
+ * - planejado: fatura prevista − soma de max(planejado, usado) das categorias.
+ */
+export function cardCategoryRows(state: FinanceState, months: string[], mode: CardCatMode) {
+  const keys = new Set(months);
+  const map = new Map<string, CardCatRow>();
+  for (const e of state.cardEntries) {
+    if (!keys.has(e.month) || !e.categoryId) continue;
+    const cat = state.categories.find((c) => c.id === e.categoryId);
+    if (!cat || cat.isCard) continue;
+    const r = map.get(cat.id) ?? { cat, planned: 0, used: 0, value: 0, entries: [] as CardEntry[] };
+    if (e.status === "usado") r.used += e.amount;
+    else r.planned += e.amount;
+    r.entries.push(e);
+    map.set(cat.id, r);
+  }
+  const rows = [...map.values()].map((r) => ({
+    ...r,
+    value: mode === "usado" ? r.used : Math.max(r.planned, r.used),
+    entries: [...r.entries].sort((a, b) => b.amount - a.amount),
+  }));
+  rows.sort((a, b) => b.value - a.value);
+
+  let invoiceUsed = 0;
+  let invoicePlanned = 0;
+  if (cardCategories(state).length > 0) {
+    for (const m of keys) {
+      const s = cardSummary(state, m, "all");
+      invoiceUsed += s.used;
+      invoicePlanned += s.planned;
+    }
+  }
+  const assigned = rows.reduce((s, r) => s + r.value, 0);
+  const unassigned = Math.max(0, (mode === "usado" ? invoiceUsed : invoicePlanned) - assigned);
+  return { rows, unassigned, total: assigned + unassigned };
+}
