@@ -1,7 +1,7 @@
 import { LandscapeProjectionChart } from "./LandscapeProjectionChart";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { Pencil, Plus, Settings2, Trash2, X } from "lucide-react";
+import { Plus, Settings2, Trash2, X } from "lucide-react";
 import { useFinance } from "@/lib/finance/store";
 import { accountBalances, centsToNumber, maskCents, onlyDigits } from "@/lib/finance/calc";
 import { useBrl } from "@/lib/finance/money";
