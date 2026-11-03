@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { cardCategoryRows } from "./card-category-rows";
 import type { FinanceState } from "./types";
 

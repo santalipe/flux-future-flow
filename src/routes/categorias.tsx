@@ -12,6 +12,7 @@ import { Switch } from "@/components/ui/switch";
 import { useBrl } from "@/lib/finance/money";
 import type { Category } from "@/lib/finance/types";
 import { monthKey } from "@/lib/finance/cards";
+import { cardCategoryRows, type CardCatMode } from "@/lib/finance/card-category-rows";
 import { splitRelMonth } from "@/lib/finance/calc";
 
 export const Route = createFileRoute("/categorias")({
