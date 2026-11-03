@@ -102,6 +102,13 @@ function CategoriasPage() {
           ))}
         </div>
         <label className="flex items-center gap-2 text-[11px] font-medium text-muted-foreground">
+          <Switch checked={showDone} onCheckedChange={setShowDone} />
+          Concluídos
+        </label>
+      </div>
+
+      {view === "cartao" ? (
+        <CardAnalysis data={cardData} label={month === "all" ? "todos os meses" : monthLabelRel(month, now.year, true)} brl={brl} mode={cardMode} setMode={setCardMode} />
       ) : (
       <section className="rounded-3xl border bg-card p-5 shadow-soft">
         <div className="flex items-start justify-between gap-3">
