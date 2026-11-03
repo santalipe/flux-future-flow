@@ -25,7 +25,7 @@
 - [ ] Cartões: aplicar cor e ordem definida pelo usuário nos seletores e listagens.
 - [ ] Comum: destacar botão Home com accent e centralizar teclado do PIN.
 - [ ] Swipe: desfazer ações na parte inferior e perguntar escopo ao excluir recorrentes.
-- [ ] Lançamentos: remover saldo acumulado dos totais mensais no filtro Todos.
+- [x] Lançamentos: trocar o saldo acumulado da tabela pelo patrimônio projetado e mostrar sempre as concluídas.
 - [ ] Evolução: adicionar título à tabela.
 - [ ] Inicial: remover item consolidado “Faturas dos cartões” da Agenda.
 - [x] Cartões: descontar o usado do previsto restante e manter os quatro indicadores visíveis nos agrupadores.
