@@ -34,7 +34,8 @@ import { Button } from "@/components/ui/button";
 import { SwipeRow } from "@/components/finance/SwipeRow";
 import { DaySheet } from "@/components/finance/DaySheet";
 import { TransactionSheet } from "@/components/finance/TransactionSheet";
-import type { Transaction } from "@/lib/finance/types";
+import type { Category, Transaction } from "@/lib/finance/types";
+import { cardCategoryRows, type CardCatMode } from "@/lib/finance/card-category-rows";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
@@ -73,30 +74,35 @@ function Dashboard() {
       (m) => m === now.month || pendingMonths.has(m),
     );
   }, [now.year, now.month, pendingMonths]);
-  // Card de categorias: sempre o mês atual; a chave alterna à vista x cartão.
+  // Card de categorias: espelha a visão salva na página (mês, à vista/cartão, usado/planejado).
   const [catMode, setCatMode] = usePersistedState<"vista" | "cartao">(
-    "ora.catMode",
+    "ora.catView",
     "vista",
     (v) => v === "vista" || v === "cartao",
   );
-  // Prévia da página de categorias: à vista sai dos lançamentos; cartão sai
-  // das faturas (cardEntries) agrupadas pela categoria real do gasto.
+  const [catMonth] = usePersistedState<number | "all">(
+    "ora.catMonth",
+    now.month,
+    (v) => v === "all" || (typeof v === "number" && v >= now.month && v <= horizonEndRel(now.year)),
+  );
+  const [catCardMode] = usePersistedState<CardCatMode>(
+    "ora.catCardMode", "usado", (v) => v === "usado" || v === "planejado",
+  );
+  const [catShowDone] = usePersistedState("ora.catShowDone", false);
   const cat = useMemo(() => {
-    if (catMode === "vista") return categoryBreakdown(state, now.month).slice(0, 5);
-    const p = splitRelMonth(now.year, now.month);
-    const key = monthKey(p.year, p.month);
-    const map = new Map<string, number>();
-    for (const e of state.cardEntries) {
-      if (e.month !== key || !e.categoryId || e.status !== "usado") continue;
-      const c = state.categories.find((x) => x.id === e.categoryId);
-      if (!c || c.isCard) continue;
-      map.set(c.id, (map.get(c.id) ?? 0) + e.amount);
+    if (catMode === "vista") {
+      const vs = catShowDone ? state : { ...state, transactions: state.transactions.filter((t) => !t.done) };
+      return categoryBreakdown(vs, catMonth === "all" ? null : catMonth).slice(0, 5);
     }
-    return [...map.entries()]
-      .map(([id, value]) => ({ id, value, category: state.categories.find((c) => c.id === id) }))
-      .sort((a, b) => b.value - a.value)
-      .slice(0, 5);
-  }, [state, now.month, now.year, catMode]);
+    const end = horizonEndRel(now.year);
+    const rels = catMonth === "all" ? Array.from({ length: Math.max(1, end - now.month + 1) }, (_, i) => now.month + i) : [catMonth];
+    const keys = rels.map((m) => { const p = splitRelMonth(now.year, m); return monthKey(p.year, p.month); });
+    const { rows, unassigned } = cardCategoryRows(state, keys, catCardMode);
+    const list = rows.filter((r) => r.value > 0).map((r) => ({ id: r.cat.id, value: r.value, category: r.cat as Category | undefined }));
+    if (unassigned > 0) list.push({ id: "__none", value: unassigned, category: { id: "__none", name: "Sem categoria", kind: "despesa", color: "#94a3b8" } });
+    return list.sort((a, b) => b.value - a.value).slice(0, 5);
+  }, [state, now.month, now.year, catMode, catMonth, catCardMode, catShowDone]);
+  const catLabel = catMonth === "all" ? "Todos os meses" : monthLabelRel(catMonth, now.year, true);
   const monthStart = useMemo(() => currentMonthStartISO(), []);
   const [editing, setEditing] = useState<Transaction | null>(null);
   const [dayEditing, setDayEditing] = useState<Transaction | null>(null);
@@ -379,7 +385,7 @@ function Dashboard() {
         />
         <div className="relative flex items-center justify-between gap-3">
           <div className="text-[11px] font-medium uppercase tracking-[0.18em] opacity-60 capitalize">
-            {monthLabelRel(now.month, now.year, true)}
+            {catLabel}{catMode === "cartao" ? ` · ${catCardMode}` : ""}
           </div>
           <div className="flex rounded-full border border-current/15 bg-white/5 p-0.5" role="group" aria-label="Tipo de gasto">
             {(["vista", "cartao"] as const).map((mode) => (
@@ -400,7 +406,7 @@ function Dashboard() {
 
         {cat.length === 0 ? (
           <div className="relative mt-6 mb-2 text-center text-sm opacity-70">
-            Sem despesas {catMode === "cartao" ? "no cartão" : "à vista"} este mês.
+            Sem despesas {catMode === "cartao" ? "no cartão" : "à vista"} neste período.
           </div>
         ) : (
           <div className="relative mt-1 flex items-center gap-4">
