@@ -70,6 +70,8 @@ export function LandscapeProjectionChart({
   const final = last?.acumulado ?? 0;
   const initial = first ? first.acumulado - first.saldoMes : 0;
   const growth = final - initial;
+  const snapFinal = snap && last ? snap.values[last.label] : null;
+  const snapDiff = snapFinal != null ? final - snapFinal : null;
   const fatMax = Math.max(1, ...data.map((d) => d.faturas));
   const hasFaturas = data.some((d) => d.faturas > 0);
 
