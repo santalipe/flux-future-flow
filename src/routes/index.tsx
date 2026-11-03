@@ -14,6 +14,7 @@ import {
   currentMonthStartISO,
   dueUrgency,
   monthsWithLaunches,
+  splitRelMonth,
 } from "@/lib/finance/calc";
 import type { DueUrgency } from "@/lib/finance/calc";
 import { useBrl, useBrlShort } from "@/lib/finance/money";
@@ -23,7 +24,7 @@ import { TransactionDeleteButton } from "@/components/finance/TransactionDeleteA
 
 import { Cell, Pie, PieChart, ResponsiveContainer } from "recharts";
 import { ChartFullscreen, HomeAccountsList, ManageAccountsButton } from "@/components/finance/HomeAccountsList";
-import { cardCategories, cardMonthOptions, cardSummary, nextMonthKey } from "@/lib/finance/cards";
+import { cardCategories, cardMonthOptions, cardSummary, monthKey, nextMonthKey } from "@/lib/finance/cards";
 import { usePersistedState } from "@/lib/use-persisted-state";
 import { CardProgressCard } from "@/components/finance/CardProgressCard";
 import { CardActionSheet } from "@/components/finance/CardActionSheet";
@@ -78,13 +79,24 @@ function Dashboard() {
     "vista",
     (v) => v === "vista" || v === "cartao",
   );
-  const cat = useMemo(
-    () =>
-      categoryBreakdown(state, now.month)
-        .filter((c) => (catMode === "cartao" ? Boolean(c.category?.isCard) : !c.category?.isCard))
-        .slice(0, 6),
-    [state, now.month, catMode],
-  );
+  // Prévia da página de categorias: à vista sai dos lançamentos; cartão sai
+  // das faturas (cardEntries) agrupadas pela categoria real do gasto.
+  const cat = useMemo(() => {
+    if (catMode === "vista") return categoryBreakdown(state, now.month).slice(0, 6);
+    const p = splitRelMonth(now.year, now.month);
+    const key = monthKey(p.year, p.month);
+    const map = new Map<string, number>();
+    for (const e of state.cardEntries) {
+      if (e.month !== key || !e.categoryId || e.status !== "usado") continue;
+      const c = state.categories.find((x) => x.id === e.categoryId);
+      if (!c || c.isCard) continue;
+      map.set(c.id, (map.get(c.id) ?? 0) + e.amount);
+    }
+    return [...map.entries()]
+      .map(([id, value]) => ({ id, value, category: state.categories.find((c) => c.id === id) }))
+      .sort((a, b) => b.value - a.value)
+      .slice(0, 6);
+  }, [state, now.month, now.year, catMode]);
   const monthStart = useMemo(() => currentMonthStartISO(), []);
   const [editing, setEditing] = useState<Transaction | null>(null);
   const [dayEditing, setDayEditing] = useState<Transaction | null>(null);
