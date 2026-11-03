@@ -82,7 +82,7 @@ function Dashboard() {
   // Prévia da página de categorias: à vista sai dos lançamentos; cartão sai
   // das faturas (cardEntries) agrupadas pela categoria real do gasto.
   const cat = useMemo(() => {
-    if (catMode === "vista") return categoryBreakdown(state, now.month).slice(0, 6);
+    if (catMode === "vista") return categoryBreakdown(state, now.month).slice(0, 5);
     const p = splitRelMonth(now.year, now.month);
     const key = monthKey(p.year, p.month);
     const map = new Map<string, number>();
@@ -95,7 +95,7 @@ function Dashboard() {
     return [...map.entries()]
       .map(([id, value]) => ({ id, value, category: state.categories.find((c) => c.id === id) }))
       .sort((a, b) => b.value - a.value)
-      .slice(0, 6);
+      .slice(0, 5);
   }, [state, now.month, now.year, catMode]);
   const monthStart = useMemo(() => currentMonthStartISO(), []);
   const [editing, setEditing] = useState<Transaction | null>(null);
@@ -370,13 +370,13 @@ function Dashboard() {
       <Link
         to="/categorias"
         aria-label="Ver detalhamento por categoria"
-        className="press block rounded-3xl border bg-card p-5 shadow-soft hover:bg-muted/30"
+        className="press block rounded-3xl bg-hero p-5 text-hero-foreground shadow-card"
       >
         <div className="flex items-center justify-between gap-3">
-          <div className="text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground capitalize">
+          <div className="text-[11px] font-medium uppercase tracking-[0.18em] opacity-60 capitalize">
             {monthLabelRel(now.month, now.year, true)}
           </div>
-          <div className="flex rounded-full border bg-muted/40 p-0.5" role="group" aria-label="Tipo de gasto">
+          <div className="flex rounded-full border border-current/15 bg-white/5 p-0.5" role="group" aria-label="Tipo de gasto">
             {(["vista", "cartao"] as const).map((mode) => (
               <button
                 key={mode}
@@ -384,7 +384,7 @@ function Dashboard() {
                 aria-pressed={catMode === mode}
                 onClick={(e) => { e.preventDefault(); e.stopPropagation(); setCatMode(mode); }}
                 className={`press rounded-full px-3 py-1 text-[11px] font-medium transition-all ${
-                  catMode === mode ? "bg-foreground text-background shadow-sm" : "text-muted-foreground"
+                  catMode === mode ? "bg-hero-foreground text-hero shadow-sm" : "opacity-70"
                 }`}
               >
                 {mode === "vista" ? "À vista" : "Cartão"}
@@ -394,19 +394,19 @@ function Dashboard() {
         </div>
 
         {cat.length === 0 ? (
-          <div className="mt-6 mb-2 text-center text-sm text-muted-foreground">
+          <div className="mt-6 mb-2 text-center text-sm opacity-70">
             Sem despesas {catMode === "cartao" ? "no cartão" : "à vista"} este mês.
           </div>
         ) : (
-          <div className="mt-3 flex items-center gap-4">
-            <div className="h-32 w-32 shrink-0">
+          <div className="mt-1 flex items-center gap-4">
+            <div className="h-44 w-44 shrink-0 -my-2">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
                     data={cat}
                     dataKey="value"
                     innerRadius="62%"
-                    outerRadius="92%"
+                    outerRadius="96%"
                     paddingAngle={4}
                     cornerRadius={8}
                     stroke="none"
