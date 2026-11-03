@@ -1,4 +1,5 @@
-import { describe, expect, it } from "bun:test";
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
 import { cardCategoryRows } from "./card-category-rows";
 import type { FinanceState } from "./types";
 
@@ -25,17 +26,17 @@ const state = {
 describe("cardCategoryRows", () => {
   it("planejado usa o maior entre planejado e usado por categoria", () => {
     const r = cardCategoryRows(state, ["2026-12"], "planejado");
-    expect(r.rows.find((x) => x.cat.id === "mer")!.value).toBe(300);
-    expect(r.rows.find((x) => x.cat.id === "res")!.value).toBe(150);
+    assert.equal(r.rows.find((x) => x.cat.id === "mer")!.value, 300);
+    assert.equal(r.rows.find((x) => x.cat.id === "res")!.value, 150);
   });
   it("planejado: sem categoria fecha com a fatura prevista", () => {
     const r = cardCategoryRows(state, ["2026-12"], "planejado");
-    expect(r.unassigned).toBe(550);
-    expect(r.total).toBe(1000);
+    assert.equal(r.unassigned, 550);
+    assert.equal(r.total, 1000);
   });
   it("usado: sem categoria = total usado − usado atribuído", () => {
     const r = cardCategoryRows(state, ["2026-12"], "usado");
-    expect(r.unassigned).toBe(150);
-    expect(r.total).toBe(400);
+    assert.equal(r.unassigned, 150);
+    assert.equal(r.total, 400);
   });
 });
