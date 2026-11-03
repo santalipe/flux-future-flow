@@ -63,13 +63,7 @@ function Dashboard() {
   const months = useMemo(() => projectMonths(state), [state]);
   const now = useMemo(() => currentDateParts(), []);
   const [showPast] = usePersistedState("ora.showPast", false);
-  const firstMonth = showPast ? 0 : now.month;
-  const allMonthOptions = useMemo(() => {
-    const end = horizonEndRel(now.year);
-    return Array.from({ length: Math.max(1, end - firstMonth + 1) }, (_, i) => firstMonth + i);
-  }, [firstMonth, now.year]);
-  // Mês vazio fica de fora: despesas no card de categorias, pendências no de agenda.
-  const expenseMonths = useMemo(() => monthsWithLaunches(state, "expense", now.year), [state, now.year]);
+  // Mês vazio fica de fora: pendências no card de agenda.
   const pendingMonths = useMemo(() => monthsWithLaunches(state, "pending", now.year), [state, now.year]);
   // A trilha da Agenda ignora a chave de histórico: qualquer mês com pendência aparece.
   const agendaMonthOptions = useMemo(() => {
