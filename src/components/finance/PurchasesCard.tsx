@@ -97,7 +97,6 @@ export function PurchasesCard({ card, firstCardId, month }: { card: Category; fi
   const pending = monthItems.filter((p) => !assigned[key(p)] && !dismissed[key(p)]);
   const done = monthItems.filter((p) => assigned[key(p)]);
   const ignored = monthItems.filter((p) => !assigned[key(p)] && dismissed[key(p)]);
-  const total = monthItems.filter((p) => !dismissed[key(p)]).reduce((s, p) => s + p.amount, 0);
   const stamp = importedAt[bucket];
   const usedNow = cardSummary(state, month, card.id).used;
   // Comparação com o "já usado" manual: sempre o total da última fatura importada,
@@ -224,7 +223,7 @@ export function PurchasesCard({ card, firstCardId, month }: { card: Category; fi
             </span>
           )}
         </button>
-        {open && <span className="text-sm font-semibold tabular-nums">{brl(total)}</span>}
+        {open && <span className="text-sm font-semibold tabular-nums">{brl(invoiceCents / 100)}</span>}
         <button type="button" aria-label="Importar CSV" onClick={() => fileRef.current?.click()} className="press p-1 text-muted-foreground/70">
           <Upload className="h-3.5 w-3.5" />
         </button>
