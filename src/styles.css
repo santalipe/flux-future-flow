@@ -219,6 +219,11 @@
 
 @utility shadow-soft { box-shadow: 0 1px 2px oklch(0 0 0 / 0.05), 0 8px 24px oklch(0 0 0 / 0.08); }
 @utility shadow-card { box-shadow: 0 1px 2px oklch(0 0 0 / 0.06), 0 12px 32px oklch(0 0 0 / 0.12); }
+/* Superfície do hero levemente levantada: destaca cards escuros do fundo da página. */
+@utility bg-hero-raised {
+  background-color: color-mix(in oklab, var(--hero-fg) 7%, var(--hero-bg));
+  border: 1px solid color-mix(in oklab, var(--hero-fg) 12%, transparent);
+}
 
 /* Mantém o dia de vencimento legível mesmo quando a categoria usa uma cor muito escura. */
 .agenda-date-badge {
