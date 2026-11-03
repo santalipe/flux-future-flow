@@ -227,7 +227,7 @@
 @utility bg-hero-raised {
   background-image:
     radial-gradient(110% 80% at 50% -35%, oklch(1 0 0 / 5%), transparent 70%),
-    radial-gradient(80% 90% at 6% -12%, color-mix(in oklab, var(--hero-accum) 13%, transparent) 0%, transparent 68%),
+    radial-gradient(80% 90% at 6% -12%, color-mix(in oklab, var(--hero-glow) 14%, transparent) 0%, transparent 68%),
     linear-gradient(180deg, color-mix(in oklab, var(--hero-fg) 6%, var(--hero-bg)) 0%, color-mix(in oklab, var(--hero-fg) 3%, var(--hero-bg)) 60%, color-mix(in oklab, var(--hero-fg) 4%, var(--hero-bg)) 100%);
   border: 1px solid color-mix(in oklab, var(--hero-fg) 8%, transparent);
 }
