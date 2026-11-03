@@ -23,6 +23,11 @@ describe("csv import", () => {
     const more = parseInvoiceCsv(csv + "\n2026-10-15,Uber,25.00");
     assert.equal(mergePurchases(first, more).added.length, 1);
   });
+  it("diz quais compras entraram, para marcar as novas", () => {
+    const first = parseInvoiceCsv(csv);
+    const more = parseInvoiceCsv(csv + "\n2026-10-15,Uber,25.00");
+    assert.deepEqual(mergePurchases(first, more).added.map((p) => p.id), ["2026-10-15|uber|25.00|3"]);
+  });
   it("reads Portuguese headers with ; and comma decimals", () => {
     const p = parseInvoiceCsv("data;título;valor\n15/10/2026;Café;1.234,50");
     assert.equal(p[0].date, "2026-10-15");
