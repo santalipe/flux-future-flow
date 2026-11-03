@@ -41,3 +41,10 @@ describe("csv import", () => {
     assert.equal(invoiceTotal(items), invoiceTotal(items.slice(0, 1)) + items[1].amount);
   });
 });
+
+import { csvFileTotal as _fileTotal } from "./csv-import";
+describe("csvFileTotal", () => {
+  it("soma todas as linhas do arquivo, inclusive estornos", () => {
+    expect(_fileTotal("date,title,amount\n2026-11-01,A,100.50\n2026-11-02,Estorno,-20.25\n")).toBe(80.25);
+  });
+});
