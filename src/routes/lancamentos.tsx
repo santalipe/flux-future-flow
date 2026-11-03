@@ -120,27 +120,36 @@ function Lancamentos() {
 
   const monthStart = currentMonthStartISO();
 
-  const list = useMemo(() => {
+  const visible = useMemo(() => {
     const cardIds = new Set(state.categories.filter((c) => c.isCard).map((c) => c.id));
     const all = activeTransactions(state).slice().sort((a, b) => a.date.localeCompare(b.date));
-    return all.filter((t) => {
+    const keep = (t: Transaction) => {
       const isInvoice = !!t.categoryId && cardIds.has(t.categoryId) && t.type === "despesa";
       if (filter === "Receitas" && t.type !== "receita") return false;
       if (filter === "Despesas" && (t.type !== "despesa" || isInvoice)) return false;
       if (filter === "Faturas" && !isInvoice) return false;
       if (filter === "Investimentos" && t.type !== "investimento") return false;
-      if (statusFilter === "concluida" && !t.done) return false;
-      if (statusFilter === "pendente" && t.done) return false;
-      if (!statusFilter && !showDone && t.done) return false;
       if (!showPast && t.date < monthStart) return false;
       if (q.trim() && !t.description.toLowerCase().includes(q.toLowerCase())) return false;
       return true;
+    };
+    const list = all.filter((t) => {
+      if (!keep(t)) return false;
+      if (statusFilter === "concluida") return !!t.done;
+      if (statusFilter === "pendente") return !t.done;
+      return showDone || !t.done;
     });
+    // A tabela horizontal mostra sempre as concluídas — o interruptor da página
+    // só vale para a lista.
+    const matrix = all.filter(keep);
+    return { list, matrix };
   }, [state, q, filter, statusFilter, showDone, showPast, monthStart]);
+
+  const list = visible.list;
 
   const countDone = statusFilter ? statusFilter === "concluida" : showDone;
   const grouped = useMemo(() => {
-    const map = new Map<string, typeof list>();
+    const map = new Map<string, Transaction[]>();
     for (const t of list) {
       const key = t.date.slice(0, 7);
       if (!map.has(key)) map.set(key, []);
@@ -178,9 +187,9 @@ function Lancamentos() {
         className="matrix-fullscreen fixed z-[70] overflow-hidden bg-background"
       >
         <TransactionsMatrix
-          items={list}
+          items={visible.matrix}
           filter={filter}
-          includeDone={countDone}
+          includeDone
           fullscreen
           onExitFullscreen={() => void exitFullscreen()}
         />
