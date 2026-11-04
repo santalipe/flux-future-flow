@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { CardCategorySelect } from "@/components/finance/CardCategorySelect";
+import { ExtrasGroup } from "@/components/finance/ExtrasGroup";
 import { centsToNumber, maskCents, numberToCents, onlyDigits } from "@/lib/finance/calc";
 import { cardEntrySeriesCount } from "@/lib/finance/cards";
 import type { CardEntry, Category } from "@/lib/finance/types";

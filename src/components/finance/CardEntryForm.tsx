@@ -6,6 +6,7 @@ import {
 import { useBrl } from "@/lib/finance/money";
 import { addMonthsKey, cardMonthOptions } from "@/lib/finance/cards";
 import { CardCategorySelect } from "@/components/finance/CardCategorySelect";
+import { ExtrasGroup } from "@/components/finance/ExtrasGroup";
 import { useFinance } from "@/lib/finance/store";
 import type { CardEntry } from "@/lib/finance/types";
 
