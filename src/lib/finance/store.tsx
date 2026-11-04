@@ -20,6 +20,7 @@ import type {
 import { patchAccount, withBalanceStamp } from "./account";
 import { currentDateParts, daysInMonth, horizonEndRel, isoDate } from "./calc";
 import { cardEntrySeries, MANUAL_USED_LABEL } from "./cards";
+import { reorderTasksByIds } from "./tasks";
 import {
   fetchWorkspaceState,
   resolveWorkspaceId,
