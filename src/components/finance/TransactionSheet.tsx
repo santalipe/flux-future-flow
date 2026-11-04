@@ -13,7 +13,6 @@ import { toast } from "sonner";
 import { centsToNumber, currentDateParts, dayOfISO, daysInMonth, horizonEndRel, isoDate, maskCents, onlyDigits, relMonth, splitRelMonth } from "@/lib/finance/calc";
 import { DatePickerField } from "@/components/finance/DatePickerField";
 import { scrollFieldIntoView } from "@/lib/use-keyboard-inset";
-import { usePersistedState } from "@/lib/use-persisted-state";
 
 const types: { value: TxType; label: string; color: string }[] = [
   { value: "receita", label: "Receita", color: "bg-income-soft text-income" },
@@ -77,9 +76,8 @@ export function TransactionSheet({
   const [recMonths, setRecMonths] = useState("all");
   const [installments, setInstallments] = useState("1");
   // As opções extras (categoria, já efetuado, recorrência, observação) ficam
-  // escondidas por padrão; a escolha de abri-las fica no aparelho.
-  const [extrasOpen, setExtrasOpen] = usePersistedState("ora.txExtrasOpen", false);
-  const [editCollapsed, setEditCollapsed] = useState(false);
+  // escondidas por padrão — sempre que a folha abre, inclusive na edição.
+  const [extrasOpen, setExtrasOpen] = useState(false);
   const [catsOpen, setCatsOpen] = useState(false);
   const [doneOpen, setDoneOpen] = useState(false);
   const [recOpen, setRecOpen] = useState(false);
@@ -110,8 +108,6 @@ export function TransactionSheet({
     if (edit.toAccountId) setToAccountId(edit.toAccountId);
     setCategoryId(edit.categoryId ?? "");
     setNotes(edit.notes ?? "");
-    setNotesOpen(Boolean(edit.notes));
-    setEditCollapsed(false);
     setCatsOpen(false);
     setDoneOpen(false);
     setRecOpen(false);
@@ -135,17 +131,22 @@ export function TransactionSheet({
   const selectedCat = categories.find((c) => c.id === categoryId);
 
   const isMove = type === "transferencia" || type === "investimento";
-  // Na edição as extras começam abertas (dá para fechar sem gravar a escolha).
-  const showExtras = extrasOpen || (Boolean(edit) && !editCollapsed);
+  // As extras começam escondidas, sempre — inclusive ao editar.
+  const showExtras = extrasOpen;
   const extrasHint =
     Boolean(categoryId) || !alreadyDone || recurring || Boolean(notes.trim());
-  const toggleExtras = () => {
-    if (edit && !extrasOpen && !editCollapsed) {
-      setEditCollapsed(true);
-      return;
-    }
-    setExtrasOpen((v) => !v);
-  };
+
+  // Toda vez que a folha abre, as extras voltam a ficar escondidas.
+  useEffect(() => {
+    if (!open) return;
+    setExtrasOpen(false);
+    setCatsOpen(false);
+    setDoneOpen(false);
+    setRecOpen(false);
+    setNotesOpen(false);
+  }, [open]);
+
+  const toggleExtras = () => setExtrasOpen((v) => !v);
 
   // Histórico de descrições do mesmo tipo de lançamento (mais usadas/recentes primeiro).
   const descHistory = useMemo(() => {
