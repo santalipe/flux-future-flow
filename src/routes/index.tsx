@@ -324,7 +324,7 @@ function Dashboard() {
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center min-w-0">
-                        <span className="text-sm font-medium truncate">{t.description}</span>
+                        <span className="min-w-0 break-words text-sm font-medium">{t.description}</span>
                         <DueTag urgency={urgency} suffix={late ? `· ${monthLabelRel(mIdx, now.year)}` : undefined} />
                       </div>
                     </div>
@@ -442,7 +442,7 @@ function Dashboard() {
               {cat.map((c) => (
                 <li key={c.id} className="flex items-center gap-2 text-xs font-medium">
                   <span className="h-2 w-2 rounded-full shrink-0" style={{ background: c.category?.color }} />
-                  <span className="truncate">{c.category?.name ?? "Outros"}</span>
+                  <span className="break-words">{c.category?.name ?? "Outros"}</span>
                 </li>
               ))}
             </ul>

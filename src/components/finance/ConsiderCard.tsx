@@ -64,7 +64,7 @@ export function ConsiderCard() {
             {ordered.map((t) => (
               <li
                 key={t.id}
-                className="flex h-10 items-center gap-3 rounded-xl px-3 transition-colors hover:bg-muted/40"
+                className="flex min-h-10 items-center gap-3 rounded-xl px-3 py-1 transition-colors hover:bg-muted/40"
               >
                 <button
                   type="button"
@@ -82,7 +82,7 @@ export function ConsiderCard() {
                 </button>
                 <span
                   className={cn(
-                    "min-w-0 flex-1 truncate text-sm",
+                    "min-w-0 flex-1 break-words text-sm",
                     t.done && "text-muted-foreground line-through",
                   )}
                 >

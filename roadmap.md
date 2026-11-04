@@ -36,3 +36,5 @@
 - [x] Inicial: linha do cartão abre /cartoes no cartão e mês; só a caixinha do valor abre a edição.
 - [x] Categorias: chave Usado/Planejado no cartão, linha "sem categoria atribuída", valores alinhados à direita e card inicial espelhando a visão da página.
 - [x] Inicial: novo card "a considerar" abaixo do último card — checklist minimalista, colapsado por padrão.
+- [ ] Comum: texto longo quebra em mais linhas em vez de ser cortado.
+- [ ] a considerar: opção de reordenar os itens.
