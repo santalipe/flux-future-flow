@@ -35,3 +35,4 @@
 - [x] Inicial: linhas de fatura por cartão só com o valor usado em botão alto à esquerda, nome e trilha fina, sem disponível/previstos/percentual.
 - [x] Inicial: linha do cartão abre /cartoes no cartão e mês; só a caixinha do valor abre a edição.
 - [x] Categorias: chave Usado/Planejado no cartão, linha "sem categoria atribuída", valores alinhados à direita e card inicial espelhando a visão da página.
+- [ ] Inicial: novo card "a considerar" abaixo do último card — checklist minimalista, colapsado por padrão.
