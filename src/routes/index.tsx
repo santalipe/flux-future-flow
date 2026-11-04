@@ -34,6 +34,7 @@ import { Button } from "@/components/ui/button";
 import { SwipeRow } from "@/components/finance/SwipeRow";
 import { DaySheet } from "@/components/finance/DaySheet";
 import { TransactionSheet } from "@/components/finance/TransactionSheet";
+import { ConsiderCard } from "@/components/finance/ConsiderCard";
 import type { Category, Transaction } from "@/lib/finance/types";
 import { cardCategoryRows, type CardCatMode } from "@/lib/finance/card-category-rows";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -522,6 +523,9 @@ function Dashboard() {
           <ChartFullscreen data={chartData} goal={goal} onGoalChange={setGoal} onClose={() => setChartFull(false)} />
         )}
       </div>
+
+      {/* Checklist discreto: colapsado por padrão */}
+      <ConsiderCard />
 
     </AppShell>
   );

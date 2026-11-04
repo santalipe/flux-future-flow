@@ -1,0 +1,129 @@
+import { useState } from "react";
+import { Check, ChevronDown, Plus, X } from "lucide-react";
+import { useFinance } from "@/lib/finance/store";
+import { usePersistedState } from "@/lib/use-persisted-state";
+import { cn } from "@/lib/utils";
+
+/** Checklist "a considerar": discreto, colapsado por padrão. */
+export function ConsiderCard() {
+  const { tasks = [], addTask, toggleTask, removeTask } = useFinance();
+  const [open, setOpen] = usePersistedState<boolean>(
+    "ora.tasksOpen",
+    false,
+    (v) => typeof v === "boolean",
+  );
+  const [draft, setDraft] = useState("");
+  const pending = tasks.filter((t) => !t.done).length;
+  // Feitos vão para o fim; a ordem de quem ainda importa é preservada.
+  const ordered = [...tasks].sort((a, b) => Number(a.done) - Number(b.done));
+
+  const submit = () => {
+    const text = draft.trim();
+    if (!text) return;
+    addTask(text);
+    setDraft("");
+  };
+
+  return (
+    <div className="overflow-hidden rounded-3xl border bg-card shadow-soft">
+      <button
+        type="button"
+        onClick={() => setOpen(!open)}
+        aria-expanded={open}
+        className="press flex w-full items-center gap-3 px-5 py-3.5 text-left"
+      >
+        <span className="flex-1 text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
+          a considerar
+        </span>
+        {pending > 0 && (
+          <span className="rounded-full bg-muted/60 px-2 py-0.5 text-[10px] font-semibold tabular-nums text-muted-foreground">
+            {pending}
+          </span>
+        )}
+        <ChevronDown
+          className={cn(
+            "h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-300 motion-reduce:transition-none",
+            open && "rotate-180",
+          )}
+        />
+      </button>
+
+      <div
+        className={cn(
+          "grid transition-[grid-template-rows] duration-300 motion-reduce:transition-none",
+          open ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
+        )}
+      >
+        <div className="min-h-0 overflow-hidden">
+          {tasks.length === 0 && (
+            <div className="px-5 pb-1 text-sm text-muted-foreground/70">
+              Nada por enquanto.
+            </div>
+          )}
+          <ul className="px-2 pb-1">
+            {ordered.map((t) => (
+              <li
+                key={t.id}
+                className="flex h-10 items-center gap-3 rounded-xl px-3 transition-colors hover:bg-muted/40"
+              >
+                <button
+                  type="button"
+                  onClick={() => toggleTask(t.id)}
+                  aria-pressed={t.done}
+                  aria-label={t.done ? "Marcar como pendente" : "Concluir"}
+                  className={cn(
+                    "press grid h-5 w-5 shrink-0 place-items-center rounded-full border transition-colors",
+                    t.done
+                      ? "border-transparent bg-foreground text-background"
+                      : "border-muted-foreground/40",
+                  )}
+                >
+                  {t.done && <Check className="h-3 w-3" />}
+                </button>
+                <span
+                  className={cn(
+                    "min-w-0 flex-1 truncate text-sm",
+                    t.done && "text-muted-foreground line-through",
+                  )}
+                >
+                  {t.text}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => removeTask(t.id)}
+                  aria-label="Remover item"
+                  className="press shrink-0 rounded-full p-1 text-muted-foreground/40 transition-colors hover:text-foreground"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </li>
+            ))}
+          </ul>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              submit();
+            }}
+            className="flex items-center gap-2 px-5 pb-4 pt-1"
+          >
+            <input
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              placeholder="adicionar…"
+              aria-label="Novo item a considerar"
+              className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground/60"
+            />
+            <button
+              type="submit"
+              disabled={!draft.trim()}
+              aria-label="Adicionar item"
+              className="press rounded-full border border-current/15 p-1.5 text-muted-foreground transition-opacity disabled:opacity-40"
+            >
+              <Plus className="h-3.5 w-3.5" />
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+}
