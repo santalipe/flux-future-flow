@@ -106,22 +106,18 @@ export function CardEntryForm({
         </select>
       </div>
 
-      <div className="space-y-2">
-        <select
-          value={selectedMonth}
-          onChange={(e) => setSelectedMonth(e.target.value)}
-          className="w-full min-w-0 rounded-2xl border bg-background px-3 py-2.5 text-sm capitalize outline-none"
-          aria-label="Fatura"
-        >
-          {monthOptions.map((m) => (
-            <option key={m.key} value={m.key} className="capitalize">
-              {monthNamesLong[m.month]?.toLowerCase()} {m.year}
-            </option>
-          ))}
-        </select>
-        <CardCategorySelect value={categoryId} onChange={setCategoryId} />
-      </div>
-
+      <select
+        value={selectedMonth}
+        onChange={(e) => setSelectedMonth(e.target.value)}
+        className="w-full min-w-0 rounded-2xl border bg-background px-3 py-2.5 text-sm capitalize outline-none"
+        aria-label="Fatura"
+      >
+        {monthOptions.map((m) => (
+          <option key={m.key} value={m.key} className="capitalize">
+            {monthNamesLong[m.month]?.toLowerCase()} {m.year}
+          </option>
+        ))}
+      </select>
 
       <div className="flex gap-2">
         {(["usado", "previsto"] as const).map((s) => (
@@ -137,55 +133,59 @@ export function CardEntryForm({
         ))}
       </div>
 
-      <div className="flex gap-2">
-        {([["unico", "único"], ["parcelado", "parcelar"], ["mensal", "repetir mensal"]] as const).map(
-          ([value, label]) => (
-            <button
-              key={value}
-              onClick={() => setMode(value)}
-              className={`press flex-1 rounded-full border px-2 py-2 text-[11px] font-medium transition-colors ${
-                mode === value ? "bg-foreground text-background border-transparent" : "bg-muted/40 text-muted-foreground"
-              }`}
-            >
-              {label}
-            </button>
-          ),
-        )}
-      </div>
+      <ExtrasGroup hint={Boolean(categoryId) || mode !== "unico"}>
+        <CardCategorySelect value={categoryId} onChange={setCategoryId} />
 
-      {mode !== "unico" && (
-        <div className="rounded-2xl bg-muted/40 p-3 space-y-2">
-          <div className="flex items-center justify-between gap-3">
-            <span className="text-xs text-muted-foreground">
-              {mode === "parcelado" ? "Número de parcelas" : "Repetir por (meses)"}
-            </span>
-            <div className="flex items-center gap-2">
+        <div className="flex gap-2">
+          {([["unico", "único"], ["parcelado", "parcelar"], ["mensal", "repetir mensal"]] as const).map(
+            ([value, label]) => (
               <button
-                onClick={() => setCount((c) => Math.max(1, c - 1))}
-                className="press h-7 w-7 rounded-full border bg-background text-sm"
+                key={value}
+                onClick={() => setMode(value)}
+                className={`press flex-1 rounded-full border px-2 py-2 text-[11px] font-medium transition-colors ${
+                  mode === value ? "bg-foreground text-background border-transparent" : "bg-muted/40 text-muted-foreground"
+                }`}
               >
-                −
+                {label}
               </button>
-              <input
-                inputMode="numeric"
-                value={String(times)}
-                onChange={(e) => setCount(Math.max(1, Math.min(maxCount, Number(onlyDigits(e.target.value)) || 1)))}
-                className="w-12 rounded-lg border bg-background py-1 text-center text-sm tabular-nums outline-none"
-              />
-              <button
-                onClick={() => setCount((c) => Math.min(maxCount, c + 1))}
-                className="press h-7 w-7 rounded-full border bg-background text-sm"
-              >
-                +
-              </button>
+            ),
+          )}
+        </div>
+
+        {mode !== "unico" && (
+          <div className="rounded-2xl bg-muted/40 p-3 space-y-2">
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-xs text-muted-foreground">
+                {mode === "parcelado" ? "Número de parcelas" : "Repetir por (meses)"}
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setCount((c) => Math.max(1, c - 1))}
+                  className="press h-7 w-7 rounded-full border bg-background text-sm"
+                >
+                  −
+                </button>
+                <input
+                  inputMode="numeric"
+                  value={String(times)}
+                  onChange={(e) => setCount(Math.max(1, Math.min(maxCount, Number(onlyDigits(e.target.value)) || 1)))}
+                  className="w-12 rounded-lg border bg-background py-1 text-center text-sm tabular-nums outline-none"
+                />
+                <button
+                  onClick={() => setCount((c) => Math.min(maxCount, c + 1))}
+                  className="press h-7 w-7 rounded-full border bg-background text-sm"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+            <div className="text-[11px] text-muted-foreground">
+              {times}× de {brl(perMonth)} · {monthNamesLong[Number(selectedMonth.slice(5, 7)) - 1]?.toLowerCase()} a{" "}
+              {monthNamesLong[Number(addMonthsKey(selectedMonth, times - 1).slice(5, 7)) - 1]?.toLowerCase()}
             </div>
           </div>
-          <div className="text-[11px] text-muted-foreground">
-            {times}× de {brl(perMonth)} · {monthNamesLong[Number(selectedMonth.slice(5, 7)) - 1]?.toLowerCase()} a{" "}
-            {monthNamesLong[Number(addMonthsKey(selectedMonth, times - 1).slice(5, 7)) - 1]?.toLowerCase()}
-          </div>
-        </div>
-      )}
+        )}
+      </ExtrasGroup>
 
       <button
         disabled={amount <= 0}
