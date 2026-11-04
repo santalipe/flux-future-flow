@@ -253,6 +253,7 @@ interface FinanceActions {
   addTask: (text: string) => void;
   toggleTask: (id: string) => void;
   removeTask: (id: string) => void;
+  reorderTasks: (orderedIds: string[]) => void;
   replaceState: (next: FinanceState) => void;
   reset: () => void;
 
@@ -701,6 +702,8 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
         })),
       removeTask: (id) =>
         mutate((s) => ({ ...s, tasks: (s.tasks ?? []).filter((t) => t.id !== id) })),
+      reorderTasks: (orderedIds) =>
+        mutate((s) => ({ ...s, tasks: reorderTasksByIds(s.tasks ?? [], orderedIds) })),
       replaceState: (next) => mutate(() => normalizeState(next)),
       reset: () => mutate(() => getDefaultState()),
 

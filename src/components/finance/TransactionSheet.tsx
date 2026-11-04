@@ -440,7 +440,7 @@ export function TransactionSheet({
                           className="h-2 w-2 shrink-0 rounded-full"
                           style={{ background: selectedCat?.color ?? "var(--muted-foreground)" }}
                         />
-                        <span className="truncate text-xs text-muted-foreground">
+                        <span className="break-words text-xs text-muted-foreground">
                           {selectedCat ? selectedCat.name : "Nenhuma selecionada"}
                         </span>
                       </div>
@@ -639,7 +639,7 @@ function SectionBox({
             <span className="block text-sm font-medium">{title}</span>
             {open
               ? hint && <span className="block text-xs text-muted-foreground">{hint}</span>
-              : summary && <span className="block truncate text-xs text-muted-foreground">{summary}</span>}
+              : summary && <span className="block break-words text-xs text-muted-foreground">{summary}</span>}
           </span>
         </button>
         {right}

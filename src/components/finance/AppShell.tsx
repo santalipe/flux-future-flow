@@ -52,7 +52,7 @@ export function AppShell({
                 {subtitle}
               </div>
             )}
-            <h1 className="text-[26px] leading-tight font-semibold tracking-tight truncate">
+            <h1 className="break-words text-[26px] leading-tight font-semibold tracking-tight">
               {title}
             </h1>
           </div>

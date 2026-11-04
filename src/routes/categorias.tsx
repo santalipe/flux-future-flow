@@ -154,7 +154,7 @@ function CategoriasPage() {
                     >
                       <div className="grid grid-cols-[auto_minmax(0,1fr)_auto_2.5rem] items-center gap-3">
                         <span className="h-2.5 w-2.5 rounded-full" style={{ background: cat?.color ?? "#94a3b8" }} />
-                        <span className="text-sm font-medium truncate">
+                        <span className="min-w-0 break-words text-sm font-medium">
                           {cat?.name ?? "Outros"}
                           {cat?.isCard && <CreditCard className="inline ml-1.5 h-3 w-3 text-muted-foreground align-[-1px]" />}
                         </span>
@@ -179,7 +179,7 @@ function CategoriasPage() {
                           )}
                           {detail.map((d, i) => (
                             <li key={i} className="flex items-center gap-2 text-xs">
-                              <span className={`truncate flex-1 min-w-0 ${d.done ? "text-muted-foreground line-through decoration-1" : ""}`}>
+                              <span className={`min-w-0 flex-1 break-words ${d.done ? "text-muted-foreground line-through decoration-1" : ""}`}>
                                 {d.description}
                                 {d.done && <span className="ml-1 text-income no-underline">· concluído</span>}
                               </span>
@@ -317,7 +317,7 @@ function CardAnalysis({ data, label, brl, mode, setMode }: {
                       <ul className="space-y-1.5">
                         {r.entries.map((e) => (
                           <li key={e.id} className="flex items-center gap-2 text-xs">
-                            <span className="truncate flex-1 min-w-0">{e.description}</span>
+                            <span className="min-w-0 flex-1 break-words">{e.description}</span>
                             <span className="text-muted-foreground whitespace-nowrap">{e.status === "usado" ? "usado" : "planejado"}</span>
                             <span className="tabular-nums font-medium whitespace-nowrap text-right">{brl(e.amount)}</span>
                           </li>
@@ -357,7 +357,7 @@ function CardRowLine({ color, name, note, value, pct, over, striped }: {
     <>
       <div className="grid grid-cols-[auto_minmax(0,1fr)_auto_2.5rem] items-center gap-3">
         <span className="h-2.5 w-2.5 rounded-full" style={{ background: fill }} />
-        <span className="text-sm font-medium truncate">
+        <span className="min-w-0 break-words text-sm font-medium">
           {name}
           {note && <span className="ml-1.5 text-[10px] font-normal text-muted-foreground">{note}</span>}
         </span>
@@ -468,7 +468,7 @@ function CategoryRow({
         />
       ) : (
         <div className="flex-1 min-w-0">
-          <div className="text-sm font-medium truncate">{category.name}</div>
+          <div className="break-words text-sm font-medium">{category.name}</div>
           <div className="text-[11px] text-muted-foreground">
             {category.isCard ? "cartão · valor pelas faturas" : category.kind === "both" ? "receita e despesa" : category.kind}
           </div>
