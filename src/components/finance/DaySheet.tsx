@@ -64,7 +64,7 @@ export function DaySheet({
       <SheetContent side="bottom" className="rounded-t-3xl">
         <SheetHeader className="text-left">
           <SheetTitle className="text-xl">Agenda do lançamento</SheetTitle>
-          <p className="truncate text-sm text-muted-foreground">{transaction.description}</p>
+          <p className="break-words text-sm text-muted-foreground">{transaction.description}</p>
         </SheetHeader>
 
         <div className="mt-4 flex justify-center">

@@ -45,7 +45,7 @@ export function HomeAccountsList() {
     <div onClick={stop}>
       <ul className="-mx-3">
         {rows.map(({ account, balance }) => (
-          <li key={account.id} className="flex h-10 items-center gap-2.5 px-3">
+          <li key={account.id} className="flex min-h-10 items-center gap-2.5 px-3 py-1">
             <button
               type="button"
               onClick={(e) => { stop(e); setPicking(picking === account.id ? null : account.id); }}
@@ -86,7 +86,7 @@ export function HomeAccountsList() {
                 aria-label={`Editar saldo de ${account.name}`}
                 className="press flex h-full min-w-0 flex-1 items-center gap-2 text-left"
               >
-                <span className="min-w-0 flex-1 truncate text-sm">{account.name}</span>
+                <span className="min-w-0 flex-1 break-words text-sm">{account.name}</span>
                 {account.balanceUpdatedAt && (
                   <span className="shrink-0 text-[10px] tabular-nums text-muted-foreground/70">
                     {stampLabel(account.balanceUpdatedAt)}

@@ -608,7 +608,7 @@ function EntriesList({
                 type="button"
                 onClick={() => setOpenGroups((p) => ({ ...p, [g.key]: !open }))}
                 aria-expanded={open}
-                className={`press group flex h-10 w-full items-center gap-2.5 px-3 text-left ${g.planned > 0 ? "" : "opacity-60"}`}
+                className={`press group flex min-h-10 w-full items-center gap-2.5 px-3 py-1 text-left ${g.planned > 0 ? "" : "opacity-60"}`}
               >
                 <span
                   className="invoice-used-value inline-flex h-7 w-[92px] shrink-0 items-center justify-center rounded-full text-sm font-semibold tabular-nums text-foreground ring-1 ring-foreground/10"
@@ -618,7 +618,7 @@ function EntriesList({
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col gap-1.5">
                   <span className="flex items-baseline gap-1.5 leading-none">
-                    <span className="truncate text-[11px] font-medium text-foreground/80">{g.title}</span>
+                    <span className="break-words text-[11px] font-medium text-foreground/80">{g.title}</span>
                     <span className="shrink-0 whitespace-nowrap text-[10px] tabular-nums text-muted-foreground">
                       {pct}%{g.planned > 0 ? ` (${brl(g.used).replace(/^R\$\s?/, "")})` : ""}
                     </span>
@@ -686,7 +686,7 @@ function EntryRow({
   const previsto = entry.status === "previsto";
   return (
     <SwipeRow onSwipeLeft={onEdit}>
-      <div className="flex h-10 items-center gap-2.5 px-3">
+      <div className="flex min-h-10 items-center gap-2.5 px-3 py-1">
         <button
           type="button"
           onClick={() => onRemove("one")}
@@ -700,7 +700,7 @@ function EntryRow({
           {previsto ? <Trash2 className="h-3.5 w-3.5" /> : <Check className="h-3.5 w-3.5" />}
         </button>
         <button type="button" onClick={onEdit} className="min-w-0 flex-1 text-left">
-          <div className="truncate text-[13px] font-medium leading-tight text-foreground/90">{entry.description}</div>
+          <div className="break-words text-[13px] font-medium leading-tight text-foreground/90">{entry.description}</div>
           {label && <div className="text-[11px] leading-tight text-muted-foreground">{label}</div>}
         </button>
         <button
@@ -825,7 +825,7 @@ function CardRow({
             className="flex-1 min-w-0 rounded-lg border bg-background px-2 py-1.5 text-sm focus:outline-none"
           />
         ) : (
-          <div className="flex-1 min-w-0 text-sm font-medium truncate">{card.name}</div>
+          <div className="min-w-0 flex-1 break-words text-sm font-medium">{card.name}</div>
         )}
         {editing ? (
           <>
