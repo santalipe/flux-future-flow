@@ -15,6 +15,7 @@ import type {
   FinanceState,
   Scenario,
   Transaction,
+  Task,
 } from "./types";
 import { patchAccount, withBalanceStamp } from "./account";
 import { currentDateParts, daysInMonth, horizonEndRel, isoDate } from "./calc";
@@ -97,6 +98,7 @@ function getDefaultState(): FinanceState {
       transactions: seedTransactions(),
       scenarios: defaultScenarios,
       cardEntries: [],
+      tasks: [],
     };
   }
   return cachedDefaultState;
@@ -143,6 +145,13 @@ function isCardEntry(value: unknown): value is CardEntry {
     && (value.status === "usado" || value.status === "previsto");
 }
 
+function isTask(value: unknown): value is Task {
+  return isRecord(value)
+    && typeof value.id === "string"
+    && typeof value.text === "string"
+    && typeof value.done === "boolean";
+}
+
 function isTransaction(value: unknown): value is Transaction {
   return isRecord(value)
     && typeof value.id === "string"
@@ -170,6 +179,7 @@ function normalizeState(value: unknown): FinanceState {
     scenarios: pick(value.scenarios, isScenario, fallback.scenarios),
     transactions: pick(value.transactions, isTransaction, fallback.transactions),
     cardEntries: Array.isArray(value.cardEntries) ? value.cardEntries.filter(isCardEntry) : [],
+    tasks: Array.isArray(value.tasks) ? value.tasks.filter(isTask) : [],
   };
 }
 
@@ -240,6 +250,9 @@ interface FinanceActions {
   removeCardEntryScope: (id: string, scope: "one" | "future" | "all") => void;
   removeCardEntries: (ids: string[]) => void;
   restoreCardEntries: (items: CardEntry[]) => void;
+  addTask: (text: string) => void;
+  toggleTask: (id: string) => void;
+  removeTask: (id: string) => void;
   replaceState: (next: FinanceState) => void;
   reset: () => void;
 
@@ -670,6 +683,24 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
           return { ...s, cardEntries: [...s.cardEntries, ...items.filter((e) => !existing.has(e.id))] };
         });
       },
+      addTask: (text) => {
+        const clean = text.trim();
+        if (!clean) return;
+        mutate((s) => ({
+          ...s,
+          tasks: [
+            ...(s.tasks ?? []),
+            { id: uid(), text: clean, done: false, createdAt: new Date().toISOString() },
+          ],
+        }));
+      },
+      toggleTask: (id) =>
+        mutate((s) => ({
+          ...s,
+          tasks: (s.tasks ?? []).map((t) => (t.id === id ? { ...t, done: !t.done } : t)),
+        })),
+      removeTask: (id) =>
+        mutate((s) => ({ ...s, tasks: (s.tasks ?? []).filter((t) => t.id !== id) })),
       replaceState: (next) => mutate(() => normalizeState(next)),
       reset: () => mutate(() => getDefaultState()),
 

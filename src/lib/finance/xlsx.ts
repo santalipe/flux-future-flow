@@ -248,6 +248,7 @@ export async function parseXlsxToState(file: File, current: FinanceState): Promi
     transactions,
     cardEntries,
     scenarios: scenarios.length ? scenarios : current.scenarios,
+    tasks: current.tasks ?? [],
   };
 
   return {
