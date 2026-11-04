@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { CardCategorySelect } from "@/components/finance/CardCategorySelect";
+import { ExtrasGroup } from "@/components/finance/ExtrasGroup";
 import { centsToNumber, maskCents, numberToCents, onlyDigits } from "@/lib/finance/calc";
 import { cardEntrySeriesCount } from "@/lib/finance/cards";
 import type { CardEntry, Category } from "@/lib/finance/types";
@@ -105,39 +106,41 @@ export function CardEntryEditSheet({
             ))}
           </div>
 
-          {cards.length > 1 && (
-            <div className="space-y-1.5">
-              <div className="text-[11px] uppercase tracking-wider text-muted-foreground">Cartão</div>
-              <div className="flex flex-wrap gap-2">
-                {cards.map((c) => {
-                  const active = cardId === c.id;
-                  return (
-                    <button
-                      key={c.id}
-                      type="button"
-                      onClick={() => setCardId(c.id)}
-                      className={`press inline-flex items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-medium transition-colors ${
-                        active ? "border-transparent text-white" : "bg-card text-foreground"
-                      }`}
-                      style={active
-                        ? { background: c.color, borderColor: c.color, boxShadow: `0 4px 14px ${c.color}59` }
-                        : undefined}
-                    >
-                      <span
-                        className="h-2 w-2 rounded-full"
+          <ExtrasGroup hint={Boolean(categoryId)}>
+            {cards.length > 1 && (
+              <div className="space-y-1.5">
+                <div className="text-[11px] uppercase tracking-wider text-muted-foreground">Cartão</div>
+                <div className="flex flex-wrap gap-2">
+                  {cards.map((c) => {
+                    const active = cardId === c.id;
+                    return (
+                      <button
+                        key={c.id}
+                        type="button"
+                        onClick={() => setCardId(c.id)}
+                        className={`press inline-flex items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-medium transition-colors ${
+                          active ? "border-transparent text-white" : "bg-card text-foreground"
+                        }`}
                         style={active
-                          ? { background: "#fff", boxShadow: "0 0 0 2px rgba(255,255,255,0.35)" }
-                          : { background: c.color }}
-                      />
-                      {c.name.replace("Cartão ", "")}
-                    </button>
-                  );
-                })}
+                          ? { background: c.color, borderColor: c.color, boxShadow: `0 4px 14px ${c.color}59` }
+                          : undefined}
+                      >
+                        <span
+                          className="h-2 w-2 rounded-full"
+                          style={active
+                            ? { background: "#fff", boxShadow: "0 0 0 2px rgba(255,255,255,0.35)" }
+                            : { background: c.color }}
+                        />
+                        {c.name.replace("Cartão ", "")}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
-          )}
+            )}
 
-          <CardCategorySelect value={categoryId} onChange={setCategoryId} />
+            <CardCategorySelect value={categoryId} onChange={setCategoryId} />
+          </ExtrasGroup>
 
           {hasGroup && (
             <div className="rounded-2xl bg-muted/60 p-3 space-y-2">

@@ -62,10 +62,20 @@ export interface CardEntry {
   offTotal?: boolean;
 }
 
+/** Item da lista "a considerar". */
+export interface Task {
+  id: string;
+  text: string;
+  done: boolean;
+  createdAt?: string;
+}
+
 export interface FinanceState {
   accounts: Account[];
   categories: Category[];
   transactions: Transaction[];
   scenarios: Scenario[];
   cardEntries: CardEntry[];
+  /** Checklist da tela inicial; opcional por compatibilidade com estados salvos. */
+  tasks?: Task[];
 }
