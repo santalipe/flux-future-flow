@@ -44,3 +44,19 @@ describe("cardCategoryRows", () => {
     assert.equal(r.total, 400);
   });
 });
+
+describe("cardCategoryRows · filtro por cartão", () => {
+  it("traz só as categorias do cartão escolhido", () => {
+    const r = cardCategoryRows(state, ["2026-11"], "planejado", "card2");
+    assert.equal(r.rows.some((x) => x.cat.id === "mer"), false);
+    assert.equal(r.rows.find((x) => x.cat.id === "res")!.value, 100);
+  });
+  it("fecha o sem categoria só com a fatura do cartão escolhido", () => {
+    const r = cardCategoryRows(state, ["2026-11", "2026-12"], "planejado", "card2");
+    assert.equal(r.unassigned, 100);
+    assert.equal(r.total, 200);
+  });
+  it("sem filtro continua somando todos os cartões", () => {
+    assert.equal(cardCategoryRows(state, ["2026-12"], "planejado").total, 1000);
+  });
+});
