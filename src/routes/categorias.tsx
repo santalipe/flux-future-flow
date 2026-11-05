@@ -254,13 +254,14 @@ function CategoriasPage() {
   );
 }
 
-function CardAnalysis({ data, label, brl, mode, setMode }: {
+function CardAnalysis({ data, label, brl, mode, setMode, cards, cardId, setCardId }: {
   data: ReturnType<typeof cardCategoryRows>;
   label: string; brl: (n: number) => string;
   mode: CardCatMode; setMode: (m: CardCatMode) => void;
+  cards: Category[]; cardId: string; setCardId: (id: string) => void;
 }) {
   const [open, setOpen] = useState<string | null>(null);
-  const { rows, unassignedUsed, unassignedFuture, total } = data;
+  const { rows, unassigned, unassignedUsed, unassignedFuture, total } = data;
   const chart = [
     ...rows.filter((r) => r.value > 0).map((r) => ({ id: r.cat.id, value: r.value, color: r.cat.color })),
     ...(unassignedUsed > 0 ? [{ id: "__none", value: unassignedUsed, color: "#94a3b8" }] : []),
@@ -275,13 +276,16 @@ function CardAnalysis({ data, label, brl, mode, setMode }: {
           <div className="text-lg font-semibold tabular-nums text-expense">{brl(total)}</div>
           <div className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</div>
         </div>
-        <div className="flex shrink-0 rounded-full bg-muted p-0.5 text-[11px] font-medium" role="group" aria-label="Modo do cartão">
-          {(["usado", "planejado"] as const).map((m) => (
-            <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)}
-              className={`press rounded-full px-3 py-1 capitalize ${mode === m ? "bg-card text-foreground shadow-soft" : "text-muted-foreground"}`}>
-              {m}
-            </button>
-          ))}
+        <div className="flex shrink-0 flex-col items-end gap-1.5">
+          <div className="flex rounded-full bg-muted p-0.5 text-[11px] font-medium" role="group" aria-label="Modo do cartão">
+            {(["usado", "planejado"] as const).map((m) => (
+              <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)}
+                className={`press rounded-full px-3 py-1 capitalize ${mode === m ? "bg-card text-foreground shadow-soft" : "text-muted-foreground"}`}>
+                {m}
+              </button>
+            ))}
+          </div>
+          <CardFilter cards={cards} value={cardId} onChange={setCardId} />
         </div>
       </div>
       {chart.length === 0 ? (
@@ -333,17 +337,10 @@ function CardAnalysis({ data, label, brl, mode, setMode }: {
                 </li>
               );
             })}
-            {unassignedUsed > 0 && (
+            {unassigned > 0 && (
               <li className="opacity-60">
                 <div className="py-1">
-                  <CardRowLine color="#94a3b8" name={mode === "planejado" ? "Gasto sem categoria" : "Sem categoria atribuída"} value={brl(unassignedUsed)} pct={pctOf(unassignedUsed)} />
-                </div>
-              </li>
-            )}
-            {unassignedFuture > 0 && (
-              <li>
-                <div className="py-1">
-                  <CardRowLine striped color="var(--future-fill)" name="A preencher" value={brl(unassignedFuture)} pct={pctOf(unassignedFuture)} />
+                  <CardRowLine color="#94a3b8" name="Sem categoria" value={brl(unassigned)} pct={pctOf(unassigned)} />
                 </div>
               </li>
             )}
