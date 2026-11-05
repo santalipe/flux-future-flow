@@ -46,9 +46,11 @@ export function cardCategoryRows(
 
   let invoiceUsed = 0;
   let invoicePlanned = 0;
-  if (cardCategories(state).length > 0) {
+  const cards = cardCategories(state);
+  const inScope = cardId === "all" ? cards.length > 0 : cards.some((c) => c.id === cardId);
+  if (inScope) {
     for (const m of keys) {
-      const s = cardSummary(state, m, "all");
+      const s = cardSummary(state, m, cardId);
       invoiceUsed += s.used;
       invoicePlanned += s.planned;
     }
