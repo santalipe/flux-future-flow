@@ -373,6 +373,54 @@ function CardRowLine({ color, name, note, value, pct, over, striped }: {
   );
 }
 
+/** Filtro por cartão: botão discreto que abre a lista sem mexer no layout do card. */
+function CardFilter({ cards, value, onChange }: {
+  cards: Category[]; value: string; onChange: (id: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  if (cards.length < 2) return null;
+  const current = cards.find((c) => c.id === value);
+  const options = [
+    { id: "all", name: "Todos os cartões", color: "" },
+    ...cards.map((c) => ({ id: c.id, name: c.name, color: c.color })),
+  ];
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger
+        type="button"
+        aria-label="Filtrar por cartão"
+        className="press inline-flex max-w-[12rem] items-center gap-1.5 rounded-full border bg-card px-2.5 py-1 text-[11px] font-medium"
+      >
+        {current
+          ? <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: current.color }} />
+          : <CreditCard className="h-3 w-3 shrink-0 text-muted-foreground" />}
+        <span className="truncate">{current?.name ?? "Todos os cartões"}</span>
+        <ChevronDown className={`h-3 w-3 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />
+      </PopoverTrigger>
+      <PopoverContent align="end" className="w-56 p-1.5">
+        <ul className="max-h-60 overflow-y-auto">
+          {options.map((o) => (
+            <li key={o.id}>
+              <button
+                type="button"
+                aria-pressed={value === o.id}
+                onClick={() => { onChange(o.id); setOpen(false); }}
+                className={`press flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-medium ${value === o.id ? "bg-muted" : ""}`}
+              >
+                {o.color
+                  ? <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: o.color }} />
+                  : <CreditCard className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />}
+                <span className="min-w-0 flex-1 break-words">{o.name}</span>
+                {value === o.id && <Check className="h-3.5 w-3.5 shrink-0 text-income" />}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
 function ManageCategories({
   categories, onUpdate, onDelete, onCreate,
 }: {
