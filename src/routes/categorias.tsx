@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { Cell, Pie, PieChart, ResponsiveContainer } from "recharts";
-import { Check, CreditCard, Pencil, Plus, Settings2, Trash2, X } from "lucide-react";
+import { Check, ChevronDown, CreditCard, Pencil, Plus, Settings2, Trash2, X } from "lucide-react";
 import { AppShell } from "@/components/finance/AppShell";
 import { FilterDock, HomeDockRow } from "@/components/finance/FilterDock";
 import { QuickAddTrigger } from "@/components/finance/QuickAddFab";
@@ -9,9 +9,10 @@ import { useFinance } from "@/lib/finance/store";
 import { usePersistedState } from "@/lib/use-persisted-state";
 import { activeTransactions, categoryBreakdown, currentDateParts, horizonEndRel, monthLabelRel, relMonthOfISO } from "@/lib/finance/calc";
 import { Switch } from "@/components/ui/switch";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useBrl } from "@/lib/finance/money";
 import type { Category } from "@/lib/finance/types";
-import { monthKey } from "@/lib/finance/cards";
+import { cardCategories, monthKey } from "@/lib/finance/cards";
 import { cardCategoryRows, type CardCatMode } from "@/lib/finance/card-category-rows";
 import { splitRelMonth } from "@/lib/finance/calc";
 
@@ -83,12 +84,15 @@ function CategoriasPage() {
   const [cardMode, setCardMode] = usePersistedState<CardCatMode>(
     "ora.catCardMode", "usado", (v) => v === "usado" || v === "planejado",
   );
+  const cards = useMemo(() => cardCategories(state), [state]);
+  const [cardFilter, setCardFilter] = usePersistedState<string>("ora.catCardFilter", "all");
+  const cardId = cards.some((c) => c.id === cardFilter) ? cardFilter : "all";
 
-  // Cartão: categorias das faturas + "sem categoria atribuída" fechando a conta
+  // Cartão: categorias das faturas + "Sem categoria" fechando a conta
   const cardData = useMemo(() => {
     const keys = (month === "all" ? monthOptions : [month]).map((m) => { const p = splitRelMonth(now.year, m); return monthKey(p.year, p.month); });
-    return cardCategoryRows(state, keys, cardMode);
-  }, [state, month, monthOptions, now.year, cardMode]);
+    return cardCategoryRows(state, keys, cardMode, cardId);
+  }, [state, month, monthOptions, now.year, cardMode, cardId]);
 
   return (
     <AppShell title="Categorias" subtitle="Gastos detalhados">
@@ -109,7 +113,8 @@ function CategoriasPage() {
       </div>
 
       {view === "cartao" ? (
-        <CardAnalysis data={cardData} label={month === "all" ? "todos os meses" : monthLabelRel(month, now.year, true)} brl={brl} mode={cardMode} setMode={setCardMode} />
+        <CardAnalysis data={cardData} label={month === "all" ? "todos os meses" : monthLabelRel(month, now.year, true)} brl={brl} mode={cardMode} setMode={setCardMode}
+          cards={cards} cardId={cardId} setCardId={setCardFilter} />
       ) : (
       <section className="rounded-3xl border bg-card p-5 shadow-soft">
         <div className="flex items-start justify-between gap-3">
@@ -249,13 +254,14 @@ function CategoriasPage() {
   );
 }
 
-function CardAnalysis({ data, label, brl, mode, setMode }: {
+function CardAnalysis({ data, label, brl, mode, setMode, cards, cardId, setCardId }: {
   data: ReturnType<typeof cardCategoryRows>;
   label: string; brl: (n: number) => string;
   mode: CardCatMode; setMode: (m: CardCatMode) => void;
+  cards: Category[]; cardId: string; setCardId: (id: string) => void;
 }) {
   const [open, setOpen] = useState<string | null>(null);
-  const { rows, unassignedUsed, unassignedFuture, total } = data;
+  const { rows, unassigned, unassignedUsed, unassignedFuture, total } = data;
   const chart = [
     ...rows.filter((r) => r.value > 0).map((r) => ({ id: r.cat.id, value: r.value, color: r.cat.color })),
     ...(unassignedUsed > 0 ? [{ id: "__none", value: unassignedUsed, color: "#94a3b8" }] : []),
@@ -270,13 +276,16 @@ function CardAnalysis({ data, label, brl, mode, setMode }: {
           <div className="text-lg font-semibold tabular-nums text-expense">{brl(total)}</div>
           <div className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</div>
         </div>
-        <div className="flex shrink-0 rounded-full bg-muted p-0.5 text-[11px] font-medium" role="group" aria-label="Modo do cartão">
-          {(["usado", "planejado"] as const).map((m) => (
-            <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)}
-              className={`press rounded-full px-3 py-1 capitalize ${mode === m ? "bg-card text-foreground shadow-soft" : "text-muted-foreground"}`}>
-              {m}
-            </button>
-          ))}
+        <div className="flex shrink-0 flex-col items-end gap-1.5">
+          <div className="flex rounded-full bg-muted p-0.5 text-[11px] font-medium" role="group" aria-label="Modo do cartão">
+            {(["usado", "planejado"] as const).map((m) => (
+              <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)}
+                className={`press rounded-full px-3 py-1 capitalize ${mode === m ? "bg-card text-foreground shadow-soft" : "text-muted-foreground"}`}>
+                {m}
+              </button>
+            ))}
+          </div>
+          <CardFilter cards={cards} value={cardId} onChange={setCardId} />
         </div>
       </div>
       {chart.length === 0 ? (
@@ -328,17 +337,10 @@ function CardAnalysis({ data, label, brl, mode, setMode }: {
                 </li>
               );
             })}
-            {unassignedUsed > 0 && (
+            {unassigned > 0 && (
               <li className="opacity-60">
                 <div className="py-1">
-                  <CardRowLine color="#94a3b8" name={mode === "planejado" ? "Gasto sem categoria" : "Sem categoria atribuída"} value={brl(unassignedUsed)} pct={pctOf(unassignedUsed)} />
-                </div>
-              </li>
-            )}
-            {unassignedFuture > 0 && (
-              <li>
-                <div className="py-1">
-                  <CardRowLine striped color="var(--future-fill)" name="A preencher" value={brl(unassignedFuture)} pct={pctOf(unassignedFuture)} />
+                  <CardRowLine color="#94a3b8" name="Sem categoria" value={brl(unassigned)} pct={pctOf(unassigned)} />
                 </div>
               </li>
             )}
@@ -368,6 +370,54 @@ function CardRowLine({ color, name, note, value, pct, over, striped }: {
         <span className="block h-full rounded-full" style={{ width: `${pct}%`, background: fill }} />
       </div>
     </>
+  );
+}
+
+/** Filtro por cartão: botão discreto que abre a lista sem mexer no layout do card. */
+function CardFilter({ cards, value, onChange }: {
+  cards: Category[]; value: string; onChange: (id: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  if (cards.length < 2) return null;
+  const current = cards.find((c) => c.id === value);
+  const options = [
+    { id: "all", name: "Todos os cartões", color: "" },
+    ...cards.map((c) => ({ id: c.id, name: c.name, color: c.color })),
+  ];
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger
+        type="button"
+        aria-label="Filtrar por cartão"
+        className="press inline-flex max-w-[12rem] items-center gap-1.5 rounded-full border bg-card px-2.5 py-1 text-[11px] font-medium"
+      >
+        {current
+          ? <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: current.color }} />
+          : <CreditCard className="h-3 w-3 shrink-0 text-muted-foreground" />}
+        <span className="truncate">{current?.name ?? "Todos os cartões"}</span>
+        <ChevronDown className={`h-3 w-3 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />
+      </PopoverTrigger>
+      <PopoverContent align="end" className="w-56 p-1.5">
+        <ul className="max-h-60 overflow-y-auto">
+          {options.map((o) => (
+            <li key={o.id}>
+              <button
+                type="button"
+                aria-pressed={value === o.id}
+                onClick={() => { onChange(o.id); setOpen(false); }}
+                className={`press flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-medium ${value === o.id ? "bg-muted" : ""}`}
+              >
+                {o.color
+                  ? <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: o.color }} />
+                  : <CreditCard className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />}
+                <span className="min-w-0 flex-1 break-words">{o.name}</span>
+                {value === o.id && <Check className="h-3.5 w-3.5 shrink-0 text-income" />}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </PopoverContent>
+    </Popover>
   );
 }
 

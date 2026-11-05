@@ -8,11 +8,13 @@ const state = {
   scenarios: [],
   categories: [
     { id: "card", name: "Cartão", kind: "despesa", color: "#000", isCard: true },
+    { id: "card2", name: "Cartão 2", kind: "despesa", color: "#333", isCard: true },
     { id: "mer", name: "Mercado", kind: "despesa", color: "#111" },
     { id: "res", name: "Restaurante", kind: "despesa", color: "#222" },
   ],
   transactions: [
     { id: "t", type: "despesa", description: "Fatura", amount: 1000, categoryId: "card", accountId: "a", date: "2026-12-10" },
+    { id: "t2", type: "despesa", description: "Fatura 2", amount: 200, categoryId: "card2", accountId: "a", date: "2026-11-10" },
   ],
   cardEntries: [
     { id: "m", cardId: "card", month: "2026-12", description: "Valor atual da fatura", amount: 400, status: "usado" },
@@ -20,6 +22,8 @@ const state = {
     { id: "u1", cardId: "card", month: "2026-12", categoryId: "mer", description: "u", amount: 100, status: "usado", offTotal: true },
     { id: "p2", cardId: "card", month: "2026-12", categoryId: "res", description: "p", amount: 100, status: "previsto" },
     { id: "u2", cardId: "card", month: "2026-12", categoryId: "res", description: "u", amount: 150, status: "usado", offTotal: true },
+    { id: "m2", cardId: "card2", month: "2026-11", description: "Valor atual da fatura", amount: 200, status: "usado" },
+    { id: "p3", cardId: "card2", month: "2026-11", categoryId: "res", description: "p", amount: 100, status: "previsto" },
   ],
 } as unknown as FinanceState;
 
@@ -38,5 +42,21 @@ describe("cardCategoryRows", () => {
     const r = cardCategoryRows(state, ["2026-12"], "usado");
     assert.equal(r.unassigned, 150);
     assert.equal(r.total, 400);
+  });
+});
+
+describe("cardCategoryRows · filtro por cartão", () => {
+  it("traz só as categorias do cartão escolhido", () => {
+    const r = cardCategoryRows(state, ["2026-11"], "planejado", "card2");
+    assert.equal(r.rows.some((x) => x.cat.id === "mer"), false);
+    assert.equal(r.rows.find((x) => x.cat.id === "res")!.value, 100);
+  });
+  it("fecha o sem categoria só com a fatura do cartão escolhido", () => {
+    const r = cardCategoryRows(state, ["2026-11", "2026-12"], "planejado", "card2");
+    assert.equal(r.unassigned, 100);
+    assert.equal(r.total, 200);
+  });
+  it("sem filtro continua somando todos os cartões", () => {
+    assert.equal(cardCategoryRows(state, ["2026-12"], "planejado").total, 1000);
   });
 });
