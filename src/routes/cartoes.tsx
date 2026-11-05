@@ -701,7 +701,16 @@ function EntryRow({
         </button>
         <button type="button" onClick={onEdit} className="min-w-0 flex-1 text-left">
           <div className="break-words text-[13px] font-medium leading-tight text-foreground/90">{entry.description}</div>
-          {label && <div className="text-[11px] leading-tight text-muted-foreground">{label}</div>}
+          {(label || (!previsto && entry.createdAt)) && (
+            <div className="flex min-w-0 items-baseline gap-1.5 whitespace-nowrap text-[11px] leading-tight text-muted-foreground">
+              {label && <span className="truncate">{label}</span>}
+              {!previsto && entry.createdAt && (
+                <span className="shrink-0 text-[9.5px] tabular-nums text-muted-foreground/70">
+                  {new Date(entry.createdAt).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).replace(",", "")}
+                </span>
+              )}
+            </div>
+          )}
         </button>
         <button
           type="button"

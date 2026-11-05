@@ -48,3 +48,13 @@ describe("csvFileTotal", () => {
     assert.equal(_fileTotal("date,title,amount\n2026-11-01,A,100.50\n2026-11-02,Estorno,-20.25\n"), 80.25);
   });
 });
+
+import { test as t2 } from "node:test";
+import assert2 from "node:assert/strict";
+import { parseInvoiceCsv as p2, csvFileTotal as c2 } from "./csv-import";
+t2("keeps negative refunds but drops 'Pagamento recebido'", () => {
+  const csv = "date,title,amount\n2026-11-01,Mercado,100\n2026-11-02,Estorno Loja,-20\n2026-11-03,Pagamento recebido,-500";
+  const rows = p2(csv);
+  assert2.deepEqual(rows.map((r) => r.amount), [100, -20]);
+  assert2.equal(c2(csv), 80);
+});

@@ -60,6 +60,8 @@ export interface CardEntry {
   groupId?: string; // para parcelas / repetições mensais
   /** Itens novos: mexem nas categorias, mas não no total da fatura. */
   offTotal?: boolean;
+  /** Data/hora ISO em que o item foi lançado. */
+  createdAt?: string;
 }
 
 /** Item da lista "a considerar". */

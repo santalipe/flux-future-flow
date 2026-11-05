@@ -628,6 +628,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
             ...e,
             amount,
             id: uid(),
+            createdAt: new Date().toISOString(),
             // A partir de agora, só o valor manual da fatura altera o total.
             ...(e.description !== MANUAL_USED_LABEL ? { offTotal: true } : {}),
           }],
