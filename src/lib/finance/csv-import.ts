@@ -37,7 +37,11 @@ export function parseAmount(s: string): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
-/** Lê o texto do CSV. Ignora valores negativos/zero (pagamentos, estornos). */
+/** Linhas negativas de "Pagamento recebido" não entram na importação nem no total. */
+export const isPaymentReceived = (description: string, amount: number) =>
+  amount < 0 && norm(description).includes("pagamento recebido");
+
+/** Lê o texto do CSV. Traz estornos/créditos negativos; ignora zero e "Pagamento recebido". */
 export function parseInvoiceCsv(text: string): CsvPurchase[] {
   const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/).filter((l) => l.trim());
   if (lines.length < 2) return [];
@@ -55,7 +59,8 @@ export function parseInvoiceCsv(text: string): CsvPurchase[] {
     const date = parseDate(cols[di] ?? "");
     const amount = parseAmount(cols[ai] ?? "");
     const description = (cols[ti] ?? "").trim();
-    if (!date || amount == null || amount <= 0 || !description) continue;
+    if (!date || amount == null || amount === 0 || !description) continue;
+    if (isPaymentReceived(description, amount)) continue;
     const base = `${date}|${norm(description)}|${amount.toFixed(2)}`;
     const n = (counts.get(base) ?? 0) + 1;
     counts.set(base, n);
@@ -87,10 +92,13 @@ export function csvFileTotal(text: string): number {
   const sep = (lines[0].match(/;/g)?.length ?? 0) > (lines[0].match(/,/g)?.length ?? 0) ? ";" : ",";
   const head = splitLine(lines[0], sep).map(norm);
   const ai = head.findIndex((h) => ["amount", "valor", "value"].includes(h));
+  const ti = head.findIndex((h) => ["title", "titulo", "descricao", "description", "estabelecimento"].includes(h));
   if (ai < 0) return 0;
   let cents = 0;
   for (const line of lines.slice(1)) {
-    const n = parseAmount(splitLine(line, sep)[ai] ?? "");
+    const cols = splitLine(line, sep);
+    const n = parseAmount(cols[ai] ?? "");
+    if (n != null && ti >= 0 && isPaymentReceived(cols[ti] ?? "", n)) continue;
     if (n != null) cents += Math.round(n * 100);
   }
   return cents / 100;
