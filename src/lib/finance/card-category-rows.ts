@@ -18,11 +18,17 @@ export interface CardCatRow {
  * - usado: total já usado das faturas − usado atribuído às categorias;
  * - planejado: fatura prevista − soma de max(planejado, usado) das categorias.
  */
-export function cardCategoryRows(state: FinanceState, months: string[], mode: CardCatMode) {
+export function cardCategoryRows(
+  state: FinanceState,
+  months: string[],
+  mode: CardCatMode,
+  cardId: string | "all" = "all",
+) {
   const keys = new Set(months);
   const map = new Map<string, CardCatRow>();
   for (const e of state.cardEntries) {
     if (!keys.has(e.month) || !e.categoryId) continue;
+    if (cardId !== "all" && e.cardId !== cardId) continue;
     const cat = state.categories.find((c) => c.id === e.categoryId);
     if (!cat || cat.isCard) continue;
     const r = map.get(cat.id) ?? { cat, planned: 0, used: 0, value: 0, entries: [] as CardEntry[] };
