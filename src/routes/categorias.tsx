@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { Cell, Pie, PieChart, ResponsiveContainer } from "recharts";
-import { Check, CreditCard, Pencil, Plus, Settings2, Trash2, X } from "lucide-react";
+import { Check, ChevronDown, CreditCard, Pencil, Plus, Settings2, Trash2, X } from "lucide-react";
 import { AppShell } from "@/components/finance/AppShell";
 import { FilterDock, HomeDockRow } from "@/components/finance/FilterDock";
 import { QuickAddTrigger } from "@/components/finance/QuickAddFab";
@@ -9,9 +9,10 @@ import { useFinance } from "@/lib/finance/store";
 import { usePersistedState } from "@/lib/use-persisted-state";
 import { activeTransactions, categoryBreakdown, currentDateParts, horizonEndRel, monthLabelRel, relMonthOfISO } from "@/lib/finance/calc";
 import { Switch } from "@/components/ui/switch";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useBrl } from "@/lib/finance/money";
 import type { Category } from "@/lib/finance/types";
-import { monthKey } from "@/lib/finance/cards";
+import { cardCategories, monthKey } from "@/lib/finance/cards";
 import { cardCategoryRows, type CardCatMode } from "@/lib/finance/card-category-rows";
 import { splitRelMonth } from "@/lib/finance/calc";
 
@@ -83,12 +84,15 @@ function CategoriasPage() {
   const [cardMode, setCardMode] = usePersistedState<CardCatMode>(
     "ora.catCardMode", "usado", (v) => v === "usado" || v === "planejado",
   );
+  const cards = useMemo(() => cardCategories(state), [state]);
+  const [cardFilter, setCardFilter] = usePersistedState<string>("ora.catCardFilter", "all");
+  const cardId = cards.some((c) => c.id === cardFilter) ? cardFilter : "all";
 
-  // Cartão: categorias das faturas + "sem categoria atribuída" fechando a conta
+  // Cartão: categorias das faturas + "Sem categoria" fechando a conta
   const cardData = useMemo(() => {
     const keys = (month === "all" ? monthOptions : [month]).map((m) => { const p = splitRelMonth(now.year, m); return monthKey(p.year, p.month); });
-    return cardCategoryRows(state, keys, cardMode);
-  }, [state, month, monthOptions, now.year, cardMode]);
+    return cardCategoryRows(state, keys, cardMode, cardId);
+  }, [state, month, monthOptions, now.year, cardMode, cardId]);
 
   return (
     <AppShell title="Categorias" subtitle="Gastos detalhados">
@@ -109,7 +113,8 @@ function CategoriasPage() {
       </div>
 
       {view === "cartao" ? (
-        <CardAnalysis data={cardData} label={month === "all" ? "todos os meses" : monthLabelRel(month, now.year, true)} brl={brl} mode={cardMode} setMode={setCardMode} />
+        <CardAnalysis data={cardData} label={month === "all" ? "todos os meses" : monthLabelRel(month, now.year, true)} brl={brl} mode={cardMode} setMode={setCardMode}
+          cards={cards} cardId={cardId} setCardId={setCardFilter} />
       ) : (
       <section className="rounded-3xl border bg-card p-5 shadow-soft">
         <div className="flex items-start justify-between gap-3">

@@ -89,6 +89,7 @@ function Dashboard() {
   const [catCardMode] = usePersistedState<CardCatMode>(
     "ora.catCardMode", "usado", (v) => v === "usado" || v === "planejado",
   );
+  const [catCardFilter] = usePersistedState<string>("ora.catCardFilter", "all");
   const [catShowDone] = usePersistedState("ora.catShowDone", false);
   const cat = useMemo(() => {
     if (catMode === "vista") {
@@ -98,11 +99,12 @@ function Dashboard() {
     const end = horizonEndRel(now.year);
     const rels = catMonth === "all" ? Array.from({ length: Math.max(1, end - now.month + 1) }, (_, i) => now.month + i) : [catMonth];
     const keys = rels.map((m) => { const p = splitRelMonth(now.year, m); return monthKey(p.year, p.month); });
-    const { rows, unassigned } = cardCategoryRows(state, keys, catCardMode);
+    const cardId = state.categories.some((c) => c.id === catCardFilter) ? catCardFilter : "all";
+    const { rows, unassigned } = cardCategoryRows(state, keys, catCardMode, cardId);
     const list = rows.filter((r) => r.value > 0).map((r) => ({ id: r.cat.id, value: r.value, category: r.cat as Category | undefined }));
     if (unassigned > 0) list.push({ id: "__none", value: unassigned, category: { id: "__none", name: "Sem categoria", kind: "despesa", color: "#94a3b8" } });
     return list.sort((a, b) => b.value - a.value).slice(0, 5);
-  }, [state, now.month, now.year, catMode, catMonth, catCardMode, catShowDone]);
+  }, [state, now.month, now.year, catMode, catMonth, catCardMode, catCardFilter, catShowDone]);
   const catLabel = catMonth === "all" ? "Todos os meses" : monthLabelRel(catMonth, now.year, true);
   const monthStart = useMemo(() => currentMonthStartISO(), []);
   const [editing, setEditing] = useState<Transaction | null>(null);
