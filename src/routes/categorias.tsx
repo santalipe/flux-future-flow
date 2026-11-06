@@ -91,8 +91,17 @@ function CategoriasPage() {
   // Cartão: categorias das faturas + "Sem categoria" fechando a conta
   const cardData = useMemo(() => {
     const keys = (month === "all" ? monthOptions : [month]).map((m) => { const p = splitRelMonth(now.year, m); return monthKey(p.year, p.month); });
-    return cardCategoryRows(state, keys, cardMode, cardId);
-  }, [state, month, monthOptions, now.year, cardMode, cardId]);
+    const base = cardCategoryRows(state, keys, cardMode, cardId);
+    // "Sem categoria" por cartão: mesma conta do total, aberta por cartão.
+    const noneByCard = (cardId === "all" ? cards : cards.filter((c) => c.id === cardId))
+      .map((c) => {
+        const d = cardCategoryRows(state, keys, cardMode, c.id);
+        return { card: c, value: cardMode === "planejado" ? d.unassignedUsed : d.unassigned };
+      })
+      .filter((x) => x.value > 0)
+      .sort((a, b) => b.value - a.value);
+    return { ...base, noneByCard };
+  }, [state, month, monthOptions, now.year, cardMode, cardId, cards]);
 
   return (
     <AppShell title="Categorias" subtitle="Gastos detalhados">
@@ -255,7 +264,7 @@ function CategoriasPage() {
 }
 
 function CardAnalysis({ data, label, brl, mode, setMode, cards, cardId, setCardId }: {
-  data: ReturnType<typeof cardCategoryRows>;
+  data: ReturnType<typeof cardCategoryRows> & { noneByCard: { card: Category; value: number }[] };
   label: string; brl: (n: number) => string;
   mode: CardCatMode; setMode: (m: CardCatMode) => void;
   cards: Category[]; cardId: string; setCardId: (id: string) => void;
@@ -339,11 +348,24 @@ function CardAnalysis({ data, label, brl, mode, setMode, cards, cardId, setCardI
             })}
             {(mode === "planejado" ? unassignedUsed : unassigned) > 0 && (
               <li className="opacity-60">
-                <div className="py-1">
+                <button type="button" onClick={() => setOpen(open === "__none" ? null : "__none")} aria-expanded={open === "__none"} className="w-full py-1 text-left">
                   <CardRowLine color="#94a3b8" name="Sem categoria"
                     value={brl(mode === "planejado" ? unassignedUsed : unassigned)}
                     pct={pctOf(mode === "planejado" ? unassignedUsed : unassigned)} />
-                </div>
+                </button>
+                {open === "__none" && (
+                  <div className="pb-3 pl-5 pr-1">
+                    <ul className="space-y-1.5">
+                      {data.noneByCard.map(({ card, value }) => (
+                        <li key={card.id} className="flex items-center gap-2 text-xs">
+                          <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: card.color }} />
+                          <span className="min-w-0 flex-1 truncate">{card.name}</span>
+                          <span className="tabular-nums font-medium whitespace-nowrap text-right">{brl(value)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
               </li>
             )}
             {mode === "planejado" && unassignedFuture > 0 && (
