@@ -337,10 +337,19 @@ function CardAnalysis({ data, label, brl, mode, setMode, cards, cardId, setCardI
                 </li>
               );
             })}
-            {unassigned > 0 && (
+            {(mode === "planejado" ? unassignedUsed : unassigned) > 0 && (
               <li className="opacity-60">
                 <div className="py-1">
-                  <CardRowLine color="#94a3b8" name="Sem categoria" value={brl(unassigned)} pct={pctOf(unassigned)} />
+                  <CardRowLine color="#94a3b8" name="Sem categoria"
+                    value={brl(mode === "planejado" ? unassignedUsed : unassigned)}
+                    pct={pctOf(mode === "planejado" ? unassignedUsed : unassigned)} />
+                </div>
+              </li>
+            )}
+            {mode === "planejado" && unassignedFuture > 0 && (
+              <li className="opacity-60">
+                <div className="py-1">
+                  <CardRowLine color="#94a3b8" striped name="A gastar" value={brl(unassignedFuture)} pct={pctOf(unassignedFuture)} />
                 </div>
               </li>
             )}
@@ -359,9 +368,9 @@ function CardRowLine({ color, name, note, value, pct, over, striped }: {
     <>
       <div className="grid grid-cols-[auto_minmax(0,1fr)_auto_2.5rem] items-center gap-3">
         <span className="h-2.5 w-2.5 rounded-full" style={{ background: fill }} />
-        <span className="min-w-0 break-words text-sm font-medium">
-          {name}
-          {note && <span className="ml-1.5 text-[10px] font-normal text-muted-foreground">{note}</span>}
+        <span className="flex min-w-0 items-baseline gap-1.5 whitespace-nowrap text-sm font-medium">
+          <span className="min-w-0 truncate">{name}</span>
+          {note && <span className="shrink-0 text-[10px] font-normal text-muted-foreground">{note}</span>}
         </span>
         <span className={`text-right text-sm font-semibold tabular-nums whitespace-nowrap ${over ? "text-expense" : ""}`}>{value}</span>
         <span className="text-right text-[11px] tabular-nums text-muted-foreground">{pct.toFixed(0)}%</span>
