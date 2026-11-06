@@ -325,7 +325,7 @@ function CardAnalysis({ data, label, brl, mode, setMode, cards, cardId, setCardI
               const over = !unplanned && r.used > r.planned;
               const expanded = open === r.cat.id;
               return (
-                <li key={r.cat.id} className={unplanned ? "opacity-60" : ""}>
+                <li key={r.cat.id}>
                   <button type="button" onClick={() => setOpen(expanded ? null : r.cat.id)} aria-expanded={expanded} className="w-full py-1 text-left">
                     <CardRowLine color={r.cat.color} name={r.cat.name} note={unplanned ? "sem planejamento" : undefined}
                       value={brl(r.value)} pct={pct} over={over} />
