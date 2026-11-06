@@ -201,10 +201,10 @@ export function PurchasesCard({ card, firstCardId, month }: { card: Category; fi
       <div className={`relative flex min-h-10 items-center gap-2.5 bg-card px-5 py-1 ${glow ? "new-purchase-in" : ""}`}>
         {isNew && <span aria-hidden className="absolute left-2 top-1/2 h-4 w-[3px] -translate-y-1/2 rounded-full bg-home-accent" />}
         <span className="w-9 shrink-0 text-[11px] tabular-nums text-muted-foreground">{fmt(p.date).slice(0, 5)}</span>
-        <span className="min-w-0 flex-1 break-words text-sm font-medium">
-          {nameOf(p)}
-          {changed && <span className="ml-1.5 text-[10px] font-normal text-muted-foreground/60">{p.description}</span>}
-          {tag && <span className="ml-1.5 text-[10px] font-normal text-muted-foreground">· {tag}</span>}
+        <span className="flex min-w-0 flex-1 items-baseline gap-1.5 whitespace-nowrap text-sm font-medium">
+          <span className="min-w-0 truncate">{nameOf(p)}</span>
+          {changed && <span className="min-w-0 max-w-[40%] truncate text-[10px] font-normal text-muted-foreground/60">{p.description}</span>}
+          {tag && <span className="shrink-0 text-[10px] font-normal text-muted-foreground">· {tag}</span>}
         </span>
         <span className="text-sm font-semibold tabular-nums whitespace-nowrap">{brl(p.amount)}</span>
       </div>
