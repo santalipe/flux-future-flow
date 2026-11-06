@@ -347,7 +347,7 @@ function CardAnalysis({ data, label, brl, mode, setMode, cards, cardId, setCardI
               );
             })}
             {(mode === "planejado" ? unassignedUsed : unassigned) > 0 && (
-              <li className="opacity-60">
+              <li>
                 <button type="button" onClick={() => setOpen(open === "__none" ? null : "__none")} aria-expanded={open === "__none"} className="w-full py-1 text-left">
                   <CardRowLine color="#94a3b8" name="Sem categoria"
                     value={brl(mode === "planejado" ? unassignedUsed : unassigned)}
@@ -369,7 +369,7 @@ function CardAnalysis({ data, label, brl, mode, setMode, cards, cardId, setCardI
               </li>
             )}
             {mode === "planejado" && unassignedFuture > 0 && (
-              <li className="opacity-60">
+              <li>
                 <div className="py-1">
                   <CardRowLine color="#94a3b8" striped name="A gastar" value={brl(unassignedFuture)} pct={pctOf(unassignedFuture)} />
                 </div>
