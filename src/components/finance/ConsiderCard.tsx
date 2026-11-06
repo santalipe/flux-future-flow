@@ -1,12 +1,12 @@
-import { useState } from "react";
-import { Check, ChevronDown, Plus, X } from "lucide-react";
+import { useRef, useState } from "react";
+import { Check, ChevronDown, GripVertical, Plus, X } from "lucide-react";
 import { useFinance } from "@/lib/finance/store";
 import { usePersistedState } from "@/lib/use-persisted-state";
 import { cn } from "@/lib/utils";
 
 /** Checklist "a considerar": discreto, colapsado por padrão. */
 export function ConsiderCard() {
-  const { tasks = [], addTask, toggleTask, removeTask } = useFinance();
+  const { tasks = [], addTask, toggleTask, removeTask, reorderTasks } = useFinance();
   const [open, setOpen] = usePersistedState<boolean>(
     "ora.tasksOpen",
     false,
@@ -15,7 +15,41 @@ export function ConsiderCard() {
   const [draft, setDraft] = useState("");
   const pending = tasks.filter((t) => !t.done).length;
   // Feitos vão para o fim; a ordem de quem ainda importa é preservada.
-  const ordered = [...tasks].sort((a, b) => Number(a.done) - Number(b.done));
+  const sorted = [...tasks].sort((a, b) => Number(a.done) - Number(b.done));
+  // Arrastar: ordem provisória enquanto o dedo se move; grava ao soltar.
+  const [dragIds, setDragIds] = useState<string[] | null>(null);
+  const [dragging, setDragging] = useState<string | null>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const byId = new Map(tasks.map((t) => [t.id, t]));
+  const ordered = dragIds
+    ? dragIds.map((id) => byId.get(id)).filter((t): t is NonNullable<typeof t> => !!t)
+    : sorted;
+
+  const onGripDown = (e: React.PointerEvent, id: string) => {
+    e.preventDefault();
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    setDragging(id);
+    setDragIds(sorted.map((t) => t.id));
+  };
+  const onGripMove = (e: React.PointerEvent) => {
+    if (!dragging || !dragIds || !listRef.current) return;
+    const items = Array.from(listRef.current.children) as HTMLElement[];
+    let target = items.length - 1;
+    for (let i = 0; i < items.length; i++) {
+      const r = items[i].getBoundingClientRect();
+      if (e.clientY < r.top + r.height / 2) { target = i; break; }
+    }
+    const from = dragIds.indexOf(dragging);
+    if (from === target) return;
+    const next = dragIds.filter((x) => x !== dragging);
+    next.splice(target, 0, dragging);
+    setDragIds(next);
+  };
+  const onGripUp = () => {
+    if (dragIds) reorderTasks(dragIds);
+    setDragging(null);
+    setDragIds(null);
+  };
 
   const submit = () => {
     const text = draft.trim();
@@ -60,12 +94,25 @@ export function ConsiderCard() {
               Nada por enquanto.
             </div>
           )}
-          <ul className="px-2 pb-1">
+          <ul ref={listRef} className="px-2 pb-1">
             {ordered.map((t) => (
               <li
                 key={t.id}
-                className="flex min-h-10 items-center gap-3 rounded-xl px-3 py-1 transition-colors hover:bg-muted/40"
+                className={cn(
+                  "flex min-h-10 items-center gap-3 rounded-xl px-3 py-1 transition-colors hover:bg-muted/40",
+                  dragging === t.id && "bg-muted/60 shadow-soft",
+                )}
               >
+                <span
+                  onPointerDown={(e) => onGripDown(e, t.id)}
+                  onPointerMove={onGripMove}
+                  onPointerUp={onGripUp}
+                  onPointerCancel={onGripUp}
+                  aria-label="Arrastar para reordenar"
+                  className="-ml-2 shrink-0 cursor-grab touch-none p-1 text-muted-foreground/30 active:cursor-grabbing"
+                >
+                  <GripVertical className="h-3.5 w-3.5" />
+                </span>
                 <button
                   type="button"
                   onClick={() => toggleTask(t.id)}
