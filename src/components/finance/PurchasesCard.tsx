@@ -50,7 +50,7 @@ export function PurchasesCard({ card, firstCardId, month }: { card: Category; fi
   const nameOf = (p: CsvPurchase) => renamed[key(p)] ?? p.description;
   const catName = (a: Assigned) => (typeof a === "string" ? a : a.name);
 
-  const [pending, setPending] = useState<null | {
+  const [shiftReview, setShiftReview] = useState<null | {
     text: string; shifted: { from: CsvPurchase; to: CsvPurchase }[]; added: CsvPurchase[];
     keep: boolean[]; kept: number; total: number; cardLabel: string; label: string;
   }>(null);
@@ -77,7 +77,7 @@ export function PurchasesCard({ card, firstCardId, month }: { card: Category; fi
         return;
       }
       if (shifted.length) {
-        setPending({ text, shifted, added, keep: shifted.map(() => true), kept, total: incoming.length, cardLabel, label });
+        setShiftReview({ text, shifted, added, keep: shifted.map(() => true), kept, total: incoming.length, cardLabel, label });
         return;
       }
       if (!window.confirm(`${incoming.length} compras lidas. ${kept} já cadastradas, ${added.length} novas serão adicionadas à fatura ${cardLabel} de ${label}.${shiftText}\n\nConfirmar?`)) return;
@@ -88,17 +88,17 @@ export function PurchasesCard({ card, firstCardId, month }: { card: Category; fi
   };
 
   const confirmPending = () => {
-    if (!pending) return;
-    const ok = pending.shifted.filter((_, i) => pending.keep[i]);
-    const no = pending.shifted.filter((_, i) => !pending.keep[i]).map((s) => s.to);
+    if (!shiftReview) return;
+    const ok = shiftReview.shifted.filter((_, i) => shiftReview.keep[i]);
+    const no = shiftReview.shifted.filter((_, i) => !shiftReview.keep[i]).map((s) => s.to);
     const moved = new Map(ok.map((s) => [s.from.id, s.to.date]));
     const taken = new Set(stored.map((p) => p.id));
     // Compra recusada entra como nova; garante id único se coincidir.
     const extra = no.map((p) => (taken.has(p.id) ? { ...p, id: `${p.id}#n${Date.now()}` } : p));
-    const added = [...pending.added, ...extra];
+    const added = [...shiftReview.added, ...extra];
     const merged = [...stored.map((p) => (moved.has(p.id) ? { ...p, date: moved.get(p.id)! } : p)), ...added];
-    const text = pending.text;
-    setPending(null);
+    const text = shiftReview.text;
+    setShiftReview(null);
     applyImport(text, merged, added, ok.length);
   };
 
@@ -338,26 +338,26 @@ export function PurchasesCard({ card, firstCardId, month }: { card: Category; fi
         </div>
       )}
 
-      <Sheet open={!!pending} onOpenChange={(o) => !o && setPending(null)}>
+      <Sheet open={!!shiftReview} onOpenChange={(o) => !o && setShiftReview(null)}>
         <SheetContent side="bottom" className="rounded-t-3xl max-h-[85vh] overflow-y-auto">
           <SheetHeader>
-            <SheetTitle className="text-base">Importar fatura {pending?.cardLabel}</SheetTitle>
+            <SheetTitle className="text-base">Importar fatura {shiftReview?.cardLabel}</SheetTitle>
           </SheetHeader>
-          {pending && (
+          {shiftReview && (
             <div className="mt-2 space-y-4">
               <p className="text-sm text-muted-foreground">
-                {pending.total} compras lidas · {pending.kept} já cadastradas · {pending.added.length} novas
+                {shiftReview.total} compras lidas · {shiftReview.kept} já cadastradas · {shiftReview.added.length} novas
               </p>
               <div>
                 <p className="text-xs uppercase tracking-wider text-muted-foreground mb-1">Data ajustada pelo banco</p>
-                {pending.shifted.map((s, i) => {
-                  const on = pending.keep[i];
+                {shiftReview.shifted.map((s, i) => {
+                  const on = shiftReview.keep[i];
                   const dm = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
                   return (
                     <button
                       key={s.from.id}
                       type="button"
-                      onClick={() => setPending({ ...pending, keep: pending.keep.map((k, j) => (j === i ? !k : k)) })}
+                      onClick={() => setShiftReview({ ...shiftReview, keep: shiftReview.keep.map((k, j) => (j === i ? !k : k)) })}
                       className="w-full flex items-center gap-3 min-h-10 py-1 text-left"
                     >
                       <span className={`size-5 shrink-0 rounded-full border flex items-center justify-center ${on ? "bg-primary border-primary text-primary-foreground" : "border-border"}`}>
@@ -375,7 +375,7 @@ export function PurchasesCard({ card, firstCardId, month }: { card: Category; fi
                 })}
               </div>
               <div className="flex gap-2">
-                <Button variant="outline" className="flex-1" onClick={() => setPending(null)}>Cancelar</Button>
+                <Button variant="outline" className="flex-1" onClick={() => setShiftReview(null)}>Cancelar</Button>
                 <Button className="flex-1" onClick={confirmPending}>Importar</Button>
               </div>
             </div>
