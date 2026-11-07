@@ -55,18 +55,23 @@ export function PurchasesCard({ card, firstCardId, month }: { card: Category; fi
       const text = await file.text();
       const incoming = parseInvoiceCsv(text);
       if (incoming.length === 0) { toast.error("Nenhuma compra encontrada no arquivo"); return; }
-      const { merged, added, kept } = mergePurchases(stored, incoming);
+      const { merged, added, kept, shifted } = mergePurchases(stored, incoming);
+      const dm = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
+      const shiftText = shifted.length
+        ? `\n\n${shifted.length} com data ajustada pelo banco (sem duplicar):\n` +
+          shifted.map((s) => `• ${s.from.description} (${s.from.amount.toFixed(2).replace(".", ",")}) ${dm(s.from.date)} → ${dm(s.to.date)}`).join("\n")
+        : "";
       const label = new Date(`${month}-01T12:00:00`).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
       const cardLabel = card.name.replace("Cartão ", "");
       const now = new Date().toISOString();
       const saveTotal = () => setFileTotals({ ...fileTotals, [bucket]: csvFileTotal(text) });
-      if (added.length === 0) {
+      if (added.length === 0 && shifted.length === 0) {
         saveTotal();
         setImportedAt({ ...importedAt, [bucket]: now });
         toast(`Nada novo — ${kept} compras já estavam na fatura ${cardLabel} de ${label}`);
         return;
       }
-      if (!window.confirm(`${incoming.length} compras lidas. ${kept} já cadastradas, ${added.length} novas serão adicionadas à fatura ${cardLabel} de ${label}. Confirmar?`)) return;
+      if (!window.confirm(`${incoming.length} compras lidas. ${kept} já cadastradas, ${added.length} novas serão adicionadas à fatura ${cardLabel} de ${label}.${shiftText}\n\nConfirmar?`)) return;
       const next = { ...byMonth, [bucket]: merged };
       // Migra chaves antigas do primeiro cartão para o formato por cartão.
       if (!byMonth[bucket] && card.id === firstCardId && byMonth[month]) {
@@ -86,7 +91,7 @@ export function PurchasesCard({ card, firstCardId, month }: { card: Category; fi
       setFlash(addedIds);
       window.clearTimeout(flashTimer.current);
       flashTimer.current = window.setTimeout(() => setFlash([]), 1600);
-      toast.success(`${added.length} compras adicionadas`);
+      toast.success(`${added.length} compras adicionadas${shifted.length ? `, ${shifted.length} com data ajustada` : ""}`);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Não foi possível ler o arquivo");
     }

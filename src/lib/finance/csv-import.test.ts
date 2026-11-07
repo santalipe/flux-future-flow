@@ -58,3 +58,25 @@ t2("keeps negative refunds but drops 'Pagamento recebido'", () => {
   assert2.deepEqual(rows.map((r) => r.amount), [100, -20]);
   assert2.equal(c2(csv), 80);
 });
+
+import { describe as d3, it as i3 } from "node:test";
+import a3 from "node:assert/strict";
+import { mergePurchases as m3, parseInvoiceCsv as p3 } from "./csv-import";
+d3("data ajustada pelo banco", () => {
+  const h = "date,title,amount\n";
+  i3("mesma compra que mudou de dia 04 para 05 não duplica e mantém o id", () => {
+    const first = p3(h + "2026-11-04,Padaria,25.00");
+    const r = m3(first, p3(h + "2026-11-05,Padaria,25.00"));
+    a3.equal(r.added.length, 0);
+    a3.equal(r.shifted.length, 1);
+    a3.equal(r.merged.length, 1);
+    a3.equal(r.merged[0].id, first[0].id);
+    a3.equal(r.merged[0].date, "2026-11-05");
+  });
+  i3("compra idêntica no dia seguinte com a antiga ainda no arquivo é nova", () => {
+    const first = p3(h + "2026-11-04,Padaria,25.00");
+    const r = m3(first, p3(h + "2026-11-04,Padaria,25.00\n2026-11-05,Padaria,25.00"));
+    a3.equal(r.added.length, 1);
+    a3.equal(r.shifted.length, 0);
+  });
+});

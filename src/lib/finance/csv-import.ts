@@ -70,10 +70,28 @@ export function parseInvoiceCsv(text: string): CsvPurchase[] {
 }
 
 /** Junta sem duplicar: mesma data+título+valor só entra se for uma ocorrência nova. */
-export function mergePurchases(existing: CsvPurchase[], incoming: CsvPurchase[]) {
+export function mergePurchases(existing: CsvPurchase[], incoming: CsvPurchase[], maxShiftDays = 3) {
   const ids = new Set(existing.map((p) => p.id));
-  const added = incoming.filter((p) => !ids.has(p.id));
-  return { merged: [...existing, ...added], added, kept: incoming.length - added.length };
+  const incomingIds = new Set(incoming.map((p) => p.id));
+  const candidates = incoming.filter((p) => !ids.has(p.id));
+  // Compra antiga que sumiu do arquivo + nova com mesmo título/valor até N dias depois
+  // = o banco só mudou a data. Mantém o id antigo (categoria/nome preservados).
+  const orphans = existing.filter((p) => !incomingIds.has(p.id));
+  const day = (d: string) => Date.parse(`${d}T12:00:00Z`) / 86400000;
+  const shifted: { from: CsvPurchase; to: CsvPurchase }[] = [];
+  const used = new Set<string>();
+  const added: CsvPurchase[] = [];
+  for (const p of candidates) {
+    const o = orphans.find(
+      (x) => !used.has(x.id) && norm(x.description) === norm(p.description) &&
+        x.amount.toFixed(2) === p.amount.toFixed(2) &&
+        Math.abs(day(p.date) - day(x.date)) <= maxShiftDays,
+    );
+    if (o) { used.add(o.id); shifted.push({ from: o, to: p }); } else added.push(p);
+  }
+  const moved = new Map(shifted.map((s) => [s.from.id, s.to.date]));
+  const merged = [...existing.map((p) => (moved.has(p.id) ? { ...p, date: moved.get(p.id)! } : p)), ...added];
+  return { merged, added, shifted, kept: incoming.length - added.length - shifted.length };
 }
 
 /**
