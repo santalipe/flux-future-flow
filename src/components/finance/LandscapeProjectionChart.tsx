@@ -12,7 +12,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { Camera, Pencil } from "lucide-react";
+import { Camera, Pencil, X } from "lucide-react";
 import { useBrl, useCompactBrl } from "@/lib/finance/money";
 import type { ProjectionPoint } from "./BalanceProjectionChart";
 
@@ -50,6 +50,7 @@ export function LandscapeProjectionChart({
   const brl = useBrl();
   const [editingGoal, setEditingGoal] = useState(false);
   const [snap, setSnap] = useState<Snapshot | null>(null);
+  const [showDiff, setShowDiff] = useState(false);
 
   useEffect(() => {
     try {
@@ -97,7 +98,10 @@ export function LandscapeProjectionChart({
     : null;
 
   return (
-    <div className="flex h-full min-h-0 w-full flex-col gap-3">
+    <div className="relative flex h-full min-h-0 w-full flex-col gap-3">
+      {showDiff && snap && (
+        <SnapshotDiffPanel rows={rows} snapLabel={snapLabel ?? ""} onClose={() => setShowDiff(false)} />
+      )}
       {/* KPIs */}
       <div className="flex shrink-0 items-stretch gap-2 pr-12 pl-1 animate-in fade-in slide-in-from-top-2 duration-500">
         <div className={kpiBox}>
@@ -120,13 +124,13 @@ export function LandscapeProjectionChart({
           </div>
         </div>
         {snapDiff != null && (
-          <div className={kpiBox}>
-            <div className={kpiLabel}>Vs. foto</div>
+          <button type="button" onClick={() => setShowDiff(true)} className={`${kpiBox} press text-left`}>
+            <div className={kpiLabel}>Vs. foto ›</div>
             <div className={kpiValue} style={snapDiff < 0 ? { color: "var(--hero-expense)" } : undefined}>
               {snapDiff >= 0 ? "+" : "−"}
               <SmallCents text={brl(Math.abs(snapDiff))} />
             </div>
-          </div>
+          </button>
         )}
         <button
           type="button"
@@ -304,6 +308,54 @@ function LandTooltip({
       {row.foto != null && line("Fotografia", row.foto, "var(--muted-foreground)")}
       {line("Saldo do mês", row.saldoMes, row.saldoMes >= 0 ? "var(--hero-income)" : "var(--hero-expense)")}
       {row.faturas > 0 && line("Faturas", row.faturas, "var(--hero-expense)")}
+    </div>
+  );
+}
+
+function SnapshotDiffPanel({
+  rows, snapLabel, onClose,
+}: {
+  rows: { label: string; acumulado: number; foto: number | null }[];
+  snapLabel: string;
+  onClose: () => void;
+}) {
+  const brl = useBrl();
+  const list = rows.filter((r) => r.foto != null);
+  let prev = 0;
+  const lines = list.map((r) => {
+    const diff = r.acumulado - (r.foto as number);
+    const delta = diff - prev;
+    prev = diff;
+    return { ...r, diff, delta };
+  });
+  const sign = (n: number) => (Math.abs(n) < 0.005 ? "" : n > 0 ? "+" : "−");
+  const tone = (n: number) => (n < -0.004 ? { color: "var(--hero-expense)" } : undefined);
+  return (
+    <div className="absolute inset-0 z-20 flex flex-col gap-2 rounded-2xl bg-background p-2 animate-in fade-in duration-200">
+      <div className="flex items-center justify-between gap-2 pl-1">
+        <div>
+          <div className={kpiLabel}>Atual vs. foto</div>
+          <div className="text-[11px] text-muted-foreground">foto de {snapLabel}</div>
+        </div>
+        <button type="button" onClick={onClose} aria-label="Fechar" className="press grid h-8 w-8 place-items-center rounded-full border">
+          <X className="h-4 w-4" />
+        </button>
+      </div>
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="grid grid-cols-[1fr_repeat(4,minmax(0,1fr))] gap-x-3 border-b px-2 pb-1 text-[9px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+          <span>Mês</span><span className="text-right">Foto</span><span className="text-right">Atual</span>
+          <span className="text-right">Diferença</span><span className="text-right">Mudou no mês</span>
+        </div>
+        {lines.map((l) => (
+          <div key={l.label} className="grid min-h-9 grid-cols-[1fr_repeat(4,minmax(0,1fr))] items-center gap-x-3 px-2 text-xs tabular-nums">
+            <span className="capitalize">{l.label}</span>
+            <span className="truncate text-right text-muted-foreground"><SmallCents text={brl(l.foto as number)} /></span>
+            <span className="truncate text-right"><SmallCents text={brl(l.acumulado)} /></span>
+            <span className="truncate text-right font-semibold" style={tone(l.diff)}>{sign(l.diff)}<SmallCents text={brl(Math.abs(l.diff))} /></span>
+            <span className="truncate text-right" style={tone(l.delta)}>{sign(l.delta)}<SmallCents text={brl(Math.abs(l.delta))} /></span>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
