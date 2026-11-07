@@ -50,6 +50,11 @@ export function PurchasesCard({ card, firstCardId, month }: { card: Category; fi
   const nameOf = (p: CsvPurchase) => renamed[key(p)] ?? p.description;
   const catName = (a: Assigned) => (typeof a === "string" ? a : a.name);
 
+  const [pending, setPending] = useState<null | {
+    text: string; shifted: { from: CsvPurchase; to: CsvPurchase }[]; added: CsvPurchase[];
+    keep: boolean[]; kept: number; total: number; cardLabel: string; label: string;
+  }>(null);
+
   const onFile = async (file: File) => {
     try {
       const text = await file.text();
@@ -71,7 +76,36 @@ export function PurchasesCard({ card, firstCardId, month }: { card: Category; fi
         toast(`Nada novo — ${kept} compras já estavam na fatura ${cardLabel} de ${label}`);
         return;
       }
+      if (shifted.length) {
+        setPending({ text, shifted, added, keep: shifted.map(() => true), kept, total: incoming.length, cardLabel, label });
+        return;
+      }
       if (!window.confirm(`${incoming.length} compras lidas. ${kept} já cadastradas, ${added.length} novas serão adicionadas à fatura ${cardLabel} de ${label}.${shiftText}\n\nConfirmar?`)) return;
+      applyImport(text, merged, added, shifted.length);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Não foi possível ler o arquivo");
+    }
+  };
+
+  const confirmPending = () => {
+    if (!pending) return;
+    const ok = pending.shifted.filter((_, i) => pending.keep[i]);
+    const no = pending.shifted.filter((_, i) => !pending.keep[i]).map((s) => s.to);
+    const moved = new Map(ok.map((s) => [s.from.id, s.to.date]));
+    const taken = new Set(stored.map((p) => p.id));
+    // Compra recusada entra como nova; garante id único se coincidir.
+    const extra = no.map((p) => (taken.has(p.id) ? { ...p, id: `${p.id}#n${Date.now()}` } : p));
+    const added = [...pending.added, ...extra];
+    const merged = [...stored.map((p) => (moved.has(p.id) ? { ...p, date: moved.get(p.id)! } : p)), ...added];
+    const text = pending.text;
+    setPending(null);
+    applyImport(text, merged, added, ok.length);
+  };
+
+  const applyImport = (text: string, merged: CsvPurchase[], added: CsvPurchase[], shiftedCount: number) => {
+    try {
+      const now = new Date().toISOString();
+      const saveTotal = () => setFileTotals({ ...fileTotals, [bucket]: csvFileTotal(text) });
       const next = { ...byMonth, [bucket]: merged };
       // Migra chaves antigas do primeiro cartão para o formato por cartão.
       if (!byMonth[bucket] && card.id === firstCardId && byMonth[month]) {
@@ -91,7 +125,7 @@ export function PurchasesCard({ card, firstCardId, month }: { card: Category; fi
       setFlash(addedIds);
       window.clearTimeout(flashTimer.current);
       flashTimer.current = window.setTimeout(() => setFlash([]), 1600);
-      toast.success(`${added.length} compras adicionadas${shifted.length ? `, ${shifted.length} com data ajustada` : ""}`);
+      toast.success(`${added.length} compras adicionadas${shiftedCount ? `, ${shiftedCount} com data ajustada` : ""}`);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Não foi possível ler o arquivo");
     }
@@ -303,6 +337,51 @@ export function PurchasesCard({ card, firstCardId, month }: { card: Category; fi
           )}
         </div>
       )}
+
+      <Sheet open={!!pending} onOpenChange={(o) => !o && setPending(null)}>
+        <SheetContent side="bottom" className="rounded-t-3xl max-h-[85vh] overflow-y-auto">
+          <SheetHeader>
+            <SheetTitle className="text-base">Importar fatura {pending?.cardLabel}</SheetTitle>
+          </SheetHeader>
+          {pending && (
+            <div className="mt-2 space-y-4">
+              <p className="text-sm text-muted-foreground">
+                {pending.total} compras lidas · {pending.kept} já cadastradas · {pending.added.length} novas
+              </p>
+              <div>
+                <p className="text-xs uppercase tracking-wider text-muted-foreground mb-1">Data ajustada pelo banco</p>
+                {pending.shifted.map((s, i) => {
+                  const on = pending.keep[i];
+                  const dm = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
+                  return (
+                    <button
+                      key={s.from.id}
+                      type="button"
+                      onClick={() => setPending({ ...pending, keep: pending.keep.map((k, j) => (j === i ? !k : k)) })}
+                      className="w-full flex items-center gap-3 min-h-10 py-1 text-left"
+                    >
+                      <span className={`size-5 shrink-0 rounded-full border flex items-center justify-center ${on ? "bg-primary border-primary text-primary-foreground" : "border-border"}`}>
+                        {on && <Check className="size-3" />}
+                      </span>
+                      <span className="flex-1 min-w-0">
+                        <span className="block truncate text-sm">{s.from.description}</span>
+                        <span className="block text-[11px] text-muted-foreground">
+                          {on ? `mesma compra · ${dm(s.from.date)} → ${dm(s.to.date)}` : `nova compra em ${dm(s.to.date)}`}
+                        </span>
+                      </span>
+                      <span className="text-sm tabular-nums">{s.from.amount.toFixed(2).replace(".", ",")}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="flex gap-2">
+                <Button variant="outline" className="flex-1" onClick={() => setPending(null)}>Cancelar</Button>
+                <Button className="flex-1" onClick={confirmPending}>Importar</Button>
+              </div>
+            </div>
+          )}
+        </SheetContent>
+      </Sheet>
 
       <Sheet open={!!picking} onOpenChange={(o) => !o && setPicking(null)}>
         <SheetContent side="bottom" className="rounded-t-3xl max-h-[80vh] overflow-y-auto">
