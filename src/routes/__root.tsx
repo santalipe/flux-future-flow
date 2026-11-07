@@ -14,6 +14,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { FinanceProvider } from "@/lib/finance/store";
 import { PrivacyProvider } from "@/lib/finance/privacy";
 import { Toaster } from "@/components/ui/sonner";
+import { InputClearButton } from "@/components/finance/InputClearButton";
 
 function NotFoundComponent() {
   return (
@@ -147,6 +148,7 @@ function RootComponent() {
       <PrivacyProvider>
         <FinanceProvider>
           <Outlet />
+          <InputClearButton />
           <Toaster position="top-center" offset="max(16px, env(safe-area-inset-top))" mobileOffset="max(16px, env(safe-area-inset-top))" richColors />
         </FinanceProvider>
       </PrivacyProvider>
