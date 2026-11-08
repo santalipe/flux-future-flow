@@ -22,3 +22,13 @@ export function reorderTasksByIds(tasks: Task[], orderedIds: string[]): Task[] {
   }
   return picked;
 }
+
+/**
+ * Troca o texto de uma tarefa. Texto vazio (ou só espaços) é ignorado:
+ * a tarefa continua como estava, para ninguém perder o item por engano.
+ */
+export function renameTaskById(tasks: Task[], id: string, text: string): Task[] {
+  const clean = text.trim();
+  if (!clean) return tasks;
+  return tasks.map((t) => (t.id === id ? { ...t, text: clean } : t));
+}

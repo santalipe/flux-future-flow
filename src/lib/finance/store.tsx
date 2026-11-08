@@ -20,7 +20,7 @@ import type {
 import { patchAccount, withBalanceStamp } from "./account";
 import { currentDateParts, daysInMonth, horizonEndRel, isoDate } from "./calc";
 import { cardEntrySeries, MANUAL_USED_LABEL } from "./cards";
-import { reorderTasksByIds } from "./tasks";
+import { renameTaskById, reorderTasksByIds } from "./tasks";
 import {
   fetchWorkspaceState,
   resolveWorkspaceId,
@@ -253,6 +253,7 @@ interface FinanceActions {
   restoreCardEntries: (items: CardEntry[]) => void;
   addTask: (text: string) => void;
   toggleTask: (id: string) => void;
+  updateTask: (id: string, text: string) => void;
   removeTask: (id: string) => void;
   reorderTasks: (orderedIds: string[]) => void;
   replaceState: (next: FinanceState) => void;
@@ -702,6 +703,8 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
           ...s,
           tasks: (s.tasks ?? []).map((t) => (t.id === id ? { ...t, done: !t.done } : t)),
         })),
+      updateTask: (id, text) =>
+        mutate((s) => ({ ...s, tasks: renameTaskById(s.tasks ?? [], id, text) })),
       removeTask: (id) =>
         mutate((s) => ({ ...s, tasks: (s.tasks ?? []).filter((t) => t.id !== id) })),
       reorderTasks: (orderedIds) =>

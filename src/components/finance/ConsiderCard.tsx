@@ -6,13 +6,16 @@ import { cn } from "@/lib/utils";
 
 /** Checklist "a considerar": discreto, colapsado por padrão. */
 export function ConsiderCard() {
-  const { tasks = [], addTask, toggleTask, removeTask, reorderTasks } = useFinance();
+  const { tasks = [], addTask, toggleTask, updateTask, removeTask, reorderTasks } = useFinance();
   const [open, setOpen] = usePersistedState<boolean>(
     "ora.tasksOpen",
     false,
     (v) => typeof v === "boolean",
   );
   const [draft, setDraft] = useState("");
+  // Edição do texto: a linha vira campo de digitação; Enter/fora da linha grava, Esc cancela.
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editText, setEditText] = useState("");
   const pending = tasks.filter((t) => !t.done).length;
   // Feitos vão para o fim; a ordem de quem ainda importa é preservada.
   const sorted = [...tasks].sort((a, b) => Number(a.done) - Number(b.done));
@@ -56,6 +59,21 @@ export function ConsiderCard() {
     if (!text) return;
     addTask(text);
     setDraft("");
+  };
+
+  const startEdit = (id: string, text: string) => {
+    setEditingId(id);
+    setEditText(text);
+  };
+  const commitEdit = () => {
+    if (!editingId) return;
+    updateTask(editingId, editText);
+    setEditingId(null);
+    setEditText("");
+  };
+  const cancelEdit = () => {
+    setEditingId(null);
+    setEditText("");
   };
 
   return (
@@ -127,14 +145,37 @@ export function ConsiderCard() {
                 >
                   {t.done && <Check className="h-3 w-3" />}
                 </button>
-                <span
-                  className={cn(
-                    "min-w-0 flex-1 break-words text-sm",
-                    t.done && "text-muted-foreground line-through",
-                  )}
-                >
-                  {t.text}
-                </span>
+                {editingId === t.id ? (
+                  <input
+                    autoFocus
+                    value={editText}
+                    onChange={(e) => setEditText(e.target.value)}
+                    onBlur={commitEdit}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        commitEdit();
+                      } else if (e.key === "Escape") {
+                        e.preventDefault();
+                        cancelEdit();
+                      }
+                    }}
+                    aria-label="Editar item"
+                    className="min-w-0 flex-1 bg-transparent text-sm outline-none"
+                  />
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => startEdit(t.id, t.text)}
+                    aria-label="Editar texto do item"
+                    className={cn(
+                      "min-w-0 flex-1 break-words text-left text-sm",
+                      t.done && "text-muted-foreground line-through",
+                    )}
+                  >
+                    {t.text}
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => removeTask(t.id)}
