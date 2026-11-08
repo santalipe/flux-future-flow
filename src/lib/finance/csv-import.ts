@@ -102,6 +102,23 @@ export function invoiceTotal(purchases: CsvPurchase[]): number {
   return purchases.reduce((s, p) => s + p.amount, 0);
 }
 
+/** Categorização tem prioridade: limpar desconsideradas nunca remove compras associadas. */
+export function purchaseGroups(
+  purchases: CsvPurchase[],
+  isAssigned: (purchase: CsvPurchase) => boolean,
+  isDismissed: (purchase: CsvPurchase) => boolean,
+) {
+  const done = purchases.filter(isAssigned);
+  const pending = purchases.filter((p) => !isAssigned(p) && !isDismissed(p));
+  const ignored = purchases.filter((p) => !isAssigned(p) && isDismissed(p));
+  return {
+    done, pending, ignored,
+    pendingTotal: invoiceTotal(pending),
+    ignoredTotal: invoiceTotal(ignored),
+    withoutIgnored: purchases.filter((p) => isAssigned(p) || !isDismissed(p)),
+  };
+}
+
 
 /** Soma bruta de todas as linhas de valor do arquivo (inclui estornos/créditos). */
 export function csvFileTotal(text: string): number {

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { setCardUsedTotal } from "@/components/finance/CardActionSheet";
 import { cardSummary } from "@/lib/finance/cards";
-import { Check, ChevronDown, EyeOff, Plus, Undo2, Upload } from "lucide-react";
+import { Check, ChevronDown, EyeOff, Plus, Trash2, Undo2, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { SwipeRow } from "@/components/finance/SwipeRow";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { useFinance } from "@/lib/finance/store";
 import { useBrl } from "@/lib/finance/money";
 import { usePersistedState } from "@/lib/use-persisted-state";
-import { csvFileTotal, invoiceTotal, mergePurchases, parseInvoiceCsv, type CsvPurchase } from "@/lib/finance/csv-import";
+import { csvFileTotal, invoiceTotal, mergePurchases, parseInvoiceCsv, purchaseGroups, type CsvPurchase } from "@/lib/finance/csv-import";
 import type { Category } from "@/lib/finance/types";
 
 type Assigned = string | { name: string; group: string };
@@ -41,6 +41,7 @@ export function PurchasesCard({ card, firstCardId, month }: { card: Category; fi
   const [newCat, setNewCat] = useState("");
   const [showDone, setShowDone] = useState(false);
   const [showDismissed, setShowDismissed] = useState(false);
+  const [confirmClear, setConfirmClear] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const bucket = `${card.id}|${month}`;
@@ -139,9 +140,9 @@ export function PurchasesCard({ card, firstCardId, month }: { card: Category; fi
     if (!list?.includes(p.id)) return;
     setFresh({ ...fresh, [bucket]: list.filter((id) => id !== p.id) });
   };
-  const pending = monthItems.filter((p) => !assigned[key(p)] && !dismissed[key(p)]);
-  const done = monthItems.filter((p) => assigned[key(p)]);
-  const ignored = monthItems.filter((p) => !assigned[key(p)] && dismissed[key(p)]);
+  const { pending, done, ignored, pendingTotal, ignoredTotal, withoutIgnored } = purchaseGroups(
+    monthItems, (p) => Boolean(assigned[key(p)]), (p) => Boolean(dismissed[key(p)]),
+  );
   const stamp = importedAt[bucket];
   const usedNow = cardSummary(state, month, card.id).used;
   // Comparação com o "já usado" manual: sempre o total da última fatura importada,
@@ -207,6 +208,21 @@ export function PurchasesCard({ card, firstCardId, month }: { card: Category; fi
     setDismissed((d) => { const { [key(p)]: _, ...rest } = d; return rest; });
   };
 
+  const clearIgnored = () => {
+    // Mantém a última fatura intacta inclusive nos registros antigos sem total salvo.
+    setFileTotals({ ...fileTotals, [bucket]: invoiceCents / 100 });
+    const storageBucket = byMonth[bucket] || card.id !== firstCardId ? bucket : month;
+    setByMonth({ ...byMonth, [storageBucket]: withoutIgnored });
+    const clearedKeys = new Set(ignored.map(key));
+    const clearedIds = new Set(ignored.map((p) => p.id));
+    setDismissed(Object.fromEntries(Object.entries(dismissed).filter(([k]) => !clearedKeys.has(k))));
+    setRenamed(Object.fromEntries(Object.entries(renamed).filter(([k]) => !clearedKeys.has(k))));
+    setFresh({ ...fresh, [bucket]: (fresh[bucket] ?? []).filter((id) => !clearedIds.has(id)) });
+    setShowDismissed(false);
+    setConfirmClear(false);
+    toast.success("Lista de desconsideradas limpa");
+  };
+
   const createAndAssign = () => {
     const name = newCat.trim();
     if (!name || !picking) return;
@@ -259,7 +275,7 @@ export function PurchasesCard({ card, firstCardId, month }: { card: Category; fi
       <div className="flex items-center gap-2 px-5 py-4">
         <button type="button" onClick={() => setOpen(!open)} className="press flex min-w-0 flex-1 items-center gap-2 text-left">
           {open
-            ? <span className="truncate whitespace-nowrap text-xs text-muted-foreground tabular-nums">{stampLabel ? `Atualizado ${stampLabel}` : "Sem importação"}</span>
+            ? <span className="min-w-0 whitespace-nowrap"><span className="block text-[10px] text-muted-foreground">Fatura importada</span><span className="text-sm font-semibold tabular-nums">{brl(invoiceCents / 100)}</span></span>
             : <span className="text-sm font-semibold">Compras {card.name.replace("Cartão ", "")}</span>}
           {freshCount > 0 && <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-home-accent" />}
           {outdated && (
@@ -268,7 +284,7 @@ export function PurchasesCard({ card, firstCardId, month }: { card: Category; fi
             </span>
           )}
         </button>
-        {open && <span className="text-sm font-semibold tabular-nums">{brl(invoiceCents / 100)}</span>}
+        {open && <span className="shrink-0 text-right whitespace-nowrap"><span className="block text-[10px] text-muted-foreground">A categorizar</span><span className="text-sm font-semibold tabular-nums">{brl(pendingTotal)}</span></span>}
         <button type="button" aria-label="Importar CSV" onClick={() => fileRef.current?.click()} className="press p-1 text-muted-foreground/70">
           <Upload className="h-3.5 w-3.5" />
         </button>
@@ -315,11 +331,15 @@ export function PurchasesCard({ card, firstCardId, month }: { card: Category; fi
               )}
               {ignored.length > 0 && (
                 <>
-                  <button type="button" onClick={() => setShowDismissed(!showDismissed)}
-                    className="press flex w-full items-center gap-1 px-5 py-2 text-[11px] text-muted-foreground">
+                  <div className="flex items-center gap-2 px-5 py-1">
+                  <Button type="button" variant="ghost" onClick={() => setShowDismissed(!showDismissed)}
+                    className="press h-8 min-w-0 flex-1 justify-start gap-1 p-0 text-[11px] text-muted-foreground">
                     <EyeOff className="h-3 w-3" /> {ignored.length} desconsideradas
                     <ChevronDown className={`h-3 w-3 transition-transform ${showDismissed ? "rotate-180" : ""}`} />
-                  </button>
+                  </Button>
+                  <span className="shrink-0 whitespace-nowrap text-xs font-medium tabular-nums">{brl(ignoredTotal)}</span>
+                  <Button variant="ghost" size="icon" className="size-7 shrink-0 text-muted-foreground" aria-label="Limpar desconsideradas" title="Limpar desconsideradas" onClick={() => setConfirmClear(true)}><Trash2 className="size-3.5" /></Button>
+                  </div>
                   {showDismissed && (
                     <ul className="opacity-50">
                       {ignored.map((p) => (
@@ -335,8 +355,17 @@ export function PurchasesCard({ card, firstCardId, month }: { card: Category; fi
               )}
             </>
           )}
+          <p className="px-5 pt-3 pb-1 text-right text-[10px] text-muted-foreground tabular-nums">{stampLabel ? `Atualizado ${stampLabel}` : "Sem importação"}</p>
         </div>
       )}
+
+      <Sheet open={confirmClear} onOpenChange={setConfirmClear}>
+        <SheetContent side="bottom" className="rounded-t-3xl">
+          <SheetHeader><SheetTitle>Limpar desconsideradas?</SheetTitle></SheetHeader>
+          <p className="py-4 text-sm text-muted-foreground">Remover {ignored.length} compras desta lista. As compras categorizadas e o total da última fatura importada permanecem iguais.</p>
+          <div className="flex gap-2"><Button variant="outline" className="flex-1" onClick={() => setConfirmClear(false)}>Cancelar</Button><Button variant="destructive" className="flex-1" onClick={clearIgnored}>Limpar lista</Button></div>
+        </SheetContent>
+      </Sheet>
 
       <Sheet open={!!shiftReview} onOpenChange={(o) => !o && setShiftReview(null)}>
         <SheetContent side="bottom" className="rounded-t-3xl max-h-[85vh] overflow-y-auto">

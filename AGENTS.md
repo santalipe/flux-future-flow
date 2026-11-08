@@ -18,3 +18,4 @@
 - Agenda disclosure preserves the current page scroll offset in a layout effect before paint instead of navigating to the card top, preventing native anchoring jumps.
 - The home invoice panel wraps the summary as children so its month controls stay above both the summary and the expandable card rows, sharing one month selection.
 - Compras da fatura vêm de CSV importado no mês selecionado (sem Pluggy); dedupe por data+título+valor+ocorrência (src/lib/finance/csv-import.ts).
+- CSV purchase groups use the shared tested purchaseGroups helper; clearing dismissed rows preserves assigned rows and the stored latest-file total.

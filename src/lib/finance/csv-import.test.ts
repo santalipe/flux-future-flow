@@ -1,11 +1,25 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { invoiceTotal, mergePurchases, parseInvoiceCsv } from "./csv-import";
+import { invoiceTotal, mergePurchases, parseInvoiceCsv, purchaseGroups } from "./csv-import";
 
 const csv = `date,title,amount
 2026-10-15,Uber,25.00
 2026-10-15,Uber,25.00
 2026-10-16,Pagamento recebido,-1500.00`;
+
+describe("agrupamentos de compras importadas", () => {
+  const rows = parseInvoiceCsv("date,title,amount\n2026-11-01,Categorizada,100\n2026-11-02,Pendente,25.50\n2026-11-03,Ignorada,40\n2026-11-04,Estorno,-10");
+  const groups = purchaseGroups(rows, (p) => p.description === "Categorizada", (p) => ["Categorizada", "Ignorada", "Estorno"].includes(p.description));
+  it("limpar desconsideradas preserva todas as categorizadas e pendentes", () => {
+    assert.deepEqual(groups.withoutIgnored.map((p) => p.description), ["Categorizada", "Pendente"]);
+  });
+  it("total pendente exclui categorizadas e desconsideradas", () => {
+    assert.equal(groups.pendingTotal, 25.5);
+  });
+  it("total desconsiderado inclui créditos negativos e exclui categorizadas", () => {
+    assert.equal(groups.ignoredTotal, 30);
+  });
+});
 
 describe("csv import", () => {
   it("keeps two equal purchases on the same day", () => {
