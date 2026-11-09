@@ -116,7 +116,7 @@ export function QuickAddTrigger({ dock = false }: { dock?: boolean }) {
     if (!el) return;
     const r = el.getBoundingClientRect();
     // Na dock, ancora pela borda superior do botão para que a linha de opções
-    // (ícones + rótulos) fique inteira acima da dock, sem sobrepor os botões.
+    // (só ícones) fique inteira acima da dock, sem sobrepor os botões.
     setOrigin({ x: r.left + r.width / 2, y: dock ? r.top : r.top + r.height / 2 });
   }, [open]);
 
@@ -152,7 +152,7 @@ export function QuickAddTrigger({ dock = false }: { dock?: boolean }) {
             // Dentro da dock: as opções abrem em linha horizontal, logo acima
             // do botão "+", centralizadas nele sem estourar as bordas da tela.
             (() => {
-              const itemW = 64;
+              const itemW = 48;
               const gap = 12;
               const halfW = (actions.length * itemW + (actions.length - 1) * gap) / 2;
               const left = Math.max(halfW + 8, Math.min(origin.x, window.innerWidth - halfW - 8));
@@ -162,19 +162,16 @@ export function QuickAddTrigger({ dock = false }: { dock?: boolean }) {
                   style={{ left, top: origin.y, transform: "translate(-50%, calc(-100% - 24px))", gap }}
                 >
                   {actions.map((a) => (
-                    <div key={a.key} className="flex flex-col items-center gap-1">
-                      <button
-                        type="button"
-                        aria-label={a.label}
-                        onClick={a.onClick}
-                        className="pointer-events-auto press grid h-12 w-12 place-items-center rounded-full border bg-card shadow-card animate-in zoom-in-50 fade-in duration-150"
-                      >
-                        {a.icon}
-                      </button>
-                      <span className="rounded-full bg-card/90 px-2 py-0.5 text-[10px] font-medium text-muted-foreground shadow-card backdrop-blur">
-                        {a.label}
-                      </span>
-                    </div>
+                    <button
+                      key={a.key}
+                      type="button"
+                      aria-label={a.label}
+                      title={a.label}
+                      onClick={a.onClick}
+                      className="pointer-events-auto press grid h-12 w-12 place-items-center rounded-full border bg-card shadow-card animate-in zoom-in-50 fade-in duration-150"
+                    >
+                      {a.icon}
+                    </button>
                   ))}
                 </div>
               );
@@ -193,7 +190,7 @@ export function QuickAddTrigger({ dock = false }: { dock?: boolean }) {
               return (
                 <div
                   key={a.key}
-                  className="absolute flex flex-col items-center gap-1"
+                  className="absolute"
                   style={{
                     left: origin.x,
                     top: origin.y,
@@ -203,14 +200,12 @@ export function QuickAddTrigger({ dock = false }: { dock?: boolean }) {
                   <button
                     type="button"
                     aria-label={a.label}
+                    title={a.label}
                     onClick={a.onClick}
                     className="pointer-events-auto press grid h-12 w-12 place-items-center rounded-full border bg-card shadow-card animate-in zoom-in-50 fade-in duration-150"
                   >
                     {a.icon}
                   </button>
-                  <span className="rounded-full bg-card/90 px-2 py-0.5 text-[10px] font-medium text-muted-foreground shadow-card backdrop-blur">
-                    {a.label}
-                  </span>
                 </div>
               );
             })
