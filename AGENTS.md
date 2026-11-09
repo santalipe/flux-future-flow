@@ -19,3 +19,5 @@
 - The home invoice panel wraps the summary as children so its month controls stay above both the summary and the expandable card rows, sharing one month selection.
 - Compras da fatura vêm de CSV importado no mês selecionado (sem Pluggy); dedupe por data+título+valor+ocorrência (src/lib/finance/csv-import.ts).
 - CSV purchase groups use the shared tested purchaseGroups helper; clearing dismissed rows preserves assigned rows and the stored latest-file total.
+- Reconcile changed transfers centrally in finance mutations using a persisted applied marker, so both account legs reverse/reapply atomically without retroactively changing legacy history.
+- Keep transfer history in a dedicated account-card sheet reusing TransactionSheet for creation and editing, so all entry points share the same validation and balance mutations.

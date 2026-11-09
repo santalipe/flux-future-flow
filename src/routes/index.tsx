@@ -35,6 +35,7 @@ import { SwipeRow } from "@/components/finance/SwipeRow";
 import { DaySheet } from "@/components/finance/DaySheet";
 import { TransactionSheet } from "@/components/finance/TransactionSheet";
 import { ConsiderCard } from "@/components/finance/ConsiderCard";
+import { TransfersButton } from "@/components/finance/TransfersSheet";
 import type { Category, Transaction } from "@/lib/finance/types";
 import { cardCategoryRows, type CardCatMode } from "@/lib/finance/card-category-rows";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -466,6 +467,7 @@ function Dashboard() {
             <SlidersHorizontal className="h-3.5 w-3.5" />
           </Link>
           <ManageAccountsButton />
+          <TransfersButton />
           <button
             type="button"
             onClick={(e) => { e.preventDefault(); e.stopPropagation(); setChartCollapsed((v) => !v); }}

@@ -21,6 +21,7 @@ import { patchAccount, withBalanceStamp } from "./account";
 import { currentDateParts, daysInMonth, horizonEndRel, isoDate } from "./calc";
 import { cardEntrySeries, MANUAL_USED_LABEL } from "./cards";
 import { renameTaskById, reorderTasksByIds } from "./tasks";
+import { reconcileTransfers } from "./transfers";
 import {
   fetchWorkspaceState,
   resolveWorkspaceId,
@@ -376,7 +377,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
   const actions = useMemo<FinanceActions>(() => {
     const mutate = (fn: (s: FinanceState) => FinanceState) => {
       dirtyRef.current = true;
-      setState(fn);
+      setState((s) => reconcileTransfers(s, fn(s), new Date().toISOString()));
     };
     return {
       addTransaction: ({ recurrence, recurrenceMonths, installments, ...t }) => {

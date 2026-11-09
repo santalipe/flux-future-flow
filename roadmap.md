@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Transferências: corrigir movimentação dos saldos e validar criação, edição, conclusão, exclusão e desfazer.
+- [x] Transferências: opção no “+” e terceiro botão no card de contas com detalhamento e histórico.
+
 - [x] Compras CSV: limpar desconsideradas preservando categorizadas; total do agrupamento, fatura à esquerda, pendentes à direita e atualização no rodapé.
 
 - [x] Inicial: meses no topo do primeiro card e fundo dos valores usados na cor de cada cartão.

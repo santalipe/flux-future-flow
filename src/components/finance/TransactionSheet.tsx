@@ -13,6 +13,7 @@ import { toast } from "sonner";
 import { centsToNumber, currentDateParts, dayOfISO, daysInMonth, horizonEndRel, isoDate, maskCents, onlyDigits, relMonth, splitRelMonth } from "@/lib/finance/calc";
 import { DatePickerField } from "@/components/finance/DatePickerField";
 import { scrollFieldIntoView } from "@/lib/use-keyboard-inset";
+import { transferError } from "@/lib/finance/transfers";
 
 const types: { value: TxType; label: string; color: string }[] = [
   { value: "receita", label: "Receita", color: "bg-income-soft text-income" },
@@ -125,6 +126,13 @@ export function TransactionSheet({
     if (!accountId && accounts[0]) setAccountId(accounts[0].id);
   }, [accounts, accountId]);
 
+  useEffect(() => {
+    if (type !== "transferencia" && type !== "investimento") return;
+    if (!accounts.some((a) => a.id === toAccountId && a.id !== accountId)) {
+      setToAccountId(accounts.find((a) => a.id !== accountId)?.id ?? "");
+    }
+  }, [accounts, accountId, toAccountId, type]);
+
   const relevantCats = categories.filter(
     (c) => c.kind === (type === "receita" ? "receita" : "despesa") || c.kind === "both"
   );
@@ -207,6 +215,10 @@ export function TransactionSheet({
 
   const submit = () => {
     const value = centsToNumber(amount);
+    if (type === "transferencia") {
+      const error = transferError({ accountId, toAccountId, amount: value }, { accounts });
+      if (error) { toast.error(error); return; }
+    }
     if (!description.trim() || !value || value <= 0) {
       toast.error("Preencha descrição e valor.");
       return;
@@ -363,6 +375,7 @@ export function TransactionSheet({
               <Label>Para</Label>
               <select
                 value={toAccountId}
+                aria-label="Conta de destino"
                 onChange={(e) => setToAccountId(e.target.value)}
                 className="w-full h-10 rounded-md border bg-background px-3 text-sm"
               >
@@ -603,7 +616,7 @@ export function TransactionSheet({
           </button>
           </div>
 
-          <Button onClick={submit} className="w-full h-12 rounded-2xl text-base">
+          <Button onClick={submit} disabled={type === "transferencia" && accounts.length < 2} className="w-full h-12 rounded-2xl text-base">
             {edit ? "Salvar alterações" : "Salvar lançamento"}
           </Button>
         </div>

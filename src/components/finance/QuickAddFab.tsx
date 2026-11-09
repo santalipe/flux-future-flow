@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
-import { Plus, TrendingDown, TrendingUp, CreditCard } from "lucide-react";
+import { Plus, TrendingDown, TrendingUp, CreditCard, ArrowLeftRight } from "lucide-react";
 import { TransactionSheet } from "@/components/finance/TransactionSheet";
 import { CardActionSheet } from "@/components/finance/CardActionSheet";
 import { useFinance } from "@/lib/finance/store";
@@ -60,6 +60,7 @@ export function QuickAddProvider({ children }: { children: ReactNode }) {
     () => [
       { key: "receita", icon: <TrendingUp className="h-4 w-4" />, label: "Receita", tone: "text-income", onClick: () => { setOpen(false); setTxType("receita"); } },
       { key: "despesa", icon: <TrendingDown className="h-4 w-4" />, label: "Despesa", tone: "text-expense", onClick: () => { setOpen(false); setTxType("despesa"); } },
+      { key: "transferencia", icon: <ArrowLeftRight className="h-4 w-4" />, label: "Transferência", tone: "text-info", onClick: () => { setOpen(false); setTxType("transferencia"); } },
       ...(cards.length > 0
         ? [{ key: "cartao", icon: <CreditCard className="h-4 w-4" />, label: "Cartão", tone: "text-info", onClick: () => { setOpen(false); setCardOpen(true); } }]
         : []),
@@ -184,7 +185,7 @@ export function QuickAddTrigger({ dock = false }: { dock?: boolean }) {
               // livre (à direita quando o botão está encostado na esquerda).
               const toRight = origin.x < window.innerWidth / 2;
               const angle = 90 + (i * 90) / Math.max(actions.length - 1, 1);
-              const r = 104;
+              const r = 140;
               const dx = Math.cos((angle * Math.PI) / 180) * r;
               const x = toRight ? -dx : dx;
               const y = -Math.sin((angle * Math.PI) / 180) * r;

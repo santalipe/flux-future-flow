@@ -15,6 +15,7 @@ export interface Transaction {
   scenarioId?: string; // null = official
   done?: boolean; // concluído: já abatido do saldo, fora da projeção
   doneAt?: string; // ISO da conclusão
+  transferBalanceApplied?: boolean; // marca transferências efetivamente aplicadas aos saldos
 }
 
 export interface Account {
