@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Compras CSV: limpar desconsideradas preservando categorizadas; total do agrupamento, fatura à esquerda, pendentes à direita e atualização no rodapé.
+- [x] Compras CSV: limpar desconsideradas preservando categorizadas; total do agrupamento, fatura à esquerda, pendentes à direita e atualização no rodapé.
 
 - [x] Inicial: meses no topo do primeiro card e fundo dos valores usados na cor de cada cartão.
 
