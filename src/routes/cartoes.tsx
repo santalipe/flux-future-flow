@@ -7,7 +7,7 @@ import { usePersistedState } from "@/lib/use-persisted-state";
 import { AppShell } from "@/components/finance/AppShell";
 import { FilterDock, FilterDockRow, HomeDockRow } from "@/components/finance/FilterDock";
 import { QuickAddTrigger } from "@/components/finance/QuickAddFab";
-import { useKeyboardInset, scrollFieldIntoView } from "@/lib/use-keyboard-inset";
+import { scrollFieldIntoView } from "@/lib/use-keyboard-inset";
 import { CardProgressBar, CardProgressCard, MANUAL_USED_LABEL } from "@/components/finance/CardProgressCard";
 import { CardEntryEditSheet } from "@/components/finance/CardEntryEditSheet";
 import { CardActionSheet, setCardUsedTotal } from "@/components/finance/CardActionSheet";
@@ -489,7 +489,6 @@ function InvoiceEditSheet({
   onSave: (v: number) => void;
   onClose: () => void;
 }) {
-  const kb = useKeyboardInset();
   const [digits, setDigits] = useState(() => (current > 0 ? numberToCents(current) : ""));
   useEffect(() => { setDigits(current > 0 ? numberToCents(current) : ""); }, [current]);
   const save = () => {
@@ -501,7 +500,7 @@ function InvoiceEditSheet({
       <SheetContent
         side="bottom"
         className="rounded-t-3xl max-h-[85dvh] overflow-y-auto"
-        style={{ paddingBottom: kb > 0 ? kb + 16 : undefined }}
+        
       >
         <SheetHeader>
           <SheetTitle className="flex items-center gap-2.5">

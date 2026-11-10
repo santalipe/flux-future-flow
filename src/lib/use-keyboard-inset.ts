@@ -32,7 +32,10 @@ export function useKeyboardInset() {
 /** Garante que o campo focado fique visível acima do teclado. */
 export function scrollFieldIntoView(el: HTMLElement | null) {
   if (!el) return;
-  window.setTimeout(() => {
-    el.scrollIntoView({ block: "nearest", behavior: "smooth" });
-  }, 250);
+  // Repete após a animação do teclado, quando a janela já subiu.
+  for (const ms of [250, 550]) {
+    window.setTimeout(() => {
+      if (document.activeElement === el) el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }, ms);
+  }
 }

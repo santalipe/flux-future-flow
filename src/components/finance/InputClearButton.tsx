@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { createPortal } from "react-dom";
+import { scrollFieldIntoView } from "@/lib/use-keyboard-inset";
 
 const TEXT_TYPES = new Set(["", "text", "search", "tel", "number", "email", "url"]);
 
@@ -23,7 +24,11 @@ export function InputClearButton() {
   const [origin, setOrigin] = useState({ x: 0, y: 0 });
 
   useEffect(() => {
-    const onIn = (e: FocusEvent) => setField(isClearable(e.target) ? e.target : null);
+    const onIn = (e: FocusEvent) => {
+      const ok = isClearable(e.target);
+      setField(ok ? (e.target as Field) : null);
+      if (ok) scrollFieldIntoView(e.target as Field);
+    };
     const onOut = () => setTimeout(() => {
       if (!isClearable(document.activeElement)) setField(null);
     }, 0);
@@ -63,6 +68,7 @@ export function InputClearButton() {
     field.dispatchEvent(new Event("input", { bubbles: true }));
     field.focus({ preventScroll: true });
     try { field.setSelectionRange?.(0, 0); } catch { /* type=number */ }
+    scrollFieldIntoView(field);
   };
 
   const size = 20;
