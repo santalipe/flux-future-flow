@@ -15,78 +15,88 @@ function isClearable(el: EventTarget | null): el is Field {
   return false;
 }
 
-/** Mostra um pequeno "x" no campo focado para apagar o texto/valor. Vale para todos os inputs do app. */
+type Item = { field: Field; top: number; left: number; host: HTMLElement };
+
+const SIZE = 20;
+
+/** Mostra um pequeno "x" em todo campo com texto/valor, mesmo sem foco. Tocar apaga e abre o teclado. */
 export function InputClearButton() {
-  const [field, setField] = useState<Field | null>(null);
-  const [rect, setRect] = useState<DOMRect | null>(null);
-  const [hasValue, setHasValue] = useState(false);
-  const [host, setHost] = useState<HTMLElement | null>(null);
-  const [origin, setOrigin] = useState({ x: 0, y: 0 });
+  const [items, setItems] = useState<Item[]>([]);
 
   useEffect(() => {
-    const onIn = (e: FocusEvent) => {
-      const ok = isClearable(e.target);
-      setField(ok ? (e.target as Field) : null);
-      if (ok) scrollFieldIntoView(e.target as Field);
-    };
-    const onOut = () => setTimeout(() => {
-      if (!isClearable(document.activeElement)) setField(null);
-    }, 0);
-    document.addEventListener("focusin", onIn);
-    document.addEventListener("focusout", onOut);
-    return () => {
-      document.removeEventListener("focusin", onIn);
-      document.removeEventListener("focusout", onOut);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!field) return;
     let raf = 0;
-    // Renderiza dentro da janela/folha aberta: fora dela o toque é bloqueado ou fecha a janela.
-    const container = (field.closest('[role="dialog"],[role="alertdialog"],[data-vaul-drawer]') as HTMLElement | null) ?? document.body;
-    setHost(container);
-    const probe = document.createElement("div");
-    probe.style.cssText = "position:fixed;top:0;left:0;width:0;height:0;pointer-events:none";
-    container.appendChild(probe);
+    let last = "";
+    const probes = new Map<HTMLElement, HTMLDivElement>();
+    const originOf = (host: HTMLElement) => {
+      if (host === document.body) return { x: 0, y: 0 };
+      let pr = probes.get(host);
+      if (!pr || !pr.isConnected) {
+        pr = document.createElement("div");
+        pr.style.cssText = "position:fixed;top:0;left:0;width:0;height:0;pointer-events:none";
+        host.appendChild(pr);
+        probes.set(host, pr);
+      }
+      const o = pr.getBoundingClientRect();
+      return { x: o.left, y: o.top };
+    };
     const tick = () => {
-      const o = probe.getBoundingClientRect();
-      setOrigin((p) => (p.x === o.left && p.y === o.top ? p : { x: o.left, y: o.top }));
-      setRect(field.getBoundingClientRect());
-      setHasValue(field.value.length > 0);
+      const next: Item[] = [];
+      const vh = window.innerHeight;
+      document.querySelectorAll<Field>("input, textarea").forEach((field) => {
+        if (!isClearable(field) || field.value.length === 0) return;
+        const r = field.getBoundingClientRect();
+        if (r.width < 48 || r.height === 0 || r.bottom < 0 || r.top > vh) return;
+        // Só campos realmente visíveis (não cobertos por uma janela aberta).
+        const hit = document.elementFromPoint(r.left + Math.min(12, r.width / 2), r.top + r.height / 2);
+        if (!hit || (hit !== field && !field.contains(hit))) return;
+        const host = (field.closest('[role="dialog"],[role="alertdialog"],[data-vaul-drawer]') as HTMLElement | null) ?? document.body;
+        const o = originOf(host);
+        const top = field instanceof HTMLTextAreaElement ? r.top + 6 : r.top + r.height / 2 - SIZE / 2;
+        next.push({ field, host, top: top - o.y, left: r.right - SIZE - 6 - o.x });
+      });
+      const sig = next.map((n) => `${n.top|0},${n.left|0}`).join(";");
+      if (sig !== last) { last = sig; setItems(next); }
       raf = requestAnimationFrame(tick);
     };
     tick();
-    return () => { cancelAnimationFrame(raf); probe.remove(); };
-  }, [field]);
+    const onIn = (e: FocusEvent) => { if (isClearable(e.target)) scrollFieldIntoView(e.target as Field); };
+    document.addEventListener("focusin", onIn);
+    return () => {
+      cancelAnimationFrame(raf);
+      probes.forEach((p) => p.remove());
+      document.removeEventListener("focusin", onIn);
+    };
+  }, []);
 
-  if (!field || !rect || !host || !hasValue || rect.width < 48) return null;
-
-  const clear = () => {
+  const clear = (field: Field) => {
     const proto = field instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
     Object.getOwnPropertyDescriptor(proto, "value")?.set?.call(field, "");
     field.dispatchEvent(new Event("input", { bubbles: true }));
-    field.focus({ preventScroll: true });
+    field.focus();
     try { field.setSelectionRange?.(0, 0); } catch { /* type=number */ }
     scrollFieldIntoView(field);
   };
 
-  const size = 20;
-  const top = field instanceof HTMLTextAreaElement ? rect.top + 6 : rect.top + rect.height / 2 - size / 2;
-  return createPortal(
-    <button
-      type="button"
-      aria-label="Apagar"
-      onPointerDown={(e) => e.preventDefault()}
-      onMouseDown={(e) => e.preventDefault()}
-      onTouchStart={(e) => e.stopPropagation()}
-      data-input-clear
-      onClick={clear}
-      style={{ position: "fixed", top: top - origin.y, left: rect.right - size - 6 - origin.x, pointerEvents: "auto", width: size, height: size, zIndex: 2147483000 }}
-      className="grid place-items-center rounded-full bg-muted-foreground/25 text-foreground/70 backdrop-blur-sm"
-    >
-      <X className="h-3 w-3" />
-    </button>,
-    host,
+  return (
+    <>
+      {items.map((it, i) => createPortal(
+        <button
+          key={i}
+          type="button"
+          aria-label="Apagar"
+          onPointerDown={(e) => e.preventDefault()}
+          onMouseDown={(e) => e.preventDefault()}
+          onTouchStart={(e) => e.stopPropagation()}
+          data-input-clear
+          onClick={(e) => { e.stopPropagation(); clear(it.field); }}
+          style={{ position: "fixed", top: it.top, left: it.left, pointerEvents: "auto", width: SIZE, height: SIZE, zIndex: 2147483000 }}
+          className="grid place-items-center rounded-full bg-muted-foreground/25 text-foreground/70 backdrop-blur-sm"
+        >
+          <X className="h-3 w-3" />
+        </button>,
+        it.host,
+        `clear-${i}`,
+      ))}
+    </>
   );
 }
