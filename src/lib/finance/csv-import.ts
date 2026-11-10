@@ -70,20 +70,34 @@ export function parseInvoiceCsv(text: string): CsvPurchase[] {
 }
 
 /** Junta sem duplicar: mesma data+título+valor só entra se for uma ocorrência nova. */
-export function mergePurchases(existing: CsvPurchase[], incoming: CsvPurchase[], maxShiftDays = 3) {
-  const ids = new Set(existing.map((p) => p.id));
-  const incomingIds = new Set(incoming.map((p) => p.id));
-  const candidates = incoming.filter((p) => !ids.has(p.id));
+export function mergePurchases(
+  existing: CsvPurchase[], incoming: CsvPurchase[], maxShiftDays = 3,
+  aliasOf?: (p: CsvPurchase) => string | undefined,
+) {
+  // Compara pelo conteúdo atual (data já ajustada + título original ou renomeado + valor),
+  // assim uma data confirmada antes não volta a ser avisada.
+  const names = (p: CsvPurchase) => {
+    const a = aliasOf?.(p);
+    return a ? [norm(p.description), norm(a)] : [norm(p.description)];
+  };
+  const pool = existing.map((p) => ({ p, taken: false }));
+  const matchedExisting = new Set<string>();
+  const candidates: CsvPurchase[] = [];
+  for (const inc of incoming) {
+    const hit = pool.find((e) => !e.taken && e.p.date === inc.date &&
+      e.p.amount.toFixed(2) === inc.amount.toFixed(2) && names(e.p).includes(norm(inc.description)));
+    if (hit) { hit.taken = true; matchedExisting.add(hit.p.id); } else candidates.push(inc);
+  }
   // Compra antiga que sumiu do arquivo + nova com mesmo título/valor até N dias depois
   // = o banco só mudou a data. Mantém o id antigo (categoria/nome preservados).
-  const orphans = existing.filter((p) => !incomingIds.has(p.id));
+  const orphans = existing.filter((p) => !matchedExisting.has(p.id));
   const day = (d: string) => Date.parse(`${d}T12:00:00Z`) / 86400000;
   const shifted: { from: CsvPurchase; to: CsvPurchase }[] = [];
   const used = new Set<string>();
   const added: CsvPurchase[] = [];
   for (const p of candidates) {
     const o = orphans.find(
-      (x) => !used.has(x.id) && norm(x.description) === norm(p.description) &&
+      (x) => !used.has(x.id) && names(x).includes(norm(p.description)) &&
         x.amount.toFixed(2) === p.amount.toFixed(2) &&
         Math.abs(day(p.date) - day(x.date)) <= maxShiftDays,
     );

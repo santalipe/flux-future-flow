@@ -94,3 +94,20 @@ d3("data ajustada pelo banco", () => {
     a3.equal(r.shifted.length, 0);
   });
 });
+
+it("data já confirmada não volta a ser avisada", async () => {
+  const { mergePurchases } = await import("./csv-import");
+  const a = { id: "2026-11-04|padaria|25.00|1", date: "2026-11-04", description: "Padaria", amount: 25 };
+  const first = mergePurchases([a], [{ ...a, id: "2026-11-05|padaria|25.00|1", date: "2026-11-05" }]);
+  assert.equal(first.shifted.length, 1);
+  const again = mergePurchases(first.merged, [{ ...a, id: "2026-11-05|padaria|25.00|1", date: "2026-11-05" }]);
+  assert.equal(again.shifted.length, 0);
+  assert.equal(again.added.length, 0);
+});
+
+it("compra renomeada não vira nova", async () => {
+  const { mergePurchases } = await import("./csv-import");
+  const a = { id: "x", date: "2026-11-04", description: "PAD*XYZ", amount: 25 };
+  const r = mergePurchases([a], [{ ...a, id: "y", description: "Padaria" }], 3, () => "Padaria");
+  assert.equal(r.added.length, 0);
+});

@@ -61,7 +61,7 @@ export function PurchasesCard({ card, firstCardId, month }: { card: Category; fi
       const text = await file.text();
       const incoming = parseInvoiceCsv(text);
       if (incoming.length === 0) { toast.error("Nenhuma compra encontrada no arquivo"); return; }
-      const { merged, added, kept, shifted } = mergePurchases(stored, incoming);
+      const { merged, added, kept, shifted } = mergePurchases(stored, incoming, 3, (p) => renamed[key(p)]);
       const dm = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
       const shiftText = shifted.length
         ? `\n\n${shifted.length} com data ajustada pelo banco (sem duplicar):\n` +
