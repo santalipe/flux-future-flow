@@ -623,7 +623,9 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
         })),
       addCardEntry: (e) => {
         const amount = Number(e.amount);
-        if (!Number.isFinite(amount) || amount <= 0) return;
+        // Estornos importados do CSV entram negativos e descontam da categoria.
+        const isRefund = amount < 0 && !!e.groupId?.startsWith("csv:");
+        if (!Number.isFinite(amount) || amount === 0 || (amount < 0 && !isRefund)) return;
         mutate((s) => ({
           ...s,
           cardEntries: [...s.cardEntries, {
