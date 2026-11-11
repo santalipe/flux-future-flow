@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import {
   ArrowDown, ArrowUp, Check, ChevronDown, ChevronUp, Pencil, Plus, Settings2, Trash2, X,
 } from "lucide-react";
@@ -663,6 +663,7 @@ function EntriesList({
           );
         })}
       </section>
+      <InvoiceInsights groups={groups} />
       <CardEntryEditSheet
         entry={editing}
         entries={allEntries}
@@ -898,5 +899,98 @@ function CardRow({
         </select>
       </div>
     </li>
+  );
+}
+
+type InsightGroup = { key: string; title: string; color: string; planned: number; used: number; remaining: number; total: number };
+
+/** Resumo analítico da fatura: planejado × gasto × a gastar, com e sem planejamento, e estouros. */
+function InvoiceInsights({ groups }: { groups: InsightGroup[] }) {
+  const brl = useBrl();
+  const isDark = useIsDark();
+  const [open, setOpen] = useState(false);
+  const planned = groups.filter((g) => g.planned > 0);
+  const unplanned = groups.filter((g) => g.planned <= 0);
+  const sum = (l: InsightGroup[], f: (g: InsightGroup) => number) => l.reduce((s, g) => s + f(g), 0);
+  const p = {
+    planned: sum(planned, (g) => g.planned),
+    used: sum(planned, (g) => g.used),
+    remaining: sum(planned, (g) => g.remaining),
+    over: sum(planned, (g) => Math.max(0, g.used - g.planned)),
+  };
+  const u = { used: sum(unplanned, (g) => g.used) };
+  const forecast = sum(groups, (g) => g.total);
+  const overs = planned.filter((g) => g.used > g.planned).sort((a, b) => (b.used - b.planned) - (a.used - a.planned));
+  const near = planned.filter((g) => g.used <= g.planned && g.used / g.planned >= 0.8);
+  const usedPct = p.planned > 0 ? Math.round((p.used / p.planned) * 100) : 0;
+  if (groups.length === 0) return null;
+
+  const Row = ({ label, value, tone }: { label: string; value: number; tone?: "bad" | "muted" }) => (
+    <div className="flex h-8 items-center justify-between gap-3 text-sm">
+      <span className="truncate text-muted-foreground">{label}</span>
+      <span className={`tabular-nums ${tone === "bad" ? "text-destructive" : tone === "muted" ? "text-muted-foreground" : "font-medium"}`}>{brl(value)}</span>
+    </div>
+  );
+  const Title = ({ children }: { children: ReactNode }) => (
+    <p className="mb-0.5 mt-3 text-[11px] font-medium uppercase tracking-wider text-muted-foreground/80">{children}</p>
+  );
+
+  return (
+    <section className="mt-3 rounded-3xl border bg-card shadow-soft overflow-hidden">
+      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="press flex h-12 w-full items-center gap-3 px-4 text-left">
+        <span className="flex-1 truncate text-sm font-medium">Resumo da fatura</span>
+        {overs.length > 0 && (
+          <span className="rounded-full bg-destructive/15 px-2 py-0.5 text-[11px] font-medium text-destructive">
+            {overs.length} {overs.length === 1 ? "estouro" : "estouros"}
+          </span>
+        )}
+        <span className="tabular-nums text-sm text-muted-foreground">{brl(forecast)}</span>
+        <ChevronDown className={`h-4 w-4 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+      {open && (
+        <div className="border-t px-4 pb-4">
+          <Title>Visão geral</Title>
+          <Row label="Previsão final da fatura" value={forecast} />
+          <Row label="Já gasto" value={p.used + u.used} />
+          <Row label="Ainda a gastar" value={p.remaining} />
+
+          <Title>Com planejamento · {planned.length}</Title>
+          <Row label="Planejado" value={p.planned} />
+          <Row label={`Gasto (${usedPct}%)`} value={p.used} />
+          <Row label="A gastar" value={p.remaining} />
+          {p.over > 0 && <Row label="Acima do planejado" value={p.over} tone="bad" />}
+
+          <Title>Sem planejamento · {unplanned.length}</Title>
+          <Row label="Gasto" value={u.used} />
+
+          {overs.length > 0 && (
+            <>
+              <Title>Estouros</Title>
+              {overs.map((g) => (
+                <div key={g.key} className="flex h-8 items-center gap-2 text-sm">
+                  <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: displayColor(g.color, isDark) }} />
+                  <span className="min-w-0 flex-1 truncate">{g.title}</span>
+                  <span className="tabular-nums text-xs text-muted-foreground">{Math.round((g.used / g.planned) * 100)}%</span>
+                  <span className="tabular-nums text-destructive">+{brl(g.used - g.planned)}</span>
+                </div>
+              ))}
+            </>
+          )}
+          {near.length > 0 && (
+            <>
+              <Title>Perto do limite</Title>
+              {near.map((g) => (
+                <div key={g.key} className="flex h-8 items-center gap-2 text-sm">
+                  <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: displayColor(g.color, isDark) }} />
+                  <span className="min-w-0 flex-1 truncate">{g.title}</span>
+                  <span className="tabular-nums text-xs text-muted-foreground">{Math.round((g.used / g.planned) * 100)}%</span>
+                  <span className="tabular-nums text-muted-foreground">resta {brl(g.remaining)}</span>
+                </div>
+              ))}
+            </>
+          )}
+        </div>
+      )}
+    </section>
   );
 }
