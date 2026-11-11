@@ -583,7 +583,8 @@ function EntriesList({
           (a.status === b.status ? 0 : a.status === "previsto" ? -1 : 1),
       );
     }
-    return list.sort((a, b) => b.total - a.total || a.title.localeCompare(b.title));
+    // Planejadas primeiro, depois as sem planejamento (separadas por uma linha sutil).
+    return list.sort((a, b) => Number(b.planned > 0) - Number(a.planned > 0) || b.total - a.total || a.title.localeCompare(b.title));
   }, [categories, listed]);
 
   if (listed.length === 0) {
@@ -597,12 +598,14 @@ function EntriesList({
   return (
     <>
       <section className="rounded-3xl border bg-card shadow-soft overflow-hidden py-1">
-        {groups.map((g) => {
+        {groups.map((g, gi) => {
           const open = openGroups[g.key] ?? true;
+          const divider = gi > 0 && g.planned <= 0 && groups[gi - 1].planned > 0;
           const pct = g.planned > 0 ? Math.min(100, Math.round((g.used / g.planned) * 100)) : (g.used > 0 ? 100 : 0);
           const color = displayColor(g.color, isDark);
           return (
             <div key={g.key}>
+              {divider && <div aria-hidden className="mx-4 my-1.5 h-px bg-border/70" />}
               <button
                 type="button"
                 onClick={() => setOpenGroups((p) => ({ ...p, [g.key]: !open }))}
