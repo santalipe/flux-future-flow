@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import {
-  ArrowDown, ArrowUp, Check, ChevronDown, ChevronUp, Pencil, Plus, Settings2, Trash2, X,
+  ArrowDown, ArrowUp, Check, ChevronDown, ChevronUp, Pencil, Plus, Settings2, Trash2, X, LineChart,
 } from "lucide-react";
 import { usePersistedState } from "@/lib/use-persisted-state";
 import { AppShell } from "@/components/finance/AppShell";
@@ -24,6 +24,8 @@ import {
 import { useBrl, useBrlShort } from "@/lib/finance/money";
 import { cardCategories, cardEntrySeries, cardMonthOptions, cardSummary, nextMonthKey, plannedInvoice } from "@/lib/finance/cards";
 import { removeCardEntriesWithUndo } from "@/lib/finance/undo";
+import { LandscapeFrame } from "@/components/finance/HomeAccountsList";
+import { CardCategoryTrendChart } from "@/components/finance/CardCategoryTrendChart";
 import { PurchasesCard } from "@/components/finance/PurchasesCard";
 import { InvoiceMonthsList } from "@/components/finance/InvoiceMonthsList";
 import { displayColor, useIsDark } from "@/lib/finance/display-color";
@@ -79,6 +81,7 @@ function CartoesPage() {
   );
   const [filter, setFilter] = useState<string>("all");
   const [managing, setManaging] = useState(false);
+  const [trendOpen, setTrendOpen] = useState(false);
   const [action, setAction] = useState<"usado" | "previsto" | null>(search.action ?? null);
   const [plannedOpen, setPlannedOpen] = usePersistedState<boolean>(
     "ora.cardPlannedOpen",
@@ -334,10 +337,26 @@ function CartoesPage() {
         />
       )}
 
+      {trendOpen && (
+        <LandscapeFrame onClose={() => setTrendOpen(false)}>
+          <CardCategoryTrendChart />
+        </LandscapeFrame>
+      )}
+
       {/* filtros flutuantes — fixos na base da tela */}
       <FilterDock>
         <HomeDockRow
           fixedRight={
+            <>
+            <button
+              type="button"
+              onClick={() => setTrendOpen(true)}
+              aria-label="Gráfico das categorias por mês"
+              title="Gráfico das categorias por mês"
+              className="press grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground shadow-sm"
+            >
+              <LineChart className="h-4 w-4" strokeWidth={2.4} />
+            </button>
             <button
               type="button"
               onClick={() => setRow2Open((v) => !v)}
@@ -351,6 +370,7 @@ function CartoesPage() {
                 strokeWidth={2.4}
               />
             </button>
+            </>
           }
         >
           <QuickAddTrigger dock />

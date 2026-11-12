@@ -1,5 +1,5 @@
 import { LandscapeProjectionChart } from "./LandscapeProjectionChart";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Plus, Settings2, Trash2, X } from "lucide-react";
 import { useFinance } from "@/lib/finance/store";
@@ -187,6 +187,15 @@ function ManageAccountsSheet({ open, onOpenChange }: { open: boolean; onOpenChan
 
 /** Gráfico da projeção sempre na horizontal, em tela cheia. */
 export function ChartFullscreen({ data, goal, onGoalChange, onClose }: { data: ProjectionPoint[]; goal: number; onGoalChange?: (v: number) => void; onClose: () => void }) {
+  return (
+    <LandscapeFrame onClose={onClose}>
+      <LandscapeProjectionChart data={data} goal={goal} onGoalChange={onGoalChange} />
+    </LandscapeFrame>
+  );
+}
+
+/** Moldura de tela cheia sempre na horizontal (rotaciona no retrato). */
+export function LandscapeFrame({ onClose, children }: { onClose: () => void; children: ReactNode }) {
   const [portrait, setPortrait] = useState(false);
   useEffect(() => {
     const mq = window.matchMedia("(orientation: portrait)");
@@ -221,7 +230,7 @@ export function ChartFullscreen({ data, goal, onGoalChange, onClose }: { data: P
           <X className="h-4 w-4" />
         </button>
         <div className="flex min-h-0 flex-1">
-          <LandscapeProjectionChart data={data} goal={goal} onGoalChange={onGoalChange} />
+          {children}
         </div>
       </div>
     </div>,

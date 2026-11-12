@@ -1,0 +1,38 @@
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import { cardCategoryTrend, NO_PLAN_ID } from "./card-category-trend";
+import type { FinanceState } from "./types";
+
+const state = {
+  accounts: [], scenarios: [],
+  categories: [
+    { id: "card", name: "Cartão", kind: "despesa", color: "#000", isCard: true },
+    { id: "mer", name: "Mercado", kind: "despesa", color: "#111" },
+    { id: "lazer", name: "Lazer", kind: "despesa", color: "#222" },
+  ],
+  transactions: [
+    { id: "t1", type: "despesa", description: "Fatura", amount: 1000, categoryId: "card", accountId: "a", date: "2026-12-10" },
+  ],
+  cardEntries: [
+    { id: "a1", cardId: "card", month: "2026-10", description: "Valor atual da fatura", amount: 500, status: "usado" },
+    { id: "a2", cardId: "card", month: "2026-10", categoryId: "mer", description: "p", amount: 300, status: "previsto" },
+    { id: "a3", cardId: "card", month: "2026-10", categoryId: "mer", description: "u", amount: 250, status: "usado", offTotal: true },
+    { id: "a4", cardId: "card", month: "2026-10", categoryId: "lazer", description: "u", amount: 100, status: "usado", offTotal: true },
+    { id: "b1", cardId: "card", month: "2026-12", categoryId: "mer", description: "p", amount: 400, status: "previsto" },
+    { id: "b2", cardId: "card", month: "2026-12", categoryId: "lazer", description: "u", amount: 50, status: "usado", offTotal: true },
+  ],
+} as unknown as FinanceState;
+
+describe("cardCategoryTrend", () => {
+  const { points } = cardCategoryTrend(state, ["2026-10", "2026-12"], "2026-11");
+  it("mês passado: planejadas pelo usado, resto em sem planejamento", () => {
+    assert.equal(points[0].values.mer, 250);
+    assert.equal(points[0].values[NO_PLAN_ID], 250); // 500 usado − 250 mercado
+    assert.equal(points[0].total, 500);
+  });
+  it("mês futuro: sem planejamento inclui o ainda cabe", () => {
+    assert.equal(points[1].values.mer, 400);
+    assert.equal(points[1].values[NO_PLAN_ID], 600); // lazer 50 + ainda cabe 550
+    assert.equal(points[1].total, 1000);
+  });
+});
