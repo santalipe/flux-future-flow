@@ -190,7 +190,21 @@ function CartoesPage() {
 
 
   return (
-    <AppShell title="Cartões" subtitle="Faturas e simulação">
+    <AppShell
+      title="Cartões"
+      subtitle="Faturas e simulação"
+      action={
+        <button
+          type="button"
+          onClick={() => setTrendOpen(true)}
+          aria-label="Gráfico das categorias por mês"
+          title="Gráfico das categorias por mês"
+          className="press flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm hover:bg-primary/90"
+        >
+          <LineChart className="h-4 w-4" strokeWidth={2.4} />
+        </button>
+      }
+    >
       {cards.length === 0 ? (
         <div className="rounded-3xl border bg-card p-6 text-sm text-muted-foreground">
           Nenhum cartão cadastrado. Use “gerenciar cartões” no fim da página para adicionar.
@@ -348,15 +362,6 @@ function CartoesPage() {
         <HomeDockRow
           fixedRight={
             <>
-            <button
-              type="button"
-              onClick={() => setTrendOpen(true)}
-              aria-label="Gráfico das categorias por mês"
-              title="Gráfico das categorias por mês"
-              className="press grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground shadow-sm"
-            >
-              <LineChart className="h-4 w-4" strokeWidth={2.4} />
-            </button>
             <button
               type="button"
               onClick={() => setRow2Open((v) => !v)}

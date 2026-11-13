@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Bar, Cell, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, Cell, ComposedChart, LabelList, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Check, ChevronDown } from "lucide-react";
 import { useFinance } from "@/lib/finance/store";
 import { useBrl, useCompactBrl } from "@/lib/finance/money";
@@ -33,7 +33,6 @@ type Menu = "cat" | "card" | "month" | null;
 /** Evolução mensal de cada categoria do cartão: linhas por categoria + barras do total das faturas. */
 export function CardCategoryTrendChart() {
   const state = useFinance();
-  const brl = useBrl();
   const compact = useCompactBrl();
   const dark = useIsDark();
   const cards = cardCategories(state);
@@ -57,56 +56,59 @@ export function CardCategoryTrendChart() {
   const colorOf = (id: string, c: string) => (id === NO_PLAN_ID ? noPlanColor : displayColor(c, dark));
   const visible = series.filter((s) => !hiddenCats.includes(s.id));
   const rows = points.map((p) => ({ label: label(p.key, baseYear), key: p.key, past: p.past, total: p.total, ...p.values }));
-  const lineMax = Math.max(1, ...points.flatMap((p) => visible.map((s) => p.values[s.id] ?? 0)));
+  // Linhas exibidas: o foco pela legenda isola uma categoria.
+  const focused = focus && visible.some((s) => s.id === focus) ? focus : null;
+  const shown = focused ? visible.filter((s) => s.id === focused) : visible;
   const barMax = Math.max(1, ...points.map((p) => p.total));
-  const top = Math.max(lineMax, barMax) * 1.12;
-
-  const sum = (fn: (p: (typeof points)[number]) => number) => points.reduce((t, p) => t + fn(p), 0);
-  const totalAll = sum((p) => p.total);
-  const avg = points.length ? totalAll / points.length : 0;
-  const peak = points.reduce((a, p) => (p.total > (a?.total ?? -1) ? p : a), points[0]);
+  const barTop = barMax * 1.12;
+  // Eixo das linhas independente das barras: a maior linha encosta no topo das barras;
+  // com 1–2 linhas o intervalo é centralizado entre o menor e o maior valor visível.
+  const lineVals = points.flatMap((p) => shown.map((s) => p.values[s.id] ?? 0));
+  const lMax = Math.max(0, ...lineVals);
+  const lMin = Math.min(lMax, ...lineVals);
+  let lineDomain: [number, number];
+  if (shown.length <= 2) {
+    const center = (lMax + lMin) / 2;
+    const half = Math.max(((lMax - lMin) / 2) * 1.5, center * 0.35, 1);
+    lineDomain = [center - half, center + half];
+  } else {
+    lineDomain = [0, Math.max(1, lMax) * (barTop / barMax) * 1.04];
+  }
 
   const toggle = (list: string[], set: (v: string[]) => void, id: string) =>
     set(list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
 
   const chip = "press inline-flex h-7 items-center gap-1 rounded-full border border-border bg-card/60 px-3 text-[11px] font-medium text-muted-foreground";
-  const kpiBox = "flex min-w-0 flex-1 flex-col gap-1 rounded-2xl border border-border/60 bg-card/60 px-3 py-2";
-  const kpiLabel = "truncate text-[9px] font-semibold uppercase tracking-[0.14em] text-muted-foreground";
-  const kpiValue = "truncate text-sm font-bold leading-none tabular-nums";
   const cardName = validCard === "all" ? "Todos os cartões" : cards.find((c) => c.id === validCard)?.name ?? "";
 
   return (
     <div className="relative flex h-full min-h-0 w-full flex-col gap-3">
-      <div className="flex shrink-0 items-stretch gap-2 pr-12 pl-1 animate-in fade-in slide-in-from-top-2 duration-500">
-        <div className={kpiBox}><div className={kpiLabel}>Total faturas</div><div className={kpiValue}>{brl(totalAll)}</div></div>
-        <div className={kpiBox}><div className={kpiLabel}>Média mensal</div><div className={kpiValue}>{brl(avg)}</div></div>
-        <div className={kpiBox}><div className={kpiLabel}>Maior mês</div><div className={kpiValue}>{peak ? `${label(peak.key, baseYear)} · ${compact(peak.total)}` : "—"}</div></div>
-      </div>
-
-      <div className="relative flex shrink-0 flex-wrap items-center gap-1.5 pl-1">
-        <button type="button" className={chip} onClick={() => setMenu(menu === "card" ? null : "card")}>
-          {cardName} <ChevronDown className="h-3 w-3" />
-        </button>
-        <button type="button" className={chip} onClick={() => setMenu(menu === "cat" ? null : "cat")}>
-          Categorias {hiddenCats.length > 0 && `· ${visible.length}/${series.length}`} <ChevronDown className="h-3 w-3" />
-        </button>
-        <button type="button" className={chip} onClick={() => setMenu(menu === "month" ? null : "month")}>
-          Meses {hiddenMonths.length > 0 && `· ${months.length}/${allKeys.length}`} <ChevronDown className="h-3 w-3" />
-        </button>
-        <div className="ml-2 flex min-w-0 flex-1 items-center gap-3 overflow-x-auto no-scrollbar text-[10px] text-muted-foreground">
+      <div className="relative flex shrink-0 items-center gap-2 pl-1 pr-12">
+        <div className="flex h-8 min-w-0 flex-1 items-center gap-3 overflow-x-auto overflow-y-hidden no-scrollbar text-[10px] leading-none text-muted-foreground">
           {visible.map((s) => (
-            <button key={s.id} type="button" onClick={() => setFocus(focus === s.id ? null : s.id)}
-              className={`press flex shrink-0 items-center gap-1 transition-opacity ${focus && focus !== s.id ? "opacity-40" : ""}`}>
+            <button key={s.id} type="button" onClick={() => setFocus(focused === s.id ? null : s.id)}
+              className={`press flex h-6 shrink-0 items-center gap-1 transition-opacity ${focused && focused !== s.id ? "opacity-40" : ""}`}>
               <span className="h-[3px] w-3 rounded-full" style={{ background: colorOf(s.id, s.color) }} />
               {s.name}
             </button>
           ))}
         </div>
+        <div className="flex shrink-0 items-center gap-1.5">
+          <button type="button" className={chip} onClick={() => setMenu(menu === "card" ? null : "card")}>
+            {cardName} <ChevronDown className="h-3 w-3" />
+          </button>
+          <button type="button" className={chip} onClick={() => setMenu(menu === "cat" ? null : "cat")}>
+            Categorias {hiddenCats.length > 0 && `· ${visible.length}/${series.length}`} <ChevronDown className="h-3 w-3" />
+          </button>
+          <button type="button" className={chip} onClick={() => setMenu(menu === "month" ? null : "month")}>
+            Meses {hiddenMonths.length > 0 && `· ${months.length}/${allKeys.length}`} <ChevronDown className="h-3 w-3" />
+          </button>
+        </div>
 
         {menu && (
           <>
             <button type="button" aria-label="Fechar" className="fixed inset-0 z-20 cursor-default" onClick={() => setMenu(null)} />
-            <div className="absolute left-1 top-9 z-30 max-h-56 w-56 overflow-y-auto rounded-2xl border bg-popover/95 p-1.5 text-xs shadow-lg backdrop-blur animate-in fade-in zoom-in-95">
+            <div className="absolute right-12 top-9 z-30 max-h-[min(14rem,62vh)] w-56 overflow-y-auto rounded-2xl border bg-popover/95 p-1.5 text-xs shadow-lg backdrop-blur animate-in fade-in zoom-in-95">
               {menu === "card" && [{ id: "all", name: "Todos os cartões", color: "" }, ...cards].map((c) => (
                 <MenuItem key={c.id} on={validCard === c.id} color={c.color || undefined} onClick={() => { setCardId(c.id); setMenu(null); }}>{c.name}</MenuItem>
               ))}
@@ -139,25 +141,32 @@ export function CardCategoryTrendChart() {
           <ComposedChart data={rows} margin={{ top: 12, right: 18, bottom: 4, left: 18 }}>
             <XAxis dataKey="label" axisLine={false} tickLine={false} interval={0}
               tick={{ fill: "var(--muted-foreground)", fontSize: 10, fontWeight: 600 }} />
-            <YAxis hide domain={[0, top]} />
+            <YAxis yAxisId="bar" hide domain={[0, barTop]} />
+            <YAxis yAxisId="line" hide domain={lineDomain} allowDataOverflow />
             <Tooltip cursor={{ fill: "var(--muted)", opacity: 0.5, radius: 12 } as object}
               wrapperStyle={{ outline: "none", zIndex: 30 }}
-              content={<TrendTooltip series={visible} colorOf={colorOf} />} />
-            <Bar dataKey="total" radius={[8, 8, 3, 3]} barSize={22} animationDuration={900}>
+              content={<TrendTooltip series={shown} colorOf={colorOf} />} />
+            <Bar yAxisId="bar" dataKey="total" radius={[8, 8, 3, 3]} barSize={22} animationDuration={900}>
               {rows.map((r, i) => (
                 <Cell key={i} fill="var(--hero-expense)" fillOpacity={r.key === current ? 0.3 : r.past ? 0.1 : 0.17} />
               ))}
             </Bar>
-            {visible.map((s) => {
+            {shown.map((s) => {
               const c = colorOf(s.id, s.color);
-              const dim = focus && focus !== s.id;
+              const dim = false;
               return (
-                <Line key={s.id} type="monotone" dataKey={s.id} stroke={c}
-                  strokeWidth={focus === s.id ? 3.5 : 2.25} strokeOpacity={dim ? 0.15 : 1}
+                <Line key={s.id} yAxisId="line" type="monotone" dataKey={s.id} stroke={c}
+                  strokeWidth={focused === s.id ? 3.5 : 2.25} strokeOpacity={1}
                   strokeDasharray={s.id === NO_PLAN_ID ? "5 4" : undefined}
                   dot={dim ? false : { r: 2.5, fill: c, stroke: "var(--card)", strokeWidth: 1.5 }}
                   activeDot={{ r: 5, stroke: "var(--card)", strokeWidth: 2, fill: c }}
-                  animationDuration={1100} animationEasing="ease-out" />
+                  animationDuration={1100} animationEasing="ease-out">
+                  {focused === s.id && (
+                    <LabelList dataKey={s.id} position="top" offset={10}
+                      formatter={(v: unknown) => compact(Number(v) || 0)}
+                      style={{ fill: c, fontSize: 10, fontWeight: 700 }} />
+                  )}
+                </Line>
               );
             })}
           </ComposedChart>
