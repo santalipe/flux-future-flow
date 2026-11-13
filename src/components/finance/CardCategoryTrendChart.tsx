@@ -138,11 +138,15 @@ export function CardCategoryTrendChart() {
 
       <div className="relative min-h-0 flex-1 rounded-3xl border border-border/60 bg-card/60 p-2 pt-4 shadow-sm animate-in fade-in zoom-in-95 duration-700">
         <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart data={rows} margin={{ top: 12, right: 18, bottom: 4, left: 18 }}>
+          <ComposedChart data={rows} margin={{ top: 12, right: 18, bottom: 4, left: 18 }} style={{ overflow: "visible" }}>
             <XAxis dataKey="label" axisLine={false} tickLine={false} interval={0}
               tick={{ fill: "var(--muted-foreground)", fontSize: 10, fontWeight: 600 }} />
-            <YAxis yAxisId="bar" hide domain={[0, barTop]} />
-            <YAxis yAxisId="line" hide domain={lineDomain} allowDataOverflow />
+            <YAxis yAxisId="bar" orientation="left" width={0} axisLine={false} tickLine={false} domain={[0, barTop]}
+              ticks={scaleTicks([0, barTop])} interval={0}
+              tick={(p: TickProps) => <ScaleTick {...p} side="left" fmt={compact} />} />
+            <YAxis yAxisId="line" orientation="right" width={0} axisLine={false} tickLine={false} domain={lineDomain} allowDataOverflow
+              ticks={scaleTicks(lineDomain)} interval={0}
+              tick={(p: TickProps) => <ScaleTick {...p} side="right" fmt={compact} />} />
             <Tooltip cursor={{ fill: "var(--muted)", opacity: 0.5, radius: 12 } as object}
               wrapperStyle={{ outline: "none", zIndex: 30 }}
               content={<TrendTooltip series={shown} colorOf={colorOf} />} />
@@ -214,5 +218,35 @@ function TrendTooltip({ active, payload, series, colorOf }: {
         </div>
       ))}
     </div>
+  );
+}
+
+type TickProps = { x?: number | string; y?: number | string; index?: number; payload?: { value: number } };
+
+/** Três marcas (inferior, meio, superior) levemente para dentro do domínio, para não cortar. */
+function scaleTicks([lo, hi]: [number, number]) {
+  const span = hi - lo;
+  return [lo + span * 0.08, lo + span * 0.5, lo + span * 0.92];
+}
+
+/** Marca de escala estilo visor de câmera: cantoneira fina + valor resumido; reanima ao mudar. */
+function ScaleTick({ x = 0, y = 0, index = 0, payload, side, fmt }: TickProps & { side: "left" | "right"; fmt: (v: number) => string }) {
+  const v = Math.max(0, payload?.value ?? 0);
+  const nx = Number(x), ny = Number(y);
+  const dir = side === "left" ? -1 : 1;
+  const ax = nx + dir * 3; // borda do bracket, junto à área do gráfico
+  const arm = 5;
+  const vert = index === 0 ? -arm : index === 2 ? arm : 0; // └ embaixo, ┌ em cima, — no meio
+  const path = vert === 0
+    ? `M${ax} ${ny} h${dir * arm}`
+    : `M${ax + dir * arm} ${ny} h${-dir * arm} v${vert}`;
+  return (
+    <g key={`${side}-${index}-${Math.round(v)}`} className="scale-tick" style={{ animationDelay: `${index * 90}ms` }}>
+      <path d={path} fill="none" stroke="var(--muted-foreground)" strokeOpacity={0.45} strokeWidth={1} strokeLinecap="round" />
+      <text x={ax + dir * (arm + 2)} y={ny} dy={3} textAnchor={side === "left" ? "end" : "start"}
+        fill="var(--muted-foreground)" fillOpacity={0.6} fontSize={8} fontWeight={600} style={{ fontVariantNumeric: "tabular-nums" }}>
+        {fmt(v).replace(/^R\$\s?/, "")}
+      </text>
+    </g>
   );
 }
