@@ -5,7 +5,7 @@ import { useFinance } from "@/lib/finance/store";
 import { useBrl, useCompactBrl } from "@/lib/finance/money";
 import { cardCategories, currentMonthKey, monthKey } from "@/lib/finance/cards";
 import { HORIZON_END_YEAR } from "@/lib/finance/calc";
-import { cardCategoryTrend, NO_PLAN_ID } from "@/lib/finance/card-category-trend";
+import { cardCategoryTrend, futureStart, NO_PLAN_ID } from "@/lib/finance/card-category-trend";
 import { displayColor, useIsDark } from "@/lib/finance/display-color";
 import { usePersistedState } from "@/lib/use-persisted-state";
 
@@ -46,11 +46,13 @@ export function CardCategoryTrendChart() {
   const [menu, setMenu] = useState<Menu>(null);
   const [focus, setFocus] = useState<string | null>(null);
 
+  const [csvByMonth] = usePersistedState<Record<string, unknown[]>>("ora.csvPurchases", {});
+  const futureFrom = futureStart(current, Object.keys(csvByMonth).filter((k) => (csvByMonth[k] as unknown[])?.length));
   const validCard = cardId === "all" || cards.some((c) => c.id === cardId) ? cardId : "all";
   const months = allKeys.filter((k) => !hiddenMonths.includes(k));
   const { series, points } = useMemo(
-    () => cardCategoryTrend(state, months.length ? months : [current], current, validCard),
-    [state, months.join(), current, validCard],
+    () => cardCategoryTrend(state, months.length ? months : [current], current, validCard, futureFrom),
+    [state, months.join(), current, validCard, futureFrom],
   );
   const noPlanColor = "var(--muted-foreground)";
   const colorOf = (id: string, c: string) => (id === NO_PLAN_ID ? noPlanColor : displayColor(c, dark));

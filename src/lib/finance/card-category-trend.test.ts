@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { cardCategoryTrend, NO_PLAN_ID } from "./card-category-trend";
+import { cardCategoryTrend, futureStart, INSTALLMENTS_ID, NO_PLAN_ID } from "./card-category-trend";
 import type { FinanceState } from "./types";
 
 const state = {
@@ -34,5 +34,22 @@ describe("cardCategoryTrend", () => {
     assert.equal(points[1].values.mer, 400);
     assert.equal(points[1].values[NO_PLAN_ID], 600); // lazer 50 + ainda cabe 550
     assert.equal(points[1].total, 1000);
+  });
+});
+
+describe("parcelas e meses futuros", () => {
+  const st = { ...state, cardEntries: [...state.cardEntries,
+    { id: "c1", cardId: "card", month: "2027-01", description: "Valor atual da fatura", amount: 300, status: "usado" },
+    { id: "c2", cardId: "card", month: "2027-01", categoryId: "mer", description: "p", amount: 400, status: "previsto" },
+  ] } as unknown as FinanceState;
+  it("futuro começa após o último CSV", () => {
+    assert.equal(futureStart("2026-11", ["2026-12"]), "2027-01");
+    assert.equal(futureStart("2026-11", []), "2027-01");
+  });
+  it("usado sem categoria em mês futuro vira Parcelas", () => {
+    const { points, series } = cardCategoryTrend(st, ["2026-12", "2027-01"], "2026-11", "all", "2027-01");
+    assert.equal(points[1].values[INSTALLMENTS_ID], 300);
+    assert.equal(points[0].values[INSTALLMENTS_ID], undefined);
+    assert.ok(series.some((s) => s.name === "Parcelas"));
   });
 });
