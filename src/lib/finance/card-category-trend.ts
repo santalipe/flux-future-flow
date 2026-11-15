@@ -38,7 +38,8 @@ export function cardCategoryTrend(state: FinanceState, months: string[], current
       noPlan = Math.max(0, noPlan - installments);
     }
     for (const r of rows) {
-      if (r.planned > 0) {
+      // Meses atuais/futuros: categoria com gasto já usado (ex.: parcela) ganha linha própria.
+      if (r.planned > 0 || (!past && r.used !== 0)) {
         values[r.cat.id] = (values[r.cat.id] ?? 0) + r.value;
         if (!series.has(r.cat.id)) series.set(r.cat.id, { id: r.cat.id, name: r.cat.name, color: r.cat.color });
       } else noPlan += r.value;

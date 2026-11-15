@@ -659,7 +659,13 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
             cardEntries: s.cardEntries.map((e) => {
               if (!ids.has(e.id)) return e;
               const { month, ...rest } = patch;
-              return e.id === id ? { ...e, ...patch } : { ...e, ...rest };
+              if (e.id === id) return { ...e, ...patch };
+              // Parcelas mantêm o próprio "n/N" ao renomear a série.
+              const own = e.description.match(/\s\d+\/\d+$/)?.[0];
+              if (rest.description !== undefined && own) {
+                rest.description = rest.description.replace(/\s\d+\/\d+$/, "") + own;
+              }
+              return { ...e, ...rest };
             }),
           };
         }),

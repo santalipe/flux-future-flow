@@ -13,7 +13,7 @@ type FinanceState = ReturnType<typeof useFinance>;
 /** Ajusta o total "já usado" de um cartão via lançamento manual. */
 export function setCardUsedTotal(state: FinanceState, month: string, cardId: string, value: number) {
   const s = cardSummary(state, month, cardId);
-  const used = s.entries.filter((e) => e.status === "usado" && !e.offTotal);
+  const used = s.entries.filter(countsAsUsed);
   const manual = used.find((e) => e.description === MANUAL_USED_LABEL);
   const others = used.filter((e) => e.id !== manual?.id).reduce((acc, e) => acc + e.amount, 0);
   const delta = Math.max(0, value - others);

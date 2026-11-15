@@ -67,8 +67,8 @@ export function CardEntryForm({
       description: mode === "parcelado" ? `${base} ${i + 1}/${times}` : base,
       amount: perMonth,
       categoryId: categoryId || undefined,
-      // parcelas/repetições futuras entram como previsto
-      status: i === 0 ? status : "previsto",
+      // repetições mensais futuras entram como previsto; parcelas seguem o status escolhido
+      status: i === 0 || mode === "parcelado" ? status : "previsto",
       groupId: series,
     }));
     onAdd(entries);

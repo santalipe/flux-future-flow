@@ -32,7 +32,8 @@ describe("cardCategoryTrend", () => {
   });
   it("mês futuro: sem planejamento inclui o ainda cabe", () => {
     assert.equal(points[1].values.mer, 400);
-    assert.equal(points[1].values[NO_PLAN_ID], 600); // lazer 50 + ainda cabe 550
+    assert.equal(points[1].values.lazer, 50); // gasto já usado ganha linha própria
+    assert.equal(points[1].values[NO_PLAN_ID], 550); // ainda cabe
     assert.equal(points[1].total, 1000);
   });
 });
@@ -51,5 +52,23 @@ describe("parcelas e meses futuros", () => {
     assert.equal(points[1].values[INSTALLMENTS_ID], 300);
     assert.equal(points[0].values[INSTALLMENTS_ID], undefined);
     assert.ok(series.some((s) => s.name === "Parcelas"));
+  });
+});
+
+describe("compra parcelada no cartão", () => {
+  const s = {
+    ...state,
+    cardEntries: [1, 2, 3].map((i) => ({
+      id: `f${i}`, cardId: "card", month: `2027-0${i}`, categoryId: "lazer", groupId: "g1",
+      description: `Freios ${i}/3`, amount: 100, status: "usado", offTotal: true,
+    })),
+  } as unknown as FinanceState;
+  it("cada mês mostra a parcela na própria categoria", () => {
+    const { points } = cardCategoryTrend(s, ["2027-01", "2027-02", "2027-03"], "2026-11", "all", "2027-01");
+    assert.deepEqual(points.map((p) => p.values.lazer), [100, 100, 100]);
+  });
+  it("parcela usada entra no já usado da fatura", async () => {
+    const { cardSummary } = await import("./cards");
+    assert.equal(cardSummary(s, "2027-02", "card").used, 100);
   });
 });

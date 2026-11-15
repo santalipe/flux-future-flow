@@ -63,6 +63,16 @@ export function plannedInvoice(state: FinanceState, cardId: string, month: strin
     .reduce((s, t) => s + t.amount, 0);
 }
 
+/** Parcela de compra parcelada (série manual "n/N"), não vinda do CSV. */
+export function isInstallmentEntry(e: CardEntry): boolean {
+  return !!e.groupId && !e.groupId.startsWith("csv:") && /\d+\/\d+$/.test(e.description.trim());
+}
+
+/** Entra no "já usado" da fatura: lançamento manual do total ou parcela marcada como usada. */
+export function countsAsUsed(e: CardEntry): boolean {
+  return e.status === "usado" && (!e.offTotal || isInstallmentEntry(e));
+}
+
 export function cardSummary(
   state: FinanceState,
   month: string,
@@ -76,7 +86,7 @@ export function cardSummary(
   const entries = state.cardEntries
     .filter((e) => e.month === month && idSet.has(e.cardId))
     .sort((a, b) => (cardOrder.get(a.cardId) ?? 999) - (cardOrder.get(b.cardId) ?? 999) || b.amount - a.amount);
-  const used = entries.filter((e) => e.status === "usado" && !e.offTotal).reduce((s, e) => s + e.amount, 0);
+  const used = entries.filter(countsAsUsed).reduce((s, e) => s + e.amount, 0);
   const initialForecast = entries.filter((e) => e.status === "previsto").reduce((s, e) => s + e.amount, 0);
   /**
    * Itens já usados consomem o previsto da mesma categoria: não somam ao total.
