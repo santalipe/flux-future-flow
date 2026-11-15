@@ -5,7 +5,7 @@ import { MANUAL_USED_LABEL } from "@/components/finance/CardProgressCard";
 import { useFinance } from "@/lib/finance/store";
 import { centsToNumber, maskCents, monthNamesLong, numberToCents, onlyDigits } from "@/lib/finance/calc";
 import { useBrl } from "@/lib/finance/money";
-import { cardCategories, cardSummary } from "@/lib/finance/cards";
+import { cardCategories, cardSummary, countsAsUsed } from "@/lib/finance/cards";
 import { scrollFieldIntoView } from "@/lib/use-keyboard-inset";
 
 type FinanceState = ReturnType<typeof useFinance>;
