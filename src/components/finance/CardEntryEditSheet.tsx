@@ -38,7 +38,7 @@ export function CardEntryEditSheet({
   useEffect(() => {
     if (!entry) return;
     setDescription(entry.description);
-    setDigits(numberToCents(entry.amount));
+    setDigits(numberToCents(Math.abs(entry.amount)));
     setStatus(entry.status);
     setCategoryId(entry.categoryId ?? "");
     setCardId(entry.cardId);
@@ -50,8 +50,10 @@ export function CardEntryEditSheet({
   const hasGroup = cardEntrySeriesCount(entry, entries) > 1;
 
   const save = () => {
-    const amount = centsToNumber(digits);
-    if (!description.trim() || amount <= 0) return;
+    const abs = centsToNumber(digits);
+    if (!description.trim() || abs <= 0) return;
+    // Estornos continuam negativos ao editar, para seguir descontando da categoria.
+    const amount = entry.amount < 0 ? -abs : abs;
     onUpdate(
       entry,
       {
