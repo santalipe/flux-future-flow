@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Bar, Cell, ComposedChart, LabelList, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { Check, ChevronDown } from "lucide-react";
+import { Check, SlidersHorizontal } from "lucide-react";
 import { useFinance } from "@/lib/finance/store";
 import { useBrl, useCompactBrl } from "@/lib/finance/money";
 import { cardCategories, currentMonthKey, monthKey } from "@/lib/finance/cards";
@@ -69,10 +69,11 @@ export function CardCategoryTrendChart() {
   const lMax = Math.max(0, ...lineVals);
   const lMin = Math.min(lMax, ...lineVals);
   let lineDomain: [number, number];
-  if (shown.length <= 2) {
-    const center = (lMax + lMin) / 2;
-    const half = Math.max(((lMax - lMin) / 2) * 1.5, center * 0.35, 1);
-    lineDomain = [center - half, center + half];
+  if (shown.length <= 3) {
+    // Poucas linhas: o intervalo visível fica no terço central, com folga simétrica.
+    const span = lMax - lMin;
+    const pad = Math.max(span * 0.75, lMax * 0.35, 1);
+    lineDomain = [lMin - pad, lMax + pad];
   } else {
     lineDomain = [0, Math.max(1, lMax) * (barTop / barMax) * 1.04];
   }
@@ -95,24 +96,22 @@ export function CardCategoryTrendChart() {
             </button>
           ))}
         </div>
-        <div className="flex shrink-0 items-center gap-1.5">
-          <button type="button" className={chip} onClick={() => setMenu(menu === "card" ? null : "card")}>
-            {cardName} <ChevronDown className="h-3 w-3" />
-          </button>
-          <button type="button" className={chip} onClick={() => setMenu(menu === "cat" ? null : "cat")}>
-            Categorias {hiddenCats.length > 0 && `· ${visible.length}/${series.length}`} <ChevronDown className="h-3 w-3" />
-          </button>
-          <button type="button" className={chip} onClick={() => setMenu(menu === "month" ? null : "month")}>
-            Meses {hiddenMonths.length > 0 && `· ${months.length}/${allKeys.length}`} <ChevronDown className="h-3 w-3" />
-          </button>
-        </div>
-
+        <button type="button" className={`${chip} shrink-0`} onClick={() => setMenu(menu ? null : "card")}>
+          <SlidersHorizontal className="h-3 w-3" /> Filtros
+          {(validCard !== "all" || hiddenCats.length > 0 || hiddenMonths.length > 0) && <span className="h-1.5 w-1.5 rounded-full bg-primary" />}
+        </button>
         {menu && (
           <>
             <button type="button" aria-label="Fechar" className="fixed inset-0 z-20 cursor-default" onClick={() => setMenu(null)} />
             <div className="absolute right-12 top-9 z-30 max-h-[min(14rem,62vh)] w-56 overflow-y-auto rounded-2xl border bg-popover/95 p-1.5 text-xs shadow-lg backdrop-blur animate-in fade-in zoom-in-95">
+              <div className="mb-1 grid grid-cols-3 gap-0.5 rounded-xl bg-muted/50 p-0.5 text-[10px] font-semibold">
+                {([["card", "Cartões"], ["cat", "Categorias"], ["month", "Meses"]] as const).map(([k, t]) => (
+                  <button key={k} type="button" onClick={() => setMenu(k)}
+                    className={`press rounded-lg py-1 transition-colors ${menu === k ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"}`}>{t}</button>
+                ))}
+              </div>
               {menu === "card" && [{ id: "all", name: "Todos os cartões", color: "" }, ...cards].map((c) => (
-                <MenuItem key={c.id} on={validCard === c.id} color={c.color || undefined} onClick={() => { setCardId(c.id); setMenu(null); }}>{c.name}</MenuItem>
+                <MenuItem key={c.id} on={validCard === c.id} color={c.color || undefined} onClick={() => setCardId(c.id)}>{c.name}</MenuItem>
               ))}
               {menu === "cat" && (
                 <>
@@ -140,13 +139,13 @@ export function CardCategoryTrendChart() {
 
       <div className="relative min-h-0 flex-1 rounded-3xl border border-border/60 bg-card/60 p-2 pt-4 shadow-sm animate-in fade-in zoom-in-95 duration-700">
         <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart data={rows} margin={{ top: 12, right: 18, bottom: 4, left: 18 }} style={{ overflow: "visible" }}>
+          <ComposedChart data={rows} margin={{ top: 22, right: 34, bottom: 4, left: 26 }} style={{ overflow: "visible" }}>
             <XAxis dataKey="label" axisLine={false} tickLine={false} interval={0}
               tick={{ fill: "var(--muted-foreground)", fontSize: 10, fontWeight: 600 }} />
             <YAxis yAxisId="bar" orientation="left" width={0} axisLine={false} tickLine={false} domain={[0, barTop]}
               ticks={scaleTicks([0, barTop])} interval={0}
               tick={(p: TickProps) => <ScaleTick {...p} side="left" fmt={compact} />} />
-            <YAxis yAxisId="line" orientation="right" width={0} axisLine={false} tickLine={false} domain={lineDomain} allowDataOverflow
+            <YAxis yAxisId="line" orientation="right" width={0} key={lineDomain.map(Math.round).join()} axisLine={false} tickLine={false} domain={lineDomain} allowDataOverflow
               ticks={scaleTicks(lineDomain)} interval={0}
               tick={(p: TickProps) => <ScaleTick {...p} side="right" fmt={compact} />} />
             <Tooltip cursor={{ fill: "var(--muted)", opacity: 0.5, radius: 12 } as object}
@@ -156,6 +155,7 @@ export function CardCategoryTrendChart() {
               {rows.map((r, i) => (
                 <Cell key={i} fill="var(--hero-expense)" fillOpacity={r.key === current ? 0.3 : r.past ? 0.1 : 0.17} />
               ))}
+              <LabelList dataKey="total" position="top" offset={6} content={(lp: object) => <BarTopLabel {...lp} fmt={compact} />} />
             </Bar>
             {shown.map((s) => {
               const c = colorOf(s.id, s.color);
@@ -250,5 +250,19 @@ function ScaleTick({ x = 0, y = 0, index = 0, payload, side, fmt }: TickProps & 
         {fmt(v).replace(/^R\$\s?/, "")}
       </text>
     </g>
+  );
+}
+
+/** Rótulo discreto no topo de cada barra (valor resumido), com entrada suave. */
+function BarTopLabel(p: { x?: number | string; y?: number | string; width?: number | string; value?: number | string; index?: number; fmt: (v: number) => string }) {
+  const v = Number(p.value) || 0;
+  if (v <= 0) return null;
+  const cx = Number(p.x) + Number(p.width) / 2;
+  return (
+    <text key={`bt-${p.index}-${Math.round(v)}`} className="scale-tick" x={cx} y={Number(p.y) - 6} textAnchor="middle"
+      fill="var(--muted-foreground)" fillOpacity={0.7} fontSize={8.5} fontWeight={600}
+      style={{ fontVariantNumeric: "tabular-nums", animationDelay: `${(p.index ?? 0) * 40}ms` }}>
+      {p.fmt(v).replace(/^R\$\s?/, "")}
+    </text>
   );
 }
