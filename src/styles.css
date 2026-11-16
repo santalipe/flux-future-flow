@@ -109,6 +109,7 @@
   --income: oklch(0.66 0.15 155);
   --income-soft: oklch(0.95 0.05 155);
   --expense: oklch(0.62 0.2 25);
+  --warning: oklch(0.72 0.17 55);
   --expense-soft: oklch(0.96 0.04 25);
   /* Fundos sólidos (sem transparência) dos cabeçalhos de grupo e rodapé da matriz */
   --tint-income: color-mix(in oklab, var(--income) 12%, var(--card));

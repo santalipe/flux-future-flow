@@ -28,7 +28,6 @@ import { LandscapeFrame } from "@/components/finance/HomeAccountsList";
 import { CardCategoryTrendChart } from "@/components/finance/CardCategoryTrendChart";
 import { PurchasesCard } from "@/components/finance/PurchasesCard";
 import { InvoiceMonthsList } from "@/components/finance/InvoiceMonthsList";
-import { displayColor, useIsDark } from "@/lib/finance/display-color";
 import type { CardEntry, Category } from "@/lib/finance/types";
 
 export const Route = createFileRoute("/cartoes")({
@@ -570,7 +569,6 @@ function EntriesList({
 
   const brl = useBrl();
   const brlShort = useBrlShort();
-  const isDark = useIsDark();
   const [editing, setEditing] = useState<CardEntry | null>(null);
   const [openGroups, setOpenGroups] = usePersistedState<Record<string, boolean>>(
     "ora.cardEntryGroupsOpen",
@@ -627,7 +625,7 @@ function EntriesList({
           const open = openGroups[g.key] ?? true;
           const divider = gi > 0 && g.planned <= 0 && groups[gi - 1].planned > 0;
           const pct = g.planned > 0 ? Math.min(100, Math.round((g.used / g.planned) * 100)) : (g.used > 0 ? 100 : 0);
-          const color = displayColor(g.color, isDark);
+          const color = invoiceStatusColor(g);
           return (
             <div key={g.key}>
               {divider && <div aria-hidden className="mx-4 my-1.5 h-px bg-border/70" />}
@@ -653,12 +651,12 @@ function EntriesList({
                   <span aria-hidden className="relative block h-[2px] rounded-full bg-foreground/10">
                     <span
                       className="absolute inset-y-0 left-0 rounded-full transition-[width] duration-500 ease-out"
-                      style={{ width: `${pct}%`, background: g.remaining < 0 ? "var(--expense)" : color }}
+                      style={{ width: `${pct}%`, background: color }}
                     />
                     {pct > 0 && (
                       <span
                         className="absolute top-1/2 h-[6px] w-[6px] -translate-x-1/2 -translate-y-1/2 rounded-full"
-                        style={{ left: `${pct}%`, background: g.remaining < 0 ? "var(--expense)" : color }}
+                        style={{ left: `${pct}%`, background: color }}
                       />
                     )}
                   </span>
@@ -932,7 +930,6 @@ type InsightGroup = { key: string; title: string; color: string; planned: number
 /** Resumo analítico da fatura: planejado × gasto × a gastar, com e sem planejamento, e estouros. */
 function InvoiceInsights({ groups }: { groups: InsightGroup[] }) {
   const brl = useBrl();
-  const isDark = useIsDark();
   const [open, setOpen] = useState(false);
   const planned = groups.filter((g) => g.planned > 0);
   const unplanned = groups.filter((g) => g.planned <= 0);
@@ -993,7 +990,7 @@ function InvoiceInsights({ groups }: { groups: InsightGroup[] }) {
               <Title>Estouros</Title>
               {overs.map((g) => (
                 <div key={g.key} className="flex h-8 items-center gap-2 text-sm">
-                  <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: displayColor(g.color, isDark) }} />
+                  <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: invoiceStatusColor(g) }} />
                   <span className="min-w-0 flex-1 truncate">{g.title}</span>
                   <span className="tabular-nums text-xs text-muted-foreground">{Math.round((g.used / g.planned) * 100)}%</span>
                   <span className="tabular-nums text-destructive">+{brl(g.used - g.planned)}</span>
@@ -1006,7 +1003,7 @@ function InvoiceInsights({ groups }: { groups: InsightGroup[] }) {
               <Title>Perto do limite</Title>
               {near.map((g) => (
                 <div key={g.key} className="flex h-8 items-center gap-2 text-sm">
-                  <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: displayColor(g.color, isDark) }} />
+                  <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: invoiceStatusColor(g) }} />
                   <span className="min-w-0 flex-1 truncate">{g.title}</span>
                   <span className="tabular-nums text-xs text-muted-foreground">{Math.round((g.used / g.planned) * 100)}%</span>
                   <span className="tabular-nums text-muted-foreground">resta {brl(g.remaining)}</span>
@@ -1018,4 +1015,11 @@ function InvoiceInsights({ groups }: { groups: InsightGroup[] }) {
       )}
     </section>
   );
+}
+
+/** Cor única por status: vermelho no estouro, laranja perto do limite (≥80%), padrão no resto. */
+function invoiceStatusColor(g: { planned: number; used: number }): string {
+  if (g.planned > 0 && g.used > g.planned) return "var(--expense)";
+  if (g.planned > 0 && g.used / g.planned >= 0.8) return "var(--warning)";
+  return "var(--foreground)";
 }
