@@ -139,13 +139,13 @@ export function CardCategoryTrendChart() {
 
       <div className="relative min-h-0 flex-1 rounded-3xl border border-border/60 bg-card/60 p-2 pt-4 shadow-sm animate-in fade-in zoom-in-95 duration-700">
         <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart data={rows} margin={{ top: 22, right: 34, bottom: 4, left: 26 }} style={{ overflow: "visible" }}>
+          <ComposedChart data={rows} margin={{ top: 22, right: 4, bottom: 4, left: 4 }}>
             <XAxis dataKey="label" axisLine={false} tickLine={false} interval={0}
               tick={{ fill: "var(--muted-foreground)", fontSize: 10, fontWeight: 600 }} />
-            <YAxis yAxisId="bar" orientation="left" width={0} axisLine={false} tickLine={false} domain={[0, barTop]}
+            <YAxis yAxisId="bar" orientation="left" width={40} axisLine={false} tickLine={false} domain={[0, barTop]}
               ticks={scaleTicks([0, barTop])} interval={0}
               tick={(p: TickProps) => <ScaleTick {...p} side="left" fmt={compact} />} />
-            <YAxis yAxisId="line" orientation="right" width={0} key={lineDomain.map(Math.round).join()} axisLine={false} tickLine={false} domain={lineDomain} allowDataOverflow
+            <YAxis yAxisId="line" orientation="right" width={40} key={lineDomain.map(Math.round).join()} axisLine={false} tickLine={false} domain={lineDomain} allowDataOverflow
               ticks={scaleTicks(lineDomain)} interval={0}
               tick={(p: TickProps) => <ScaleTick {...p} side="right" fmt={compact} />} />
             <Tooltip cursor={{ fill: "var(--muted)", opacity: 0.5, radius: 12 } as object}
@@ -235,8 +235,8 @@ function scaleTicks([lo, hi]: [number, number]) {
 function ScaleTick({ x = 0, y = 0, index = 0, payload, side, fmt }: TickProps & { side: "left" | "right"; fmt: (v: number) => string }) {
   const v = Math.max(0, payload?.value ?? 0);
   const nx = Number(x), ny = Number(y);
-  const dir = side === "left" ? -1 : 1;
-  const ax = nx + dir * 3; // borda do bracket, junto à área do gráfico
+  const dir = side === "left" ? 1 : -1; // bracket aponta para dentro do gráfico
+  const ax = nx + dir * 2;
   const arm = 5;
   const vert = index === 0 ? -arm : index === 2 ? arm : 0; // └ embaixo, ┌ em cima, — no meio
   const path = vert === 0
@@ -245,7 +245,7 @@ function ScaleTick({ x = 0, y = 0, index = 0, payload, side, fmt }: TickProps & 
   return (
     <g key={`${side}-${index}-${Math.round(v)}`} className="scale-tick" style={{ animationDelay: `${index * 90}ms` }}>
       <path d={path} fill="none" stroke="var(--muted-foreground)" strokeOpacity={0.45} strokeWidth={1} strokeLinecap="round" />
-      <text x={ax + dir * (arm + 2)} y={ny} dy={3} textAnchor={side === "left" ? "end" : "start"}
+      <text x={ax + dir * (arm + 2)} y={ny} dy={3} textAnchor={side === "left" ? "start" : "end"}
         fill="var(--muted-foreground)" fillOpacity={0.6} fontSize={8} fontWeight={600} style={{ fontVariantNumeric: "tabular-nums" }}>
         {fmt(v).replace(/^R\$\s?/, "")}
       </text>
