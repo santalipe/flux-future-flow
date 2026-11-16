@@ -16,7 +16,7 @@
 - Keep completion gesture feedback in the shared SwipeRow with captured horizontal pointers and cancellable timers, so Agenda and Lançamentos stay consistent without changing finance rules.
 - All non-home content routes place QuickAddTrigger inside FilterDock; shared scroll behavior (all orientations) hides/reveals the dock without changing its reserved space or existing controls.
 - Agenda disclosure preserves the current page scroll offset in a layout effect before paint instead of navigating to the card top, preventing native anchoring jumps.
-- The home invoice panel wraps the summary as children so its month controls stay above both the summary and the expandable card rows, sharing one month selection.
+- The home invoice panel wraps the summary as children so its month controls stay below the summary and above the expandable card rows, sharing one month selection.
 - Compras da fatura vêm de CSV importado no mês selecionado (sem Pluggy); dedupe por data+título+valor+ocorrência (src/lib/finance/csv-import.ts).
 - CSV purchase groups use the shared tested purchaseGroups helper; clearing dismissed rows preserves assigned rows and the stored latest-file total.
 - Reconcile changed transfers centrally in finance mutations using a persisted applied marker, so both account legs reverse/reapply atomically without retroactively changing legacy history.
