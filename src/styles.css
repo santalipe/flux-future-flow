@@ -156,7 +156,14 @@
 .invoice-used-value {
   background-color: color-mix(in oklab, var(--invoice-color) 24%, var(--hero-bg));
 }
-.group:hover .invoice-used-value {
+.invoice-used-value[data-neutral] {
+  /* Caixas sem alerta: cinza leve e moderno */
+  background-color: color-mix(in oklab, var(--foreground) 9%, var(--hero-bg));
+}
+.group:hover .invoice-used-value[data-neutral] {
+  background-color: color-mix(in oklab, var(--foreground) 14%, var(--hero-bg));
+}
+.group:hover .invoice-used-value:not([data-neutral]) {
   background-color: color-mix(in oklab, var(--invoice-color) 36%, var(--hero-bg));
 }
 

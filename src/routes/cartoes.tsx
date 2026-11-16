@@ -636,6 +636,7 @@ function EntriesList({
                 className={`press group flex min-h-10 w-full items-center gap-2.5 px-3 py-1 text-left ${g.planned > 0 ? "" : "opacity-60"}`}
               >
                 <span
+                  data-neutral={color === "var(--foreground)" || undefined}
                   className="invoice-used-value inline-flex h-7 w-[92px] shrink-0 items-center justify-center rounded-full text-sm font-semibold tabular-nums text-foreground ring-1 ring-foreground/10"
                   style={{ "--invoice-color": color } as CSSProperties}
                 >
