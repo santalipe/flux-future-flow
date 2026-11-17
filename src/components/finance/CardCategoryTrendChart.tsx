@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from "react";
 import { Bar, Cell, ComposedChart, LabelList, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Check, SlidersHorizontal } from "lucide-react";
 import { useFinance } from "@/lib/finance/store";
-import { useBrl, useCompactBrl } from "@/lib/finance/money";
+import { useBrl } from "@/lib/finance/money";
 import { usePrivacy } from "@/lib/finance/privacy";
 import { cardCategories, currentMonthKey, monthKey } from "@/lib/finance/cards";
 import { HORIZON_END_YEAR } from "@/lib/finance/calc";
@@ -34,7 +34,6 @@ type Menu = "cat" | "card" | "month" | null;
 /** Evolução mensal de cada categoria do cartão: linhas por categoria + barras do total das faturas. */
 export function CardCategoryTrendChart() {
   const state = useFinance();
-  const compact = useCompactBrl();
   const { privacy } = usePrivacy();
   const barFmt = useCallback((v: number) => (privacy ? "•••" : compactOne(v)), [privacy]);
   const dark = useIsDark();
@@ -66,6 +65,8 @@ export function CardCategoryTrendChart() {
   const shown = focused ? visible.filter((s) => s.id === focused) : visible;
   // Filtrar categorias (ocultar na legenda ou focar uma) tira as barras do total das faturas.
   const showBars = hiddenCats.length === 0 && !focused;
+  // Com até 3 categorias selecionadas, cada ponto da linha mostra o próprio valor.
+  const lineLabels = shown.length <= 3;
   const barMax = Math.max(1, ...points.map((p) => p.total));
   const barTop = barMax * 1.12;
   // Eixo das linhas independente das barras: a maior linha encosta no topo das barras;
@@ -170,10 +171,9 @@ export function CardCategoryTrendChart() {
                   dot={dim ? false : { r: 2.5, fill: c, stroke: "var(--card)", strokeWidth: 1.5 }}
                   activeDot={{ r: 5, stroke: "var(--card)", strokeWidth: 2, fill: c }}
                   animationDuration={1100} animationEasing="ease-out">
-                  {focused === s.id && (
+                  {(lineLabels || focused === s.id) && (
                     <LabelList dataKey={s.id} position="top" offset={10}
-                      formatter={(v: unknown) => compact(Number(v) || 0)}
-                      style={{ fill: c, fontSize: 10, fontWeight: 700 }} />
+                      content={(lp: object) => <LineValueLabel {...lp} color={c} fmt={barFmt} />} />
                   )}
                 </Line>
               );
@@ -244,6 +244,19 @@ function BarTopLabel(p: { x?: number | string; y?: number | string; width?: numb
     <text key={`bt-${p.index}-${Math.round(v)}`} className="scale-tick" x={cx} y={Number(p.y) - 6} textAnchor="middle"
       fill="var(--muted-foreground)" fillOpacity={0.7} fontSize={8.5} fontWeight={600}
       style={{ fontVariantNumeric: "tabular-nums", animationDelay: `${(p.index ?? 0) * 40}ms` }}>
+      {p.fmt(v).replace(/^R\$\s?/, "")}
+    </text>
+  );
+}
+
+/** Valor de cada ponto da linha, na cor da categoria; some quando o valor é zero. */
+function LineValueLabel(p: { x?: number | string; y?: number | string; value?: number | string; index?: number; color: string; fmt: (v: number) => string }) {
+  const v = Number(p.value) || 0;
+  if (v <= 0) return null;
+  return (
+    <text key={`lv-${p.index}-${Math.round(v)}`} className="scale-tick" x={Number(p.x)} y={Number(p.y) - 9}
+      textAnchor="middle" fill={p.color} fontSize={9} fontWeight={700}
+      style={{ fontVariantNumeric: "tabular-nums", animationDelay: `${(p.index ?? 0) * 35}ms` }}>
       {p.fmt(v).replace(/^R\$\s?/, "")}
     </text>
   );
