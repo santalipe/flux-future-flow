@@ -1,8 +1,9 @@
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Bar, Cell, ComposedChart, LabelList, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Check, SlidersHorizontal } from "lucide-react";
 import { useFinance } from "@/lib/finance/store";
 import { useBrl, useCompactBrl } from "@/lib/finance/money";
+import { usePrivacy } from "@/lib/finance/privacy";
 import { cardCategories, currentMonthKey, monthKey } from "@/lib/finance/cards";
 import { HORIZON_END_YEAR } from "@/lib/finance/calc";
 import { cardCategoryTrend, futureStart, NO_PLAN_ID } from "@/lib/finance/card-category-trend";
@@ -34,6 +35,8 @@ type Menu = "cat" | "card" | "month" | null;
 export function CardCategoryTrendChart() {
   const state = useFinance();
   const compact = useCompactBrl();
+  const { privacy } = usePrivacy();
+  const barFmt = useCallback((v: number) => (privacy ? "•••" : compactOne(v)), [privacy]);
   const dark = useIsDark();
   const cards = cardCategories(state);
   const current = currentMonthKey();
@@ -61,15 +64,17 @@ export function CardCategoryTrendChart() {
   // Linhas exibidas: o foco pela legenda isola uma categoria.
   const focused = focus && visible.some((s) => s.id === focus) ? focus : null;
   const shown = focused ? visible.filter((s) => s.id === focused) : visible;
+  // Filtrar categorias (ocultar na legenda ou focar uma) tira as barras do total das faturas.
+  const showBars = hiddenCats.length === 0 && !focused;
   const barMax = Math.max(1, ...points.map((p) => p.total));
   const barTop = barMax * 1.12;
   // Eixo das linhas independente das barras: a maior linha encosta no topo das barras;
-  // com 1–2 linhas o intervalo é centralizado entre o menor e o maior valor visível.
+  // com 1–3 linhas, ou sem barras, o intervalo é centralizado entre o menor e o maior valor visível.
   const lineVals = points.flatMap((p) => shown.map((s) => p.values[s.id] ?? 0));
   const lMax = Math.max(0, ...lineVals);
   const lMin = Math.min(lMax, ...lineVals);
   let lineDomain: [number, number];
-  if (shown.length <= 3) {
+  if (shown.length <= 3 || !showBars) {
     // Poucas linhas: o intervalo visível fica no terço central, com folga simétrica.
     const span = lMax - lMin;
     const pad = Math.max(span * 0.75, lMax * 0.35, 1);
@@ -142,21 +147,19 @@ export function CardCategoryTrendChart() {
           <ComposedChart data={rows} margin={{ top: 22, right: 4, bottom: 4, left: 4 }}>
             <XAxis dataKey="label" axisLine={false} tickLine={false} interval={0}
               tick={{ fill: "var(--muted-foreground)", fontSize: 10, fontWeight: 600 }} />
-            <YAxis yAxisId="bar" orientation="left" width={40} axisLine={false} tickLine={false} domain={[0, barTop]}
-              ticks={scaleTicks([0, barTop])} interval={0}
-              tick={(p: TickProps) => <ScaleTick {...p} side="left" fmt={compact} />} />
-            <YAxis yAxisId="line" orientation="right" width={40} key={lineDomain.map(Math.round).join()} axisLine={false} tickLine={false} domain={lineDomain} allowDataOverflow
-              ticks={scaleTicks(lineDomain)} interval={0}
-              tick={(p: TickProps) => <ScaleTick {...p} side="right" fmt={compact} />} />
+            <YAxis yAxisId="bar" hide domain={[0, barTop]} />
+            <YAxis yAxisId="line" hide key={lineDomain.map(Math.round).join()} domain={lineDomain} allowDataOverflow />
             <Tooltip cursor={{ fill: "var(--muted)", opacity: 0.5, radius: 12 } as object}
               wrapperStyle={{ outline: "none", zIndex: 30 }}
               content={<TrendTooltip series={shown} colorOf={colorOf} />} />
-            <Bar yAxisId="bar" dataKey="total" radius={[8, 8, 3, 3]} barSize={22} animationDuration={900}>
-              {rows.map((r, i) => (
-                <Cell key={i} fill="var(--hero-expense)" fillOpacity={r.key === current ? 0.3 : r.past ? 0.1 : 0.17} />
-              ))}
-              <LabelList dataKey="total" position="top" offset={6} content={(lp: object) => <BarTopLabel {...lp} fmt={compact} />} />
-            </Bar>
+            {showBars && (
+              <Bar yAxisId="bar" dataKey="total" radius={[8, 8, 3, 3]} barSize={22} animationDuration={900}>
+                {rows.map((r, i) => (
+                  <Cell key={i} fill="var(--hero-expense)" fillOpacity={r.key === current ? 0.3 : r.past ? 0.1 : 0.17} />
+                ))}
+                <LabelList dataKey="total" position="top" offset={6} content={(lp: object) => <BarTopLabel {...lp} fmt={barFmt} />} />
+              </Bar>
+            )}
             {shown.map((s) => {
               const c = colorOf(s.id, s.color);
               const dim = false;
@@ -223,34 +226,13 @@ function TrendTooltip({ active, payload, series, colorOf }: {
   );
 }
 
-type TickProps = { x?: number | string; y?: number | string; index?: number; payload?: { value: number } };
-
-/** Três marcas (inferior, meio, superior) levemente para dentro do domínio, para não cortar. */
-function scaleTicks([lo, hi]: [number, number]) {
-  const span = hi - lo;
-  return [lo + span * 0.08, lo + span * 0.5, lo + span * 0.92];
-}
-
-/** Marca de escala estilo visor de câmera: cantoneira fina + valor resumido; reanima ao mudar. */
-function ScaleTick({ x = 0, y = 0, index = 0, payload, side, fmt }: TickProps & { side: "left" | "right"; fmt: (v: number) => string }) {
-  const v = Math.max(0, payload?.value ?? 0);
-  const nx = Number(x), ny = Number(y);
-  const dir = side === "left" ? 1 : -1; // bracket aponta para dentro do gráfico
-  const ax = nx + dir * 2;
-  const arm = 5;
-  const vert = index === 0 ? -arm : index === 2 ? arm : 0; // └ embaixo, ┌ em cima, — no meio
-  const path = vert === 0
-    ? `M${ax} ${ny} h${dir * arm}`
-    : `M${ax + dir * arm} ${ny} h${-dir * arm} v${vert}`;
-  return (
-    <g key={`${side}-${index}-${Math.round(v)}`} className="scale-tick" style={{ animationDelay: `${index * 90}ms` }}>
-      <path d={path} fill="none" stroke="var(--muted-foreground)" strokeOpacity={0.45} strokeWidth={1} strokeLinecap="round" />
-      <text x={ax + dir * (arm + 2)} y={ny} dy={3} textAnchor={side === "left" ? "start" : "end"}
-        fill="var(--muted-foreground)" fillOpacity={0.6} fontSize={8} fontWeight={600} style={{ fontVariantNumeric: "tabular-nums" }}>
-        {fmt(v).replace(/^R\$\s?/, "")}
-      </text>
-    </g>
-  );
+/** Valor resumido com uma casa decimal: 2,5k / 12,3k / 850,0. */
+function compactOne(v: number) {
+  if (!Number.isFinite(v) || v === 0) return "0";
+  const a = Math.abs(v);
+  const sign = v < 0 ? "−" : "";
+  if (a >= 1000) return `${sign}${(a / 1000).toFixed(1).replace(".", ",")}k`;
+  return `${sign}${a.toFixed(1).replace(".", ",")}`;
 }
 
 /** Rótulo discreto no topo de cada barra (valor resumido), com entrada suave. */
