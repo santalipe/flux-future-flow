@@ -413,6 +413,8 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
         } else {
           list.push({ ...t, amount, id: uid(), date: at(month) });
         }
+        const createdAt = new Date().toISOString();
+        for (const item of list) item.createdAt = createdAt;
         // Lançamentos já efetuados impactam imediatamente o saldo da conta.
         const doneDelta = new Map<string, number>();
         for (const item of list) {
