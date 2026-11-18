@@ -124,6 +124,8 @@ function Lancamentos() {
     const cardIds = new Set(state.categories.filter((c) => c.isCard).map((c) => c.id));
     const all = activeTransactions(state).slice().sort((a, b) => a.date.localeCompare(b.date));
     const keep = (t: Transaction) => {
+      // Transferências entre contas têm histórico próprio e não entram aqui nem nos totais.
+      if (t.type === "transferencia") return false;
       const isInvoice = !!t.categoryId && cardIds.has(t.categoryId) && t.type === "despesa";
       if (filter === "Receitas" && t.type !== "receita") return false;
       if (filter === "Despesas" && (t.type !== "despesa" || isInvoice)) return false;
