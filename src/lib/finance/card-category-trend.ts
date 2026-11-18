@@ -21,18 +21,16 @@ export interface TrendPoint { key: string; past: boolean; total: number; values:
  * - Mês atual e futuros: max(planejado, usado); sem planejamento + "ainda cabe" viram "Sem planejamento".
  * A barra de fundo é o total das faturas do mês.
  */
-export function cardCategoryTrend(state: FinanceState, months: string[], current: string, cardId: string | "all" = "all", futureFrom?: string) {
-  const from = futureFrom ?? futureStart(current, []);
+export function cardCategoryTrend(state: FinanceState, months: string[], current: string, cardId: string | "all" = "all", _futureFrom?: string) {
   const series = new Map<string, TrendSeries>();
   const points: TrendPoint[] = months.map((key) => {
     const past = key < current;
-    const future = key >= from;
     const { rows, unassigned } = cardCategoryRows(state, [key], past ? "usado" : "planejado", cardId);
     const s0 = cardSummary(state, key, cardId);
     const values: Record<string, number> = {};
     let noPlan = unassigned;
-    // Meses futuros: o já usado sem categoria (parcelas lançadas) vira "Parcelas".
-    const installments = future ? Math.max(0, s0.used - rows.reduce((t, r) => t + r.used, 0)) : 0;
+    // Toda fatura: já usado (inclusive manual) sem categoria vira "Parcelas".
+    const installments = Math.max(0, s0.used - rows.reduce((t, r) => t + r.used, 0));
     if (installments > 0) {
       values[INSTALLMENTS_ID] = installments;
       noPlan = Math.max(0, noPlan - installments);

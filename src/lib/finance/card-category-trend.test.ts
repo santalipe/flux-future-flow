@@ -27,7 +27,8 @@ describe("cardCategoryTrend", () => {
   const { points } = cardCategoryTrend(state, ["2026-10", "2026-12"], "2026-11");
   it("mês passado: planejadas pelo usado, resto em sem planejamento", () => {
     assert.equal(points[0].values.mer, 250);
-    assert.equal(points[0].values[NO_PLAN_ID], 250); // 500 usado − 250 mercado
+    assert.equal(points[0].values[INSTALLMENTS_ID], 150); // 500 usado − 350 categorizado
+    assert.equal(points[0].values[NO_PLAN_ID], 100); // lazer sem planejamento
     assert.equal(points[0].total, 500);
   });
   it("mês futuro: sem planejamento inclui o ainda cabe", () => {
@@ -47,11 +48,17 @@ describe("parcelas e meses futuros", () => {
     assert.equal(futureStart("2026-11", ["2026-12"]), "2027-01");
     assert.equal(futureStart("2026-11", []), "2027-01");
   });
-  it("usado sem categoria em mês futuro vira Parcelas", () => {
+  it("usado sem categoria vira Parcelas em toda fatura", () => {
     const { points, series } = cardCategoryTrend(st, ["2026-12", "2027-01"], "2026-11", "all", "2027-01");
     assert.equal(points[1].values[INSTALLMENTS_ID], 300);
-    assert.equal(points[0].values[INSTALLMENTS_ID], undefined);
+    assert.equal(points[0].values[INSTALLMENTS_ID], undefined); // dezembro sem usado manual
     assert.ok(series.some((s) => s.name === "Parcelas"));
+  });
+  it("mês passado com usado manual e nada categorizado vira Parcelas", () => {
+    const s2 = { ...state, cardEntries: [{ id: "m", cardId: "card", month: "2026-09", description: "Valor atual da fatura", amount: 700, status: "usado" }] } as unknown as FinanceState;
+    const { points } = cardCategoryTrend(s2, ["2026-09"], "2026-11");
+    assert.equal(points[0].values[INSTALLMENTS_ID], 700);
+    assert.equal(points[0].values[NO_PLAN_ID], 0);
   });
 });
 
