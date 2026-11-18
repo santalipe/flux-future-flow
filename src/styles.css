@@ -574,3 +574,25 @@ html.dark body::after {
   100% { opacity: 1; transform: scale(1); }
 }
 .scale-tick { transform-box: fill-box; transform-origin: center; animation: scale-tick-in 650ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* Calculadora no padrão iOS */
+:root {
+  --calc-num: #e5e5ea; --calc-num-fg: #000;
+  --calc-fn: #c7c7cc; --calc-fn-fg: #000;
+  --calc-op: #ff9f0a; --calc-op-fg: #fff;
+}
+.dark {
+  --calc-num: #333335; --calc-num-fg: #fff;
+  --calc-fn: #5c5c5f; --calc-fn-fg: #fff;
+}
+.calc-ios-display { font-weight: 300; letter-spacing: -0.02em; line-height: 1.05; font-family: -apple-system, "SF Pro Display", system-ui, sans-serif; }
+.calc-ios-key {
+  aspect-ratio: 1; border-radius: 9999px; display: grid; place-items: center;
+  font-family: -apple-system, "SF Pro Display", system-ui, sans-serif;
+  font-size: 30px; font-weight: 400; line-height: 1;
+}
+.calc-ios-wide { aspect-ratio: auto; justify-items: start; padding-left: 26px; }
+.calc-ios-num { background: var(--calc-num); color: var(--calc-num-fg); }
+.calc-ios-fn { background: var(--calc-fn); color: var(--calc-fn-fg); font-size: 24px; font-weight: 500; }
+.calc-ios-op { background: var(--calc-op); color: var(--calc-op-fg); font-size: 34px; }
+.calc-ios-op-active { background: var(--calc-op-fg); color: var(--calc-op); font-size: 34px; }

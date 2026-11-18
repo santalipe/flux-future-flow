@@ -63,39 +63,37 @@ function useCalcState() {
   return state;
 }
 
+// Resultado → texto cru (vírgula decimal, sem milhar), até 9 dígitos como no iOS.
 function fmt(n: number): string {
   if (!Number.isFinite(n)) return "Erro";
+  if (n === 0) return "0";
   const abs = Math.abs(n);
-  const str = abs >= 1e12 ? n.toExponential(6) : String(Math.round(n * 1e10) / 1e10);
-  const [int, dec] = str.split(".");
-  const intFmt = Number(int).toLocaleString("pt-BR");
-  return dec !== undefined ? `${intFmt},${dec}` : intFmt;
+  let str: string;
+  if (abs >= 1e9 || abs < 1e-8) {
+    str = n.toExponential(5).replace(/\.?0+e/, "e").replace("e+", "e");
+  } else {
+    const intDigits = Math.max(1, Math.floor(Math.log10(abs)) + 1);
+    str = String(Number(n.toFixed(Math.max(0, 9 - intDigits))));
+  }
+  return str.replace(".", ",");
 }
 
-// Visor: sempre em reais, com exatamente 2 casas de centavos.
+// Visor no padrão do iOS: separador de milhar ".", decimal ",", sem símbolo.
 function fmtDisplay(raw: string): string {
-  if (raw === "Erro") return "Erro";
+  if (raw === "Erro" || raw.includes("e")) return raw;
   const neg = raw.startsWith("-");
-  const [intPart, decPart = ""] = raw.replace("-", "").split(",");
+  const clean = raw.replace("-", "").replace(/\./g, "");
+  const [intPart, decPart] = clean.split(",");
   const intFmt = Number(intPart || "0").toLocaleString("pt-BR");
-  const dec = `${decPart}00`.slice(0, 2);
-  return `${neg ? "-" : ""}R$ ${intFmt},${dec}`;
+  return `${neg ? "-" : ""}${intFmt}${decPart !== undefined ? `,${decPart}` : ""}`;
 }
 
-// Linhas de histórico e operação pendente, também em reais.
-function fmtCurrency(n: number): string {
-  if (!Number.isFinite(n)) return "Erro";
-  const s = Math.abs(n).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  return `${n < 0 ? "-" : ""}R$ ${s}`;
-}
+const fmtCurrency = (n: number) => (Number.isFinite(n) ? fmtDisplay(fmt(n)) : "Erro");
 
-// Texto para copiar: número puro, sem símbolo e sem separador de milhar.
+// Texto para copiar: número puro, sem separador de milhar.
 function copyText(raw: string): string {
   if (raw === "Erro") return "";
-  const neg = raw.startsWith("-");
-  const [intPart, decPart = ""] = raw.replace("-", "").split(",");
-  const dec = `${decPart}00`.slice(0, 2);
-  return `${neg ? "-" : ""}${intPart || "0"},${dec}`;
+  return raw.replace(/\./g, "");
 }
 
 const toNumber = (s: string) => Number(s.replace(/\./g, "").replace(",", ".")) || 0;
@@ -150,17 +148,18 @@ export function FloatingCalculator() {
     window.setTimeout(() => setCopied(false), 1200);
   }, []);
 
-  // Entrada contínua: os dígitos entram pelos centavos (1 → 0,01 · 15 → 0,15 · 1500 → 15,00).
+  // Entrada como no iOS: dígitos à direita, vírgula decimal, máx. 9 dígitos.
   const pressDigit = useCallback((d: string) => {
-    if (d === ",") return;
-    const cur = state.display;
+    const cur = state.display.replace(/\./g, "");
     const fresh = state.fresh || cur === "Erro";
-    const neg = !fresh && cur.startsWith("-");
-    const base = fresh ? 0 : Math.round(Math.abs(toNumber(cur)) * 100);
-    if (String(base).length >= 12) return;
-    const cents = base * 10 + Number(d);
-    const str = `${Math.floor(cents / 100)},${String(cents % 100).padStart(2, "0")}`;
-    setState({ display: neg ? `-${str}` : str, fresh: false });
+    if (fresh) {
+      setState({ display: d === "," ? "0," : d, fresh: false });
+      return;
+    }
+    if (d === "," && cur.includes(",")) return;
+    if (cur.replace(/[^0-9]/g, "").length >= 9 && d !== ",") return;
+    const next = (cur === "0" || cur === "-0") && d !== "," ? cur.replace("0", d) : cur + d;
+    setState({ display: next });
   }, []);
 
   const pressOp = useCallback((o: Op) => {
@@ -197,15 +196,10 @@ export function FloatingCalculator() {
   }, []);
 
   const backspace = useCallback(() => {
-    const cur = state.display;
-    if (state.fresh || cur === "Erro") {
-      setState({ display: "0" });
-      return;
-    }
-    const neg = cur.startsWith("-");
-    const cents = Math.floor(Math.round(Math.abs(toNumber(cur)) * 100) / 10);
-    const str = `${Math.floor(cents / 100)},${String(cents % 100).padStart(2, "0")}`;
-    setState({ display: neg && cents > 0 ? `-${str}` : str });
+    const cur = state.display.replace(/\./g, "");
+    if (state.fresh || cur === "Erro") return;
+    const next = cur.slice(0, -1);
+    setState({ display: next === "" || next === "-" ? "0" : next });
   }, []);
 
   const toggleSign = useCallback(() => {
@@ -228,6 +222,7 @@ export function FloatingCalculator() {
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
       const k = e.key;
       if (/^[0-9]$/.test(k)) pressDigit(k);
+      else if (k === "," || k === ".") pressDigit(",");
       else if ((e.metaKey || e.ctrlKey) && (k === "c" || k === "C")) copyDisplay();
             else if (k === "+") pressOp("+");
       else if (k === "-") pressOp("-");
@@ -251,30 +246,34 @@ export function FloatingCalculator() {
     return () => document.documentElement.removeAttribute("data-calc-open");
   }, [open]);
 
+  const typing = !fresh && display !== "0" && display !== "Erro";
   const keys = useMemo<Key[]>(
     () => [
-      { label: "C", onPress: clear, tone: "text-expense" },
-      { label: "±", onPress: toggleSign, tone: "text-muted-foreground" },
-      { label: "%", onPress: percent, tone: "text-muted-foreground" },
-      { label: "÷", onPress: () => pressOp("÷"), tone: "text-info" },
+      typing
+        ? { label: "⌫", onPress: backspace, tone: "fn" }
+        : { label: "AC", onPress: clear, tone: "fn" },
+      { label: "±", onPress: toggleSign, tone: "fn" },
+      { label: "%", onPress: percent, tone: "fn" },
+      { label: "÷", onPress: () => pressOp("÷"), tone: "op" },
       { label: "7", onPress: () => pressDigit("7"), digit: true },
       { label: "8", onPress: () => pressDigit("8"), digit: true },
       { label: "9", onPress: () => pressDigit("9"), digit: true },
-      { label: "×", onPress: () => pressOp("×"), tone: "text-info" },
+      { label: "×", onPress: () => pressOp("×"), tone: "op" },
       { label: "4", onPress: () => pressDigit("4"), digit: true },
       { label: "5", onPress: () => pressDigit("5"), digit: true },
       { label: "6", onPress: () => pressDigit("6"), digit: true },
-      { label: "-", onPress: () => pressOp("-"), tone: "text-info" },
+      { label: "−", onPress: () => pressOp("-"), tone: "op" },
       { label: "1", onPress: () => pressDigit("1"), digit: true },
       { label: "2", onPress: () => pressDigit("2"), digit: true },
       { label: "3", onPress: () => pressDigit("3"), digit: true },
-      { label: "+", onPress: () => pressOp("+"), tone: "text-info" },
-      { label: "0", onPress: () => pressDigit("0"), digit: true },
-      { label: "00", onPress: () => { pressDigit("0"); pressDigit("0"); }, digit: true },
-      { label: "=", onPress: pressEqual, tone: "bg-primary text-primary-foreground" },
+      { label: "+", onPress: () => pressOp("+"), tone: "op" },
+      { label: "0", onPress: () => pressDigit("0"), digit: true, span: true },
+      { label: ",", onPress: () => pressDigit(","), digit: true },
+      { label: "=", onPress: pressEqual, tone: "op" },
     ],
-    [clear, toggleSign, percent, pressOp, pressDigit, pressEqual]
+    [typing, backspace, clear, toggleSign, percent, pressOp, pressDigit, pressEqual]
   );
+  const opSym = (l: string) => (l === "−" ? "-" : l);
 
   return (
     <>
@@ -375,43 +374,38 @@ export function FloatingCalculator() {
               </div>
             )}
 
-            <div className="mb-3 mt-auto rounded-2xl bg-muted/60 px-3 py-2.5 text-right">
-              <div className="h-4 text-[11px] text-muted-foreground tabular-nums">
-                {acc !== null && op ? `${fmtCurrency(acc)} ${op}` : "\u00A0"}
+            <div className="mb-3 mt-auto px-2 text-right">
+              <div className="h-5 text-[15px] text-muted-foreground tabular-nums">
+                {acc !== null && op ? `${fmtCurrency(acc)} ${op === "-" ? "−" : op}` : "\u00A0"}
               </div>
               <div
-                className="truncate text-2xl font-semibold tabular-nums tracking-tight"
+                className={`calc-ios-display truncate tabular-nums ${
+                  fmtDisplay(display).length > 9 ? "text-[34px]" : fmtDisplay(display).length > 7 ? "text-[42px]" : "text-[52px]"
+                }`}
                 aria-live="polite"
               >
                 {fmtDisplay(display)}
               </div>
             </div>
 
-            <div className="grid grid-cols-4 gap-1.5 [&>button]:h-[clamp(2.75rem,9vh,3.75rem)]">
-              {keys.map((k, idx) => (
-                <button
-                  key={k.label}
-                  ref={(el) => { keyRefs.current[idx] = el; }}
-                  type="button"
-                  onClick={() => fireKey(idx, k.onPress)}
-                  onAnimationEnd={() => keyRefs.current[idx]?.classList.remove("calc-key-fired")}
-                  className={`calc-key grid h-12 place-items-center rounded-2xl ${
-                    k.span ? "col-span-2" : ""
-                  } ${
-                    k.tone?.includes("bg-primary")
-                      ? "bg-primary text-primary-foreground shadow-sm"
-                      : k.digit
-                        ? "bg-muted/60 hover:bg-muted"
-                        : "bg-muted/25 hover:bg-muted/60"
-                  } ${
-                    k.digit && !k.tone?.includes("bg-primary")
-                      ? "text-lg font-semibold"
-                      : "text-[15px] font-medium"
-                  } ${k.tone && !k.tone.includes("bg-primary") ? k.tone : ""}`}
-                >
-                  {k.label}
-                </button>
-              ))}
+            <div className="grid grid-cols-4 gap-2.5">
+              {keys.map((k, idx) => {
+                const active = k.tone === "op" && k.label !== "=" && op === opSym(k.label) && fresh;
+                return (
+                  <button
+                    key={k.label}
+                    ref={(el) => { keyRefs.current[idx] = el; }}
+                    type="button"
+                    onClick={() => fireKey(idx, k.onPress)}
+                    onAnimationEnd={() => keyRefs.current[idx]?.classList.remove("calc-key-fired")}
+                    className={`calc-key calc-ios-key ${k.span ? "col-span-2 calc-ios-wide" : ""} ${
+                      k.tone === "op" ? (active ? "calc-ios-op-active" : "calc-ios-op") : k.tone === "fn" ? "calc-ios-fn" : "calc-ios-num"
+                    }`}
+                  >
+                    {k.label}
+                  </button>
+                );
+              })}
             </div>
             <p className="mt-2 hidden px-1 text-[10px] text-muted-foreground lg:block">
               Teclado: números, + - * / Enter, Backspace, Esc
