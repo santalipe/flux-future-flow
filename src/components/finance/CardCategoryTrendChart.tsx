@@ -29,7 +29,7 @@ function allMonthKeys(entryMonths: string[], current: string) {
   return out;
 }
 
-type Menu = "cat" | "card" | "month" | null;
+type Menu = "cat" | "card" | "month" | "future" | null;
 
 /** Evolução mensal de cada categoria do cartão: linhas por categoria + barras do total das faturas. */
 export function CardCategoryTrendChart() {
@@ -50,11 +50,13 @@ export function CardCategoryTrendChart() {
 
   const [csvByMonth] = usePersistedState<Record<string, unknown[]>>("ora.csvPurchases", {});
   const futureFrom = futureStart(current, Object.keys(csvByMonth).filter((k) => (csvByMonth[k] as unknown[])?.length));
+  const [futureSel, setFutureSel] = usePersistedState<string[] | null>("ora.trend.futureMonths", null);
+  const futureMonths = futureSel ?? allKeys.filter((k) => k >= futureFrom);
   const validCard = cardId === "all" || cards.some((c) => c.id === cardId) ? cardId : "all";
   const months = allKeys.filter((k) => !hiddenMonths.includes(k));
   const { series, points } = useMemo(
-    () => cardCategoryTrend(state, months.length ? months : [current], current, validCard, futureFrom),
-    [state, months.join(), current, validCard, futureFrom],
+    () => cardCategoryTrend(state, months.length ? months : [current], current, validCard, futureMonths),
+    [state, months.join(), current, validCard, futureMonths.join()],
   );
   const noPlanColor = "var(--muted-foreground)";
   const colorOf = (id: string, c: string) => (id === NO_PLAN_ID ? noPlanColor : displayColor(c, dark));
@@ -109,9 +111,9 @@ export function CardCategoryTrendChart() {
         {menu && (
           <>
             <button type="button" aria-label="Fechar" className="fixed inset-0 z-20 cursor-default" onClick={() => setMenu(null)} />
-            <div className="absolute right-12 top-9 z-30 max-h-[min(14rem,62vh)] w-56 overflow-y-auto rounded-2xl border bg-popover/95 p-1.5 text-xs shadow-lg backdrop-blur animate-in fade-in zoom-in-95">
-              <div className="mb-1 grid grid-cols-3 gap-0.5 rounded-xl bg-muted/50 p-0.5 text-[10px] font-semibold">
-                {([["card", "Cartões"], ["cat", "Categorias"], ["month", "Meses"]] as const).map(([k, t]) => (
+            <div className="absolute right-12 top-9 z-30 max-h-[min(14rem,62vh)] w-64 overflow-y-auto rounded-2xl border bg-popover/95 p-1.5 text-xs shadow-lg backdrop-blur animate-in fade-in zoom-in-95">
+              <div className="mb-1 grid grid-cols-4 gap-0.5 rounded-xl bg-muted/50 p-0.5 text-[10px] font-semibold">
+                {([["card", "Cartões"], ["cat", "Categorias"], ["month", "Meses"], ["future", "Futuras"]] as const).map(([k, t]) => (
                   <button key={k} type="button" onClick={() => setMenu(k)}
                     className={`press rounded-lg py-1 transition-colors ${menu === k ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"}`}>{t}</button>
                 ))}
@@ -124,6 +126,17 @@ export function CardCategoryTrendChart() {
                   <MenuItem on={hiddenCats.length === 0} onClick={() => setHiddenCats(hiddenCats.length ? [] : series.map((s) => s.id))}>Todas</MenuItem>
                   {series.map((s) => (
                     <MenuItem key={s.id} on={!hiddenCats.includes(s.id)} color={colorOf(s.id, s.color)} onClick={() => toggle(hiddenCats, setHiddenCats, s.id)}>{s.name}</MenuItem>
+                  ))}
+                </>
+              )}
+              {menu === "future" && (
+                <>
+                  <p className="px-2 py-1 text-[10px] text-muted-foreground">Meses tratados como faturas futuras</p>
+                  <MenuItem on={futureSel === null} onClick={() => setFutureSel(null)}>Automático (após último CSV)</MenuItem>
+                  {allKeys.map((k) => (
+                    <MenuItem key={k} on={futureMonths.includes(k)} onClick={() => setFutureSel(futureMonths.includes(k) ? futureMonths.filter((x) => x !== k) : [...futureMonths, k])}>
+                      <span className="capitalize">{label(k, baseYear)}</span>
+                    </MenuItem>
                   ))}
                 </>
               )}
@@ -210,7 +223,7 @@ function TrendTooltip({ active, payload, series, colorOf }: {
   return (
     <div className="min-w-[200px] space-y-1 rounded-2xl border bg-popover/95 px-3 py-2 text-xs text-popover-foreground shadow-lg backdrop-blur">
       <div className="mb-1 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-        <span>{String(row.label)}</span><span className="normal-case tracking-normal">{row.past ? "usado" : "planejado"}</span>
+        <span>{String(row.label)}</span><span className="normal-case tracking-normal">{row.past ? "fatura" : "futura"}</span>
       </div>
       <div className="flex justify-between gap-4 font-semibold"><span>Fatura</span><span className="tabular-nums">{brl(Number(row.total))}</span></div>
       {list.map((s) => (

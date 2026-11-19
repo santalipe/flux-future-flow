@@ -17,35 +17,34 @@ export interface TrendPoint { key: string; past: boolean; total: number; values:
 
 /**
  * Evolução mensal das categorias do cartão.
- * - Meses passados: valor usado; categorias sem planejamento + sem categoria viram "Sem planejamento".
- * - Mês atual e futuros: max(planejado, usado); sem planejamento + "ainda cabe" viram "Sem planejamento".
- * A barra de fundo é o total das faturas do mês.
+ * - Categorias planejadas: sempre max(planejado, já usado).
+ * - Faturas futuras (selecionadas): "Sem planejamento" = ainda cabe; já usado sem categoria = "Parcelas";
+ *   categorias sem planejamento com gasto usado ganham linha própria.
+ * - Demais faturas: "Sem planejamento" = ainda cabe + usado das categorias sem planejamento
+ *   + diferença entre o usado total e o usado com categoria.
  */
-export function cardCategoryTrend(state: FinanceState, months: string[], current: string, cardId: string | "all" = "all", _futureFrom?: string) {
+export function cardCategoryTrend(state: FinanceState, months: string[], current: string, cardId: string | "all" = "all", future?: string[] | string) {
+  const isFuture = (k: string) => Array.isArray(future) ? future.includes(k) : k >= (future ?? futureStart(current, []));
   const series = new Map<string, TrendSeries>();
   const points: TrendPoint[] = months.map((key) => {
-    const past = key < current;
-    const { rows, unassigned } = cardCategoryRows(state, [key], past ? "usado" : "planejado", cardId);
-    const s0 = cardSummary(state, key, cardId);
+    const fut = isFuture(key);
+    const { rows } = cardCategoryRows(state, [key], "planejado", cardId);
+    const s = cardSummary(state, key, cardId);
     const values: Record<string, number> = {};
-    let noPlan = unassigned;
-    // Toda fatura: já usado (inclusive manual) sem categoria vira "Parcelas".
-    const installments = Math.max(0, s0.used - rows.reduce((t, r) => t + r.used, 0));
-    if (installments > 0) {
-      values[INSTALLMENTS_ID] = installments;
-      noPlan = Math.max(0, noPlan - installments);
-    }
+    const gap = Math.max(0, s.used - rows.reduce((t, r) => t + r.used, 0));
+    let noPlan = Math.max(0, s.remaining);
+    if (fut) { if (gap > 0) values[INSTALLMENTS_ID] = gap; }
+    else noPlan += gap;
     for (const r of rows) {
-      // Meses atuais/futuros: categoria com gasto já usado (ex.: parcela) ganha linha própria.
-      if (r.planned > 0 || (!past && r.used !== 0)) {
-        values[r.cat.id] = (values[r.cat.id] ?? 0) + r.value;
+      const v = Math.max(r.planned, r.used);
+      if (r.planned > 0 || (fut && r.used !== 0)) {
+        values[r.cat.id] = (values[r.cat.id] ?? 0) + (r.planned > 0 ? v : r.used);
         if (!series.has(r.cat.id)) series.set(r.cat.id, { id: r.cat.id, name: r.cat.name, color: r.cat.color });
-      } else noPlan += r.value;
+      } else noPlan += r.used;
     }
     values[NO_PLAN_ID] = noPlan;
-    const s = cardSummary(state, key, cardId);
-    const total = past ? s.used : Math.max(s.planned, s.used);
-    return { key, past, total, values };
+    const total = Math.max(s.planned, s.used);
+    return { key, past: !fut, total, values };
   });
   const list = [...series.values()].sort((a, b) =>
     points.reduce((t, p) => t + (p.values[b.id] ?? 0), 0) - points.reduce((t, p) => t + (p.values[a.id] ?? 0), 0));
