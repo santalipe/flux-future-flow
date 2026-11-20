@@ -294,7 +294,7 @@ export function FloatingCalculator() {
           role="dialog"
           aria-label="Calculadora"
         >
-          <div className="flex h-full flex-col border-l bg-card/95 p-3 pr-[max(env(safe-area-inset-right),12px)] shadow-card backdrop-blur-xl">
+          <div className="flex h-full flex-col border-l bg-card/95 p-3 pt-[max(env(safe-area-inset-top),12px)] pb-[max(env(safe-area-inset-bottom),12px)] pr-[max(env(safe-area-inset-right),12px)] shadow-card backdrop-blur-xl">
             <div className="mb-2 flex items-center justify-between px-1">
               <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                 Calculadora
@@ -374,13 +374,13 @@ export function FloatingCalculator() {
               </div>
             )}
 
-            <div className="mb-3 mt-auto px-2 text-right">
+            <div className="mb-2 mt-auto shrink-0 px-2 text-right">
               <div className="h-5 text-[15px] text-muted-foreground tabular-nums">
                 {acc !== null && op ? `${fmtCurrency(acc)} ${op === "-" ? "−" : op}` : "\u00A0"}
               </div>
               <div
                 className={`calc-ios-display truncate tabular-nums ${
-                  fmtDisplay(display).length > 9 ? "text-[34px]" : fmtDisplay(display).length > 7 ? "text-[42px]" : "text-[52px]"
+                  fmtDisplay(display).length > 9 ? "text-[clamp(24px,7vh,34px)]" : fmtDisplay(display).length > 7 ? "text-[clamp(28px,8.5vh,42px)]" : "text-[clamp(32px,10vh,52px)]"
                 }`}
                 aria-live="polite"
               >
@@ -388,7 +388,7 @@ export function FloatingCalculator() {
               </div>
             </div>
 
-            <div className="grid grid-cols-4 gap-2.5">
+            <div className="grid min-h-0 flex-1 max-h-[23rem] grid-cols-4 grid-rows-5 gap-[clamp(6px,1.6vh,10px)]">
               {keys.map((k, idx) => {
                 const active = k.tone === "op" && k.label !== "=" && op === opSym(k.label) && fresh;
                 return (

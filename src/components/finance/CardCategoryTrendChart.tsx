@@ -6,7 +6,7 @@ import { useBrl } from "@/lib/finance/money";
 import { usePrivacy } from "@/lib/finance/privacy";
 import { cardCategories, currentMonthKey, monthKey } from "@/lib/finance/cards";
 import { HORIZON_END_YEAR } from "@/lib/finance/calc";
-import { cardCategoryTrend, futureStart, NO_PLAN_ID } from "@/lib/finance/card-category-trend";
+import { cardCategoryTrend, NO_PLAN_ID } from "@/lib/finance/card-category-trend";
 import { displayColor, useIsDark } from "@/lib/finance/display-color";
 import { usePersistedState } from "@/lib/use-persisted-state";
 
@@ -48,10 +48,8 @@ export function CardCategoryTrendChart() {
   const [menu, setMenu] = useState<Menu>(null);
   const [focus, setFocus] = useState<string | null>(null);
 
-  const [csvByMonth] = usePersistedState<Record<string, unknown[]>>("ora.csvPurchases", {});
-  const futureFrom = futureStart(current, Object.keys(csvByMonth).filter((k) => (csvByMonth[k] as unknown[])?.length));
   const [futureSel, setFutureSel] = usePersistedState<string[] | null>("ora.trend.futureMonths", null);
-  const futureMonths = futureSel ?? allKeys.filter((k) => k >= futureFrom);
+  const futureMonths = futureSel ?? [];
   const validCard = cardId === "all" || cards.some((c) => c.id === cardId) ? cardId : "all";
   const months = allKeys.filter((k) => !hiddenMonths.includes(k));
   const { series, points } = useMemo(
@@ -132,7 +130,7 @@ export function CardCategoryTrendChart() {
               {menu === "future" && (
                 <>
                   <p className="px-2 py-1 text-[10px] text-muted-foreground">Meses tratados como faturas futuras</p>
-                  <MenuItem on={futureSel === null} onClick={() => setFutureSel(null)}>Automático (após último CSV)</MenuItem>
+                  <MenuItem on={futureMonths.length === 0} onClick={() => setFutureSel([])}>Nenhuma</MenuItem>
                   {allKeys.map((k) => (
                     <MenuItem key={k} on={futureMonths.includes(k)} onClick={() => setFutureSel(futureMonths.includes(k) ? futureMonths.filter((x) => x !== k) : [...futureMonths, k])}>
                       <span className="capitalize">{label(k, baseYear)}</span>

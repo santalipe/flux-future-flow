@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { cardCategoryTrend, futureStart, INSTALLMENTS_ID, NO_PLAN_ID } from "./card-category-trend";
+import { cardCategoryTrend, INSTALLMENTS_ID, NO_PLAN_ID } from "./card-category-trend";
 import type { FinanceState } from "./types";
 
 const state = {
@@ -44,10 +44,6 @@ describe("parcelas e meses futuros", () => {
     { id: "c1", cardId: "card", month: "2027-01", description: "Valor atual da fatura", amount: 300, status: "usado" },
     { id: "c2", cardId: "card", month: "2027-01", categoryId: "mer", description: "p", amount: 400, status: "previsto" },
   ] } as unknown as FinanceState;
-  it("futuro começa após o último CSV", () => {
-    assert.equal(futureStart("2026-11", ["2026-12"]), "2027-01");
-    assert.equal(futureStart("2026-11", []), "2027-01");
-  });
   it("usado sem categoria vira Parcelas em toda fatura", () => {
     const { points, series } = cardCategoryTrend(st, ["2026-12", "2027-01"], "2026-11", "all", "2027-01");
     assert.equal(points[1].values[INSTALLMENTS_ID], 300);

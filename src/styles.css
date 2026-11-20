@@ -587,12 +587,13 @@ html.dark body::after {
 }
 .calc-ios-display { font-weight: 300; letter-spacing: -0.02em; line-height: 1.05; font-family: -apple-system, "SF Pro Display", system-ui, sans-serif; }
 .calc-ios-key {
-  aspect-ratio: 1; border-radius: 9999px; display: grid; place-items: center;
+  aspect-ratio: 1; height: 100%; max-width: 100%; min-height: 0; justify-self: center;
+  border-radius: 9999px; display: grid; place-items: center;
   font-family: -apple-system, "SF Pro Display", system-ui, sans-serif;
-  font-size: 30px; font-weight: 400; line-height: 1;
+  font-size: clamp(18px, 6.5vh, 30px); font-weight: 400; line-height: 1;
 }
-.calc-ios-wide { aspect-ratio: auto; justify-items: start; padding-left: 26px; }
+.calc-ios-wide { aspect-ratio: auto; width: 100%; justify-items: start; padding-left: 26px; }
 .calc-ios-num { background: var(--calc-num); color: var(--calc-num-fg); }
-.calc-ios-fn { background: var(--calc-fn); color: var(--calc-fn-fg); font-size: 24px; font-weight: 500; }
-.calc-ios-op { background: var(--calc-op); color: var(--calc-op-fg); font-size: 34px; }
-.calc-ios-op-active { background: var(--calc-op-fg); color: var(--calc-op); font-size: 34px; }
+.calc-ios-fn { background: var(--calc-fn); color: var(--calc-fn-fg); font-size: clamp(15px, 5vh, 24px); font-weight: 500; }
+.calc-ios-op { background: var(--calc-op); color: var(--calc-op-fg); font-size: clamp(20px, 7vh, 34px); }
+.calc-ios-op-active { background: var(--calc-op-fg); color: var(--calc-op); font-size: clamp(20px, 7vh, 34px); }

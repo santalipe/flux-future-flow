@@ -5,13 +5,6 @@ import { cardSummary } from "./cards";
 export const NO_PLAN_ID = "__sem_plano__";
 export const INSTALLMENTS_ID = "__parcelas__";
 
-/** Primeiro mês "futuro": o seguinte ao último mês com CSV importado; sem CSV, dois meses após o atual. */
-export function futureStart(current: string, csvMonths: string[]): string {
-  const add = (k: string, n: number) => { const [y, m] = k.split("-").map(Number); const d = new Date(y, m - 1 + n, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; };
-  const last = [...csvMonths].sort().pop();
-  return last && last >= current ? add(last, 1) : add(current, 2);
-}
-
 export interface TrendSeries { id: string; name: string; color: string }
 export interface TrendPoint { key: string; past: boolean; total: number; values: Record<string, number> }
 
@@ -24,7 +17,7 @@ export interface TrendPoint { key: string; past: boolean; total: number; values:
  *   + diferença entre o usado total e o usado com categoria.
  */
 export function cardCategoryTrend(state: FinanceState, months: string[], current: string, cardId: string | "all" = "all", future?: string[] | string) {
-  const isFuture = (k: string) => Array.isArray(future) ? future.includes(k) : k >= (future ?? futureStart(current, []));
+  const isFuture = (k: string) => Array.isArray(future) ? future.includes(k) : (future !== undefined && k >= future);
   const series = new Map<string, TrendSeries>();
   const points: TrendPoint[] = months.map((key) => {
     const fut = isFuture(key);
