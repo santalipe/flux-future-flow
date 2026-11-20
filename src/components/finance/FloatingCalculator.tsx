@@ -246,12 +246,9 @@ export function FloatingCalculator() {
     return () => document.documentElement.removeAttribute("data-calc-open");
   }, [open]);
 
-  const typing = !fresh && display !== "0" && display !== "Erro";
   const keys = useMemo<Key[]>(
     () => [
-      typing
-        ? { label: "⌫", onPress: backspace, tone: "fn" }
-        : { label: "AC", onPress: clear, tone: "fn" },
+      { label: "AC", onPress: clear, tone: "fn" },
       { label: "±", onPress: toggleSign, tone: "fn" },
       { label: "%", onPress: percent, tone: "fn" },
       { label: "÷", onPress: () => pressOp("÷"), tone: "op" },
@@ -271,7 +268,7 @@ export function FloatingCalculator() {
       { label: ",", onPress: () => pressDigit(","), digit: true },
       { label: "=", onPress: pressEqual, tone: "op" },
     ],
-    [typing, backspace, clear, toggleSign, percent, pressOp, pressDigit, pressEqual]
+    [clear, toggleSign, percent, pressOp, pressDigit, pressEqual]
   );
   const opSym = (l: string) => (l === "−" ? "-" : l);
 
@@ -388,7 +385,7 @@ export function FloatingCalculator() {
               </div>
             </div>
 
-            <div className="grid min-h-0 flex-1 max-h-[23rem] grid-cols-4 grid-rows-5 gap-[clamp(6px,1.6vh,10px)]">
+            <div className="grid h-[312px] shrink-0 grid-cols-4 grid-rows-5 gap-2">
               {keys.map((k, idx) => {
                 const active = k.tone === "op" && k.label !== "=" && op === opSym(k.label) && fresh;
                 return (
