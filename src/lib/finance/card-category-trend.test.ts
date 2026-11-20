@@ -24,17 +24,17 @@ const state = {
 } as unknown as FinanceState;
 
 describe("cardCategoryTrend", () => {
-  const { points } = cardCategoryTrend(state, ["2026-10", "2026-12"], "2026-11");
-  it("mês passado: planejadas pelo usado, resto em sem planejamento", () => {
-    assert.equal(points[0].values.mer, 250);
-    assert.equal(points[0].values[INSTALLMENTS_ID], 150); // 500 usado − 350 categorizado
-    assert.equal(points[0].values[NO_PLAN_ID], 100); // lazer sem planejamento
+  const { points } = cardCategoryTrend(state, ["2026-10", "2026-12"], "2026-11", "all", ["2026-12"]);
+  it("fatura não futura: diferença e sem planejamento somam em Sem planejamento", () => {
+    assert.equal(points[0].values.mer, 300); // max(planejado, usado)
+    assert.equal(points[0].values[INSTALLMENTS_ID], undefined);
+    assert.equal(points[0].values[NO_PLAN_ID], 250); // 100 lazer + 150 diferença
     assert.equal(points[0].total, 500);
   });
   it("mês futuro: sem planejamento inclui o ainda cabe", () => {
     assert.equal(points[1].values.mer, 400);
     assert.equal(points[1].values.lazer, 50); // gasto já usado ganha linha própria
-    assert.equal(points[1].values[NO_PLAN_ID], 550); // ainda cabe
+    assert.equal(points[1].values[NO_PLAN_ID], 600); // ainda cabe da fatura
     assert.equal(points[1].total, 1000);
   });
 });
@@ -54,11 +54,13 @@ describe("parcelas e meses futuros", () => {
     assert.equal(points[0].values[INSTALLMENTS_ID], undefined); // dezembro sem usado manual
     assert.ok(series.some((s) => s.name === "Parcelas"));
   });
-  it("mês passado com usado manual e nada categorizado vira Parcelas", () => {
+  it("usado manual sem categoria: Parcelas só em fatura futura", () => {
     const s2 = { ...state, cardEntries: [{ id: "m", cardId: "card", month: "2026-09", description: "Valor atual da fatura", amount: 700, status: "usado" }] } as unknown as FinanceState;
     const { points } = cardCategoryTrend(s2, ["2026-09"], "2026-11");
-    assert.equal(points[0].values[INSTALLMENTS_ID], 700);
-    assert.equal(points[0].values[NO_PLAN_ID], 0);
+    assert.equal(points[0].values[INSTALLMENTS_ID], undefined);
+    assert.equal(points[0].values[NO_PLAN_ID], 700); // não futura: diferença vai para Sem planejamento
+    const f = cardCategoryTrend(s2, ["2026-09"], "2026-11", "all", ["2026-09"]);
+    assert.equal(f.points[0].values[INSTALLMENTS_ID], 700);
   });
 });
 
