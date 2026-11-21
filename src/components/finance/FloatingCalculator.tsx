@@ -291,7 +291,7 @@ export function FloatingCalculator() {
           role="dialog"
           aria-label="Calculadora"
         >
-          <div className="flex h-full flex-col border-l bg-card/95 p-3 pt-[max(env(safe-area-inset-top),12px)] pb-[max(env(safe-area-inset-bottom),12px)] pr-[max(env(safe-area-inset-right),12px)] shadow-card backdrop-blur-xl">
+          <div className="flex h-full flex-col overflow-y-auto border-l bg-card/95 p-3 pt-[max(env(safe-area-inset-top),12px)] pb-[max(env(safe-area-inset-bottom),12px)] pr-[max(env(safe-area-inset-right),12px)] shadow-card backdrop-blur-xl">
             <div className="mb-2 flex items-center justify-between px-1">
               <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                 Calculadora
