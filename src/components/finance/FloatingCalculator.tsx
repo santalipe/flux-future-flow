@@ -292,7 +292,7 @@ export function FloatingCalculator() {
           aria-label="Calculadora"
         >
           <div className="flex h-full flex-col overflow-y-auto border-l bg-card/95 p-3 pt-[max(env(safe-area-inset-top),12px)] pb-[max(env(safe-area-inset-bottom),12px)] pr-[max(env(safe-area-inset-right),12px)] shadow-card backdrop-blur-xl">
-            <div className="mb-2 flex items-center justify-between px-1">
+            <div className="mb-2 flex items-center justify-between px-1 [@media(max-height:430px)]:mb-1">
               <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                 Calculadora
               </span>
@@ -371,8 +371,8 @@ export function FloatingCalculator() {
               </div>
             )}
 
-            <div className="mb-2 mt-auto shrink-0 px-2 text-right">
-              <div className="h-5 text-[15px] text-muted-foreground tabular-nums">
+            <div className="mb-2 mt-auto shrink-0 px-2 text-right [@media(max-height:430px)]:mb-1">
+              <div className="h-5 text-[15px] text-muted-foreground tabular-nums [@media(max-height:430px)]:h-4 [@media(max-height:430px)]:text-[12px]">
                 {acc !== null && op ? `${fmtCurrency(acc)} ${op === "-" ? "−" : op}` : "\u00A0"}
               </div>
               <div
@@ -385,7 +385,7 @@ export function FloatingCalculator() {
               </div>
             </div>
 
-            <div className="grid h-[312px] shrink-0 grid-cols-4 grid-rows-5 gap-2">
+            <div className="grid h-[312px] shrink-0 grid-cols-4 grid-rows-5 gap-2 [@media(max-height:430px)]:h-[264px] [@media(max-height:430px)]:gap-1.5">
               {keys.map((k, idx) => {
                 const active = k.tone === "op" && k.label !== "=" && op === opSym(k.label) && fresh;
                 return (
