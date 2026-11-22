@@ -292,7 +292,7 @@ export function FloatingCalculator() {
           aria-label="Calculadora"
         >
           <div className="flex h-full flex-col overflow-y-auto border-l bg-card/95 p-3 pt-[max(env(safe-area-inset-top),12px)] pb-[max(env(safe-area-inset-bottom),12px)] pr-[max(env(safe-area-inset-right),12px)] shadow-card backdrop-blur-xl">
-            <div className="mb-2 flex items-center justify-between px-1 [@media(max-height:430px)]:mb-1">
+            <div className="mb-2 flex shrink-0 items-center justify-between px-1 [@media(max-height:430px)]:mb-1">
               <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                 Calculadora
               </span>
@@ -338,7 +338,7 @@ export function FloatingCalculator() {
             </div>
 
             {showHistory && (
-              <div className="mb-2 max-h-32 overflow-y-auto rounded-2xl bg-muted/40 px-3 py-2">
+              <div className="mb-2 max-h-32 shrink-0 overflow-y-auto rounded-2xl bg-muted/40 px-3 py-2">
                 {history.length === 0 ? (
                   <p className="text-[11px] text-muted-foreground">Sem contas nesta sessão.</p>
                 ) : (
