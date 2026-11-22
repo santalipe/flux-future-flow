@@ -1,3 +1,4 @@
+import { isInstallmentPurchase } from "@/lib/finance/card-category-trend";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import {
@@ -612,6 +613,13 @@ function EntriesList({
   // Subtotal do bloco "sem planejamento": soma do já usado dessas categorias.
   const noPlan = groups.filter((g) => g.planned <= 0);
   const noPlanUsed = noPlan.reduce((s, g) => s + g.used, 0);
+  // Subtotal das parcelas: compras parceladas + gastos na categoria "Parcelas" (mesma regra do gráfico).
+  const parcelItems = listed.filter((e) => {
+    const name = categories.find((c) => c.id === e.categoryId)?.name ?? "";
+    return isInstallmentPurchase(e.description)
+      || name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase() === "parcelas";
+  });
+  const parcelTotal = parcelItems.reduce((s, e) => s + e.amount, 0);
 
   if (listed.length === 0) {
     return (
@@ -624,6 +632,20 @@ function EntriesList({
   return (
     <>
       <section className="rounded-3xl border bg-card shadow-soft overflow-hidden py-1">
+        {parcelItems.length > 0 && (
+          <>
+            <div className="flex min-h-9 items-center gap-2.5 px-3 py-1">
+              <span className="inline-flex h-7 w-[92px] shrink-0 items-center justify-center rounded-full bg-matrix-subtotal text-sm font-semibold tabular-nums text-foreground">
+                <MoneyWithCents value={parcelTotal} brlFn={brl} />
+              </span>
+              <span className="flex min-w-0 flex-1 items-baseline gap-1.5">
+                <span className="truncate text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Parcelas</span>
+                <span className="shrink-0 whitespace-nowrap text-[10px] tabular-nums text-muted-foreground">no mês · {parcelItems.length}</span>
+              </span>
+            </div>
+            <div aria-hidden className="mx-4 my-1.5 h-px bg-border/70" />
+          </>
+        )}
         {groups.map((g, gi) => {
           const open = openGroups[g.key] ?? true;
           const divider = gi > 0 && g.planned <= 0 && groups[gi - 1].planned > 0;

@@ -39,24 +39,27 @@ describe("cardCategoryTrend", () => {
   });
 });
 
-describe("parcelas e meses futuros", () => {
-  const st = { ...state, cardEntries: [...state.cardEntries,
-    { id: "c1", cardId: "card", month: "2027-01", description: "Valor atual da fatura", amount: 300, status: "usado" },
-    { id: "c2", cardId: "card", month: "2027-01", categoryId: "mer", description: "p", amount: 400, status: "previsto" },
-  ] } as unknown as FinanceState;
-  it("usado sem categoria vira Parcelas em toda fatura", () => {
-    const { points, series } = cardCategoryTrend(st, ["2026-12", "2027-01"], "2026-11", "all", "2027-01");
-    assert.equal(points[1].values[INSTALLMENTS_ID], 300);
-    assert.equal(points[0].values[INSTALLMENTS_ID], undefined); // dezembro sem usado manual
-    assert.ok(series.some((s) => s.name === "Parcelas"));
-  });
-  it("usado manual sem categoria: Parcelas só em fatura futura", () => {
+describe("diferença sem categoria não vira Parcelas", () => {
+  it("fatura futura: diferença do usado manual fica fora de Parcelas", () => {
     const s2 = { ...state, cardEntries: [{ id: "m", cardId: "card", month: "2026-09", description: "Valor atual da fatura", amount: 700, status: "usado" }] } as unknown as FinanceState;
-    const { points } = cardCategoryTrend(s2, ["2026-09"], "2026-11");
-    assert.equal(points[0].values[INSTALLMENTS_ID], undefined);
-    assert.equal(points[0].values[NO_PLAN_ID], 700); // não futura: diferença vai para Sem planejamento
     const f = cardCategoryTrend(s2, ["2026-09"], "2026-11", "all", ["2026-09"]);
-    assert.equal(f.points[0].values[INSTALLMENTS_ID], 700);
+    assert.equal(f.points[0].values[INSTALLMENTS_ID], undefined);
+    const p = cardCategoryTrend(s2, ["2026-09"], "2026-11");
+    assert.equal(p.points[0].values[NO_PLAN_ID], 700);
+  });
+  it("gasto na categoria Parcelas entra na linha Parcelas", () => {
+    const s3 = { ...state, categories: [...state.categories, { id: "parc", name: "Parcelas", kind: "despesa", color: "#333" }],
+      cardEntries: [{ id: "p1", cardId: "card", month: "2026-09", categoryId: "parc", description: "Sofá", amount: 250, status: "usado", offTotal: true }] } as unknown as FinanceState;
+    const { points, series } = cardCategoryTrend(s3, ["2026-09"], "2026-11");
+    assert.equal(points[0].values[INSTALLMENTS_ID], 250);
+    assert.equal(points[0].values.parc, undefined);
+    assert.ok(series.some((x) => x.name === "Parcelas"));
+  });
+  it("parcela importada do CSV ('Loja 02/06') vai para Parcelas", () => {
+    const s4 = { ...state, cardEntries: [{ id: "c", cardId: "card", month: "2026-09", categoryId: "lazer", groupId: "csv:x", description: "Loja 02/06", amount: 80, status: "usado", offTotal: true }] } as unknown as FinanceState;
+    const { points } = cardCategoryTrend(s4, ["2026-09"], "2026-11", "all", ["2026-09"]);
+    assert.equal(points[0].values[INSTALLMENTS_ID], 80);
+    assert.equal(points[0].values.lazer, undefined);
   });
 });
 
@@ -68,9 +71,10 @@ describe("compra parcelada no cartão", () => {
       description: `Freios ${i}/3`, amount: 100, status: "usado", offTotal: true,
     })),
   } as unknown as FinanceState;
-  it("cada mês mostra a parcela na própria categoria", () => {
+  it("cada mês mostra a parcela na linha Parcelas, não na categoria", () => {
     const { points } = cardCategoryTrend(s, ["2027-01", "2027-02", "2027-03"], "2026-11", "all", "2027-01");
-    assert.deepEqual(points.map((p) => p.values.lazer), [100, 100, 100]);
+    assert.deepEqual(points.map((p) => p.values[INSTALLMENTS_ID]), [100, 100, 100]);
+    assert.deepEqual(points.map((p) => p.values.lazer), [undefined, undefined, undefined]);
   });
   it("parcela usada entra no já usado da fatura", async () => {
     const { cardSummary } = await import("./cards");
