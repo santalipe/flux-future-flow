@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Parcelas: mover subtotal para card final com composição por fatura, categoria e transação, respeitando o mês/cartão selecionado e preservando os totais financeiros.
+
 - [x] Transferências: corrigir movimentação dos saldos e validar criação, edição, conclusão, exclusão e desfazer.
 - [x] Transferências: opção no “+” e terceiro botão no card de contas com detalhamento e histórico.
 

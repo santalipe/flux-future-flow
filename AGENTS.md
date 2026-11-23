@@ -21,3 +21,4 @@
 - CSV purchase groups use the shared tested purchaseGroups helper; clearing dismissed rows preserves assigned rows and the stored latest-file total.
 - Reconcile changed transfers centrally in finance mutations using a persisted applied marker, so both account legs reverse/reapply atomically without retroactively changing legacy history.
 - Keep transfer history in a dedicated account-card sheet reusing TransactionSheet for creation and editing, so all entry points share the same validation and balance mutations.
+- Keep installment composition in a read-only invoice/category breakdown sharing the trend's installment predicates and the page's month/card selection, so managerial overlap never alters financial totals.

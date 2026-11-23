@@ -10,7 +10,7 @@ export interface TrendPoint { key: string; past: boolean; total: number; values:
 
 /** Compra parcelada: descrição termina em "n/N" (manual "Nome 2/10", "(2/10)" ou CSV "Loja 02/06"). */
 export const isInstallmentPurchase = (description: string) => /\d+\s*\/\s*\d+\)?$/.test(description.trim());
-const isParcelasCategory = (name: string) =>
+export const isParcelasCategory = (name: string) =>
   name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase() === "parcelas";
 
 /**
