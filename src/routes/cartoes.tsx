@@ -641,12 +641,12 @@ function EntriesList({
                 <>
                   <div aria-hidden className="mx-4 my-1.5 h-px bg-border/70" />
                   <div className="flex min-h-9 items-center gap-2.5 px-3 py-1">
-                    <span className="inline-flex h-7 w-[92px] shrink-0 items-center justify-center rounded-full bg-matrix-subtotal text-sm font-semibold tabular-nums text-foreground">
+                    <span className="inline-flex h-7 w-[92px] shrink-0 items-center justify-center text-sm font-semibold tabular-nums text-foreground/75">
                       <MoneyWithCents value={noPlanUsed} brlFn={brl} />
                     </span>
                     <span className="flex min-w-0 flex-1 items-baseline gap-1.5">
-                      <span className="truncate text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-                        Sem planejamento
+                      <span className="truncate text-[11px] font-medium text-muted-foreground">
+                        sem planejamento
                       </span>
                       <span className="shrink-0 whitespace-nowrap text-[10px] tabular-nums text-muted-foreground">
                         já usado · {noPlan.length}

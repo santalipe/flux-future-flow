@@ -25,13 +25,23 @@ describe("composição gerencial das parcelas", () => {
     assert.equal(result.used, 130);
     assert.equal(result.planned, 200);
     assert.equal(result.count, 4);
-    assert.equal(result.invoices.find((i) => i.id === "a")?.categories.find((c) => c.id === "parc")?.total, 180);
+    assert.equal(result.categories.find((c) => c.id === "parc")?.total, 180);
   });
-  it("separa faturas e meses sem mover compras das categorias originais", () => {
+  it("filtra por cartão e por mês sem mover compras das categorias originais", () => {
     assert.equal(installmentBreakdown(entries, categories, "2026-12", "a").total, 280);
     assert.equal(installmentBreakdown(entries, categories, "2027-01").total, 100);
     assert.equal(entries.find((e) => e.id === "1")?.categoryId, "tech");
-    assert.equal(installmentBreakdown(entries, categories, "2026-12").invoices.find((i) => i.id === "b")?.categories[0]?.name, "Sem categoria");
+    assert.equal(installmentBreakdown(entries, categories, "2026-12").categories.find((c) => c.id === "uncategorized")?.name, "Sem categoria");
+  });
+  it("reúne numa mesma categoria os itens de cartões diferentes, sem quebra por fatura", () => {
+    const mixed: CardEntry[] = [
+      { id: "m1", cardId: "a", categoryId: "tech", month: "2026-12", description: "Celular 2/10", amount: 100, status: "usado" },
+      { id: "m2", cardId: "b", categoryId: "tech", month: "2026-12", description: "Notebook 1/4", amount: 150, status: "usado" },
+    ];
+    const groups = installmentBreakdown(mixed, categories, "2026-12").categories;
+    assert.equal(groups.length, 1);
+    assert.equal(groups[0]?.total, 250);
+    assert.equal(new Set(groups[0]?.entries.map((e) => e.cardId)).size, 2);
   });
   it("itens categorizados seguem a mesma seleção de parcelas do gráfico em ambos os tipos de mês", () => {
     const categorized = entries.filter((e) => e.categoryId);
