@@ -29,7 +29,7 @@ describe("cardCategoryTrend", () => {
     assert.equal(points[0].values.mer, 300); // max(planejado, usado)
     assert.equal(points[0].values[INSTALLMENTS_ID], undefined);
     assert.equal(points[0].values[NO_PLAN_ID], 250); // 100 lazer + 150 diferença
-    assert.equal(points[0].total, 500);
+    assert.equal(points[0].total, 550); // simulado (500 usado + 50 restante de Mercado) > previsto (0)
   });
   it("mês futuro: sem planejamento inclui o ainda cabe", () => {
     assert.equal(points[1].values.mer, 400);

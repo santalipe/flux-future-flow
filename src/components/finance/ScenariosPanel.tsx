@@ -25,9 +25,9 @@ export function ScenariosPanel() {
         categories: state.categories,
         transactions: state.transactions,
         scenarios: [],
-        cardEntries: [],
+        cardEntries: state.cardEntries,
       }),
-    [state.accounts, state.categories, state.transactions],
+    [state.accounts, state.categories, state.transactions, state.cardEntries],
   );
 
   const dec = withScenarios[withScenarios.length - 1];

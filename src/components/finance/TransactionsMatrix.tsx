@@ -17,6 +17,7 @@ import {
 import { useBrlShort } from "@/lib/finance/money";
 
 import type { Transaction, TxType } from "@/lib/finance/types";
+import { isVirtualInvoice } from "@/lib/finance/cards";
 import { groupMatrixTransactions, matrixGroup, matrixLabel } from "@/lib/finance/matrix-grouping";
 import { matrixTotal } from "@/lib/finance/matrix-totals";
 import { matrixNetWorthSeries } from "@/lib/finance/matrix-net-worth";
@@ -74,6 +75,10 @@ export function TransactionsMatrix({
   const cardIds = useMemo(
     () => new Set(state.categories.filter((c) => c.isCard).map((c) => c.id)),
     [state.categories],
+  );
+  const rawById = useMemo(
+    () => new Map(state.transactions.map((t) => [t.id, t])),
+    [state.transactions],
   );
 
   const months = useMemo(() => {
@@ -156,10 +161,11 @@ export function TransactionsMatrix({
     const list = row.cells[month] ?? [];
     const value = Number(draft.replace(/\D/g, ""));
     const existing = list[0];
+    const stored = existing && !isVirtualInvoice(existing) ? rawById.get(existing.id) : undefined;
     if (!value) {
-      if (existing) removeTransaction(existing.id);
-    } else if (existing) {
-      if (Math.round(existing.amount) !== value) updateTransaction(existing.id, { amount: value });
+      if (stored) removeTransaction(stored.id);
+    } else if (stored) {
+      if (Math.round(stored.amount) !== value) updateTransaction(stored.id, { amount: value });
     } else {
       const year = Number(month.slice(0, 4));
       const mi = Number(month.slice(5, 7)) - 1;
@@ -286,7 +292,10 @@ export function TransactionsMatrix({
                 const series = Object.values(row.cells)
                   .flat()
                   .sort((a, b) => a.date.localeCompare(b.date));
-                const base = series[0];
+                const realSeries = series
+                  .filter((t) => !isVirtualInvoice(t))
+                  .map((t) => rawById.get(t.id) ?? t);
+                const base = realSeries[0];
                 const catColor = state.categories.find((c) => c.id === row.categoryId)?.color;
                 return (
                 <tr key={row.key} className="border-t">
@@ -297,7 +306,7 @@ export function TransactionsMatrix({
                         base ? (
                           <MatrixRowActions
                             base={base}
-                            series={series}
+                            series={realSeries}
                             onEdit={() => setRowEditing(base)}
                           />
                         ) : null

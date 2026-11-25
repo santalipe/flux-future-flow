@@ -53,8 +53,9 @@ describe("cardCategoryRows · filtro por cartão", () => {
   });
   it("fecha o sem categoria só com a fatura do cartão escolhido", () => {
     const r = cardCategoryRows(state, ["2026-11", "2026-12"], "planejado", "card2");
-    assert.equal(r.unassigned, 100);
-    assert.equal(r.total, 200);
+    // card2 em 2026-11 tem usado 200 + previsto 100 = simulado 300 > previsto 200
+    assert.equal(r.unassigned, 200);
+    assert.equal(r.total, 300);
   });
   it("sem filtro continua somando todos os cartões", () => {
     assert.equal(cardCategoryRows(state, ["2026-12"], "planejado").total, 1000);

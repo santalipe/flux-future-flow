@@ -13,6 +13,7 @@ import {
   dayOfISO,
   currentMonthStartISO,
   dueUrgency,
+  effectivePendingTransactions,
   monthsWithLaunches,
   splitRelMonth,
 } from "@/lib/finance/calc";
@@ -24,7 +25,7 @@ import { TransactionDeleteButton } from "@/components/finance/TransactionDeleteA
 
 import { Cell, Pie, PieChart, ResponsiveContainer } from "recharts";
 import { ChartFullscreen, HomeAccountsList, ManageAccountsButton } from "@/components/finance/HomeAccountsList";
-import { cardCategories, cardMonthOptions, cardSummary, monthKey, nextMonthKey } from "@/lib/finance/cards";
+import { cardCategories, cardMonthOptions, cardSummary, isVirtualInvoice, monthKey, nextMonthKey } from "@/lib/finance/cards";
 import { usePersistedState } from "@/lib/use-persisted-state";
 import { CardProgressCard } from "@/components/finance/CardProgressCard";
 import { CardActionSheet } from "@/components/finance/CardActionSheet";
@@ -94,8 +95,7 @@ function Dashboard() {
   const [catShowDone] = usePersistedState("ora.catShowDone", false);
   const cat = useMemo(() => {
     if (catMode === "vista") {
-      const vs = catShowDone ? state : { ...state, transactions: state.transactions.filter((t) => !t.done) };
-      return categoryBreakdown(vs, catMonth === "all" ? null : catMonth).slice(0, 5);
+      return categoryBreakdown(state, catMonth === "all" ? null : catMonth, catShowDone).slice(0, 5);
     }
     const end = horizonEndRel(now.year);
     const rels = catMonth === "all" ? Array.from({ length: Math.max(1, end - now.month + 1) }, (_, i) => now.month + i) : [catMonth];
@@ -126,9 +126,13 @@ function Dashboard() {
     (v) => typeof v === "number" && v >= 0 && v <= horizonEndRel(now.year),
   );
   const agendaMonth = agendaMonthOptions.includes(agendaMonthRaw) ? agendaMonthRaw : now.month;
+  const rawById = useMemo(
+    () => new Map(state.transactions.map((t) => [t.id, t])),
+    [state.transactions],
+  );
   const agendaTxs = useMemo(
     () =>
-      state.transactions
+      effectivePendingTransactions(state)
         .filter(
           (t) =>
             t.type !== "transferencia" &&
@@ -136,7 +140,7 @@ function Dashboard() {
             relMonthOfISO(t.date, now.year) === agendaMonth,
         )
         .sort((a, b) => a.date.localeCompare(b.date)),
-    [state.transactions, agendaMonth, now.year],
+    [state, agendaMonth, now.year],
   );
 
   const visibleAgenda = useMemo(() => agendaTxs.slice(0, 4), [agendaTxs]);
@@ -293,46 +297,51 @@ function Dashboard() {
               const late = t.date < monthStart;
               const mIdx = relMonthOfISO(t.date, now.year);
               const urgency = t.done ? null : dueUrgency(t.date);
+              const raw = rawById.get(t.id) ?? t;
+              const row = (
+                <div className={`flex items-center gap-2.5 py-1.5 px-5 ${urgencyRowClass(urgency, { noFill: true })}`}>
+                  <div
+                    className="agenda-date-badge h-7 w-7 shrink-0 rounded-full grid place-items-center text-xs font-semibold tabular-nums"
+                    style={{ "--agenda-color": cat?.color ?? "var(--muted-foreground)" } as CSSProperties}
+                  >
+                    {dayOfISO(t.date)}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center min-w-0">
+                      <span className="min-w-0 break-words text-sm font-medium">{t.description}</span>
+                      <DueTag urgency={urgency} suffix={late ? `· ${monthLabelRel(mIdx, now.year)}` : undefined} />
+                    </div>
+                  </div>
+                  <div className={`text-sm font-semibold tabular-nums ${tone}`}>{sign}{brl(t.amount)}</div>
+                </div>
+              );
+              if (isVirtualInvoice(t)) return <li key={t.id}>{row}</li>;
               return (
                 <SwipeRow
                   key={t.id}
                   done={!!t.done}
-                  onSwipeRight={() => toggleDoneWithUndo(t, state.toggleTransactionDone)}
+                  onSwipeRight={() => toggleDoneWithUndo(raw, state.toggleTransactionDone)}
                   actions={
                     <>
                       <button
-                        onClick={() => setDayEditing(t)}
+                        onClick={() => setDayEditing(raw)}
                         aria-label="Mudar o dia"
                         className="h-9 w-9 grid place-items-center rounded-full bg-muted"
                       >
                         <CalendarDays className="h-4 w-4 text-muted-foreground" />
                       </button>
                       <button
-                        onClick={() => setEditing(t)}
+                        onClick={() => setEditing(raw)}
                         aria-label="Editar"
                         className="h-9 w-9 grid place-items-center rounded-full bg-muted"
                       >
                         <Pencil className="h-4 w-4 text-muted-foreground" />
                       </button>
-                      <TransactionDeleteButton transaction={t} />
+                      <TransactionDeleteButton transaction={raw} />
                     </>
                   }
                 >
-                  <div className={`flex items-center gap-2.5 py-1.5 px-5 ${urgencyRowClass(urgency, { noFill: true })}`}>
-                    <div
-                      className="agenda-date-badge h-7 w-7 shrink-0 rounded-full grid place-items-center text-xs font-semibold tabular-nums"
-                      style={{ "--agenda-color": cat?.color ?? "var(--muted-foreground)" } as CSSProperties}
-                    >
-                      {dayOfISO(t.date)}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center min-w-0">
-                        <span className="min-w-0 break-words text-sm font-medium">{t.description}</span>
-                        <DueTag urgency={urgency} suffix={late ? `· ${monthLabelRel(mIdx, now.year)}` : undefined} />
-                      </div>
-                    </div>
-                    <div className={`text-sm font-semibold tabular-nums ${tone}`}>{sign}{brl(t.amount)}</div>
-                  </div>
+                  {row}
                 </SwipeRow>
               );
             };

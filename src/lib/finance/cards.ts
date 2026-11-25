@@ -1,8 +1,14 @@
-import type { CardEntry, Category, FinanceState } from "./types";
-import { currentDateParts, horizonEndRel, splitRelMonth } from "./calc";
+import type { CardEntry, Category, FinanceState, Transaction } from "./types";
+import { currentDateParts, daysInMonth, horizonEndRel, isoDate, splitRelMonth } from "./calc";
 
 /** Descrição reservada do valor de fatura lançado direto no cartão. */
 export const MANUAL_USED_LABEL = "Valor atual da fatura";
+
+/** Prefixo de fatura virtual criada quando há simulado > 0 sem lançamento previsto no mês. */
+export const VIRTUAL_INVOICE_PREFIX = "sim-invoice:";
+
+export const isVirtualInvoice = (t: Pick<Transaction, "id">): boolean =>
+  t.id.startsWith(VIRTUAL_INVOICE_PREFIX);
 
 export const monthKey = (year: number, month: number) =>
   `${year}-${String(month + 1).padStart(2, "0")}`;
@@ -39,6 +45,8 @@ export interface CardSummary {
   attainmentPct: number;
   /** used + forecast */
   simulated: number;
+  /** Valor efetivo da fatura: soma por cartão de max(previsto, simulado). */
+  effective: number;
   /** planned - simulated (positivo = folga) */
   remaining: number;
   usedPct: number;
@@ -82,34 +90,53 @@ export function cardSummary(
   const ids = cardId === "all" ? cards.map((c) => c.id) : [cardId];
   const idSet = new Set(ids);
   const cardOrder = new Map(cards.map((c, i) => [c.id, i]));
-  const planned = ids.reduce((s, id) => s + plannedInvoice(state, id, month), 0);
+  const perCard = new Map<string, { planned: number; used: number; forecast: number }>();
+  let planned = 0;
+  for (const id of ids) {
+    const p = plannedInvoice(state, id, month);
+    planned += p;
+    perCard.set(id, { planned: p, used: 0, forecast: 0 });
+  }
   const entries = state.cardEntries
     .filter((e) => e.month === month && idSet.has(e.cardId))
     .sort((a, b) => (cardOrder.get(a.cardId) ?? 999) - (cardOrder.get(b.cardId) ?? 999) || b.amount - a.amount);
-  const used = entries.filter(countsAsUsed).reduce((s, e) => s + e.amount, 0);
+  let used = 0;
+  for (const e of entries) {
+    if (!countsAsUsed(e)) continue;
+    used += e.amount;
+    const c = perCard.get(e.cardId);
+    if (c) c.used += e.amount;
+  }
   const initialForecast = entries.filter((e) => e.status === "previsto").reduce((s, e) => s + e.amount, 0);
   /**
    * Itens já usados consomem o previsto da mesma categoria: não somam ao total.
    * O "valor atual da fatura" (lançado direto no cartão) continua somando.
    */
-  const buckets = new Map<string, { prev: number; used: number; manual: boolean }>();
+  const buckets = new Map<string, { cardId: string; prev: number; used: number; manual: boolean }>();
   for (const e of entries) {
     const manual = e.description === MANUAL_USED_LABEL;
     const key = manual
       ? `manual:${e.cardId}`
       : `cat:${e.cardId}:${e.categoryId ?? "none"}`;
-    const b = buckets.get(key) ?? { prev: 0, used: 0, manual };
+    const b = buckets.get(key) ?? { cardId: e.cardId, prev: 0, used: 0, manual };
     if (e.status === "usado") b.used += e.amount;
     else b.prev += e.amount;
     buckets.set(key, b);
   }
   /** Restante previsto: o que ainda falta gastar em cada categoria. */
-  const forecast = [...buckets.values()].reduce(
-    (s, b) => s + (b.manual ? b.prev : Math.max(0, b.prev - b.used)),
-    0,
-  );
+  let forecast = 0;
+  for (const b of buckets.values()) {
+    const rem = b.manual ? b.prev : Math.max(0, b.prev - b.used);
+    forecast += rem;
+    const c = perCard.get(b.cardId);
+    if (c) c.forecast += rem;
+  }
   /** Ainda cabe = fatura prevista − já usado (campo manual) − restante previsto. */
   const simulated = used + forecast;
+  let effective = 0;
+  for (const c of perCard.values()) {
+    effective += Math.max(c.planned, c.used + c.forecast);
+  }
   const base = planned > 0 ? planned : simulated;
   return {
     card: cardId === "all" ? null : (cards.find((c) => c.id === cardId) ?? null),
@@ -117,12 +144,92 @@ export function cardSummary(
     used,
     forecast,
     simulated,
+    effective,
     remaining: planned - simulated,
     attainmentPct: initialForecast > 0 ? (used / initialForecast) * 100 : (used > 0 ? 100 : 0),
     usedPct: base > 0 ? (used / base) * 100 : 0,
     simulatedPct: base > 0 ? (simulated / base) * 100 : 0,
     entries,
   };
+}
+
+/**
+ * Ajusta faturas pendentes quando o valor simulado (usado + planejado) passa do previsto,
+ * sem alterar os lançamentos armazenados. Faturas já concluídas não são infladas;
+ * meses atuais/futuros sem fatura lançada mas com simulado > 0 entram como fatura virtual.
+ */
+export function effectiveInvoiceTransactions(
+  state: FinanceState,
+  txs: Transaction[],
+): Transaction[] {
+  if (state.cardEntries.length === 0) return txs;
+  const cards = cardCategories(state);
+  if (cards.length === 0) return txs;
+  const cardMap = new Map(cards.map((c) => [c.id, c]));
+
+  const pairs = new Map<string, { cardId: string; month: string }>();
+  for (const e of state.cardEntries) {
+    if (!cardMap.has(e.cardId)) continue;
+    const k = `${e.cardId}|${e.month}`;
+    if (!pairs.has(k)) pairs.set(k, { cardId: e.cardId, month: e.month });
+  }
+  if (pairs.size === 0) return txs;
+
+  const txIds = new Set(txs.map((t) => t.id));
+  const minVirtualMonth = currentMonthKey();
+  const fallbackAccountId =
+    state.accounts.find((a) => a.kind === "conta")?.id ?? state.accounts[0]?.id ?? "";
+  const boosts = new Map<string, number>();
+  const virtuals: Transaction[] = [];
+
+  for (const { cardId, month } of pairs.values()) {
+    const s = cardSummary(state, month, cardId);
+    const extra = s.simulated - s.planned;
+    if (extra <= 0) continue;
+
+    const official = state.transactions.filter(
+      (t) =>
+        t.type === "despesa" &&
+        !t.scenarioId &&
+        t.categoryId === cardId &&
+        t.date.slice(0, 7) === month,
+    );
+
+    if (official.length > 0) {
+      const target = official
+        .filter((t) => !t.done && txIds.has(t.id))
+        .sort((a, b) => b.amount - a.amount)[0];
+      if (target) boosts.set(target.id, (boosts.get(target.id) ?? 0) + extra);
+    } else if (month >= minVirtualMonth) {
+      const card = cardMap.get(cardId);
+      if (!card) continue;
+      const y = Number(month.slice(0, 4));
+      const mi = Number(month.slice(5, 7)) - 1;
+      const day = Math.min(card.dueDay ?? 10, daysInMonth(y, mi));
+      const short = card.name.replace("Cartão ", "").trim();
+      const accountId =
+        state.accounts.find((a) => a.name.toLowerCase() === short.toLowerCase())?.id ??
+        fallbackAccountId;
+      virtuals.push({
+        id: `${VIRTUAL_INVOICE_PREFIX}${card.id}:${month}`,
+        type: "despesa",
+        description: `Fatura ${short}`.trim(),
+        amount: s.simulated,
+        date: isoDate(y, mi, day),
+        categoryId: card.id,
+        accountId,
+      });
+    }
+  }
+
+  if (boosts.size === 0 && virtuals.length === 0) return txs;
+  const adjusted = boosts.size > 0
+    ? txs.map((t) => {
+        const add = boosts.get(t.id);
+        return add ? { ...t, amount: t.amount + add } : t;
+      })
+    : txs;
+  return virtuals.length > 0 ? [...adjusted, ...virtuals] : adjusted;
 }
 
 /** Avança uma chave "YYYY-MM" em n meses. */

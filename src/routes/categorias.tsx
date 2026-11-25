@@ -7,7 +7,7 @@ import { FilterDock, HomeDockRow } from "@/components/finance/FilterDock";
 import { QuickAddTrigger } from "@/components/finance/QuickAddFab";
 import { useFinance } from "@/lib/finance/store";
 import { usePersistedState } from "@/lib/use-persisted-state";
-import { activeTransactions, categoryBreakdown, currentDateParts, horizonEndRel, monthLabelRel, relMonthOfISO } from "@/lib/finance/calc";
+import { categoryBreakdown, currentDateParts, effectivePendingTransactions, effectiveTransactions, horizonEndRel, monthLabelRel, relMonthOfISO } from "@/lib/finance/calc";
 import { Switch } from "@/components/ui/switch";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useBrl } from "@/lib/finance/money";
@@ -53,21 +53,17 @@ function CategoriasPage() {
     [now.month, now.year],
   );
 
-  const visibleState = useMemo(
-    () => (showDone ? state : { ...state, transactions: state.transactions.filter((t) => !t.done) }),
-    [state, showDone],
-  );
-
   const breakdown = useMemo(
-    () => categoryBreakdown(visibleState, month === "all" ? null : month),
-    [visibleState, month],
+    () => categoryBreakdown(state, month === "all" ? null : month, showDone),
+    [state, month, showDone],
   );
   const total = breakdown.reduce((s, c) => s + c.value, 0);
 
   // Detalhe: lançamentos que compõem cada categoria no período selecionado
   const items = useMemo(() => {
     const map = new Map<string, { description: string; amount: number; monthIdx: number; done?: boolean }[]>();
-    for (const t of activeTransactions(visibleState)) {
+    const source = showDone ? effectiveTransactions(state) : effectivePendingTransactions(state);
+    for (const t of source) {
       if (t.type !== "despesa") continue;
       const m = relMonthOfISO(t.date, now.year);
       if (m > horizonEndRel(now.year)) continue;
@@ -77,7 +73,7 @@ function CategoriasPage() {
       map.get(key)!.push({ description: t.description, amount: t.amount, monthIdx: m, done: t.done });
     }
     return map;
-  }, [visibleState, month, now.month, now.year]);
+  }, [state, showDone, month, now.month, now.year]);
 
   const [open, setOpen] = useState<string | null>(null);
   const [view, setView] = usePersistedState<"vista" | "cartao">("ora.catView", "vista");

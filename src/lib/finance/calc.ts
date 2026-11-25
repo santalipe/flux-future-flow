@@ -1,4 +1,5 @@
 import type { CardEntry, FinanceState, Transaction } from "./types";
+import { effectiveInvoiceTransactions } from "./cards";
 
 const BUSINESS_TIME_ZONE = "America/Sao_Paulo";
 
@@ -120,6 +121,16 @@ export function pendingTransactions(state: FinanceState): Transaction[] {
   return activeTransactions(state).filter((t) => !t.done);
 }
 
+/** Lançamentos ativos usando o valor simulado da fatura quando maior que o previsto. */
+export function effectiveTransactions(state: FinanceState): Transaction[] {
+  return effectiveInvoiceTransactions(state, activeTransactions(state));
+}
+
+/** Lançamentos pendentes usando o valor simulado da fatura quando maior que o previsto. */
+export function effectivePendingTransactions(state: FinanceState): Transaction[] {
+  return effectiveInvoiceTransactions(state, pendingTransactions(state));
+}
+
 /** Que meses (índices relativos) têm lançamento, para a trilha de meses dos cards. */
 export type MonthLaunchKind = "all" | "pending" | "expense";
 
@@ -129,7 +140,7 @@ export function monthsWithLaunches(
   baseYear = currentDateParts().year,
 ): Set<number> {
   const months = new Set<number>();
-  for (const t of activeTransactions(state)) {
+  for (const t of effectiveTransactions(state)) {
     if (kind === "pending" && (t.done || t.type === "transferencia")) continue;
     if (kind === "expense" && t.type !== "despesa") continue;
     months.add(relMonthOfISO(t.date, baseYear));
@@ -175,7 +186,7 @@ export function projectMonths(state: FinanceState): MonthSummary[] {
   const endRel = horizonEndRel(baseYear);
   const buckets = new Map<number, Transaction[]>();
 
-  for (const t of pendingTransactions(state)) {
+  for (const t of effectivePendingTransactions(state)) {
     const rel = relMonthOfISO(t.date, baseYear);
     if (rel < startRel || rel > endRel) continue;
     const list = buckets.get(rel);
@@ -233,11 +244,12 @@ export const numberToCents = (n: number) => String(Math.round(Math.abs(safe(n)) 
  * Despesas por categoria. Sem `month`, considera do mês atual em diante;
  * com `month` (índice relativo ao ano atual), apenas aquele mês.
  */
-export function categoryBreakdown(state: FinanceState, month?: number | null) {
+export function categoryBreakdown(state: FinanceState, month?: number | null, includeDone = true) {
   const cutoff = currentMonthStartISO();
   const year = currentDateParts().year;
   const map = new Map<string, number>();
-  for (const t of activeTransactions(state)) {
+  const source = includeDone ? effectiveTransactions(state) : effectivePendingTransactions(state);
+  for (const t of source) {
     if (t.type !== "despesa") continue;
     if (typeof month === "number") {
       if (relMonthOfISO(t.date, year) !== month) continue;
@@ -257,7 +269,7 @@ export function accountBalances(state: FinanceState) {
 
 export function upcomingTransactions(state: FinanceState, limit = 5) {
   const monthStart = currentMonthStartISO();
-  return pendingTransactions(state)
+  return effectivePendingTransactions(state)
     .filter((t) => t.date >= monthStart)
     .sort((a, b) => a.date.localeCompare(b.date))
     .slice(0, limit);
@@ -282,7 +294,7 @@ export function agendaMonth() {
 export function agendaTransactions(state: FinanceState, limit = 5) {
   const { year, month } = agendaMonth();
   const to = isoDate(year, month, 31);
-  return pendingTransactions(state)
+  return effectivePendingTransactions(state)
     .filter((t) => t.type !== "transferencia" && t.date <= to)
     .sort((a, b) => a.date.localeCompare(b.date))
     .slice(0, limit);
@@ -301,7 +313,7 @@ export function agendaItems(state: FinanceState, limit = 12): AgendaItem[] {
   const to = isoDate(year, month, 31);
   const agendaKey = isoDate(year, month, 1).slice(0, 7);
 
-  const txs = pendingTransactions(state)
+  const txs = effectivePendingTransactions(state)
     .filter((t) => t.type !== "transferencia" && t.date <= to)
     .map((t): AgendaItem => ({ kind: "transaction", date: t.date, value: t }));
 

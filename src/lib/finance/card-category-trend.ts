@@ -32,7 +32,7 @@ export function cardCategoryTrend(state: FinanceState, months: string[], current
     const s = cardSummary(state, key, cardId);
     const values: Record<string, number> = {};
     const gap = Math.max(0, s.used - rows.reduce((t, r) => t + r.used, 0));
-    let noPlan = Math.max(0, s.remaining);
+    let noPlan = Math.max(0, s.effective - s.simulated);
     if (!fut) noPlan += gap;
     let parcelas = 0;
     for (const r of rows) {
@@ -52,7 +52,7 @@ export function cardCategoryTrend(state: FinanceState, months: string[], current
     }
     if (parcelas !== 0) values[INSTALLMENTS_ID] = parcelas;
     values[NO_PLAN_ID] = noPlan;
-    const total = Math.max(s.planned, s.used);
+    const total = s.effective;
     return { key, past: !fut, total, values };
   });
   const list = [...series.values()].sort((a, b) =>

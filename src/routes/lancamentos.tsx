@@ -8,7 +8,8 @@ import { QuickAddTrigger } from "@/components/finance/QuickAddFab";
 import { TransactionSheet } from "@/components/finance/TransactionSheet";
 import { SwipeRow } from "@/components/finance/SwipeRow";
 import { useFinance } from "@/lib/finance/store";
-import { activeTransactions, currentMonthStartISO, dueUrgency, monthNames, monthNamesLong } from "@/lib/finance/calc";
+import { currentMonthStartISO, dueUrgency, effectiveTransactions, monthNames, monthNamesLong } from "@/lib/finance/calc";
+import { isVirtualInvoice } from "@/lib/finance/cards";
 import { useBrl, useBrlShort } from "@/lib/finance/money";
 import { DueTag, urgencyRowClass } from "@/components/finance/DueTag";
 import { toggleDoneWithUndo } from "@/lib/finance/undo";
@@ -119,10 +120,14 @@ function Lancamentos() {
   const [dayEditing, setDayEditing] = useState<Transaction | null>(null);
 
   const monthStart = currentMonthStartISO();
+  const rawById = useMemo(
+    () => new Map(state.transactions.map((t) => [t.id, t])),
+    [state.transactions],
+  );
 
   const visible = useMemo(() => {
     const cardIds = new Set(state.categories.filter((c) => c.isCard).map((c) => c.id));
-    const all = activeTransactions(state).slice().sort((a, b) => a.date.localeCompare(b.date));
+    const all = effectiveTransactions(state).slice().sort((a, b) => a.date.localeCompare(b.date));
     const keep = (t: Transaction) => {
       // Transferências entre contas têm histórico próprio e não entram aqui nem nos totais.
       if (t.type === "transferencia") return false;
@@ -293,55 +298,60 @@ function Lancamentos() {
                 const sign = t.type === "receita" ? "+" : t.type === "despesa" ? "−" : "";
                 const tone = t.type === "receita" ? "text-income" : t.type === "despesa" ? "text-expense" : "text-foreground";
                 const urgency = t.done ? null : dueUrgency(t.date);
+                const raw = rawById.get(t.id) ?? t;
+                const row = (
+                  <div className={`flex items-center gap-2.5 py-1.5 px-5 transition-opacity ${t.done ? "opacity-55" : ""} ${urgencyRowClass(urgency)}`}>
+                    <div
+                      className="h-7 w-7 shrink-0 rounded-full grid place-items-center text-xs font-semibold tabular-nums"
+                      style={
+                        t.done
+                          ? undefined
+                          : { background: (cat?.color ?? "#94a3b8") + "22", color: cat?.color ?? "#64748b" }
+                      }
+                    >
+                      {t.done
+                        ? <span className="h-7 w-7 rounded-full grid place-items-center bg-income-soft"><Check className="h-3.5 w-3.5 text-income" /></span>
+                        : Number(t.date.slice(8, 10)) || 1}
+                    </div>
+                    <div className="min-w-0 flex-1 flex items-center">
+                      <span className={`min-w-0 break-words text-sm font-medium ${t.done ? "line-through decoration-[1.5px] decoration-muted-foreground/70" : ""}`}>
+                        {t.description}
+                      </span>
+                      <DueTag urgency={urgency} />
+                    </div>
+                    <div className={`text-sm font-semibold tabular-nums text-right whitespace-nowrap ${t.done ? "text-muted-foreground line-through decoration-[1.5px]" : tone}`}>
+                      {sign}{brl(t.amount)}
+                    </div>
+                  </div>
+                );
+                if (isVirtualInvoice(t)) return <li key={t.id}>{row}</li>;
                 return (
                   <SwipeRow
                     key={t.id}
                     done={!!t.done}
-                    onSwipeRight={() => toggleDoneWithUndo(t, toggleTransactionDone)}
+                    onSwipeRight={() => toggleDoneWithUndo(raw, toggleTransactionDone)}
                     actions={
 
                       <>
                         <button
-                          onClick={() => setDayEditing(t)}
+                          onClick={() => setDayEditing(raw)}
                           aria-label="Mudar o dia"
                           className="h-9 w-9 grid place-items-center rounded-full bg-muted"
                         >
                           <CalendarDays className="h-4 w-4 text-muted-foreground" />
                         </button>
                         <button
-                          onClick={() => setEditing(t)}
+                          onClick={() => setEditing(raw)}
                           aria-label="Editar"
                           className="h-9 w-9 grid place-items-center rounded-full bg-muted"
                         >
                           <Pencil className="h-4 w-4 text-muted-foreground" />
                         </button>
-                        <TransactionDeleteButton transaction={t} />
+                        <TransactionDeleteButton transaction={raw} />
                       </>
                     }
                   >
-                    <div className={`flex items-center gap-2.5 py-1.5 px-5 transition-opacity ${t.done ? "opacity-55" : ""} ${urgencyRowClass(urgency)}`}>
-                      <div
-                        className="h-7 w-7 shrink-0 rounded-full grid place-items-center text-xs font-semibold tabular-nums"
-                        style={
-                          t.done
-                            ? undefined
-                            : { background: (cat?.color ?? "#94a3b8") + "22", color: cat?.color ?? "#64748b" }
-                        }
-                      >
-                        {t.done
-                          ? <span className="h-7 w-7 rounded-full grid place-items-center bg-income-soft"><Check className="h-3.5 w-3.5 text-income" /></span>
-                          : Number(t.date.slice(8, 10)) || 1}
-                      </div>
-                      <div className="min-w-0 flex-1 flex items-center">
-                        <span className={`min-w-0 break-words text-sm font-medium ${t.done ? "line-through decoration-[1.5px] decoration-muted-foreground/70" : ""}`}>
-                          {t.description}
-                        </span>
-                        <DueTag urgency={urgency} />
-                      </div>
-                      <div className={`text-sm font-semibold tabular-nums text-right whitespace-nowrap ${t.done ? "text-muted-foreground line-through decoration-[1.5px]" : tone}`}>
-                        {sign}{brl(t.amount)}
-                      </div>
-                    </div>
+                    {row}
                   </SwipeRow>
                 );
               })}

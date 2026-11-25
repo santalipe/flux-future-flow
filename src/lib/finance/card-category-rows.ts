@@ -45,18 +45,18 @@ export function cardCategoryRows(
   rows.sort((a, b) => b.value - a.value);
 
   let invoiceUsed = 0;
-  let invoicePlanned = 0;
+  let invoiceEffective = 0;
   const cards = cardCategories(state);
   const inScope = cardId === "all" ? cards.length > 0 : cards.some((c) => c.id === cardId);
   if (inScope) {
     for (const m of keys) {
       const s = cardSummary(state, m, cardId);
       invoiceUsed += s.used;
-      invoicePlanned += s.planned;
+      invoiceEffective += s.effective;
     }
   }
   const assigned = rows.reduce((s, r) => s + r.value, 0);
-  const unassigned = Math.max(0, (mode === "usado" ? invoiceUsed : invoicePlanned) - assigned);
+  const unassigned = Math.max(0, (mode === "usado" ? invoiceUsed : invoiceEffective) - assigned);
   // Parte do "sem categoria" já gasta (usado total − usado atribuído); o resto é planejamento futuro.
   const usedAssigned = rows.reduce((s, r) => s + r.used, 0);
   const unassignedUsed = Math.min(unassigned, Math.max(0, invoiceUsed - usedAssigned));
