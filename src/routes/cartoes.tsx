@@ -30,6 +30,7 @@ import { CardCategoryTrendChart } from "@/components/finance/CardCategoryTrendCh
 import { PurchasesCard } from "@/components/finance/PurchasesCard";
 import { InvoiceMonthsList } from "@/components/finance/InvoiceMonthsList";
 import type { CardEntry, Category } from "@/lib/finance/types";
+import { cardEntryDateLabel } from "@/lib/finance/csv-import";
 
 export const Route = createFileRoute("/cartoes")({
   validateSearch: (search: Record<string, unknown>): { action?: "usado" | "previsto"; month?: string; card?: string } => ({
@@ -737,6 +738,7 @@ function EntryRow({
 }) {
   const brl = useBrl();
   const previsto = entry.status === "previsto";
+  const dateLabel = previsto ? null : cardEntryDateLabel(entry);
   return (
     <SwipeRow onSwipeLeft={onEdit}>
       <div className="flex min-h-10 items-center gap-2.5 px-3 py-1">
@@ -754,12 +756,12 @@ function EntryRow({
         </button>
         <button type="button" onClick={onEdit} className="min-w-0 flex-1 text-left">
           <div className="truncate text-[13px] font-medium leading-tight text-foreground/90">{entry.description}</div>
-          {(label || (!previsto && entry.createdAt)) && (
+          {(label || dateLabel) && (
             <div className="flex min-w-0 items-baseline gap-1.5 whitespace-nowrap text-[11px] leading-tight text-muted-foreground">
               {label && <span className="truncate">{label}</span>}
-              {!previsto && entry.createdAt && (
+              {dateLabel && (
                 <span className="shrink-0 text-[9.5px] tabular-nums text-muted-foreground/70">
-                  {new Date(entry.createdAt).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).replace(",", "")}
+                  {dateLabel}
                 </span>
               )}
             </div>

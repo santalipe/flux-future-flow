@@ -1,5 +1,7 @@
+import type { CardEntry } from "./types";
+
 /** Leitor de CSV de fatura (Nubank e similares): data, título, valor. */
-export type CsvPurchase = { id: string; date: string; description: string; amount: number };
+export type CsvPurchase = { id: string; date: string; time?: string; description: string; amount: number };
 
 const norm = (s: string) =>
   s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
@@ -27,6 +29,26 @@ function parseDate(s: string): string | null {
   return null;
 }
 
+function parseTime(s: string): string | undefined {
+  const match = s.trim().match(/(?:^|[T\s])(\d{1,2}):(\d{2})(?::\d{2})?(?=$|[Z+\-\s])/);
+  if (!match || Number(match[1]) > 23 || Number(match[2]) > 59) return undefined;
+  return `${(match[1] ?? "").padStart(2, "0")}:${match[2]}`;
+}
+
+/** Keep the bank's wall-clock date/time, without timezone conversion or invented midnight. */
+export function purchaseDateFields(purchase: CsvPurchase) {
+  return { purchaseDate: purchase.date, ...(purchase.time ? { purchaseTime: purchase.time } : {}) };
+}
+
+export function cardEntryDateLabel(entry: CardEntry): string | null {
+  const csv = entry.groupId?.startsWith("csv:");
+  // Historical CSV IDs retain the original bank date even without explicit metadata.
+  const originalDate = entry.purchaseDate ?? (csv ? entry.groupId?.match(/\|(\d{4}-\d{2}-\d{2})\|/)?.[1] : undefined);
+  if (originalDate) return `${originalDate.slice(8, 10)}/${originalDate.slice(5, 7)}${entry.purchaseTime ? ` ${entry.purchaseTime}` : ""}`;
+  if (csv || !entry.createdAt) return null;
+  return new Date(entry.createdAt).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).replace(",", "");
+}
+
 export function parseAmount(s: string): number | null {
   let t = s.replace(/[R$\s]/g, "");
   if (!t) return null;
@@ -48,7 +70,8 @@ export function parseInvoiceCsv(text: string): CsvPurchase[] {
   const sep = (lines[0].match(/;/g)?.length ?? 0) > (lines[0].match(/,/g)?.length ?? 0) ? ";" : ",";
   const head = splitLine(lines[0], sep).map(norm);
   const find = (names: string[]) => head.findIndex((h) => names.includes(h));
-  const di = find(["date", "data"]);
+  const di = find(["date", "data", "data e hora", "data/hora", "datetime", "data da compra"]);
+  const hi = find(["time", "hora", "horario", "hora da compra"]);
   const ti = find(["title", "titulo", "descricao", "description", "estabelecimento"]);
   const ai = find(["amount", "valor", "value"]);
   if (di < 0 || ti < 0 || ai < 0) throw new Error("Colunas data, título e valor não encontradas");
@@ -57,6 +80,7 @@ export function parseInvoiceCsv(text: string): CsvPurchase[] {
   for (const line of lines.slice(1)) {
     const cols = splitLine(line, sep);
     const date = parseDate(cols[di] ?? "");
+    const time = parseTime(cols[hi] ?? "") ?? parseTime(cols[di] ?? "");
     const amount = parseAmount(cols[ai] ?? "");
     const description = (cols[ti] ?? "").trim();
     if (!date || amount == null || amount === 0 || !description) continue;
@@ -64,7 +88,7 @@ export function parseInvoiceCsv(text: string): CsvPurchase[] {
     const base = `${date}|${norm(description)}|${amount.toFixed(2)}`;
     const n = (counts.get(base) ?? 0) + 1;
     counts.set(base, n);
-    out.push({ id: `${base}|${n}`, date, description, amount });
+    out.push({ id: `${base}|${n}`, date, ...(time ? { time } : {}), description, amount });
   }
   return out;
 }
@@ -83,10 +107,11 @@ export function mergePurchases(
   const pool = existing.map((p) => ({ p, taken: false }));
   const matchedExisting = new Set<string>();
   const candidates: CsvPurchase[] = [];
+  const matched = new Map<string, CsvPurchase>();
   for (const inc of incoming) {
     const hit = pool.find((e) => !e.taken && e.p.date === inc.date &&
       e.p.amount.toFixed(2) === inc.amount.toFixed(2) && names(e.p).includes(norm(inc.description)));
-    if (hit) { hit.taken = true; matchedExisting.add(hit.p.id); } else candidates.push(inc);
+    if (hit) { hit.taken = true; matchedExisting.add(hit.p.id); matched.set(hit.p.id, inc); } else candidates.push(inc);
   }
   // Compra antiga que sumiu do arquivo + nova com mesmo título/valor até N dias depois
   // = o banco só mudou a data. Mantém o id antigo (categoria/nome preservados).
@@ -103,8 +128,13 @@ export function mergePurchases(
     );
     if (o) { used.add(o.id); shifted.push({ from: o, to: p }); } else added.push(p);
   }
-  const moved = new Map(shifted.map((s) => [s.from.id, s.to.date]));
-  const merged = [...existing.map((p) => (moved.has(p.id) ? { ...p, date: moved.get(p.id)! } : p)), ...added];
+  const moved = new Map(shifted.map((s) => [s.from.id, s.to]));
+  const merged = [...existing.map((p) => {
+    const incoming = moved.get(p.id) ?? matched.get(p.id);
+    if (!incoming) return p;
+    const { time: _oldTime, ...rest } = p;
+    return { ...rest, date: incoming.date, ...(incoming.time ? { time: incoming.time } : {}) };
+  }), ...added];
   return { merged, added, shifted, kept: incoming.length - added.length - shifted.length };
 }
 

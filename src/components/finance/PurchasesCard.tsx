@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { useFinance } from "@/lib/finance/store";
 import { useBrl } from "@/lib/finance/money";
 import { usePersistedState } from "@/lib/use-persisted-state";
-import { csvFileTotal, invoiceTotal, mergePurchases, parseInvoiceCsv, purchaseGroups, type CsvPurchase } from "@/lib/finance/csv-import";
+import { csvFileTotal, invoiceTotal, mergePurchases, parseInvoiceCsv, purchaseDateFields, purchaseGroups, type CsvPurchase } from "@/lib/finance/csv-import";
 import type { Category } from "@/lib/finance/types";
 
 type Assigned = string | { name: string; group: string };
@@ -72,6 +72,8 @@ export function PurchasesCard({ card, firstCardId, month }: { card: Category; fi
       const now = new Date().toISOString();
       const saveTotal = () => setFileTotals({ ...fileTotals, [bucket]: csvFileTotal(text) });
       if (added.length === 0 && shifted.length === 0) {
+        const storageBucket = byMonth[bucket] || card.id !== firstCardId ? bucket : month;
+        setByMonth({ ...byMonth, [storageBucket]: merged });
         saveTotal();
         setImportedAt({ ...importedAt, [bucket]: now });
         toast(`Nada novo — ${kept} compras já estavam na fatura ${cardLabel} de ${label}`);
@@ -92,12 +94,18 @@ export function PurchasesCard({ card, firstCardId, month }: { card: Category; fi
     if (!shiftReview) return;
     const ok = shiftReview.shifted.filter((_, i) => shiftReview.keep[i]);
     const no = shiftReview.shifted.filter((_, i) => !shiftReview.keep[i]).map((s) => s.to);
-    const moved = new Map(ok.map((s) => [s.from.id, s.to.date]));
+    const moved = new Map(ok.map((s) => [s.from.id, s.to]));
     const taken = new Set(stored.map((p) => p.id));
     // Compra recusada entra como nova; garante id único se coincidir.
     const extra = no.map((p) => (taken.has(p.id) ? { ...p, id: `${p.id}#n${Date.now()}` } : p));
     const added = [...shiftReview.added, ...extra];
-    const merged = [...stored.map((p) => (moved.has(p.id) ? { ...p, date: moved.get(p.id)! } : p)), ...added];
+    const refreshed = mergePurchases(stored, parseInvoiceCsv(shiftReview.text), 3, (p) => renamed[key(p)]).merged;
+    const merged = [...stored.map((p) => {
+      const incoming = moved.get(p.id) ?? refreshed.find((r) => r.id === p.id && r.date === p.date);
+      if (!incoming) return p;
+      const { time: _oldTime, ...rest } = p;
+      return { ...rest, date: incoming.date, ...(incoming.time ? { time: incoming.time } : {}) };
+    }), ...added];
     const text = shiftReview.text;
     setShiftReview(null);
     applyImport(text, merged, added, ok.length);
@@ -156,6 +164,21 @@ export function PurchasesCard({ card, firstCardId, month }: { card: Category; fi
   }, [invoiceCents, usedCents, month, card.id, monthItems.length]);
   const outdated = monthItems.length > 0 && usedCents > invoiceCents;
 
+  // Recover bank dates for already categorized purchases, without altering finance values.
+  useEffect(() => {
+    for (const p of stored) {
+      const assignment = assigned[key(p)];
+      const group = assignment && typeof assignment !== "string" ? assignment.group : `csv:${card.id}|${p.id}`;
+      const entry = state.cardEntries.find((e) => e.groupId === group) ?? (typeof assignment === "string"
+        ? state.cardEntries.find((e) => e.cardId === card.id && e.month === month && e.status === "usado" && e.amount === p.amount && (e.description === p.description || e.description === nameOf(p)))
+        : undefined);
+      if (entry && (entry.purchaseDate !== p.date || (entry.purchaseTime || undefined) !== p.time)) {
+        state.updateCardEntry(entry.id, { ...purchaseDateFields(p), ...(!p.time && entry.purchaseTime ? { purchaseTime: "" } : {}) });
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stored, assigned, renamed, state.cardEntries, card.id, month]);
+
   const planned = useMemo(() => {
     const ids = new Set(
       state.cardEntries
@@ -182,6 +205,7 @@ export function PurchasesCard({ card, firstCardId, month }: { card: Category; fi
     state.addCardEntry({
       cardId: card.id, categoryId: cat.id, month, description: nameOf(p),
       amount: p.amount, status: "usado", groupId: group,
+      ...purchaseDateFields(p),
     });
     setAssigned({ ...assigned, [key(p)]: { name: cat.name, group } });
     const { [key(p)]: _, ...rest } = dismissed;

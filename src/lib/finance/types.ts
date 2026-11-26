@@ -64,6 +64,10 @@ export interface CardEntry {
   offTotal?: boolean;
   /** Data/hora ISO em que o item foi lançado. */
   createdAt?: string;
+  /** Data original da compra no CSV, independente do mês da fatura. */
+  purchaseDate?: string;
+  /** Horário original da compra, apenas quando fornecido pelo CSV. */
+  purchaseTime?: string;
 }
 
 /** Item da lista "a considerar". */

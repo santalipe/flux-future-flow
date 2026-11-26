@@ -1,11 +1,51 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { invoiceTotal, mergePurchases, parseInvoiceCsv, purchaseGroups } from "./csv-import";
+import { cardEntryDateLabel, purchaseDateFields } from "./csv-import";
 
 const csv = `date,title,amount
 2026-10-15,Uber,25.00
 2026-10-15,Uber,25.00
 2026-10-16,Pagamento recebido,-1500.00`;
+
+describe("data original das compras categorizadas", () => {
+  const entry = { id: "e", cardId: "card", month: "2026-12", description: "Compra", amount: 25, status: "usado" as const, groupId: "csv:card|2026-11-04|compra|25.00|1", createdAt: "2026-11-26T21:45:00Z" };
+  it("sem hora no CSV usa a data da compra, não a data/hora da categorização", () => {
+    const purchase = parseInvoiceCsv("date,title,amount\n2026-11-04,Compra,25")[0];
+    assert.ok(purchase);
+    assert.deepEqual(purchaseDateFields(purchase), { purchaseDate: "2026-11-04" });
+    assert.equal(cardEntryDateLabel({ ...entry, ...purchaseDateFields(purchase) }), "04/11");
+  });
+  it("preserva hora embutida na data sem converter o fuso", () => {
+    const purchase = parseInvoiceCsv("date,title,amount\n2026-11-04T23:42:15-03:00,Compra,25")[0];
+    assert.ok(purchase);
+    assert.equal(cardEntryDateLabel({ ...entry, ...purchaseDateFields(purchase) }), "04/11 23:42");
+  });
+  it("preserva hora de coluna separada inclusive meia-noite", () => {
+    const purchase = parseInvoiceCsv("data;hora;título;valor\n04/11/2026;00:00;Compra;25")[0];
+    assert.ok(purchase);
+    assert.equal(cardEntryDateLabel({ ...entry, ...purchaseDateFields(purchase) }), "04/11 00:00");
+  });
+  it("recupera data histórica do identificador sem exibir hora inventada", () => {
+    assert.equal(cardEntryDateLabel(entry), "04/11");
+  });
+  it("reimportar atualiza horário sem duplicar nem trocar o identificador", () => {
+    const first = parseInvoiceCsv("date,title,amount\n2026-11-04,Compra,25");
+    const next = parseInvoiceCsv("date,time,title,amount\n2026-11-04,18:30,Compra,25");
+    const merged = mergePurchases(first, next);
+    assert.equal(merged.added.length, 0);
+    assert.equal(merged.merged[0]?.id, first[0]?.id);
+    assert.equal(merged.merged[0]?.time, "18:30");
+  });
+  it("ajuste confirmado da data preserva também a hora original", () => {
+    const first = parseInvoiceCsv("date,title,amount\n2026-11-04,Compra,25");
+    const next = parseInvoiceCsv("date,time,title,amount\n2026-11-05,09:15,Compra,25");
+    const merged = mergePurchases(first, next);
+    assert.equal(merged.shifted.length, 1);
+    assert.equal(merged.merged[0]?.date, "2026-11-05");
+    assert.equal(merged.merged[0]?.time, "09:15");
+  });
+});
 
 describe("agrupamentos de compras importadas", () => {
   const rows = parseInvoiceCsv("date,title,amount\n2026-11-01,Categorizada,100\n2026-11-02,Pendente,25.50\n2026-11-03,Ignorada,40\n2026-11-04,Estorno,-10");
