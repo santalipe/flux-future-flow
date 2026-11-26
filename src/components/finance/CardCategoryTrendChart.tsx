@@ -1,6 +1,8 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Bar, Cell, ComposedChart, LabelList, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { Check, SlidersHorizontal } from "lucide-react";
+import { Camera, Check, SlidersHorizontal, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { invoiceSnapshotTotal, takeInvoiceSnapshot, type InvoiceSnapshot } from "@/lib/finance/invoice-snapshot";
 import { useFinance } from "@/lib/finance/store";
 import { useBrl } from "@/lib/finance/money";
 import { usePrivacy } from "@/lib/finance/privacy";
@@ -34,6 +36,22 @@ type Menu = "cat" | "card" | "month" | "future" | null;
 /** Evolução mensal de cada categoria do cartão: linhas por categoria + barras do total das faturas. */
 export function CardCategoryTrendChart() {
   const state = useFinance();
+  const brl = useBrl();
+  const [snap, setSnap] = useState<InvoiceSnapshot | null>(null);
+  const [showDiff, setShowDiff] = useState(false);
+  const snapKey = `ora:invoice-snapshot:${state.workspaceId}`;
+  useEffect(() => {
+    setSnap(null);
+    setShowDiff(false);
+    if (!state.workspaceId) return;
+    try {
+      const raw = localStorage.getItem(snapKey);
+      if (raw) {
+        const saved = JSON.parse(raw) as InvoiceSnapshot;
+        if (saved.takenAt && saved.totals && Array.isArray(saved.cards)) setSnap(saved);
+      }
+    } catch { /* storage indisponível */ }
+  }, [snapKey, state.workspaceId]);
   const { privacy } = usePrivacy();
   const barFmt = useCallback((v: number) => (privacy ? "•••" : compactOne(v)), [privacy]);
   const dark = useIsDark();
@@ -59,7 +77,18 @@ export function CardCategoryTrendChart() {
   const noPlanColor = "var(--muted-foreground)";
   const colorOf = (id: string, c: string) => (id === NO_PLAN_ID ? noPlanColor : displayColor(c, dark));
   const visible = series.filter((s) => !hiddenCats.includes(s.id));
-  const rows = points.map((p) => ({ label: label(p.key, baseYear), key: p.key, past: p.past, total: p.total, ...p.values }));
+  const rows = points.map((p) => ({ label: label(p.key, baseYear), key: p.key, past: p.past, total: p.total, ...p.values,
+    foto: snap ? invoiceSnapshotTotal(snap, p.key, validCard) : null,
+  }));
+  const takePhoto = () => {
+    const photo = takeInvoiceSnapshot(state, allKeys, new Date().toISOString());
+    setSnap(photo);
+    try { localStorage.setItem(snapKey, JSON.stringify(photo)); } catch { /* storage indisponível */ }
+  };
+  const snapLabel = snap ? new Date(snap.takenAt).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : null;
+  const comparison = rows.filter((r) => r.foto != null);
+  const difference = comparison.reduce((sum, r) => sum + r.total - (r.foto ?? 0), 0);
+  const signed = (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${brl(Math.abs(v))}`;
   // Linhas exibidas: o foco pela legenda isola uma categoria.
   const focused = focus && visible.some((s) => s.id === focus) ? focus : null;
   const shown = focused ? visible.filter((s) => s.id === focused) : visible;
@@ -67,7 +96,7 @@ export function CardCategoryTrendChart() {
   const showBars = hiddenCats.length === 0 && !focused;
   // Com até 3 categorias selecionadas, cada ponto da linha mostra o próprio valor.
   const lineLabels = shown.length <= 3;
-  const barMax = Math.max(1, ...points.map((p) => p.total));
+  const barMax = Math.max(1, ...rows.flatMap((p) => [p.total, p.foto ?? 0]));
   const barTop = barMax * 1.12;
   // Eixo das linhas independente das barras: a maior linha encosta no topo das barras;
   // com 1–3 linhas, ou sem barras, o intervalo é centralizado entre o menor e o maior valor visível.
@@ -92,6 +121,28 @@ export function CardCategoryTrendChart() {
 
   return (
     <div className="relative flex h-full min-h-0 w-full flex-col gap-3">
+      {showDiff && snap && (
+        <div className="absolute inset-0 z-40 flex min-h-0 flex-col gap-3 rounded-2xl bg-background p-3 animate-in fade-in duration-200">
+          <div className="flex shrink-0 items-center justify-between gap-2">
+            <div className="min-w-0 text-xs">
+              <div className="font-semibold">Atual vs. foto · {signed(difference)}</div>
+              <div className="truncate text-[10px] text-muted-foreground">{cardName} · foto {snapLabel}</div>
+            </div>
+            <Button variant="ghost" size="icon" aria-label="Fechar comparação das faturas" onClick={() => setShowDiff(false)}><X /></Button>
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            <div className="grid grid-cols-4 gap-2 border-b pb-2 text-[10px] text-muted-foreground">
+              <span>Mês</span><span className="text-right">Foto</span><span className="text-right">Atual</span><span className="text-right">Diferença</span>
+            </div>
+            {comparison.map((r) => (
+              <div key={r.key} className="grid min-h-9 grid-cols-4 items-center gap-2 border-b border-border/40 text-xs tabular-nums">
+                <span className="capitalize">{r.label}</span><span className="truncate text-right text-muted-foreground">{brl(r.foto ?? 0)}</span>
+                <span className="truncate text-right">{brl(r.total)}</span><span className={`truncate text-right font-medium ${r.total > (r.foto ?? 0) ? "text-destructive" : "text-foreground"}`}>{signed(r.total - (r.foto ?? 0))}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
       <div className="relative flex shrink-0 items-center gap-2 pl-1 pr-12">
         <div className="flex h-8 min-w-0 flex-1 items-center gap-3 overflow-x-auto overflow-y-hidden no-scrollbar text-[10px] leading-none text-muted-foreground">
           {visible.map((s) => (
@@ -102,6 +153,8 @@ export function CardCategoryTrendChart() {
             </button>
           ))}
         </div>
+        {snap && <Button variant="ghost" size="sm" className="h-7 shrink-0 px-2 text-[10px]" onClick={() => setShowDiff(true)}>Vs. foto</Button>}
+        <Button variant="outline" size="icon" className="h-7 w-7 shrink-0 rounded-full" aria-label="Fotografar faturas" title={snapLabel ? `Atualizar foto · ${snapLabel}` : "Fotografar faturas"} disabled={!state.workspaceId} onClick={takePhoto}><Camera /></Button>
         <button type="button" className={`${chip} shrink-0`} onClick={() => setMenu(menu ? null : "card")}>
           <SlidersHorizontal className="h-3 w-3" /> Filtros
           {(validCard !== "all" || hiddenCats.length > 0 || hiddenMonths.length > 0) && <span className="h-1.5 w-1.5 rounded-full bg-primary" />}
@@ -163,7 +216,10 @@ export function CardCategoryTrendChart() {
             <YAxis yAxisId="line" hide key={lineDomain.map(Math.round).join()} domain={lineDomain} allowDataOverflow />
             <Tooltip cursor={{ fill: "var(--muted)", opacity: 0.5, radius: 12 } as object}
               wrapperStyle={{ outline: "none", zIndex: 30 }}
-              content={<TrendTooltip series={shown} colorOf={colorOf} />} />
+              content={<TrendTooltip series={shown} colorOf={colorOf} showPhoto={showBars} />} />
+            {showBars && snap && (
+              <Bar yAxisId="bar" dataKey="foto" name="Fotografia" radius={[8, 8, 3, 3]} barSize={14} fill="var(--muted-foreground)" fillOpacity={0.22} isAnimationActive={false} />
+            )}
             {showBars && (
               <Bar yAxisId="bar" dataKey="total" radius={[8, 8, 3, 3]} barSize={22} animationDuration={900}>
                 {rows.map((r, i) => (
@@ -208,11 +264,12 @@ function MenuItem({ on, color, onClick, children }: { on: boolean; color?: strin
   );
 }
 
-function TrendTooltip({ active, payload, series, colorOf }: {
+function TrendTooltip({ active, payload, series, colorOf, showPhoto }: {
   active?: boolean;
   payload?: Array<{ payload?: Record<string, number | string | boolean> }>;
   series: { id: string; name: string; color: string }[];
   colorOf: (id: string, c: string) => string;
+  showPhoto: boolean;
 }) {
   const brl = useBrl();
   const row = payload?.[0]?.payload;
@@ -224,6 +281,10 @@ function TrendTooltip({ active, payload, series, colorOf }: {
         <span>{String(row.label)}</span><span className="normal-case tracking-normal">{row.past ? "fatura" : "futura"}</span>
       </div>
       <div className="flex justify-between gap-4 font-semibold"><span>Fatura</span><span className="tabular-nums">{brl(Number(row.total))}</span></div>
+      {showPhoto && typeof row.foto === "number" && <>
+        <div className="flex justify-between gap-4 text-muted-foreground"><span>Fotografia</span><span className="tabular-nums">{brl(row.foto)}</span></div>
+        <div className="flex justify-between gap-4"><span>Diferença</span><span className="tabular-nums">{Number(row.total) - row.foto > 0 ? "+" : ""}{brl(Number(row.total) - row.foto)}</span></div>
+      </>}
       {list.map((s) => (
         <div key={s.id} className="flex items-center justify-between gap-4">
           <span className="flex min-w-0 items-center gap-1.5 text-muted-foreground">

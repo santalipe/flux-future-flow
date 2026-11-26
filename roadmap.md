@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Gráfico das faturas: criar fotografia persistida por cartão/mês, barras comparativas e comparação mensal, sem alterar valores financeiros.
+
 - [x] Parcelas: mover subtotal para card final com composição por fatura, categoria e transação, respeitando o mês/cartão selecionado e preservando os totais financeiros.
 
 - [x] Transferências: corrigir movimentação dos saldos e validar criação, edição, conclusão, exclusão e desfazer.

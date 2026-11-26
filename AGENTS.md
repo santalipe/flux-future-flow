@@ -23,3 +23,4 @@
 - Keep transfer history in a dedicated account-card sheet reusing TransactionSheet for creation and editing, so all entry points share the same validation and balance mutations.
 - Keep installment composition in a read-only invoice/category breakdown sharing the trend's installment predicates and the page's month/card selection, so managerial overlap never alters financial totals.
 - Derive effective credit card invoices centrally via `cardSummary(...).effective` and `effectiveInvoiceTransactions` (per-card `max(planned, simulated)`), keeping stored invoice transactions untouched so expenses, projections, categories, matrix, snapshots, and invoice charts stay aligned without inflating paid bills.
+- Invoice chart snapshots store effective totals for every card/month in workspace-scoped browser storage, independently of visual filters, so comparisons remain stable without modifying financial records.
