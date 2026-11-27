@@ -20,6 +20,8 @@
 - Compras da fatura vêm de CSV importado no mês selecionado (sem Pluggy); dedupe por data+título+valor+ocorrência (src/lib/finance/csv-import.ts).
 - CSV purchase groups use the shared tested purchaseGroups helper; clearing dismissed rows preserves assigned rows and the stored latest-file total.
 - Keep CSV purchase date/time separate from entry creation timestamps; preserve bank wall-clock values and recover legacy metadata from stored purchases so invoice dates never invent a time.
+- Recover CSV purchase metadata for all months centrally after finance hydration using stored purchase/group identities; keep creation timestamps and financial fields unchanged.
+- Invoice pace compares only imported purchases from adjacent invoice buckets using bank purchase dates and a common day cutoff; weekly views and equal chart scales must not change invoice totals.
 - Reconcile changed transfers centrally in finance mutations using a persisted applied marker, so both account legs reverse/reapply atomically without retroactively changing legacy history.
 - Keep transfer history in a dedicated account-card sheet reusing TransactionSheet for creation and editing, so all entry points share the same validation and balance mutations.
 - Keep installment composition in a read-only invoice/category breakdown sharing the trend's installment predicates and the page's month/card selection, so managerial overlap never alters financial totals.

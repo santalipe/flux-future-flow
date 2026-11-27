@@ -22,6 +22,7 @@ import { currentDateParts, daysInMonth, horizonEndRel, isoDate } from "./calc";
 import { cardEntrySeries, MANUAL_USED_LABEL } from "./cards";
 import { renameTaskById, reorderTasksByIds } from "./tasks";
 import { reconcileTransfers } from "./transfers";
+import { readCsvHistory, recoverCsvDates } from "./csv-history";
 import {
   fetchWorkspaceState,
   resolveWorkspaceId,
@@ -372,6 +373,18 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
     document.addEventListener("visibilitychange", onVisible);
     return () => document.removeEventListener("visibilitychange", onVisible);
   }, [hydrated, workspaceId, refreshFromCloud]);
+
+  // Recover all invoice months after cloud hydration, in one metadata-only update.
+  useEffect(() => {
+    if (!hydrated) return;
+    const firstCard = state.categories.filter((c) => c.isCard).sort((a, b) => (a.order ?? 999) - (b.order ?? 999))[0];
+    if (!firstCard) return;
+    const history = readCsvHistory();
+    const recovered = recoverCsvDates(state.cardEntries, history, firstCard.id);
+    if (recovered === state.cardEntries) return;
+    dirtyRef.current = true;
+    setState((current) => ({ ...current, cardEntries: recoverCsvDates(current.cardEntries, history, firstCard.id) }));
+  }, [hydrated, state.cardEntries, state.categories]);
 
   // Ações estáveis: só usam atualizações funcionais, nunca o estado atual.
   const actions = useMemo<FinanceActions>(() => {

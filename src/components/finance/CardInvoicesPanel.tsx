@@ -9,6 +9,7 @@ import { useBrl } from "@/lib/finance/money";
 import { cardCategories, cardMonthOptions, cardSummary } from "@/lib/finance/cards";
 import { setCardUsedTotal } from "@/components/finance/CardActionSheet";
 import { displayColor, useIsDark } from "@/lib/finance/display-color";
+import { InvoicePace } from "./InvoicePace";
 
 const STAMP_KEY = "ora.usedStamps";
 const readStamps = (): Record<string, string> => {
@@ -101,7 +102,8 @@ export function CardInvoicesPanel({
 
 
       {open && (
-        <ul className="border-t border-hero-foreground/10 pt-2 pb-2">
+        <div className="border-t border-hero-foreground/10 pt-2 pb-2">
+        <ul>
 
 
           {cards.map((c) => {
@@ -216,6 +218,8 @@ export function CardInvoicesPanel({
             );
           })}
         </ul>
+        {cards[0] && <InvoicePace cardId={cards[0].id} firstCardId={cards[0].id} month={month} />}
+        </div>
       )}
     </div>
   );

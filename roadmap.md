@@ -1,5 +1,8 @@
 # Roadmap
 
+- [ ] Inicial: duas trilhas de ritmo de compras CSV, comparação com a fatura anterior e leitura semanal.
+- [ ] CSV: recuperar datas originais dos lançamentos históricos sem alterar valores ou o mês da fatura.
+
 - [x] Gráfico das faturas: criar fotografia persistida por cartão/mês, barras comparativas e comparação mensal, sem alterar valores financeiros.
 
 - [x] Parcelas: mover subtotal para card final com composição por fatura, categoria e transação, respeitando o mês/cartão selecionado e preservando os totais financeiros.

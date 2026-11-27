@@ -597,3 +597,12 @@ html.dark body::after {
 .calc-ios-fn { background: var(--calc-fn); color: var(--calc-fn-fg); font-size: 20px; font-weight: 500; }
 .calc-ios-op { background: var(--calc-op); color: var(--calc-op-fg); font-size: 28px; }
 .calc-ios-op-active { background: var(--calc-op-fg); color: var(--calc-op); font-size: 28px; }
+
+@keyframes invoice-pace-in {
+  from { opacity: 0; clip-path: inset(0 100% 0 0); }
+  to { opacity: 1; clip-path: inset(0 0 0 0); }
+}
+.invoice-pace-line { animation: invoice-pace-in 600ms ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .invoice-pace-line { animation: none; }
+}
