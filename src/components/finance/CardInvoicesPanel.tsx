@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { useFinance } from "@/lib/finance/store";
 import { brl, centsToNumber, maskCents, monthNames, onlyDigits } from "@/lib/finance/calc";
 import { useBrl } from "@/lib/finance/money";
-import { cardCategories, cardMonthOptions, cardSummary } from "@/lib/finance/cards";
+import { cardCategories, cardMonthOptions, cardSummary, currentMonthKey } from "@/lib/finance/cards";
+import { invoicePaceMonths } from "@/lib/finance/invoice-pace";
 import { setCardUsedTotal } from "@/components/finance/CardActionSheet";
 import { displayColor, useIsDark } from "@/lib/finance/display-color";
 import { InvoicePace } from "./InvoicePace";
@@ -66,7 +67,7 @@ export function CardInvoicesPanel({
       {/* Cabeçalho: chips de mês no lugar do título + seta de expandir */}
       <div className="flex items-center gap-1 border-t border-hero-foreground/10 pr-3 pl-3">
         <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto py-2.5">
-          {cardMonthOptions().map((m) => {
+          {cardMonthOptions().filter((m) => invoicePaceMonths(currentMonthKey()).includes(m.key)).map((m) => {
             const active = m.key === month;
             return (
               <Button
@@ -218,7 +219,7 @@ export function CardInvoicesPanel({
             );
           })}
         </ul>
-        {cards[0] && <InvoicePace cardId={cards[0].id} firstCardId={cards[0].id} month={month} color={displayColor(cards[0].color, isDark)} />}
+        <InvoicePace cardIds={cards.map((card) => card.id)} month={month} />
         </div>
       )}
     </div>

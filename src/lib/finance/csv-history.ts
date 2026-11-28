@@ -32,6 +32,18 @@ export function csvBucket(history: CsvHistory, cardId: string, month: string, fi
   };
 }
 
+/** Consolidate cards without counting the primary card's legacy bucket twice. */
+export function csvInvoiceBuckets(history: CsvHistory, cardIds: string[]) {
+  const firstCardId = cardIds[0];
+  if (!firstCardId) return [];
+  const months = new Set(Object.keys(history.purchases).map((key) => key.split("|").at(-1) ?? "").filter((key) => /^\d{4}-\d{2}$/.test(key)));
+  return [...months].sort().map((month) => {
+    const buckets = cardIds.map((id) => csvBucket(history, id, month, firstCardId));
+    const stamps = buckets.flatMap((bucket) => bucket.importedAt ? [bucket.importedAt] : []).sort();
+    return { month, purchases: buckets.flatMap((bucket) => bucket.purchases), ...(stamps[0] ? { importedAt: stamps[0] } : {}) };
+  });
+}
+
 /** Metadata-only recovery; creation time and every financial field remain unchanged. */
 export function recoverCsvDates(entries: CardEntry[], history: CsvHistory, firstCardId: string): CardEntry[] {
   const sources = new Map<string, CsvPurchase>();

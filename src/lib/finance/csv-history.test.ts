@@ -1,11 +1,23 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { recoverCsvDates, csvBucket, type CsvHistory } from "./csv-history";
+import { recoverCsvDates, csvBucket, csvInvoiceBuckets, type CsvHistory } from "./csv-history";
 import type { CardEntry } from "./types";
 
 const entry: CardEntry = { id: "e", cardId: "card", month: "2026-12", categoryId: "food", description: "Renomeada", amount: 100, status: "usado", offTotal: true, groupId: "csv:card|2026-11-04|loja|100.00|1", createdAt: "2026-11-26T21:45:00Z" };
 const history: CsvHistory = { purchases: {}, assigned: {}, importedAt: {}, renamed: {} };
 describe("recuperação histórica das datas CSV", () => {
+  it("consolida todos os cartões sem duplicar o CSV legado do principal", () => {
+    const purchase = { id: "p", date: "2026-11-04", description: "A", amount: 100 };
+    const h = { ...history, purchases: { "2026-12": [purchase], "card|2026-12": [purchase], "other|2026-12": [{ ...purchase, amount: 200 }] } };
+    const bucket = csvInvoiceBuckets(h, ["card", "other"])[0];
+    assert.equal(bucket?.purchases.reduce((sum, p) => sum + p.amount, 0), 300);
+    assert.equal(bucket?.purchases.length, 2);
+  });
+  it("inclui CSV legado quando não há bucket separado do primeiro cartão", () => {
+    const purchase = { id: "p", date: "2026-11-04", description: "A", amount: 100 };
+    const h = { ...history, purchases: { "2026-12": [purchase], "other|2026-12": [{ ...purchase, amount: 200 }] } };
+    assert.equal(csvInvoiceBuckets(h, ["card", "other"])[0]?.purchases.reduce((sum, p) => sum + p.amount, 0), 300);
+  });
   it("recupera data do identificador preservando data de criação, valor, categoria e mês da fatura", () => {
     const next = recoverCsvDates([entry], history, "card")[0];
     assert.deepEqual(next, { ...entry, purchaseDate: "2026-11-04" });
