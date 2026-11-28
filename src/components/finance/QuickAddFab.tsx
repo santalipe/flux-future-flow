@@ -16,7 +16,7 @@ import { cardCategories, cardMonthOptions, nextMonthKey } from "@/lib/finance/ca
 import { usePersistedState } from "@/lib/use-persisted-state";
 import type { TxType } from "@/lib/finance/types";
 
-type QuickAction = {
+export type QuickAction = {
   key: string;
   icon: ReactNode;
   label: string;
@@ -91,7 +91,7 @@ export function QuickAddProvider({ children }: { children: ReactNode }) {
       )}
 
       <CardActionSheet
-        action={cardOpen ? "previsto" : null}
+        action={cardOpen ? "gasto" : null}
         month={month}
         onClose={() => setCardOpen(false)}
       />
@@ -100,8 +100,15 @@ export function QuickAddProvider({ children }: { children: ReactNode }) {
 }
 
 /** O botão "+". `dock` = versão compacta, encaixada na linha de filtros. */
-export function QuickAddTrigger({ dock = false }: { dock?: boolean }) {
+export function QuickAddTrigger({ dock = false, extraActions }: { dock?: boolean; extraActions?: QuickAction[] }) {
   const { open, setOpen, actions } = useQuickAdd();
+  const allActions = useMemo(
+    () => [
+      ...actions,
+      ...(extraActions ?? []).map((a) => ({ ...a, onClick: () => { setOpen(false); a.onClick(); } })),
+    ],
+    [actions, extraActions, setOpen],
+  );
   const btnRef = useRef<HTMLButtonElement>(null);
   const [origin, setOrigin] = useState<{ x: number; y: number } | null>(null);
 
@@ -152,16 +159,16 @@ export function QuickAddTrigger({ dock = false }: { dock?: boolean }) {
             // Dentro da dock: as opções abrem em linha horizontal, logo acima
             // do botão "+", centralizadas nele sem estourar as bordas da tela.
             (() => {
-              const itemW = 64;
-              const gap = 12;
-              const halfW = (actions.length * itemW + (actions.length - 1) * gap) / 2;
+              const itemW = allActions.length > 4 ? 60 : 64;
+              const gap = allActions.length > 4 ? 8 : 12;
+              const halfW = (allActions.length * itemW + (allActions.length - 1) * gap) / 2;
               const left = Math.max(halfW + 8, Math.min(origin.x, window.innerWidth - halfW - 8));
               return (
                 <div
                   className="absolute flex items-start"
                   style={{ left, top: origin.y, transform: "translate(-50%, calc(-100% - 24px))", gap }}
                 >
-                  {actions.map((a) => (
+                  {allActions.map((a) => (
                     <div key={a.key} className="flex flex-col items-center gap-1">
                       <button
                         type="button"
@@ -180,11 +187,11 @@ export function QuickAddTrigger({ dock = false }: { dock?: boolean }) {
               );
             })()
           ) : (
-            actions.map((a, i) => {
+            allActions.map((a, i) => {
               // leque de 90deg a partir do botão; abre para o lado com espaço
               // livre (à direita quando o botão está encostado na esquerda).
               const toRight = origin.x < window.innerWidth / 2;
-              const angle = 90 + (i * 90) / Math.max(actions.length - 1, 1);
+              const angle = 90 + (i * 90) / Math.max(allActions.length - 1, 1);
               const r = 140;
               const dx = Math.cos((angle * Math.PI) / 180) * r;
               const x = toRight ? -dx : dx;

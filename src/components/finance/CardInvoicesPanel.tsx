@@ -218,7 +218,7 @@ export function CardInvoicesPanel({
             );
           })}
         </ul>
-        {cards[0] && <InvoicePace cardId={cards[0].id} firstCardId={cards[0].id} month={month} />}
+        {cards[0] && <InvoicePace cardId={cards[0].id} firstCardId={cards[0].id} month={month} color={displayColor(cards[0].color, isDark)} />}
         </div>
       )}
     </div>

@@ -28,6 +28,7 @@ describe("data original das compras categorizadas", () => {
   });
   it("recupera data histórica do identificador sem exibir hora inventada", () => {
     assert.equal(cardEntryDateLabel(entry), "04/11");
+    assert.equal(cardEntryDateLabel({ ...entry, groupId: "csv:2026-10-08|mercado|320.00|1" }), "08/10");
   });
   it("reimportar atualiza horário sem duplicar nem trocar o identificador", () => {
     const first = parseInvoiceCsv("date,title,amount\n2026-11-04,Compra,25");
@@ -86,6 +87,12 @@ describe("csv import", () => {
     const p = parseInvoiceCsv("data;título;valor\n15/10/2026;Café;1.234,50");
     assert.equal(p[0].date, "2026-10-15");
     assert.equal(p[0].amount, 1234.5);
+  });
+  it("lê formato comum de outros bancos (lançamento / valor (R$)) e ignora pagamento de fatura", () => {
+    const p = parseInvoiceCsv("data;lançamento;valor (R$)\n10/11/2026;Restaurante;120,50\n11/11/2026;Pagamento de fatura;-1200,00");
+    assert.equal(p.length, 1);
+    assert.equal(p[0]?.description, "Restaurante");
+    assert.equal(p[0]?.amount, 120.5);
   });
   it("total da fatura soma todas as compras do arquivo", () => {
     assert.equal(invoiceTotal(parseInvoiceCsv(csv)), 50);

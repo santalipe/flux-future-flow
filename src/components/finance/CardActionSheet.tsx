@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { CardEntryForm } from "@/components/finance/CardEntryForm";
+import { CardBudgetsSheet } from "@/components/finance/CardBudgetsSheet";
 import { MANUAL_USED_LABEL } from "@/components/finance/CardProgressCard";
 import { useFinance } from "@/lib/finance/store";
 import { centsToNumber, maskCents, monthNamesLong, numberToCents, onlyDigits } from "@/lib/finance/calc";
@@ -31,7 +32,7 @@ export function CardActionSheet({
   defaultCardId,
   onClose,
 }: {
-  action: "usado" | "previsto" | null;
+  action: "usado" | "gasto" | "previsto" | "orcamento" | null;
   month: string;
   defaultCardId?: string;
   onClose: () => void;
@@ -40,6 +41,10 @@ export function CardActionSheet({
   const brl = useBrl();
   const cards = cardCategories(state);
   const perCard = cards.map((c) => ({ card: c, s: cardSummary(state, month, c.id) }));
+
+  if (action === "orcamento" || action === "previsto") {
+    return <CardBudgetsSheet open month={month} onClose={onClose} />;
+  }
 
   return (
     <Sheet open={action !== null} onOpenChange={(o) => { if (!o) onClose(); }}>
@@ -50,7 +55,7 @@ export function CardActionSheet({
       >
         <SheetHeader>
           <SheetTitle>
-            {action === "usado" ? "Total já usado" : "Nova despesa planejada"}
+            {action === "usado" ? "Total já usado" : "Nova despesa no cartão"}
           </SheetTitle>
         </SheetHeader>
 
@@ -71,13 +76,12 @@ export function CardActionSheet({
               />
             ))}
           </div>
-        ) : action === "previsto" ? (
+        ) : action === "gasto" ? (
           <div className="mt-2">
             <CardEntryForm
               cards={cards}
               defaultCardId={defaultCardId ?? (cards[0]?.id ?? "")}
               month={month}
-              defaultStatus="previsto"
               onAdd={(entries) => entries.forEach(state.addCardEntry)}
               onDone={onClose}
             />

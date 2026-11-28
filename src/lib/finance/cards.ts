@@ -87,6 +87,8 @@ export function cardSummary(
   cardId: string | "all",
 ): CardSummary {
   const cards = cardCategories(state);
+  const primaryCardId = cards[0]?.id;
+  const allCardIds = new Set(cards.map((c) => c.id));
   const ids = cardId === "all" ? cards.map((c) => c.id) : [cardId];
   const idSet = new Set(ids);
   const cardOrder = new Map(cards.map((c, i) => [c.id, i]));
@@ -97,8 +99,9 @@ export function cardSummary(
     planned += p;
     perCard.set(id, { planned: p, used: 0, forecast: 0 });
   }
-  const entries = state.cardEntries
-    .filter((e) => e.month === month && idSet.has(e.cardId))
+  const allMonthEntries = state.cardEntries.filter((e) => e.month === month && allCardIds.has(e.cardId));
+  const entries = allMonthEntries
+    .filter((e) => idSet.has(e.cardId))
     .sort((a, b) => (cardOrder.get(a.cardId) ?? 999) - (cardOrder.get(b.cardId) ?? 999) || b.amount - a.amount);
   let used = 0;
   for (const e of entries) {
@@ -107,29 +110,33 @@ export function cardSummary(
     const c = perCard.get(e.cardId);
     if (c) c.used += e.amount;
   }
-  const initialForecast = entries.filter((e) => e.status === "previsto").reduce((s, e) => s + e.amount, 0);
+  const includesPrimary = !!primaryCardId && idSet.has(primaryCardId);
+  const initialForecast = includesPrimary
+    ? allMonthEntries.filter((e) => e.status === "previsto").reduce((s, e) => s + e.amount, 0)
+    : 0;
   /**
-   * Itens já usados consomem o previsto da mesma categoria: não somam ao total.
-   * O "valor atual da fatura" (lançado direto no cartão) continua somando.
+   * Orçamentos ("previsto") são compartilhados por categoria entre todos os cartões:
+   * gastos de qualquer cartão consomem o orçamento da categoria e o restante é projetado
+   * exclusivamente no cartão principal (primeiro da lista).
    */
-  const buckets = new Map<string, { cardId: string; prev: number; used: number; manual: boolean }>();
-  for (const e of entries) {
+  const buckets = new Map<string, { prev: number; used: number; manual: boolean }>();
+  for (const e of allMonthEntries) {
     const manual = e.description === MANUAL_USED_LABEL;
-    const key = manual
-      ? `manual:${e.cardId}`
-      : `cat:${e.cardId}:${e.categoryId ?? "none"}`;
-    const b = buckets.get(key) ?? { cardId: e.cardId, prev: 0, used: 0, manual };
+    const key = manual ? "manual" : `cat:${e.categoryId ?? "none"}`;
+    const b = buckets.get(key) ?? { prev: 0, used: 0, manual };
     if (e.status === "usado") b.used += e.amount;
     else b.prev += e.amount;
     buckets.set(key, b);
   }
-  /** Restante previsto: o que ainda falta gastar em cada categoria. */
-  let forecast = 0;
+  /** Restante planejado do mês inteiro, projetado no cartão principal. */
+  let sharedForecast = 0;
   for (const b of buckets.values()) {
-    const rem = b.manual ? b.prev : Math.max(0, b.prev - b.used);
-    forecast += rem;
-    const c = perCard.get(b.cardId);
-    if (c) c.forecast += rem;
+    sharedForecast += b.manual ? b.prev : Math.max(0, b.prev - b.used);
+  }
+  let forecast = 0;
+  if (primaryCardId && perCard.has(primaryCardId)) {
+    perCard.get(primaryCardId)!.forecast = sharedForecast;
+    forecast = sharedForecast;
   }
   /** Ainda cabe = fatura prevista − já usado (campo manual) − restante previsto. */
   const simulated = used + forecast;
@@ -165,6 +172,7 @@ export function effectiveInvoiceTransactions(
   if (state.cardEntries.length === 0) return txs;
   const cards = cardCategories(state);
   if (cards.length === 0) return txs;
+  const primaryCardId = cards[0]?.id;
   const cardMap = new Map(cards.map((c) => [c.id, c]));
 
   const pairs = new Map<string, { cardId: string; month: string }>();
@@ -172,6 +180,11 @@ export function effectiveInvoiceTransactions(
     if (!cardMap.has(e.cardId)) continue;
     const k = `${e.cardId}|${e.month}`;
     if (!pairs.has(k)) pairs.set(k, { cardId: e.cardId, month: e.month });
+    // Orçamentos projetam o restante no cartão principal mesmo se salvos antes em outro cartão.
+    if (e.status === "previsto" && primaryCardId) {
+      const pk = `${primaryCardId}|${e.month}`;
+      if (!pairs.has(pk)) pairs.set(pk, { cardId: primaryCardId, month: e.month });
+    }
   }
   if (pairs.size === 0) return txs;
 

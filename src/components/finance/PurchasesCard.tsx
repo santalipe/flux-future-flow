@@ -182,12 +182,12 @@ export function PurchasesCard({ card, firstCardId, month }: { card: Category; fi
   const planned = useMemo(() => {
     const ids = new Set(
       state.cardEntries
-        .filter((e) => e.cardId === card.id && e.month === month && e.status === "previsto" && e.categoryId)
+        .filter((e) => e.month === month && e.status === "previsto" && e.categoryId)
         .map((e) => e.categoryId!),
     );
     const cats = state.categories.filter((c) => !c.isCard && c.kind !== "receita");
     return { planned: cats.filter((c) => ids.has(c.id)), extra: cats.filter((c) => !ids.has(c.id)) };
-  }, [state.cardEntries, state.categories, card.id, month]);
+  }, [state.cardEntries, state.categories, month]);
 
   const removeEntryFor = (p: CsvPurchase) => {
     const a = assigned[key(p)];

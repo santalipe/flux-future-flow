@@ -21,20 +21,18 @@ const groupId = () =>
     : `card-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 
 export function CardEntryForm({
-  cards, defaultCardId, month, onAdd, onDone, defaultStatus = "usado",
+  cards, defaultCardId, month, onAdd, onDone,
 }: {
   cards: { id: string; name: string }[];
   defaultCardId: string;
   month: string;
   onAdd: (entries: NewCardEntry[]) => void;
   onDone?: () => void;
-  defaultStatus?: CardEntry["status"];
 }) {
   const { categories } = useFinance();
   const brl = useBrl();
   const [description, setDescription] = useState("");
   const [digits, setDigits] = useState("");
-  const [status, setStatus] = useState<CardEntry["status"]>(defaultStatus);
   const [cardId, setCardId] = useState(defaultCardId);
   const [selectedMonth, setSelectedMonth] = useState(month);
   const [categoryId, setCategoryId] = useState("");
@@ -59,7 +57,7 @@ export function CardEntryForm({
   const perMonth = mode === "parcelado" ? Math.round((amount / times) * 100) / 100 : amount;
 
   const submit = () => {
-    const base = description.trim() || (status === "usado" ? "Gasto" : "Previsto");
+    const base = description.trim() || "Gasto";
     const series = times > 1 ? groupId() : undefined;
     const entries: NewCardEntry[] = Array.from({ length: times }, (_, i) => ({
       cardId: effectiveCard,
@@ -67,8 +65,8 @@ export function CardEntryForm({
       description: mode === "parcelado" ? `${base} ${i + 1}/${times}` : base,
       amount: perMonth,
       categoryId: categoryId || undefined,
-      // repetições mensais futuras entram como previsto; parcelas seguem o status escolhido
-      status: i === 0 || mode === "parcelado" ? status : "previsto",
+      // Todo lançamento direto de despesa no cartão entra como já gasto; planejados vêm de Orçamentos.
+      status: "usado",
       groupId: series,
     }));
     onAdd(entries);
@@ -119,20 +117,6 @@ export function CardEntryForm({
           </option>
         ))}
       </select>
-
-      <div className="flex gap-2">
-        {(["usado", "previsto"] as const).map((s) => (
-          <button
-            key={s}
-            onClick={() => setStatus(s)}
-            className={`press flex-1 rounded-full border px-3 py-2 text-xs font-medium transition-colors ${
-              status === s ? "bg-foreground text-background border-transparent" : "bg-muted/40 text-muted-foreground"
-            }`}
-          >
-            {s === "usado" ? "já gastei" : "ainda vou gastar"}
-          </button>
-        ))}
-      </div>
 
       <ExtrasGroup hint={Boolean(categoryId) || mode !== "unico"}>
         <CardCategorySelect value={categoryId} onChange={setCategoryId} />

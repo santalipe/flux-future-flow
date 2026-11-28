@@ -2,7 +2,7 @@ import { InstallmentsCard } from "@/components/finance/InstallmentsCard";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import {
-  ArrowDown, ArrowUp, Check, ChevronDown, ChevronUp, Pencil, Plus, Settings2, Trash2, X, LineChart,
+  ArrowDown, ArrowUp, Check, ChevronDown, ChevronUp, Pencil, Plus, Settings2, Target, Trash2, X, LineChart,
 } from "lucide-react";
 import { usePersistedState } from "@/lib/use-persisted-state";
 import { AppShell } from "@/components/finance/AppShell";
@@ -83,7 +83,7 @@ function CartoesPage() {
   const [filter, setFilter] = useState<string>("all");
   const [managing, setManaging] = useState(false);
   const [trendOpen, setTrendOpen] = useState(false);
-  const [action, setAction] = useState<"usado" | "previsto" | null>(search.action ?? null);
+  const [action, setAction] = useState<"usado" | "gasto" | "previsto" | "orcamento" | null>(search.action ?? null);
   const [plannedOpen, setPlannedOpen] = usePersistedState<boolean>(
     "ora.cardPlannedOpen",
     false,
@@ -125,6 +125,10 @@ function CartoesPage() {
 
   const activeFilter = filter !== "all" && !cards.some((c) => c.id === filter) ? "all" : filter;
   const summary = useMemo(() => cardSummary(state, month, activeFilter), [state, month, activeFilter]);
+  const allMonthEntries = useMemo(() => {
+    const ids = new Set(cards.map((c) => c.id));
+    return state.cardEntries.filter((e) => e.month === month && ids.has(e.cardId));
+  }, [state.cardEntries, month, cards]);
 
   const perCard = useMemo(
     () => cards.map((c) => ({ card: c, s: cardSummary(state, month, c.id) })),
@@ -221,7 +225,7 @@ function CartoesPage() {
               ? undefined
               : (value) => setUsedFor(activeFilter, value)}
             onUsedClick={activeFilter === "all" ? () => setAction("usado") : undefined}
-            onForecastClick={() => setAction("previsto")}
+            onForecastClick={() => setAction("orcamento")}
           />
 
           {/* Valor total da fatura de cada cartão no mês (não sincronizado com a tela inicial) */}
@@ -299,16 +303,18 @@ function CartoesPage() {
           </div>
 
           {(() => {
-            const pc = cards[0];
-            // O card de compras pertence só ao primeiro cartão: aparece em "Todas as Faturas"
-            // e na aba dele, nunca nos demais cartões.
-            const show = !!pc && (activeFilter === "all" || activeFilter === pc.id);
-            return show ? <PurchasesCard card={pc} firstCardId={pc.id} month={month} /> : null;
+            const pc = activeFilter === "all" ? cards[0] : cards.find((c) => c.id === activeFilter);
+            return pc && cards[0]
+              ? <PurchasesCard key={pc.id} card={pc} firstCardId={cards[0].id} month={month} />
+              : null;
           })()}
 
           <EntriesList
             month={month}
             entries={summary.entries}
+            allMonthEntries={allMonthEntries}
+            primaryCardId={cards[0]?.id}
+            activeFilter={activeFilter}
             allEntries={state.cardEntries}
             categories={state.categories}
             cards={cards}
@@ -380,7 +386,16 @@ function CartoesPage() {
             </>
           }
         >
-          <QuickAddTrigger dock />
+          <QuickAddTrigger
+            dock
+            extraActions={cards.length > 0 ? [{
+              key: "orcamentos",
+              icon: <Target className="h-4 w-4" />,
+              label: "Orçamentos",
+              tone: "text-info",
+              onClick: () => setAction("orcamento"),
+            }] : undefined}
+          />
           {months.map((m) => (
             <button
               key={m.key}
@@ -558,10 +573,13 @@ function InvoiceEditSheet({
 }
 
 function EntriesList({
-  month, entries, allEntries, categories, cards, showCard, cardName, onUpdate, onRemove,
+  month, entries, allMonthEntries, primaryCardId, activeFilter, allEntries, categories, cards, showCard, cardName, onUpdate, onRemove,
 }: {
   month: string;
   entries: CardEntry[];
+  allMonthEntries: CardEntry[];
+  primaryCardId?: string;
+  activeFilter: string;
   allEntries: CardEntry[];
   categories: Category[];
   cards: Category[];
@@ -579,29 +597,51 @@ function EntriesList({
     (v) => !!v && typeof v === "object",
   );
   /** O "valor atual da fatura" é editado no card de cima, não é um item da lista. */
+  const isPrimary = activeFilter === primaryCardId;
+  const isSecondary = activeFilter !== "all" && !isPrimary;
   const listed = useMemo(
-    () => entries.filter((e) => e.description !== MANUAL_USED_LABEL),
-    [entries],
+    () => {
+      if (activeFilter === "all") return allMonthEntries.filter((e) => e.description !== MANUAL_USED_LABEL);
+      if (isPrimary) {
+        return allMonthEntries.filter((e) =>
+          e.description !== MANUAL_USED_LABEL && (e.status === "previsto" || e.cardId === primaryCardId),
+        );
+      }
+      return entries.filter((e) => e.description !== MANUAL_USED_LABEL && e.status === "usado");
+    },
+    [activeFilter, allMonthEntries, entries, isPrimary, primaryCardId],
   );
+  const usedAllByCat = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const e of allMonthEntries) {
+      if (e.status !== "usado" || e.description === MANUAL_USED_LABEL) continue;
+      const key = e.categoryId && categories.some((c) => c.id === e.categoryId) ? e.categoryId : "uncategorized";
+      map.set(key, (map.get(key) ?? 0) + e.amount);
+    }
+    return map;
+  }, [allMonthEntries, categories]);
   const groups = useMemo(() => {
     const map = new Map<string, {
-      key: string; title: string; color: string; planned: number; used: number; remaining: number; total: number; items: CardEntry[];
+      key: string; title: string; color: string; planned: number; used: number; otherUsed: number; remaining: number; total: number; items: CardEntry[];
     }>();
     for (const e of listed) {
       const cat = e.categoryId ? categories.find((c) => c.id === e.categoryId) : undefined;
       const key = cat?.id ?? "uncategorized";
       const title = cat?.name ?? "Sem categoria";
-      const g = map.get(key) ?? { key, title, color: cat?.color ?? "#94a3b8", planned: 0, used: 0, remaining: 0, total: 0, items: [] };
+      const g = map.get(key) ?? { key, title, color: cat?.color ?? "#94a3b8", planned: 0, used: 0, otherUsed: 0, remaining: 0, total: 0, items: [] };
       if (e.status === "usado") g.used += e.amount;
       else g.planned += e.amount;
       g.items.push(e);
       map.set(key, g);
     }
     const list = [...map.values()];
-    // O já usado consome o previsto inicial; só a diferença permanece a usar.
+    // O já usado de todos os cartões consome o orçamento compartilhado; nos cartões secundários o restante planejado é zero.
     for (const g of list) {
-      g.remaining = Math.max(0, g.planned - g.used);
-      g.total = Math.max(g.planned, g.used);
+      const consumed = isPrimary ? (usedAllByCat.get(g.key) ?? g.used) : g.used;
+      g.otherUsed = isPrimary ? consumed - g.used : 0;
+      g.used = consumed;
+      g.remaining = isSecondary ? 0 : Math.max(0, g.planned - consumed);
+      g.total = isSecondary ? g.used : Math.max(g.planned, consumed);
       // Ordem dos itens: primeiro alfabética; em caso de empate, previsto antes de já gasto.
       g.items.sort(
         (a, b) =>
@@ -611,7 +651,7 @@ function EntriesList({
     }
     // Planejadas primeiro, depois as sem planejamento (separadas por uma linha sutil).
     return list.sort((a, b) => Number(b.planned > 0) - Number(a.planned > 0) || b.total - a.total || a.title.localeCompare(b.title));
-  }, [categories, listed]);
+  }, [categories, listed, isPrimary, isSecondary, usedAllByCat]);
 
   // Subtotal do bloco "sem planejamento": soma do já usado dessas categorias.
   const noPlan = groups.filter((g) => g.planned <= 0);
@@ -706,6 +746,11 @@ function EntriesList({
                       />
                     </li>
                   ))}
+                  {g.otherUsed !== 0 && (
+                    <li className="px-4 py-1 text-[11px] tabular-nums text-muted-foreground">
+                      consumido em outros cartões · {brl(g.otherUsed)}
+                    </li>
+                  )}
                 </ul>
               )}
               </div>

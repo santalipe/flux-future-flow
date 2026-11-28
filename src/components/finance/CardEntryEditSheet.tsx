@@ -29,7 +29,6 @@ export function CardEntryEditSheet({
 }) {
   const [description, setDescription] = useState("");
   const [digits, setDigits] = useState("");
-  const [status, setStatus] = useState<CardEntry["status"]>("previsto");
   const [categoryId, setCategoryId] = useState("");
   const [cardId, setCardId] = useState("");
   const [scope, setScope] = useState<EntryScope>("future");
@@ -39,7 +38,6 @@ export function CardEntryEditSheet({
     if (!entry) return;
     setDescription(entry.description);
     setDigits(numberToCents(Math.abs(entry.amount)));
-    setStatus(entry.status);
     setCategoryId(entry.categoryId ?? "");
     setCardId(entry.cardId);
     setScope("future");
@@ -47,6 +45,7 @@ export function CardEntryEditSheet({
   }, [entry]);
 
   if (!entry) return null;
+  const isBudget = entry.status === "previsto";
   const hasGroup = cardEntrySeriesCount(entry, entries) > 1;
 
   const save = () => {
@@ -57,7 +56,7 @@ export function CardEntryEditSheet({
     onUpdate(
       entry,
       {
-        description: description.trim(), amount, status,
+        description: description.trim(), amount,
         categoryId: categoryId || undefined,
         cardId: cardId || entry.cardId,
       },
@@ -76,7 +75,7 @@ export function CardEntryEditSheet({
     <Sheet open onOpenChange={(o) => { if (!o) onClose(); }}>
       <SheetContent side="bottom" className="rounded-t-3xl max-h-[85dvh] overflow-y-auto">
         <SheetHeader>
-          <SheetTitle>Editar item da fatura</SheetTitle>
+          <SheetTitle>{isBudget ? "Editar orçamento" : "Editar gasto no cartão"}</SheetTitle>
         </SheetHeader>
         <div className="mt-4 space-y-3">
           <input
@@ -93,23 +92,9 @@ export function CardEntryEditSheet({
             className="w-full rounded-2xl border bg-background px-4 py-2.5 text-sm font-semibold tabular-nums outline-none focus:ring-2 focus:ring-ring"
             placeholder="R$ 0,00"
           />
-          <div className="grid grid-cols-2 gap-2">
-            {(["usado", "previsto"] as const).map((s) => (
-              <button
-                key={s}
-                type="button"
-                onClick={() => setStatus(s)}
-                className={`press rounded-full border px-3 py-2 text-xs font-medium transition-colors ${
-                  status === s ? "bg-foreground text-background border-transparent" : "bg-muted/40 text-muted-foreground"
-                }`}
-              >
-                {s === "usado" ? "já usado" : "planejado"}
-              </button>
-            ))}
-          </div>
 
           <ExtrasGroup hint={Boolean(categoryId)}>
-            {cards.length > 1 && (
+            {!isBudget && cards.length > 1 && (
               <div className="space-y-1.5">
                 <div className="text-[11px] uppercase tracking-wider text-muted-foreground">Cartão</div>
                 <div className="flex flex-wrap gap-2">

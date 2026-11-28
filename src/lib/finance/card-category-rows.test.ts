@@ -46,16 +46,16 @@ describe("cardCategoryRows", () => {
 });
 
 describe("cardCategoryRows · filtro por cartão", () => {
-  it("traz só as categorias do cartão escolhido", () => {
-    const r = cardCategoryRows(state, ["2026-11"], "planejado", "card2");
-    assert.equal(r.rows.some((x) => x.cat.id === "mer"), false);
-    assert.equal(r.rows.find((x) => x.cat.id === "res")!.value, 100);
-  });
-  it("fecha o sem categoria só com a fatura do cartão escolhido", () => {
+  it("cartão secundário projeta planejado zero e fecha com a própria fatura", () => {
     const r = cardCategoryRows(state, ["2026-11", "2026-12"], "planejado", "card2");
-    // card2 em 2026-11 tem usado 200 + previsto 100 = simulado 300 > previsto 200
+    // Orçamento p3 (100) projeta o restante no cartão principal (card), não em card2.
+    assert.equal(r.rows.length, 0);
     assert.equal(r.unassigned, 200);
-    assert.equal(r.total, 300);
+    assert.equal(r.total, 200);
+  });
+  it("cartão principal recebe o orçamento restante mesmo quando salvo antes em outro cartão", () => {
+    const r = cardCategoryRows(state, ["2026-11"], "planejado", "card");
+    assert.equal(r.rows.find((x) => x.cat.id === "res")!.value, 100);
   });
   it("sem filtro continua somando todos os cartões", () => {
     assert.equal(cardCategoryRows(state, ["2026-12"], "planejado").total, 1000);

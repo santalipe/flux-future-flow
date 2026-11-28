@@ -1,7 +1,9 @@
 # Roadmap
 
-- [ ] Inicial: duas trilhas de ritmo de compras CSV, comparação com a fatura anterior e leitura semanal.
-- [ ] CSV: recuperar datas originais dos lançamentos históricos sem alterar valores ou o mês da fatura.
+- [x] Inicial: duas trilhas de ritmo de compras CSV, comparação com a fatura anterior e leitura semanal.
+- [x] CSV: recuperar datas originais dos lançamentos históricos sem alterar valores ou o mês da fatura.
+- [x] Orçamentos de cartão: unificar valores planejados por categoria entre todos os cartões, projetando o restante só no cartão principal; remover "ainda vou gastar" do lançamento de cartão e adicionar "Orçamentos" no "+" de Faturas, preservando dados existentes.
+- [x] CSV em outros cartões: habilitar importação de CSV para qualquer cartão e revisar impactos/implicações na estrutura atual.
 
 - [x] Gráfico das faturas: criar fotografia persistida por cartão/mês, barras comparativas e comparação mensal, sem alterar valores financeiros.
 

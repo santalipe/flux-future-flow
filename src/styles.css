@@ -64,6 +64,8 @@
   --color-matrix-subtotal: var(--matrix-subtotal);
   --color-hero: var(--hero-bg);
   --color-hero-foreground: var(--hero-fg);
+  --color-hero-income: var(--hero-income);
+  --color-hero-expense: var(--hero-expense);
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
@@ -602,7 +604,8 @@ html.dark body::after {
   from { opacity: 0; clip-path: inset(0 100% 0 0); }
   to { opacity: 1; clip-path: inset(0 0 0 0); }
 }
-.invoice-pace-line { animation: invoice-pace-in 600ms ease-out both; }
+.invoice-pace-line { animation: invoice-pace-in 520ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.invoice-pace-line-prior { animation-delay: 90ms; }
 @media (prefers-reduced-motion: reduce) {
-  .invoice-pace-line { animation: none; }
+  .invoice-pace-line, .invoice-pace-line-prior { animation: none; }
 }
