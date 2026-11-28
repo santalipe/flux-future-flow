@@ -67,7 +67,7 @@ export function CardInvoicesPanel({
       {/* Cabeçalho: chips de mês no lugar do título + seta de expandir */}
       <div className="flex items-center gap-1 border-t border-hero-foreground/10 pr-3 pl-3">
         <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto py-2.5">
-          {cardMonthOptions().filter((m) => invoicePaceMonths(currentMonthKey()).includes(m.key)).map((m) => {
+          {cardMonthOptions().map((m) => {
             const active = m.key === month;
             return (
               <Button
@@ -219,7 +219,9 @@ export function CardInvoicesPanel({
             );
           })}
         </ul>
-        <InvoicePace cardIds={cards.map((card) => card.id)} month={month} />
+        {invoicePaceMonths(currentMonthKey()).includes(month) && (
+          <InvoicePace cardIds={cards.map((card) => card.id)} month={month} />
+        )}
         </div>
       )}
     </div>

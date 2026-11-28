@@ -2,6 +2,8 @@
 
 - [x] Ritmo dos cartões: reunir todos os CSV, sobrepor curva mensal e média das faturas anteriores com valor, disponibilizar mês atual e dois seguintes; conferido com importação em dois cartões e leitura semanal no celular e computador.
 
+- [x] Inicial: filtro de meses do primeiro card com todos os meses; análise de ritmo apenas no mês atual e nos dois seguintes.
+
 - [x] Inicial: duas trilhas de ritmo de compras CSV, comparação com a fatura anterior e leitura semanal.
 - [x] CSV: recuperar datas originais dos lançamentos históricos sem alterar valores ou o mês da fatura.
 - [x] Orçamentos de cartão: unificar valores planejados por categoria entre todos os cartões, projetando o restante só no cartão principal; remover "ainda vou gastar" do lançamento de cartão e adicionar "Orçamentos" no "+" de Faturas, preservando dados existentes.
