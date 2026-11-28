@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Campos compactos de parcelas e repetição: remover o “x” sobre o número, limpar ao tocar e abrir teclado numérico em lançamentos à vista, cartão e orçamentos.
+
 - [x] Ritmo dos cartões: reunir todos os CSV, sobrepor curva mensal e média das faturas anteriores com valor, disponibilizar mês atual e dois seguintes; conferido com importação em dois cartões e leitura semanal no celular e computador.
 
 - [x] Inicial: filtro de meses do primeiro card com todos os meses; análise de ritmo apenas no mês atual e nos dois seguintes.

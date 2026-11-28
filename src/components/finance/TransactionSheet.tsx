@@ -14,6 +14,7 @@ import { centsToNumber, currentDateParts, dayOfISO, daysInMonth, horizonEndRel, 
 import { DatePickerField } from "@/components/finance/DatePickerField";
 import { scrollFieldIntoView } from "@/lib/use-keyboard-inset";
 import { transferError } from "@/lib/finance/transfers";
+import { CompactNumberInput } from "@/components/finance/CompactNumberInput";
 
 const types: { value: TxType; label: string; color: string }[] = [
   { value: "receita", label: "Receita", color: "bg-income-soft text-income" },
@@ -577,12 +578,12 @@ export function TransactionSheet({
                     {!edit && !recurring && (
                       <div className="flex items-center justify-between gap-3">
                         <Label className="text-sm">Parcelas</Label>
-                        <Input
-                          type="number"
+                        <CompactNumberInput
+                          aria-label="Número de parcelas"
                           min={1}
                           max={24}
                           value={installments}
-                          onChange={(e) => setInstallments(e.target.value)}
+                          onChange={setInstallments}
                           className="w-20 text-right"
                         />
                       </div>

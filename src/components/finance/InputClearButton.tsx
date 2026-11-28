@@ -10,7 +10,7 @@ type Field = HTMLInputElement | HTMLTextAreaElement;
 function isClearable(el: EventTarget | null): el is Field {
   if (el instanceof HTMLTextAreaElement) return !el.readOnly && !el.disabled;
   if (el instanceof HTMLInputElement) {
-    return TEXT_TYPES.has((el.getAttribute("type") ?? "").toLowerCase()) && !el.readOnly && !el.disabled;
+    return el.dataset.inputClear !== "false" && TEXT_TYPES.has((el.getAttribute("type") ?? "").toLowerCase()) && !el.readOnly && !el.disabled;
   }
   return false;
 }

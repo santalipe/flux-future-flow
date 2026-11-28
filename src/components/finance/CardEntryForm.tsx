@@ -7,6 +7,7 @@ import { useBrl } from "@/lib/finance/money";
 import { addMonthsKey, cardMonthOptions } from "@/lib/finance/cards";
 import { CardCategorySelect } from "@/components/finance/CardCategorySelect";
 import { ExtrasGroup } from "@/components/finance/ExtrasGroup";
+import { CompactNumberInput } from "@/components/finance/CompactNumberInput";
 import { useFinance } from "@/lib/finance/store";
 import type { CardEntry } from "@/lib/finance/types";
 
@@ -37,7 +38,7 @@ export function CardEntryForm({
   const [selectedMonth, setSelectedMonth] = useState(month);
   const [categoryId, setCategoryId] = useState("");
   const [mode, setMode] = useState<Mode>("unico");
-  const [count, setCount] = useState(2);
+  const [count, setCount] = useState("2");
 
   useEffect(() => setSelectedMonth(month), [month]);
   useEffect(() => setCardId(defaultCardId), [defaultCardId]);
@@ -53,7 +54,7 @@ export function CardEntryForm({
   const amount = centsToNumber(digits);
   const selectedIndex = Math.max(0, monthOptions.findIndex((m) => m.key === selectedMonth));
   const maxCount = Math.max(1, monthOptions.length - selectedIndex);
-  const times = mode === "unico" ? 1 : Math.max(1, Math.min(maxCount, count));
+  const times = mode === "unico" ? 1 : Math.max(1, Math.min(maxCount, Number(count) || 1));
   const perMonth = mode === "parcelado" ? Math.round((amount / times) * 100) / 100 : amount;
 
   const submit = () => {
@@ -145,19 +146,20 @@ export function CardEntryForm({
               </span>
               <div className="flex items-center gap-2">
                 <button
-                  onClick={() => setCount((c) => Math.max(1, c - 1))}
+                  onClick={() => setCount(String(Math.max(1, times - 1)))}
                   className="press h-7 w-7 rounded-full border bg-background text-sm"
                 >
                   −
                 </button>
-                <input
-                  inputMode="numeric"
-                  value={String(times)}
-                  onChange={(e) => setCount(Math.max(1, Math.min(maxCount, Number(onlyDigits(e.target.value)) || 1)))}
-                  className="w-12 rounded-lg border bg-background py-1 text-center text-sm tabular-nums outline-none"
+                <CompactNumberInput
+                  aria-label={mode === "parcelado" ? "Número de parcelas" : "Repetir por quantos meses"}
+                  value={count}
+                  onChange={setCount}
+                  min={1}
+                  max={maxCount}
                 />
                 <button
-                  onClick={() => setCount((c) => Math.min(maxCount, c + 1))}
+                  onClick={() => setCount(String(Math.min(maxCount, times + 1)))}
                   className="press h-7 w-7 rounded-full border bg-background text-sm"
                 >
                   +

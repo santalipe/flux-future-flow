@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { CardCategorySelect } from "@/components/finance/CardCategorySelect";
 import { CardEntryEditSheet } from "@/components/finance/CardEntryEditSheet";
+import { CompactNumberInput } from "@/components/finance/CompactNumberInput";
 import { MANUAL_USED_LABEL } from "@/components/finance/CardProgressCard";
 import { useFinance } from "@/lib/finance/store";
 import { centsToNumber, maskCents, monthNamesLong, onlyDigits } from "@/lib/finance/calc";
@@ -36,7 +37,7 @@ export function CardBudgetsSheet({
   const [categoryId, setCategoryId] = useState("");
   const [digits, setDigits] = useState("");
   const [repeat, setRepeat] = useState(false);
-  const [count, setCount] = useState(2);
+  const [count, setCount] = useState("2");
   const [editing, setEditing] = useState<CardEntry | null>(null);
 
   useEffect(() => {
@@ -64,7 +65,7 @@ export function CardBudgetsSheet({
   const amount = centsToNumber(digits);
   const selectedIndex = Math.max(0, monthOptions.findIndex((m) => m.key === selectedMonth));
   const maxCount = Math.max(1, monthOptions.length - selectedIndex);
-  const times = repeat ? Math.max(1, Math.min(maxCount, count)) : 1;
+  const times = repeat ? Math.max(1, Math.min(maxCount, Number(count) || 1)) : 1;
 
   const submit = () => {
     if (!primaryCard || !categoryId || amount <= 0) return;
@@ -149,14 +150,15 @@ export function CardBudgetsSheet({
               <div className="flex items-center justify-between gap-3 rounded-2xl bg-muted/40 p-3">
                 <span className="text-xs text-muted-foreground">Repetir por (meses)</span>
                 <div className="flex items-center gap-2">
-                  <button type="button" onClick={() => setCount((c) => Math.max(1, c - 1))} className="press h-7 w-7 rounded-full border bg-background text-sm">−</button>
-                  <input
-                    inputMode="numeric"
-                    value={String(times)}
-                    onChange={(e) => setCount(Math.max(1, Math.min(maxCount, Number(onlyDigits(e.target.value)) || 1)))}
-                    className="w-12 rounded-lg border bg-background py-1 text-center text-sm tabular-nums outline-none"
+                  <button type="button" onClick={() => setCount(String(Math.max(1, times - 1)))} className="press h-7 w-7 rounded-full border bg-background text-sm">−</button>
+                  <CompactNumberInput
+                    aria-label="Repetir orçamento por quantos meses"
+                    value={count}
+                    onChange={setCount}
+                    min={1}
+                    max={maxCount}
                   />
-                  <button type="button" onClick={() => setCount((c) => Math.min(maxCount, c + 1))} className="press h-7 w-7 rounded-full border bg-background text-sm">+</button>
+                  <button type="button" onClick={() => setCount(String(Math.min(maxCount, times + 1)))} className="press h-7 w-7 rounded-full border bg-background text-sm">+</button>
                 </div>
               </div>
             )}
