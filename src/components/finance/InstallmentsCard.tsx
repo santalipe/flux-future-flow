@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { installmentBreakdown } from "@/lib/finance/installment-breakdown";
 import { useBrl } from "@/lib/finance/money";
 import type { CardEntry, Category } from "@/lib/finance/types";
+import { LongPressText } from "@/components/finance/LongPressText";
 
 export function InstallmentsCard({ entries, categories, month, onEdit }: {
   entries: CardEntry[]; categories: Category[]; month: string; onEdit: (entry: CardEntry) => void;
@@ -44,7 +45,7 @@ export function InstallmentsCard({ entries, categories, month, onEdit }: {
                 <Button variant="ghost" className="h-auto min-h-10 w-full justify-start rounded-none px-4 py-2 text-left whitespace-normal"
                   aria-expanded={expanded} onClick={() => setClosedGroups((prev) => ({ ...prev, [category.id]: expanded }))}>
                   <ChevronDown className={`text-muted-foreground transition-transform motion-reduce:transition-none ${expanded ? "" : "-rotate-90"}`} />
-                  <span className="min-w-0 flex-1 truncate text-xs">{category.name}</span>
+                  <LongPressText text={category.name} className="min-w-0 flex-1 text-xs" />
                   <span className="shrink-0 text-xs tabular-nums">{brl(category.total)}</span>
                 </Button>
                 {expanded && <ul className="pb-2">
@@ -52,7 +53,7 @@ export function InstallmentsCard({ entries, categories, month, onEdit }: {
                     <li key={entry.id}>
                       <Button variant="ghost" onClick={() => onEdit(entry)} className="h-auto min-h-11 w-full justify-start gap-3 rounded-none px-4 py-2 text-left whitespace-normal">
                         <span className="min-w-0 flex-1 pl-6">
-                          <span className="block truncate text-xs font-normal">{entry.description}</span>
+                          <LongPressText text={entry.description} className="block w-full text-xs font-normal" />
                           <span className="block text-[10px] font-normal text-muted-foreground">
                             {entry.status === "usado" ? "já usado" : "planejado"}{showCard ? ` · ${cardLabel(entry.cardId)}` : ""}
                           </span>

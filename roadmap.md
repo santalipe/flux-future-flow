@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Agenda e Lançamentos: descrições em uma linha com reticências; toque prolongado abre o texto completo nas listas, sem interferir em cliques ou swipes.
+
 - [x] Campos compactos de parcelas e repetição: remover o “x” sobre o número, limpar ao tocar e abrir teclado numérico em lançamentos à vista, cartão e orçamentos.
 
 - [x] Ritmo dos cartões: reunir todos os CSV, sobrepor curva mensal e média das faturas anteriores com valor, disponibilizar mês atual e dois seguintes; conferido com importação em dois cartões e leitura semanal no celular e computador.
@@ -56,5 +58,5 @@
 - [x] Inicial: linha do cartão abre /cartoes no cartão e mês; só a caixinha do valor abre a edição.
 - [x] Categorias: chave Usado/Planejado no cartão, linha "sem categoria atribuída", valores alinhados à direita e card inicial espelhando a visão da página.
 - [x] Inicial: novo card "a considerar" abaixo do último card — checklist minimalista, colapsado por padrão.
-- [ ] Comum: texto longo quebra em mais linhas em vez de ser cortado.
+- [x] Comum: substituída a antiga preferência de quebra de linhas pela leitura sob demanda com toque prolongado.
 - [ ] a considerar: opção de reordenar os itens.

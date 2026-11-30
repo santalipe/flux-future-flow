@@ -12,6 +12,7 @@ import { useBrl } from "@/lib/finance/money";
 import { usePersistedState } from "@/lib/use-persisted-state";
 import { csvFileTotal, invoiceTotal, mergePurchases, parseInvoiceCsv, purchaseDateFields, purchaseGroups, type CsvPurchase } from "@/lib/finance/csv-import";
 import type { Category } from "@/lib/finance/types";
+import { LongPressText } from "@/components/finance/LongPressText";
 
 type Assigned = string | { name: string; group: string };
 
@@ -281,8 +282,8 @@ export function PurchasesCard({ card, firstCardId, month }: { card: Category; fi
         {isNew && <span aria-hidden className="absolute left-2 top-1/2 h-4 w-[3px] -translate-y-1/2 rounded-full bg-home-accent" />}
         <span className="w-9 shrink-0 text-[11px] tabular-nums text-muted-foreground">{fmt(p.date).slice(0, 5)}</span>
         <span className="flex min-w-0 flex-1 items-baseline gap-1.5 whitespace-nowrap text-sm font-medium">
-          <span className="min-w-0 truncate">{nameOf(p)}</span>
-          {changed && <span className="min-w-0 max-w-[40%] truncate text-[10px] font-normal text-muted-foreground/60">{p.description}</span>}
+          <LongPressText text={nameOf(p)} className="min-w-0 flex-1" />
+          {changed && <LongPressText text={p.description} className="min-w-0 max-w-[40%] text-[10px] font-normal text-muted-foreground/60" />}
           {tag && <span className="shrink-0 text-[10px] font-normal text-muted-foreground">· {tag}</span>}
         </span>
         <span className="text-sm font-semibold tabular-nums whitespace-nowrap">{brl(p.amount)}</span>
@@ -417,7 +418,7 @@ export function PurchasesCard({ card, firstCardId, month }: { card: Category; fi
                         {on && <Check className="size-3" />}
                       </span>
                       <span className="flex-1 min-w-0">
-                        <span className="block truncate text-sm">{s.from.description}</span>
+                        <LongPressText text={s.from.description} className="block w-full text-sm" />
                         <span className="block text-[11px] text-muted-foreground">
                           {on ? `mesma compra · ${dm(s.from.date)} → ${dm(s.to.date)}` : `nova compra em ${dm(s.to.date)}`}
                         </span>

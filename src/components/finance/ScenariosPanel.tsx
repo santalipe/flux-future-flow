@@ -9,6 +9,7 @@ import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { LongPressText } from "@/components/finance/LongPressText";
 
 const paletteColors = ["#5b6cff", "#22c55e", "#f97316", "#ec4899", "#14b8a6", "#a855f7"];
 
@@ -131,7 +132,7 @@ export function ScenariosPanel() {
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
                     <span className="h-2.5 w-2.5 rounded-full" style={{ background: s.color }} />
-                    <div className="text-sm font-semibold truncate">{s.name}</div>
+                    <LongPressText text={s.name} className="min-w-0 flex-1 text-sm font-semibold" />
                   </div>
                   <div className="mt-1 text-xs text-muted-foreground">
                     {scTxs.length} lançamento{scTxs.length === 1 ? "" : "s"}

@@ -17,6 +17,7 @@ import { useFinance } from "@/lib/finance/store";
 import { diffSnapshotItems, snapshotItems, START_MONTH, type ItemChange, type SnapItem } from "@/lib/finance/snapshot-diff";
 import { useBrl, useCompactBrl } from "@/lib/finance/money";
 import type { ProjectionPoint } from "./BalanceProjectionChart";
+import { LongPressText } from "@/components/finance/LongPressText";
 
 type LabelProps = { x?: number | string; y?: number | string; width?: number | string; index?: number; value?: unknown };
 
@@ -344,7 +345,7 @@ function SnapshotDiffPanel({
     <div className="mb-1 ml-3 border-l border-border/70 pl-3 animate-in fade-in slide-in-from-top-1 duration-200">
       {items.map((c) => (
         <div key={c.k} className="flex min-h-8 items-center gap-2 text-[11px] tabular-nums">
-          <span className="min-w-0 flex-1 truncate">{c.name}</span>
+          <LongPressText text={c.name} className="min-w-0 flex-1" />
           <span className="shrink-0 rounded-full bg-muted px-1.5 py-0.5 text-[9px] uppercase tracking-wider text-muted-foreground">{kindLabel[c.kind]}</span>
           <span className="w-24 shrink-0 truncate text-right text-muted-foreground">
             {c.kind === "alterado" ? <><SmallCents text={brl(c.before)} /> → <SmallCents text={brl(c.after)} /></> : <SmallCents text={brl(c.kind === "novo" ? c.after : c.before)} />}

@@ -15,6 +15,7 @@ import type { Category } from "@/lib/finance/types";
 import { cardCategories, monthKey } from "@/lib/finance/cards";
 import { cardCategoryRows, type CardCatMode } from "@/lib/finance/card-category-rows";
 import { splitRelMonth } from "@/lib/finance/calc";
+import { LongPressText } from "@/components/finance/LongPressText";
 
 export const Route = createFileRoute("/categorias")({
   head: () => ({
@@ -164,9 +165,9 @@ function CategoriasPage() {
                     >
                       <div className="grid grid-cols-[auto_minmax(0,1fr)_auto_2.5rem] items-center gap-3">
                         <span className="h-2.5 w-2.5 rounded-full" style={{ background: cat?.color ?? "#94a3b8" }} />
-                        <span className="min-w-0 break-words text-sm font-medium">
-                          {cat?.name ?? "Outros"}
-                          {cat?.isCard && <CreditCard className="inline ml-1.5 h-3 w-3 text-muted-foreground align-[-1px]" />}
+                        <span className="flex min-w-0 items-center gap-1.5 text-sm font-medium">
+                          <LongPressText text={cat?.name ?? "Outros"} className="min-w-0 flex-1" />
+                          {cat?.isCard && <CreditCard className="h-3 w-3 shrink-0 text-muted-foreground" />}
                         </span>
                         <span className="text-right text-sm font-semibold tabular-nums whitespace-nowrap">{brl(c.value)}</span>
                         <span className="text-right text-[11px] tabular-nums text-muted-foreground">{pct.toFixed(0)}%</span>
@@ -189,9 +190,9 @@ function CategoriasPage() {
                           )}
                           {detail.map((d, i) => (
                             <li key={i} className="flex items-center gap-2 text-xs">
-                              <span className={`min-w-0 flex-1 break-words ${d.done ? "text-muted-foreground line-through decoration-1" : ""}`}>
-                                {d.description}
-                                {d.done && <span className="ml-1 text-income no-underline">· concluído</span>}
+                              <span className="flex min-w-0 flex-1 items-center gap-1">
+                                <LongPressText text={d.description} className={`min-w-0 flex-1 ${d.done ? "text-muted-foreground line-through decoration-1" : ""}`} />
+                                {d.done && <span className="shrink-0 text-income">· concluído</span>}
                               </span>
                               <span className="text-muted-foreground capitalize whitespace-nowrap">
                                 {monthLabelRel(d.monthIdx, now.year)}
@@ -331,7 +332,7 @@ function CardAnalysis({ data, label, brl, mode, setMode, cards, cardId, setCardI
                       <ul className="space-y-1.5">
                         {r.entries.map((e) => (
                           <li key={e.id} className="flex items-center gap-2 text-xs">
-                            <span className="min-w-0 flex-1 break-words">{e.description}</span>
+                            <LongPressText text={e.description} className="min-w-0 flex-1" />
                             <span className="text-muted-foreground whitespace-nowrap">{e.status === "usado" ? "usado" : "planejado"}</span>
                             <span className="tabular-nums font-medium whitespace-nowrap text-right">{brl(e.amount)}</span>
                           </li>
@@ -355,7 +356,7 @@ function CardAnalysis({ data, label, brl, mode, setMode, cards, cardId, setCardI
                       {data.noneByCard.map(({ card, value }) => (
                         <li key={card.id} className="flex items-center gap-2 text-xs">
                           <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: card.color }} />
-                          <span className="min-w-0 flex-1 truncate">{card.name}</span>
+                          <LongPressText text={card.name} className="min-w-0 flex-1" />
                           <span className="tabular-nums font-medium whitespace-nowrap text-right">{brl(value)}</span>
                         </li>
                       ))}
@@ -387,7 +388,7 @@ function CardRowLine({ color, name, note, value, pct, over, striped }: {
       <div className="grid grid-cols-[auto_minmax(0,1fr)_auto_2.5rem] items-center gap-3">
         <span className="h-2.5 w-2.5 rounded-full" style={{ background: fill }} />
         <span className="flex min-w-0 items-baseline gap-1.5 whitespace-nowrap text-sm font-medium">
-          <span className="min-w-0 truncate">{name}</span>
+          <LongPressText text={name} className="min-w-0 flex-1" />
           {note && <span className="shrink-0 text-[10px] font-normal text-muted-foreground">{note}</span>}
         </span>
         <span className={`text-right text-sm font-semibold tabular-nums whitespace-nowrap ${over ? "text-expense" : ""}`}>{value}</span>
@@ -437,7 +438,7 @@ function CardFilter({ cards, value, onChange }: {
                 {o.color
                   ? <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: o.color }} />
                   : <CreditCard className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />}
-                <span className="min-w-0 flex-1 break-words">{o.name}</span>
+                <LongPressText text={o.name} className="min-w-0 flex-1" />
                 {value === o.id && <Check className="h-3.5 w-3.5 shrink-0 text-income" />}
               </button>
             </li>
@@ -545,7 +546,7 @@ function CategoryRow({
         />
       ) : (
         <div className="flex-1 min-w-0">
-          <div className="break-words text-sm font-medium">{category.name}</div>
+          <LongPressText text={category.name} className="block w-full text-sm font-medium" />
           <div className="text-[11px] text-muted-foreground">
             {category.isCard ? "cartão · valor pelas faturas" : category.kind === "both" ? "receita e despesa" : category.kind}
           </div>

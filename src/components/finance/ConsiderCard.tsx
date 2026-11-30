@@ -3,6 +3,7 @@ import { Check, ChevronDown, GripVertical, Plus, X } from "lucide-react";
 import { useFinance } from "@/lib/finance/store";
 import { usePersistedState } from "@/lib/use-persisted-state";
 import { cn } from "@/lib/utils";
+import { LongPressText } from "@/components/finance/LongPressText";
 
 /** Checklist "a considerar": discreto, colapsado por padrão. */
 export function ConsiderCard() {
@@ -168,12 +169,12 @@ export function ConsiderCard() {
                     type="button"
                     onClick={() => startEdit(t.id, t.text)}
                     aria-label="Editar texto do item"
-                    className={cn(
-                      "min-w-0 flex-1 break-words text-left text-sm",
-                      t.done && "text-muted-foreground line-through",
-                    )}
+                    className="min-w-0 flex-1 text-left"
                   >
-                    {t.text}
+                    <LongPressText
+                      text={t.text}
+                      className={cn("w-full text-sm", t.done && "text-muted-foreground line-through")}
+                    />
                   </button>
                 )}
                 <button

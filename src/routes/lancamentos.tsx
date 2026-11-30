@@ -7,6 +7,7 @@ import { FilterDock, HomeDockRow } from "@/components/finance/FilterDock";
 import { QuickAddTrigger } from "@/components/finance/QuickAddFab";
 import { TransactionSheet } from "@/components/finance/TransactionSheet";
 import { SwipeRow } from "@/components/finance/SwipeRow";
+import { LongPressText } from "@/components/finance/LongPressText";
 import { useFinance } from "@/lib/finance/store";
 import { currentMonthStartISO, dueUrgency, effectiveTransactions, monthNames, monthNamesLong } from "@/lib/finance/calc";
 import { isVirtualInvoice } from "@/lib/finance/cards";
@@ -314,9 +315,10 @@ function Lancamentos() {
                         : Number(t.date.slice(8, 10)) || 1}
                     </div>
                     <div className="min-w-0 flex-1 flex items-center">
-                      <span className={`min-w-0 break-words text-sm font-medium ${t.done ? "line-through decoration-[1.5px] decoration-muted-foreground/70" : ""}`}>
-                        {t.description}
-                      </span>
+                      <LongPressText
+                        text={t.description}
+                        className={`min-w-0 flex-1 text-sm font-medium ${t.done ? "line-through decoration-[1.5px] decoration-muted-foreground/70" : ""}`}
+                      />
                       <DueTag urgency={urgency} />
                     </div>
                     <div className={`text-sm font-semibold tabular-nums text-right whitespace-nowrap ${t.done ? "text-muted-foreground line-through decoration-[1.5px]" : tone}`}>

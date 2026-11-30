@@ -34,6 +34,7 @@ import { CardInvoicesPanel } from "@/components/finance/CardInvoicesPanel";
 import { CalendarDays, Pencil, TrendingUp, TrendingDown, ChevronDown, ChevronUp, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SwipeRow } from "@/components/finance/SwipeRow";
+import { LongPressText } from "@/components/finance/LongPressText";
 import { DaySheet } from "@/components/finance/DaySheet";
 import { TransactionSheet } from "@/components/finance/TransactionSheet";
 import { ConsiderCard } from "@/components/finance/ConsiderCard";
@@ -309,7 +310,7 @@ function Dashboard() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center min-w-0">
-                      <span className="min-w-0 break-words text-sm font-medium">{t.description}</span>
+                      <LongPressText text={t.description} className="min-w-0 flex-1 text-sm font-medium" />
                       <DueTag urgency={urgency} suffix={late ? `· ${monthLabelRel(mIdx, now.year)}` : undefined} />
                     </div>
                   </div>
@@ -455,7 +456,7 @@ function Dashboard() {
               {cat.map((c) => (
                 <li key={c.id} className="flex items-center gap-2 text-xs font-medium">
                   <span className="h-2 w-2 rounded-full shrink-0" style={{ background: c.category?.color }} />
-                  <span className="break-words">{c.category?.name ?? "Outros"}</span>
+                  <LongPressText text={c.category?.name ?? "Outros"} className="min-w-0 flex-1" />
                 </li>
               ))}
             </ul>

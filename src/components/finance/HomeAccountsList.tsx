@@ -11,6 +11,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { SyncCard } from "@/components/finance/SyncCard";
+import { LongPressText } from "@/components/finance/LongPressText";
 
 const palette = ["#8a05be", "#ec7000", "#5b6cff", "#22c55e", "#f97316", "#0ea5e9", "#ef4444", "#8a8f98"];
 
@@ -68,7 +69,7 @@ export function HomeAccountsList() {
               </div>
             ) : editing === account.id ? (
               <form onSubmit={(e) => { stop(e); save(account.id); }} className="flex min-w-0 flex-1 items-center gap-2">
-                <span className="min-w-0 flex-1 truncate text-sm">{account.name}</span>
+                <LongPressText text={account.name} className="min-w-0 flex-1 text-sm" />
                 <input
                   autoFocus
                   inputMode="numeric"
@@ -86,7 +87,7 @@ export function HomeAccountsList() {
                 aria-label={`Editar saldo de ${account.name}`}
                 className="press flex h-full min-w-0 flex-1 items-center gap-2 text-left"
               >
-                <span className="min-w-0 flex-1 break-words text-sm">{account.name}</span>
+                <LongPressText text={account.name} className="min-w-0 flex-1 text-sm" />
                 {account.balanceUpdatedAt && (
                   <span className="shrink-0 text-[10px] tabular-nums text-muted-foreground/70">
                     {stampLabel(account.balanceUpdatedAt)}

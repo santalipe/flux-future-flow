@@ -7,6 +7,7 @@ import { useBrl } from "@/lib/finance/money";
 import type { Transaction } from "@/lib/finance/types";
 import { TransactionSheet } from "./TransactionSheet";
 import { toast } from "sonner";
+import { LongPressText } from "@/components/finance/LongPressText";
 
 export function TransfersButton() {
   const state = useFinance();
@@ -33,7 +34,7 @@ export function TransfersButton() {
         {!rows.length && <p className="py-6 text-center text-sm text-muted-foreground">Nenhuma transferência.</p>}
         <ul>{rows.map(t => <li key={t.id} className="flex min-h-10 items-center gap-2 py-2">
           <Button variant="ghost" className="h-auto min-w-0 flex-1 justify-start p-0 text-left" onClick={() => setEdit(t)}>
-            <span className="min-w-0 flex-1"><span className="flex items-center gap-1.5 text-xs font-medium"><span className="truncate">{accountName(t.accountId)}</span><ArrowRight className="size-3 shrink-0 text-muted-foreground"/><span className="truncate">{accountName(t.toAccountId)}</span></span><span className="block truncate text-[10px] font-normal text-muted-foreground">{t.date.split('-').reverse().join('/')}{t.createdAt ? ` ${new Date(t.createdAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}` : ""} · {t.description}</span></span>
+            <span className="min-w-0 flex-1"><span className="flex items-center gap-1.5 text-xs font-medium"><LongPressText text={accountName(t.accountId)} className="min-w-0 flex-1" /><ArrowRight className="size-3 shrink-0 text-muted-foreground"/><LongPressText text={accountName(t.toAccountId)} className="min-w-0 flex-1" /></span><LongPressText text={`${t.date.split('-').reverse().join('/')}${t.createdAt ? ` ${new Date(t.createdAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}` : ""} · ${t.description}`} className="block w-full text-[10px] font-normal text-muted-foreground" /></span>
             <span className="shrink-0 text-sm font-semibold tabular-nums">{brl(t.amount)}</span>
           </Button>
           <Button variant="ghost" size="icon" className="size-7 shrink-0 text-muted-foreground" aria-label={`Excluir transferência ${t.description}`} onClick={()=>setRemove(t)}><Trash2 className="size-3.5"/></Button>

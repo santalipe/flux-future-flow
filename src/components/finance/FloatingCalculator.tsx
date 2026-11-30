@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Calculator, Check, Copy, Delete, History, X } from "lucide-react";
+import { LongPressText } from "@/components/finance/LongPressText";
 
 type Op = "+" | "-" | "×" | "÷";
 
@@ -351,9 +352,9 @@ export function FloatingCalculator() {
                             const res = h.split("=").pop()!.trim();
                             setState({ display: res, acc: null, op: null, fresh: true });
                           }}
-                          className="w-full truncate text-right text-[11px] tabular-nums text-muted-foreground hover:text-foreground"
+                          className="w-full text-right"
                         >
-                          {h}
+                          <LongPressText text={h} className="w-full text-[11px] tabular-nums text-muted-foreground hover:text-foreground" />
                         </button>
                       </li>
                     ))}

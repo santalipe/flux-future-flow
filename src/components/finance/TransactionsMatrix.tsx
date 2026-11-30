@@ -5,6 +5,7 @@ import { MatrixRowActions } from "@/components/finance/MatrixRowActions";
 import { TransactionSheet } from "@/components/finance/TransactionSheet";
 import { usePersistedState } from "@/lib/use-persisted-state";
 import { Button } from "@/components/ui/button";
+import { LongPressText } from "@/components/finance/LongPressText";
 
 import {
   currentDateParts,
@@ -318,7 +319,7 @@ export function TransactionsMatrix({
                           className="h-1.5 w-1.5 shrink-0 rounded-full"
                           style={{ background: catColor ?? "currentColor" }}
                         />
-                        <span className="truncate font-medium whitespace-nowrap">{row.label}</span>
+                        <LongPressText text={row.label} className="min-w-0 flex-1 font-medium" />
                       </div>
                     </RowLabel>
                   </td>

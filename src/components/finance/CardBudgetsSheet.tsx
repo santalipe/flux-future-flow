@@ -12,6 +12,7 @@ import { useBrl } from "@/lib/finance/money";
 import { addMonthsKey, cardCategories, cardEntrySeries, cardMonthOptions } from "@/lib/finance/cards";
 import { removeCardEntriesWithUndo } from "@/lib/finance/undo";
 import type { CardEntry } from "@/lib/finance/types";
+import { LongPressText } from "@/components/finance/LongPressText";
 
 const groupId = () =>
   typeof crypto !== "undefined" && "randomUUID" in crypto
@@ -197,7 +198,7 @@ export function CardBudgetsSheet({
                       >
                         <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: cat?.color ?? "#94a3b8" }} />
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate text-sm font-medium">{cat?.name ?? "Sem categoria"}</span>
+                          <LongPressText text={cat?.name ?? "Sem categoria"} className="block w-full text-sm font-medium" />
                           <span className="block truncate text-[11px] tabular-nums text-muted-foreground">
                             {b.description !== cat?.name ? `${b.description} · ` : ""}
                             usado {brl(used)} · {rem >= 0 ? `resta ${brl(rem)}` : `estourou ${brl(Math.abs(rem))}`}

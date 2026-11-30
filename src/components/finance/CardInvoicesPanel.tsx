@@ -11,6 +11,7 @@ import { invoicePaceMonths } from "@/lib/finance/invoice-pace";
 import { setCardUsedTotal } from "@/components/finance/CardActionSheet";
 import { displayColor, useIsDark } from "@/lib/finance/display-color";
 import { InvoicePace } from "./InvoicePace";
+import { LongPressText } from "@/components/finance/LongPressText";
 
 const STAMP_KEY = "ora.usedStamps";
 const readStamps = (): Record<string, string> => {
@@ -176,9 +177,7 @@ export function CardInvoicesPanel({
 
                     {/* nome + trilha fina que parte do botão */}
                     <span className="flex min-w-0 flex-1 flex-col gap-1.5">
-                      <span className="truncate text-[11px] font-medium leading-none text-hero-foreground/70">
-                        {short}
-                      </span>
+                      <LongPressText text={short} className="block w-full text-[11px] font-medium leading-none text-hero-foreground/70" />
                       <span className="flex items-center gap-2">
                         <span aria-hidden className="relative block h-[2px] flex-1 rounded-full bg-hero-foreground/10">
                           <span

@@ -15,6 +15,7 @@ import { CardActionSheet, setCardUsedTotal } from "@/components/finance/CardActi
 
 
 import { SwipeRow } from "@/components/finance/SwipeRow";
+import { LongPressText } from "@/components/finance/LongPressText";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { useFinance } from "@/lib/finance/store";
@@ -711,7 +712,7 @@ function EntriesList({
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col gap-1.5">
                   <span className="flex min-w-0 items-baseline gap-1.5 leading-none">
-                    <span className="min-w-0 truncate text-[11px] font-medium text-foreground/80">{g.title}</span>
+                    <LongPressText text={g.title} className="min-w-0 flex-1 text-[11px] font-medium text-foreground/80" />
                     <span className="shrink-0 whitespace-nowrap text-[10px] tabular-nums text-muted-foreground">
                       {pct}%{g.planned > 0 ? ` (${brl(g.used).replace(/^R\$\s?/, "")})` : ""}
                     </span>
@@ -800,7 +801,7 @@ function EntryRow({
           {previsto ? <Trash2 className="h-3.5 w-3.5" /> : <Check className="h-3.5 w-3.5" />}
         </button>
         <button type="button" onClick={onEdit} className="min-w-0 flex-1 text-left">
-          <div className="truncate text-[13px] font-medium leading-tight text-foreground/90">{entry.description}</div>
+          <LongPressText text={entry.description} className="block w-full text-[13px] font-medium leading-tight text-foreground/90" />
           {(label || dateLabel) && (
             <div className="flex min-w-0 items-baseline gap-1.5 whitespace-nowrap text-[11px] leading-tight text-muted-foreground">
               {label && <span className="truncate">{label}</span>}
@@ -934,7 +935,7 @@ function CardRow({
             className="flex-1 min-w-0 rounded-lg border bg-background px-2 py-1.5 text-sm focus:outline-none"
           />
         ) : (
-          <div className="min-w-0 flex-1 truncate text-sm font-medium">{card.name}</div>
+          <LongPressText text={card.name} className="min-w-0 flex-1 text-sm font-medium" />
         )}
         {editing ? (
           <>
