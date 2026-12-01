@@ -736,7 +736,7 @@ function EntriesList({
               <div className={`grid transition-[grid-template-rows,opacity] duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
               <div className="min-h-0 overflow-hidden" inert={!open || undefined}>
               {g.planned > 0 && (() => {
-                const composition = cardPlanningComposition(g.items);
+                const composition = cardPlanningComposition(g.items, categories);
                 return (
                   <div className="px-4 pb-1 pt-0.5 text-[10px] leading-relaxed tabular-nums text-muted-foreground/60">
                     <div>orçamento · {brl(composition.budget)}</div>
@@ -746,7 +746,7 @@ function EntriesList({
               })()}
               {(
                 <ul className="mx-1 mb-2">
-                  {g.items.filter((e) => !isCardBudget(e)).map((e, i) => (
+                  {g.items.filter((e) => !isCardBudget(e, categories)).map((e, i) => (
                     <li key={e.id} className="anim-row-in" style={{ animationDelay: `${Math.min(i, 10) * 35}ms` }}>
                       <EntryRow
                         key={e.id}

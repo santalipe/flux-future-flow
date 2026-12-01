@@ -52,8 +52,8 @@ export function CardBudgetsSheet({
     [state.cardEntries, selectedMonth, activeCardIds],
   );
   const budgets = useMemo(
-    () => monthEntries.filter(isCardBudget).sort((a, b) => b.amount - a.amount),
-    [monthEntries],
+    () => monthEntries.filter((e) => isCardBudget(e, state.categories)).sort((a, b) => b.amount - a.amount),
+    [monthEntries, state.categories],
   );
   const usedByCat = useMemo(() => {
     const map = new Map<string, number>();

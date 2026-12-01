@@ -48,7 +48,7 @@ export function CardEntryEditSheet({
   }, [entry]);
 
   if (!entry) return null;
-  const isBudget = isCardBudget(entry);
+  const isBudget = isCardBudget(entry, categories);
   const hasGroup = cardEntrySeriesCount(entry, entries) > 1;
 
   const save = () => {
@@ -62,7 +62,7 @@ export function CardEntryEditSheet({
         description: description.trim(), amount,
         categoryId: categoryId || undefined,
         cardId: cardId || entry.cardId,
-        ...(!isBudget ? { status, plannedKind: "expense" as const } : {}),
+        ...(isBudget ? { plannedKind: "budget" as const } : { status, plannedKind: "expense" as const }),
       },
       hasGroup ? scope : "one",
     );

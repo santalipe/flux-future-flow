@@ -59,7 +59,7 @@ export interface CardEntry {
   description: string;
   amount: number;
   status: "usado" | "previsto";
-  /** Ausente nos registros legados: orçamento; expense identifica gasto individual ainda não usado. */
+  /** Ausente nos registros legados: orçamento se o nome coincide com a categoria, caso contrário gasto individual. */
   plannedKind?: "budget" | "expense";
   groupId?: string; // para parcelas / repetições mensais
   /** Itens novos: mexem nas categorias, mas não no total da fatura. */

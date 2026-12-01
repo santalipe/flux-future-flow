@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Faturas: preservar despesas legadas ainda não usadas (recorrentes e individuais com nome próprio) visíveis nas categorias expandidas, mantendo como orçamento apenas itens criados como orçamento ou cujo nome coincide com a categoria.
+
 - [x] Restaurar despesas de cartão ainda não usadas, somadas ao orçamento compartilhado; separar orçamento e itens individuais em texto discreto nas categorias expandidas. Testes financeiros e criação/edição/releitura no celular conferidos em sessão local isolada; sincronização autenticada não verificada (conta de teste não autorizada).
 
 - [x] Agenda e Lançamentos: descrições em uma linha com reticências; toque prolongado abre o texto completo nas listas, sem interferir em cliques ou swipes.
