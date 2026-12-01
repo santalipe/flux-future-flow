@@ -13,6 +13,7 @@ import { addMonthsKey, cardCategories, cardEntrySeries, cardMonthOptions } from 
 import { removeCardEntriesWithUndo } from "@/lib/finance/undo";
 import type { CardEntry } from "@/lib/finance/types";
 import { LongPressText } from "@/components/finance/LongPressText";
+import { isCardBudget } from "@/lib/finance/card-planning";
 
 const groupId = () =>
   typeof crypto !== "undefined" && "randomUUID" in crypto
@@ -51,7 +52,7 @@ export function CardBudgetsSheet({
     [state.cardEntries, selectedMonth, activeCardIds],
   );
   const budgets = useMemo(
-    () => monthEntries.filter((e) => e.status === "previsto").sort((a, b) => b.amount - a.amount),
+    () => monthEntries.filter(isCardBudget).sort((a, b) => b.amount - a.amount),
     [monthEntries],
   );
   const usedByCat = useMemo(() => {
@@ -81,6 +82,7 @@ export function CardBudgetsSheet({
         description,
         amount,
         status: "previsto",
+        plannedKind: "budget",
         groupId: series,
       });
     }

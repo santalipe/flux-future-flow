@@ -31,6 +31,7 @@ import { CardCategoryTrendChart } from "@/components/finance/CardCategoryTrendCh
 import { PurchasesCard } from "@/components/finance/PurchasesCard";
 import { InvoiceMonthsList } from "@/components/finance/InvoiceMonthsList";
 import type { CardEntry, Category } from "@/lib/finance/types";
+import { cardPlanningComposition, isCardBudget } from "@/lib/finance/card-planning";
 import { cardEntryDateLabel } from "@/lib/finance/csv-import";
 
 export const Route = createFileRoute("/cartoes")({
@@ -734,9 +735,18 @@ function EntriesList({
               </button>
               <div className={`grid transition-[grid-template-rows,opacity] duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
               <div className="min-h-0 overflow-hidden" inert={!open || undefined}>
+              {g.planned > 0 && (() => {
+                const composition = cardPlanningComposition(g.items);
+                return (
+                  <div className="px-4 pb-1 pt-0.5 text-[10px] leading-relaxed tabular-nums text-muted-foreground/60">
+                    <div>orçamento · {brl(composition.budget)}</div>
+                    <div>itens ainda não usados · {brl(composition.individual)}</div>
+                  </div>
+                );
+              })()}
               {(
                 <ul className="mx-1 mb-2">
-                  {g.items.map((e, i) => (
+                  {g.items.filter((e) => !isCardBudget(e)).map((e, i) => (
                     <li key={e.id} className="anim-row-in" style={{ animationDelay: `${Math.min(i, 10) * 35}ms` }}>
                       <EntryRow
                         key={e.id}

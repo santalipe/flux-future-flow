@@ -11,6 +11,7 @@ import { CardCategorySelect } from "@/components/finance/CardCategorySelect";
 import { ExtrasGroup } from "@/components/finance/ExtrasGroup";
 import { centsToNumber, maskCents, numberToCents, onlyDigits } from "@/lib/finance/calc";
 import { cardEntrySeriesCount } from "@/lib/finance/cards";
+import { isCardBudget } from "@/lib/finance/card-planning";
 import type { CardEntry, Category } from "@/lib/finance/types";
 
 export type EntryScope = "one" | "future" | "all";
@@ -33,6 +34,7 @@ export function CardEntryEditSheet({
   const [cardId, setCardId] = useState("");
   const [scope, setScope] = useState<EntryScope>("future");
   const [removing, setRemoving] = useState(false);
+  const [status, setStatus] = useState<CardEntry["status"]>("usado");
 
   useEffect(() => {
     if (!entry) return;
@@ -42,10 +44,11 @@ export function CardEntryEditSheet({
     setCardId(entry.cardId);
     setScope("future");
     setRemoving(false);
+    setStatus(entry.status);
   }, [entry]);
 
   if (!entry) return null;
-  const isBudget = entry.status === "previsto";
+  const isBudget = isCardBudget(entry);
   const hasGroup = cardEntrySeriesCount(entry, entries) > 1;
 
   const save = () => {
@@ -59,6 +62,7 @@ export function CardEntryEditSheet({
         description: description.trim(), amount,
         categoryId: categoryId || undefined,
         cardId: cardId || entry.cardId,
+        ...(!isBudget ? { status, plannedKind: "expense" as const } : {}),
       },
       hasGroup ? scope : "one",
     );
@@ -92,6 +96,18 @@ export function CardEntryEditSheet({
             className="w-full rounded-2xl border bg-background px-4 py-2.5 text-sm font-semibold tabular-nums outline-none focus:ring-2 focus:ring-ring"
             placeholder="R$ 0,00"
           />
+
+          {!isBudget && (
+            <div className="flex gap-2" role="group" aria-label="Uso da despesa">
+              {([["usado", "já gastei"], ["previsto", "ainda vou gastar"]] as const).map(([value, label]) => (
+                <Button key={value} type="button" variant="ghost" aria-pressed={status === value}
+                  onClick={() => setStatus(value)}
+                  className={`flex-1 rounded-full border text-xs ${status === value ? "bg-foreground text-background border-transparent hover:bg-foreground/90 hover:text-background" : "bg-muted/40 text-muted-foreground"}`}>
+                  {label}
+                </Button>
+              ))}
+            </div>
+          )}
 
           <ExtrasGroup hint={Boolean(categoryId)}>
             {!isBudget && cards.length > 1 && (

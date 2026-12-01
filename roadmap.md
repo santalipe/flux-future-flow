@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Restaurar despesas de cartão ainda não usadas, somadas ao orçamento compartilhado; separar orçamento e itens individuais em texto discreto nas categorias expandidas e verificar criação/edição.
+
 - [x] Agenda e Lançamentos: descrições em uma linha com reticências; toque prolongado abre o texto completo nas listas, sem interferir em cliques ou swipes.
 
 - [x] Campos compactos de parcelas e repetição: remover o “x” sobre o número, limpar ao tocar e abrir teclado numérico em lançamentos à vista, cartão e orçamentos.

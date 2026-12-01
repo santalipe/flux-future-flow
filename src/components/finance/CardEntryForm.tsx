@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Plus } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import {
   centsToNumber, maskCents, monthNamesLong, onlyDigits,
 } from "@/lib/finance/calc";
@@ -39,6 +40,7 @@ export function CardEntryForm({
   const [categoryId, setCategoryId] = useState("");
   const [mode, setMode] = useState<Mode>("unico");
   const [count, setCount] = useState("2");
+  const [status, setStatus] = useState<CardEntry["status"]>("usado");
 
   useEffect(() => setSelectedMonth(month), [month]);
   useEffect(() => setCardId(defaultCardId), [defaultCardId]);
@@ -66,8 +68,8 @@ export function CardEntryForm({
       description: mode === "parcelado" ? `${base} ${i + 1}/${times}` : base,
       amount: perMonth,
       categoryId: categoryId || undefined,
-      // Todo lançamento direto de despesa no cartão entra como já gasto; planejados vêm de Orçamentos.
-      status: "usado",
+      status,
+      plannedKind: "expense",
       groupId: series,
     }));
     onAdd(entries);
@@ -75,6 +77,7 @@ export function CardEntryForm({
     setDigits("");
     setMode("unico");
     setCategoryId("");
+    setStatus("usado");
     onDone?.();
   };
 
@@ -118,6 +121,16 @@ export function CardEntryForm({
           </option>
         ))}
       </select>
+
+      <div className="flex gap-2" role="group" aria-label="Uso da despesa">
+        {([["usado", "já gastei"], ["previsto", "ainda vou gastar"]] as const).map(([value, label]) => (
+          <Button key={value} type="button" variant="ghost" aria-pressed={status === value}
+            onClick={() => setStatus(value)}
+            className={`press flex-1 rounded-full border text-xs ${status === value ? "bg-foreground text-background border-transparent hover:bg-foreground/90 hover:text-background" : "bg-muted/40 text-muted-foreground"}`}>
+            {label}
+          </Button>
+        ))}
+      </div>
 
       <ExtrasGroup hint={Boolean(categoryId) || mode !== "unico"}>
         <CardCategorySelect value={categoryId} onChange={setCategoryId} />
