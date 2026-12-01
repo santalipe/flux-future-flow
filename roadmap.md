@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Restaurar despesas de cartão ainda não usadas, somadas ao orçamento compartilhado; separar orçamento e itens individuais em texto discreto nas categorias expandidas e verificar criação/edição.
+- [x] Restaurar despesas de cartão ainda não usadas, somadas ao orçamento compartilhado; separar orçamento e itens individuais em texto discreto nas categorias expandidas. Testes financeiros e criação/edição/releitura no celular conferidos em sessão local isolada; sincronização autenticada não verificada (conta de teste não autorizada).
 
 - [x] Agenda e Lançamentos: descrições em uma linha com reticências; toque prolongado abre o texto completo nas listas, sem interferir em cliques ou swipes.
 
