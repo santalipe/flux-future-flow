@@ -8,7 +8,7 @@ function useFmt(short: boolean) {
   const brlShort = useBrlShort();
   const fmt = (n: number) => (short ? brlShort(n) : brl(n));
   const fmtSplit = (n: number) => {
-    const raw = fmt(n);
+    const raw = brl(n);
     // Ex: "R$ 1.234,56" -> whole="R$ 1.234" cents=",56"
     const comma = raw.lastIndexOf(",");
     if (comma === -1) return <span>{raw}</span>;
