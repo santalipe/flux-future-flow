@@ -15,6 +15,7 @@ import { DatePickerField } from "@/components/finance/DatePickerField";
 import { scrollFieldIntoView } from "@/lib/use-keyboard-inset";
 import { transferError } from "@/lib/finance/transfers";
 import { CompactNumberInput } from "@/components/finance/CompactNumberInput";
+import { defaultTransactionDone } from "@/lib/finance/transaction-status";
 
 const types: { value: TxType; label: string; color: string }[] = [
   { value: "receita", label: "Receita", color: "bg-income-soft text-income" },
@@ -262,7 +263,7 @@ export function TransactionSheet({
       categoryId: type === "transferencia" ? undefined : categoryId || undefined,
       notes: notes.trim() || undefined,
       scenarioId,
-      done: alreadyDone || undefined,
+      done: alreadyDone,
       doneAt: alreadyDone ? date : undefined,
       recurrence: recurring ? "monthly" : "none",
       recurrenceMonths: recurring && recMonths !== "all" ? Number(recMonths) : undefined,
@@ -351,6 +352,9 @@ export function TransactionSheet({
                 onChange={(iso) => {
                   setDay(dayOfISO(iso));
                   setMonth(relMonth(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, now.year));
+                  if (!edit && (type === "despesa" || type === "receita")) {
+                    setAlreadyDone(defaultTransactionDone(iso));
+                  }
                 }}
               />
             </div>

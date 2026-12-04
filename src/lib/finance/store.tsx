@@ -23,6 +23,7 @@ import { cardEntrySeries, MANUAL_USED_LABEL } from "./cards";
 import { renameTaskById, reorderTasksByIds } from "./tasks";
 import { reconcileTransfers } from "./transfers";
 import { readCsvHistory, recoverCsvDates } from "./csv-history";
+import { defaultTransactionDone } from "./transaction-status";
 import {
   fetchWorkspaceState,
   resolveWorkspaceId,
@@ -426,11 +427,24 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
         } else {
           list.push({ ...t, amount, id: uid(), date: at(month) });
         }
+        // A chave escolhida vale para a ocorrência editada; as demais seguem sua própria data.
+        // Assim, uma recorrência iniciada hoje não marca meses futuros como efetuados.
+        const items = list.map((item, index) => {
+          const hasDateDefault = item.type === "despesa" || item.type === "receita";
+          const done = index === 0 && t.done !== undefined
+            ? t.done
+            : hasDateDefault ? defaultTransactionDone(item.date) : item.done;
+          return {
+            ...item,
+            done,
+            doneAt: done ? (index === 0 ? t.doneAt ?? item.date : item.date) : undefined,
+          };
+        });
         const createdAt = new Date().toISOString();
-        for (const item of list) item.createdAt = createdAt;
+        for (const item of items) item.createdAt = createdAt;
         // Lançamentos já efetuados impactam imediatamente o saldo da conta.
         const doneDelta = new Map<string, number>();
-        for (const item of list) {
+        for (const item of items) {
           if (!item.done || !item.accountId) continue;
           const signed =
             item.type === "receita" ? item.amount : item.type === "despesa" ? -item.amount : 0;
@@ -452,7 +466,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
                     : a,
                 )
               : s.accounts,
-          transactions: [...s.transactions, ...list],
+          transactions: [...s.transactions, ...items],
         }));
       },
       updateTransaction: (id, patch) =>
@@ -508,7 +522,12 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
           for (let m = month + 1; m < month + total; m++) {
             const iso = isoDate(year, m, 1).slice(0, 8) + day;
             if (taken.has(iso.slice(0, 7))) continue;
-            extra.push({ ...base, id: uid(), groupId: group, date: iso });
+            if (base.type === "despesa" || base.type === "receita") {
+              const done = defaultTransactionDone(iso);
+              extra.push({ ...base, id: uid(), groupId: group, date: iso, done, doneAt: done ? iso : undefined });
+            } else {
+              extra.push({ ...base, id: uid(), groupId: group, date: iso });
+            }
           }
 
           return {

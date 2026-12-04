@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Despesas e receitas: sugerir status pela data (futura não efetuada; hoje/passado efetuada), preservar escolha manual e aplicar por ocorrência em repetições e parcelas.
+
 - [x] Faturas: preservar despesas legadas ainda não usadas (recorrentes e individuais com nome próprio) visíveis nas categorias expandidas, mantendo como orçamento apenas itens criados como orçamento ou cujo nome coincide com a categoria.
 
 - [x] Restaurar despesas de cartão ainda não usadas, somadas ao orçamento compartilhado; separar orçamento e itens individuais em texto discreto nas categorias expandidas. Testes financeiros e criação/edição/releitura no celular conferidos em sessão local isolada; sincronização autenticada não verificada (conta de teste não autorizada).
