@@ -24,6 +24,7 @@ import { renameTaskById, reorderTasksByIds } from "./tasks";
 import { reconcileTransfers } from "./transfers";
 import { readCsvHistory, recoverCsvDates } from "./csv-history";
 import { defaultTransactionDone } from "./transaction-status";
+import { cashCompletionStamp } from "./cash-history";
 import {
   fetchWorkspaceState,
   resolveWorkspaceId,
@@ -429,6 +430,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
         }
         // A chave escolhida vale para a ocorrência editada; as demais seguem sua própria data.
         // Assim, uma recorrência iniciada hoje não marca meses futuros como efetuados.
+        const createdAt = new Date().toISOString();
         const items = list.map((item, index) => {
           const hasDateDefault = item.type === "despesa" || item.type === "receita";
           const done = index === 0 && t.done !== undefined
@@ -437,10 +439,9 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
           return {
             ...item,
             done,
-            doneAt: done ? (index === 0 ? t.doneAt ?? item.date : item.date) : undefined,
+            doneAt: cashCompletionStamp(Boolean(done), createdAt),
           };
         });
-        const createdAt = new Date().toISOString();
         for (const item of items) item.createdAt = createdAt;
         // Lançamentos já efetuados impactam imediatamente o saldo da conta.
         const doneDelta = new Map<string, number>();
@@ -519,12 +520,13 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
           const room = horizonEndRel(year) - month + 1;
           const total = Math.max(1, Math.min(months ?? room, room));
           const extra: Transaction[] = [];
+          const createdAt = new Date().toISOString();
           for (let m = month + 1; m < month + total; m++) {
             const iso = isoDate(year, m, 1).slice(0, 8) + day;
             if (taken.has(iso.slice(0, 7))) continue;
             if (base.type === "despesa" || base.type === "receita") {
               const done = defaultTransactionDone(iso);
-              extra.push({ ...base, id: uid(), groupId: group, date: iso, done, doneAt: done ? iso : undefined });
+              extra.push({ ...base, id: uid(), groupId: group, date: iso, createdAt, done, doneAt: cashCompletionStamp(done, createdAt) });
             } else {
               extra.push({ ...base, id: uid(), groupId: group, date: iso });
             }
@@ -564,7 +566,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
             transactions: s.transactions.map((t) =>
               t.id === id
                 ? willBeDone
-                  ? { ...t, done: true, doneAt: new Date().toISOString().slice(0, 10) }
+                  ? { ...t, done: true, doneAt: cashCompletionStamp(true, new Date().toISOString()) }
                   : { ...t, done: false, doneAt: undefined }
                 : t,
             ),

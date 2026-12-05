@@ -39,6 +39,7 @@ import { DaySheet } from "@/components/finance/DaySheet";
 import { TransactionSheet } from "@/components/finance/TransactionSheet";
 import { ConsiderCard } from "@/components/finance/ConsiderCard";
 import { TransfersButton } from "@/components/finance/TransfersSheet";
+import { CashHistoryButton } from "@/components/finance/CashHistorySheet";
 import type { Category, Transaction } from "@/lib/finance/types";
 import { cardCategoryRows, type CardCatMode } from "@/lib/finance/card-category-rows";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -479,6 +480,7 @@ function Dashboard() {
           </Link>
           <ManageAccountsButton />
           <TransfersButton />
+          <CashHistoryButton />
           <button
             type="button"
             onClick={(e) => { e.preventDefault(); e.stopPropagation(); setChartCollapsed((v) => !v); }}

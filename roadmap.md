@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Inicial: histórico à vista ao lado das transferências, datas/horas de cadastro e confirmação e filtros de busca, tipo, status, conta, categoria e período; 115 testes passaram. Criação de despesa/receita efetuada, despesa pendente, confirmação por toque e releitura após recarregar verificadas em sessão local isolada no celular/computador; sincronização autenticada não verificada (conta de teste não autorizada). Datas financeiras e registros antigos preservados.
+
 - [x] Despesas e receitas: sugerir status pela data (futura não efetuada; hoje/passado efetuada), preservar escolha manual e aplicar por ocorrência em repetições e parcelas.
 
 - [x] Faturas: preservar despesas legadas ainda não usadas (recorrentes e individuais com nome próprio) visíveis nas categorias expandidas, mantendo como orçamento apenas itens criados como orçamento ou cujo nome coincide com a categoria.
