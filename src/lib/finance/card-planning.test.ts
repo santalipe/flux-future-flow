@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { cardPlanningComposition, isCardBudget } from "./card-planning";
+import { cardPlanningComposition, invoiceCategoryGroups, isCardBudget } from "./card-planning";
 import { cardSummary } from "./cards";
 import type { CardEntry, Category, FinanceState } from "./types";
 
@@ -59,5 +59,62 @@ describe("composição do planejamento de cartão", () => {
     const foodEntries = entries.filter((e) => e.categoryId === "food");
     const updated = foodEntries.map((e) => e.id === "pending" ? { ...e, status: "usado" as const } : e);
     assert.deepEqual(cardPlanningComposition(updated, cats), { budget: 1000, individual: 0, total: 1000 });
+  });
+});
+
+describe("agrupamento por categoria na tela de faturas", () => {
+  const fullCats: Category[] = [
+    { id: "food", name: "Mercado", kind: "despesa", color: "#ef4444" },
+    { id: "travel", name: "Viagem", kind: "despesa", color: "#3b82f6" },
+  ];
+  const monthEntries: CardEntry[] = [
+    { id: "b1", cardId: "primary", month: "2027-01", categoryId: "food", description: "Mercado", amount: 1500, status: "previsto", plannedKind: "budget" },
+    { id: "u1", cardId: "primary", month: "2027-01", categoryId: "food", description: "Padaria", amount: 400, status: "usado", offTotal: true },
+    { id: "u2", cardId: "secondary", month: "2027-01", categoryId: "food", description: "Supermercado", amount: 300, status: "usado", offTotal: true },
+    { id: "u3", cardId: "primary", month: "2027-01", categoryId: "travel", description: "Uber", amount: 200, status: "usado", offTotal: true },
+    { id: "u4", cardId: "secondary", month: "2027-01", categoryId: "travel", description: "Hotel", amount: 500, status: "usado", offTotal: true },
+  ];
+
+  it("na aba do cartão principal, exibe apenas o já usado daquele cartão e mantém o abatimento no restante do orçamento", () => {
+    const groups = invoiceCategoryGroups({
+      allMonthEntries: monthEntries,
+      categories: fullCats,
+      activeFilter: "primary",
+      primaryCardId: "primary",
+    });
+    const food = groups.find((g) => g.key === "food")!;
+    const travel = groups.find((g) => g.key === "travel")!;
+
+    assert.equal(food.used, 400);
+    assert.equal(food.otherUsed, 300);
+    assert.equal(food.consumed, 700);
+    assert.equal(food.remaining, 800);
+
+    assert.equal(travel.used, 200);
+    assert.equal(travel.otherUsed, 0);
+    assert.equal(travel.consumed, 200);
+    assert.equal(travel.remaining, 0);
+  });
+
+  it("na aba de cartão secundário e em Todas, mantém os totais coerentes com o recorte", () => {
+    const secondary = invoiceCategoryGroups({
+      allMonthEntries: monthEntries,
+      categories: fullCats,
+      activeFilter: "secondary",
+      primaryCardId: "primary",
+    });
+    assert.equal(secondary.find((g) => g.key === "food")?.used, 300);
+    assert.equal(secondary.find((g) => g.key === "food")?.remaining, 0);
+    assert.equal(secondary.find((g) => g.key === "travel")?.used, 500);
+
+    const all = invoiceCategoryGroups({
+      allMonthEntries: monthEntries,
+      categories: fullCats,
+      activeFilter: "all",
+      primaryCardId: "primary",
+    });
+    assert.equal(all.find((g) => g.key === "food")?.used, 700);
+    assert.equal(all.find((g) => g.key === "food")?.remaining, 800);
+    assert.equal(all.find((g) => g.key === "travel")?.used, 700);
   });
 });

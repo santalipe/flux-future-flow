@@ -9,7 +9,7 @@ import { AppShell } from "@/components/finance/AppShell";
 import { FilterDock, FilterDockRow, HomeDockRow } from "@/components/finance/FilterDock";
 import { QuickAddTrigger } from "@/components/finance/QuickAddFab";
 import { scrollFieldIntoView } from "@/lib/use-keyboard-inset";
-import { CardProgressBar, CardProgressCard, MANUAL_USED_LABEL } from "@/components/finance/CardProgressCard";
+import { CardProgressBar, CardProgressCard } from "@/components/finance/CardProgressCard";
 import { CardEntryEditSheet } from "@/components/finance/CardEntryEditSheet";
 import { CardActionSheet, setCardUsedTotal } from "@/components/finance/CardActionSheet";
 
@@ -31,7 +31,7 @@ import { CardCategoryTrendChart } from "@/components/finance/CardCategoryTrendCh
 import { PurchasesCard } from "@/components/finance/PurchasesCard";
 import { InvoiceMonthsList } from "@/components/finance/InvoiceMonthsList";
 import type { CardEntry, Category } from "@/lib/finance/types";
-import { cardPlanningComposition, isCardBudget } from "@/lib/finance/card-planning";
+import { cardPlanningComposition, invoiceCategoryGroups, isCardBudget } from "@/lib/finance/card-planning";
 import { cardEntryDateLabel } from "@/lib/finance/csv-import";
 
 export const Route = createFileRoute("/cartoes")({
@@ -598,68 +598,16 @@ function EntriesList({
     {},
     (v) => !!v && typeof v === "object",
   );
-  /** O "valor atual da fatura" é editado no card de cima, não é um item da lista. */
-  const isPrimary = activeFilter === primaryCardId;
-  const isSecondary = activeFilter !== "all" && !isPrimary;
-  const listed = useMemo(
-    () => {
-      if (activeFilter === "all") return allMonthEntries.filter((e) => e.description !== MANUAL_USED_LABEL);
-      if (isPrimary) {
-        return allMonthEntries.filter((e) =>
-          e.description !== MANUAL_USED_LABEL && (e.status === "previsto" || e.cardId === primaryCardId),
-        );
-      }
-      return entries.filter((e) => e.description !== MANUAL_USED_LABEL && e.status === "usado");
-    },
-    [activeFilter, allMonthEntries, entries, isPrimary, primaryCardId],
+  const groups = useMemo(
+    () => invoiceCategoryGroups({ allMonthEntries, categories, activeFilter, primaryCardId }),
+    [allMonthEntries, categories, activeFilter, primaryCardId],
   );
-  const usedAllByCat = useMemo(() => {
-    const map = new Map<string, number>();
-    for (const e of allMonthEntries) {
-      if (e.status !== "usado" || e.description === MANUAL_USED_LABEL) continue;
-      const key = e.categoryId && categories.some((c) => c.id === e.categoryId) ? e.categoryId : "uncategorized";
-      map.set(key, (map.get(key) ?? 0) + e.amount);
-    }
-    return map;
-  }, [allMonthEntries, categories]);
-  const groups = useMemo(() => {
-    const map = new Map<string, {
-      key: string; title: string; color: string; planned: number; used: number; otherUsed: number; remaining: number; total: number; items: CardEntry[];
-    }>();
-    for (const e of listed) {
-      const cat = e.categoryId ? categories.find((c) => c.id === e.categoryId) : undefined;
-      const key = cat?.id ?? "uncategorized";
-      const title = cat?.name ?? "Sem categoria";
-      const g = map.get(key) ?? { key, title, color: cat?.color ?? "#94a3b8", planned: 0, used: 0, otherUsed: 0, remaining: 0, total: 0, items: [] };
-      if (e.status === "usado") g.used += e.amount;
-      else g.planned += e.amount;
-      g.items.push(e);
-      map.set(key, g);
-    }
-    const list = [...map.values()];
-    // O já usado de todos os cartões consome o orçamento compartilhado; nos cartões secundários o restante planejado é zero.
-    for (const g of list) {
-      const consumed = isPrimary ? (usedAllByCat.get(g.key) ?? g.used) : g.used;
-      g.otherUsed = isPrimary ? consumed - g.used : 0;
-      g.used = consumed;
-      g.remaining = isSecondary ? 0 : Math.max(0, g.planned - consumed);
-      g.total = isSecondary ? g.used : Math.max(g.planned, consumed);
-      // Ordem dos itens: primeiro alfabética; em caso de empate, previsto antes de já gasto.
-      g.items.sort(
-        (a, b) =>
-          a.description.localeCompare(b.description, "pt-BR", { sensitivity: "base" }) ||
-          (a.status === b.status ? 0 : a.status === "previsto" ? -1 : 1),
-      );
-    }
-    // Planejadas primeiro, depois as sem planejamento (separadas por uma linha sutil).
-    return list.sort((a, b) => Number(b.planned > 0) - Number(a.planned > 0) || b.total - a.total || a.title.localeCompare(b.title));
-  }, [categories, listed, isPrimary, isSecondary, usedAllByCat]);
 
   // Subtotal do bloco "sem planejamento": soma do já usado dessas categorias.
   const noPlan = groups.filter((g) => g.planned <= 0);
   const noPlanUsed = noPlan.reduce((s, g) => s + g.used, 0);
 
-  if (listed.length === 0) {
+  if (groups.length === 0) {
     return (
       <>
       <div className="rounded-3xl border bg-card p-5 text-sm text-muted-foreground">
@@ -676,7 +624,9 @@ function EntriesList({
         {groups.map((g, gi) => {
           const open = openGroups[g.key] ?? true;
           const divider = gi > 0 && g.planned <= 0 && groups[gi - 1].planned > 0;
-          const pct = g.planned > 0 ? Math.min(100, Math.round((g.used / g.planned) * 100)) : (g.used > 0 ? 100 : 0);
+          const pct = g.planned > 0
+            ? Math.min(100, Math.max(0, Math.round((g.consumed / g.planned) * 100)))
+            : (g.used > 0 ? 100 : 0);
           const color = invoiceStatusColor(g);
           return (
             <div key={g.key}>
@@ -1011,8 +961,8 @@ function CardRow({
 }
 
 /** Cor única por status: vermelho no estouro, laranja perto do limite (≥80%), padrão no resto. */
-function invoiceStatusColor(g: { planned: number; used: number }): string {
-  if (g.planned > 0 && g.used > g.planned) return "var(--expense)";
-  if (g.planned > 0 && g.used / g.planned >= 0.8) return "var(--warning)";
+function invoiceStatusColor(g: { planned: number; consumed: number }): string {
+  if (g.planned > 0 && g.consumed > g.planned) return "var(--expense)";
+  if (g.planned > 0 && g.consumed / g.planned >= 0.8) return "var(--warning)";
   return "var(--foreground)";
 }
