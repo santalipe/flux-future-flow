@@ -666,10 +666,9 @@ button:active > svg:only-child { transform: rotate(-8deg) scale(1.08); transitio
 
 /* ===== Mais diversão: expandir/colapsar, chaves, abas ===== */
 @keyframes unfold-bounce {
-  0% { opacity: 0; transform: translateY(-10px) scaleY(0.85); transform-origin: top; }
-  55% { opacity: 1; transform: translateY(3px) scaleY(1.03); }
-  80% { transform: translateY(-1px) scaleY(0.99); }
-  100% { opacity: 1; transform: none; }
+  0% { opacity: 0; translate: 0 -6px; }
+  72% { opacity: 1; translate: 0 1px; }
+  100% { opacity: 1; translate: 0 0; }
 }
 @keyframes child-pop { 0% { opacity: 0; transform: translateX(-10px) scale(0.96); } 70% { opacity: 1; transform: translateX(2px) scale(1.01); } 100% { opacity: 1; transform: none; } }
 @keyframes wiggle { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-8deg); } 60% { transform: rotate(6deg); } }
@@ -680,16 +679,16 @@ button:active > svg:only-child { transform: rotate(-8deg) scale(1.08); transitio
 [data-state="open"][data-radix-collapsible-content],
 [data-state="open"][role="region"],
 details[open] > :not(summary) {
-  animation: unfold-bounce 480ms cubic-bezier(.34,1.56,.64,1) both;
+  animation: unfold-bounce 700ms cubic-bezier(.32,.05,.22,1) both;
 }
 [data-state="open"][data-radix-collapsible-content] > *,
-[data-state="open"][role="region"] > * { animation: child-pop 420ms cubic-bezier(.34,1.56,.64,1) both; }
+[data-state="open"][role="region"] > * { animation: unfold-bounce 600ms cubic-bezier(.32,.05,.22,1) both; }
 [data-state="open"][data-radix-collapsible-content] > *:nth-child(2) { animation-delay: 40ms; }
 [data-state="open"][data-radix-collapsible-content] > *:nth-child(3) { animation-delay: 80ms; }
 [data-state="open"][data-radix-collapsible-content] > *:nth-child(n+4) { animation-delay: 120ms; }
 
-[aria-expanded] svg { transition: transform 420ms cubic-bezier(.34,1.8,.64,1); }
-[aria-expanded="true"] { animation: jelly 420ms ease both; }
+[aria-expanded] svg { transition: transform 600ms cubic-bezier(.34,1.25,.64,1); }
+[aria-expanded="true"] { animation: none; }
 [role="switch"] { transition: background-color 250ms ease, transform 300ms cubic-bezier(.34,1.56,.64,1); }
 [role="switch"][data-state="checked"] { animation: jelly 450ms ease; }
 [role="switch"] > span { transition: transform 380ms cubic-bezier(.34,1.9,.64,1) !important; }
@@ -698,7 +697,31 @@ details[open] > :not(summary) {
 button:active svg:only-child { animation: wiggle 360ms ease; }
 .tabular-nums { animation: number-pop 420ms cubic-bezier(.34,1.56,.64,1) both; }
 
+/* Animate real layout height, not a scaled copy that instantly reserves space. */
+.smooth-disclosure,
+.grid[class*="grid-rows-["] {
+  transition-property: grid-template-rows, opacity;
+  transition-duration: 680ms;
+  transition-timing-function: cubic-bezier(.32,.05,.22,1);
+}
+.smooth-disclosure { display: grid; grid-template-rows: 0fr; }
+.smooth-disclosure[data-open="true"] { grid-template-rows: 1fr; }
+.smooth-disclosure[data-open="false"],
+.grid[class*="grid-rows-[0fr]"] { transition-duration: 460ms; }
+.smooth-disclosure-clip { min-height: 0; overflow: hidden; }
+.smooth-disclosure-body {
+  opacity: 0;
+  translate: 0 -6px;
+  transition: opacity 280ms ease, translate 460ms cubic-bezier(.32,.05,.22,1);
+}
+.smooth-disclosure[data-open="true"] > .smooth-disclosure-clip > .smooth-disclosure-body {
+  opacity: 1;
+  translate: 0 0;
+  transition-duration: 500ms, 680ms;
+}
+
 @media (prefers-reduced-motion: reduce) {
   [data-radix-collapsible-content], [data-radix-collapsible-content] > *, [role="region"], [role="region"] > *,
   details > *, [aria-expanded], [role="switch"], [role="checkbox"], [role="tab"], button svg, .tabular-nums { animation: none !important; }
+  .smooth-disclosure, .smooth-disclosure-body, .grid[class*="grid-rows-["], [aria-expanded] svg { transition: none !important; }
 }

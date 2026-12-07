@@ -13,6 +13,7 @@ import { usePersistedState } from "@/lib/use-persisted-state";
 import { csvFileTotal, invoiceTotal, mergePurchases, parseInvoiceCsv, purchaseDateFields, purchaseGroups, type CsvPurchase } from "@/lib/finance/csv-import";
 import type { Category } from "@/lib/finance/types";
 import { LongPressText } from "@/components/finance/LongPressText";
+import { SmoothDisclosure } from "@/components/ui/smooth-disclosure";
 
 type Assigned = string | { name: string; group: string };
 
@@ -319,7 +320,7 @@ export function PurchasesCard({ card, firstCardId, month }: { card: Category; fi
       </div>
       <input ref={fileRef} type="file" accept=".csv,text/csv" className="hidden"
         onChange={(e) => { const f = e.target.files?.[0]; if (f) onFile(f); e.target.value = ""; }} />
-      {open && (
+      <SmoothDisclosure open={open}>
         <div className="pb-2">
           {monthItems.length === 0 ? (
             <p className="px-5 py-3 text-xs text-muted-foreground">Nenhuma compra nesta fatura.</p>
@@ -341,7 +342,7 @@ export function PurchasesCard({ card, firstCardId, month }: { card: Category; fi
                     <Check className="h-3 w-3" /> {done.length} categorizadas
                     <ChevronDown className={`h-3 w-3 transition-transform ${showDone ? "rotate-180" : ""}`} />
                   </button>
-                  {showDone && (
+                  <SmoothDisclosure open={showDone}>
                     <ul className="opacity-70">
                       {done.map((p) => (
                         <SwipeRow key={p.id} done onSwipeRight={() => unassign(p)} onSwipeLeft={() => openRename(p)}>
@@ -351,7 +352,7 @@ export function PurchasesCard({ card, firstCardId, month }: { card: Category; fi
                         </SwipeRow>
                       ))}
                     </ul>
-                  )}
+                  </SmoothDisclosure>
                 </>
               )}
               {ignored.length > 0 && (
@@ -365,7 +366,7 @@ export function PurchasesCard({ card, firstCardId, month }: { card: Category; fi
                   <span className="shrink-0 whitespace-nowrap text-xs font-medium tabular-nums">{brl(ignoredTotal)}</span>
                   <Button variant="ghost" size="icon" className="size-7 shrink-0 text-muted-foreground" aria-label="Limpar desconsideradas" title="Limpar desconsideradas" onClick={() => setConfirmClear(true)}><Trash2 className="size-3.5" /></Button>
                   </div>
-                  {showDismissed && (
+                  <SmoothDisclosure open={showDismissed}>
                     <ul className="opacity-50">
                       {ignored.map((p) => (
                         <SwipeRow key={p.id} done onSwipeRight={() => restore(p)} onSwipeLeft={() => openRename(p)}>
@@ -375,14 +376,14 @@ export function PurchasesCard({ card, firstCardId, month }: { card: Category; fi
                         </SwipeRow>
                       ))}
                     </ul>
-                  )}
+                  </SmoothDisclosure>
                 </>
               )}
             </>
           )}
           <p className="px-5 pt-3 pb-1 text-right text-[10px] text-muted-foreground tabular-nums">{stampLabel ? `Atualizado ${stampLabel}` : "Sem importação"}</p>
         </div>
-      )}
+      </SmoothDisclosure>
 
       <Sheet open={confirmClear} onOpenChange={setConfirmClear}>
         <SheetContent side="bottom" className="rounded-t-3xl">

@@ -1,4 +1,5 @@
 import { InstallmentsCard } from "@/components/finance/InstallmentsCard";
+import { SmoothDisclosure } from "@/components/ui/smooth-disclosure";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import {
@@ -243,7 +244,8 @@ function CartoesPage() {
                 className={`h-4 w-4 transition-transform ${plannedOpen ? "rotate-180" : ""}`}
               />
             </button>
-            {plannedOpen && (
+            <SmoothDisclosure open={plannedOpen}>
+              {(
               activeFilter === "all" ? (
                 <InvoiceMonthsList month={month} onSelect={setMonth} />
               ) : (
@@ -300,7 +302,8 @@ function CartoesPage() {
                   );
                 })()
               )
-            )}
+              )}
+            </SmoothDisclosure>
           </div>
           </div>
 

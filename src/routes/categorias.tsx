@@ -16,6 +16,7 @@ import { cardCategories, monthKey } from "@/lib/finance/cards";
 import { cardCategoryRows, type CardCatMode } from "@/lib/finance/card-category-rows";
 import { splitRelMonth } from "@/lib/finance/calc";
 import { LongPressText } from "@/components/finance/LongPressText";
+import { SmoothDisclosure } from "@/components/ui/smooth-disclosure";
 
 export const Route = createFileRoute("/categorias")({
   head: () => ({
@@ -176,7 +177,7 @@ function CategoriasPage() {
                         <span className="block h-full rounded-full" style={{ width: `${pct}%`, background: cat?.color ?? "#94a3b8" }} />
                       </div>
                     </button>
-                    {expanded && (
+                    <SmoothDisclosure open={expanded}>
                       <div className="pb-3 pl-5 pr-1">
                         {cat?.isCard && (
                           <div className="mb-2 flex items-center justify-between gap-2 rounded-xl bg-muted/40 px-3 py-2 text-[11px] text-muted-foreground">
@@ -202,7 +203,7 @@ function CategoriasPage() {
                           ))}
                         </ul>
                       </div>
-                    )}
+                    </SmoothDisclosure>
                   </li>
                 );
               })}
@@ -327,7 +328,7 @@ function CardAnalysis({ data, label, brl, mode, setMode, cards, cardId, setCardI
                     <CardRowLine color={r.cat.color} name={r.cat.name} note={unplanned ? "sem planejamento" : undefined}
                       value={brl(r.value)} pct={pct} over={over} />
                   </button>
-                  {expanded && (
+                  <SmoothDisclosure open={expanded}>
                     <div className="pb-3 pl-5 pr-1">
                       <ul className="space-y-1.5">
                         {r.entries.map((e) => (
@@ -339,7 +340,7 @@ function CardAnalysis({ data, label, brl, mode, setMode, cards, cardId, setCardI
                         ))}
                       </ul>
                     </div>
-                  )}
+                  </SmoothDisclosure>
                 </li>
               );
             })}
@@ -350,7 +351,7 @@ function CardAnalysis({ data, label, brl, mode, setMode, cards, cardId, setCardI
                     value={brl(mode === "planejado" ? unassignedUsed : unassigned)}
                     pct={pctOf(mode === "planejado" ? unassignedUsed : unassigned)} />
                 </button>
-                {open === "__none" && (
+                <SmoothDisclosure open={open === "__none"}>
                   <div className="pb-3 pl-5 pr-1">
                     <ul className="space-y-1.5">
                       {data.noneByCard.map(({ card, value }) => (
@@ -362,7 +363,7 @@ function CardAnalysis({ data, label, brl, mode, setMode, cards, cardId, setCardI
                       ))}
                     </ul>
                   </div>
-                )}
+                </SmoothDisclosure>
               </li>
             )}
             {mode === "planejado" && unassignedFuture > 0 && (

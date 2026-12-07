@@ -5,6 +5,7 @@ import { installmentBreakdown } from "@/lib/finance/installment-breakdown";
 import { useBrl } from "@/lib/finance/money";
 import type { CardEntry, Category } from "@/lib/finance/types";
 import { LongPressText } from "@/components/finance/LongPressText";
+import { SmoothDisclosure } from "@/components/ui/smooth-disclosure";
 
 export function InstallmentsCard({ entries, categories, month, onEdit }: {
   entries: CardEntry[]; categories: Category[]; month: string; onEdit: (entry: CardEntry) => void;
@@ -31,7 +32,7 @@ export function InstallmentsCard({ entries, categories, month, onEdit }: {
         <span className="shrink-0 text-sm font-semibold tabular-nums">{brl(breakdown.total)}</span>
         <ChevronDown className={`text-muted-foreground transition-transform duration-300 motion-reduce:transition-none ${open ? "rotate-180" : ""}`} />
       </Button>
-      {open && (
+      <SmoothDisclosure open={open}>
         <div className="border-t">
           <div className="grid grid-cols-2 gap-3 border-b px-4 py-3 text-[11px]">
             <div><span className="block text-muted-foreground">Já usado</span><span className="font-semibold tabular-nums">{brl(breakdown.used)}</span></div>
@@ -48,7 +49,7 @@ export function InstallmentsCard({ entries, categories, month, onEdit }: {
                   <LongPressText text={category.name} className="min-w-0 flex-1 text-xs" />
                   <span className="shrink-0 text-xs tabular-nums">{brl(category.total)}</span>
                 </Button>
-                {expanded && <ul className="pb-2">
+                <SmoothDisclosure open={expanded}><ul className="pb-2">
                   {category.entries.map((entry) => (
                     <li key={entry.id}>
                       <Button variant="ghost" onClick={() => onEdit(entry)} className="h-auto min-h-11 w-full justify-start gap-3 rounded-none px-4 py-2 text-left whitespace-normal">
@@ -62,12 +63,12 @@ export function InstallmentsCard({ entries, categories, month, onEdit }: {
                       </Button>
                     </li>
                   ))}
-                </ul>}
+                </ul></SmoothDisclosure>
               </div>
             );
           })}
         </div>
-      )}
+      </SmoothDisclosure>
     </section>
   );
 }

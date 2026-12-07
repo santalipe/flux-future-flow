@@ -24,6 +24,7 @@ import { TransactionsMatrix } from "@/components/finance/TransactionsMatrix";
 import { usePersistedState } from "@/lib/use-persisted-state";
 import type { Transaction } from "@/lib/finance/types";
 import { Button } from "@/components/ui/button";
+import { SmoothDisclosure } from "@/components/ui/smooth-disclosure";
 
 const filters = ["Todos", "Receitas", "Despesas", "Faturas", "Investimentos"] as const;
 
@@ -292,7 +293,7 @@ function Lancamentos() {
                 )}
               </div>
             </button>
-            {open && (
+            <SmoothDisclosure open={open}>
             <ul>
               {items.map((t) => {
                 const cat = state.categories.find((c) => c.id === t.categoryId);
@@ -358,7 +359,7 @@ function Lancamentos() {
                 );
               })}
             </ul>
-            )}
+            </SmoothDisclosure>
           </section>
         );
       })}

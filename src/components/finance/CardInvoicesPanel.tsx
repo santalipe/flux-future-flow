@@ -12,6 +12,7 @@ import { setCardUsedTotal } from "@/components/finance/CardActionSheet";
 import { displayColor, useIsDark } from "@/lib/finance/display-color";
 import { InvoicePace } from "./InvoicePace";
 import { LongPressText } from "@/components/finance/LongPressText";
+import { SmoothDisclosure } from "@/components/ui/smooth-disclosure";
 
 const STAMP_KEY = "ora.usedStamps";
 const readStamps = (): Record<string, string> => {
@@ -103,7 +104,7 @@ export function CardInvoicesPanel({
       </div>
 
 
-      {open && (
+      <SmoothDisclosure open={open}>
         <div className="border-t border-hero-foreground/10 pt-2 pb-2">
         <ul>
 
@@ -222,7 +223,7 @@ export function CardInvoicesPanel({
           <InvoicePace cardIds={cards.map((card) => card.id)} month={month} />
         )}
         </div>
-      )}
+      </SmoothDisclosure>
     </div>
   );
 }

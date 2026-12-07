@@ -33,6 +33,7 @@ import { CardActionSheet } from "@/components/finance/CardActionSheet";
 import { CardInvoicesPanel } from "@/components/finance/CardInvoicesPanel";
 import { CalendarDays, Pencil, TrendingUp, TrendingDown, ChevronDown, ChevronUp, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { SmoothDisclosure } from "@/components/ui/smooth-disclosure";
 import { SwipeRow } from "@/components/finance/SwipeRow";
 import { LongPressText } from "@/components/finance/LongPressText";
 import { DaySheet } from "@/components/finance/DaySheet";
@@ -351,7 +352,11 @@ function Dashboard() {
             return (
               <>
                 {visibleAgenda.map(renderItem)}
-                {agendaExpanded && collapsedAgenda.map(renderItem)}
+                {collapsedAgenda.length > 0 && <li>
+                  <SmoothDisclosure open={agendaExpanded}>
+                    <ul>{collapsedAgenda.map(renderItem)}</ul>
+                  </SmoothDisclosure>
+                </li>}
                 {collapsedAgenda.length > 0 && (
                   <li className="px-5 py-2">
                     <Button
@@ -531,11 +536,11 @@ function Dashboard() {
         </button>
 
         {/* contas ao expandir */}
-        {!chartCollapsed && (
+        <SmoothDisclosure open={!chartCollapsed}>
           <div className="relative mt-4 border-t border-current/15 pt-1">
             <HomeAccountsList />
           </div>
-        )}
+        </SmoothDisclosure>
         {chartFull && (
           <ChartFullscreen data={chartData} goal={goal} onGoalChange={setGoal} onClose={() => setChartFull(false)} />
         )}
