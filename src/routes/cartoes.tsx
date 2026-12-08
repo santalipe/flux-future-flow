@@ -791,11 +791,6 @@ function EntryRow({
             </div>
           )}
         </button>
-        {plannedCardEntryCopy(entry) && <Button type="button" variant="ghost" size="icon"
-          className="size-7 shrink-0 text-muted-foreground" onClick={onClonePlanned}
-          aria-label={`Criar cópia prevista de ${entry.description}`} title="Criar cópia prevista">
-          <CopyPlus className="h-3.5 w-3.5" />
-        </Button>}
         <button
           type="button"
           onClick={onEdit}
