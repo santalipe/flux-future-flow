@@ -3,7 +3,7 @@ import { SmoothDisclosure } from "@/components/ui/smooth-disclosure";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import {
-  ArrowDown, ArrowUp, Check, ChevronDown, ChevronUp, Pencil, Plus, Settings2, Target, Trash2, X, LineChart,
+  ArrowDown, ArrowUp, Check, ChevronDown, ChevronUp, CopyPlus, Pencil, Plus, Settings2, Target, Trash2, X, LineChart,
 } from "lucide-react";
 import { usePersistedState } from "@/lib/use-persisted-state";
 import { AppShell } from "@/components/finance/AppShell";
@@ -26,7 +26,9 @@ import {
 } from "@/lib/finance/calc";
 import { useBrl } from "@/lib/finance/money";
 import { cardCategories, cardEntrySeries, cardMonthOptions, cardSummary, nextMonthKey, plannedInvoice } from "@/lib/finance/cards";
-import { removeCardEntriesWithUndo } from "@/lib/finance/undo";
+import { removeCardEntriesWithUndo, undoCardEntryCreation } from "@/lib/finance/undo";
+import { plannedCardEntryCopy } from "@/lib/finance/card-entry-clone";
+import { toast } from "sonner";
 import { LandscapeFrame } from "@/components/finance/HomeAccountsList";
 import { CardCategoryTrendChart } from "@/components/finance/CardCategoryTrendChart";
 import { PurchasesCard } from "@/components/finance/PurchasesCard";
@@ -327,6 +329,14 @@ function CartoesPage() {
             showCard={activeFilter === "all"}
 
             onUpdate={(e, patch, scope) => updateCardEntryScope(e.id, patch, scope)}
+            onClonePlanned={(e) => {
+              const copy = plannedCardEntryCopy(e);
+              if (!copy) return;
+              const id = state.addCardEntry(copy);
+              if (!id) return;
+              toast.success("Cópia prevista criada", { description: `Planejamento aumentado em ${brl(copy.amount)}` });
+              undoCardEntryCreation(id, removeCardEntries);
+            }}
             onRemove={(e, scope) => {
               const targets = cardEntrySeries(e, state.cardEntries, scope);
               removeCardEntriesWithUndo(targets, removeCardEntries, restoreCardEntries);
@@ -578,7 +588,7 @@ function InvoiceEditSheet({
 }
 
 function EntriesList({
-  month, entries, allMonthEntries, primaryCardId, activeFilter, allEntries, categories, cards, showCard, cardName, onUpdate, onRemove,
+  month, entries, allMonthEntries, primaryCardId, activeFilter, allEntries, categories, cards, showCard, cardName, onUpdate, onRemove, onClonePlanned,
 }: {
   month: string;
   entries: CardEntry[];
@@ -592,6 +602,7 @@ function EntriesList({
   cardName: (id: string) => string;
   onUpdate: (entry: CardEntry, patch: Partial<CardEntry>, scope: "one" | "future" | "all") => void;
   onRemove: (entry: CardEntry, scope: "one" | "future" | "all") => void;
+  onClonePlanned: (entry: CardEntry) => void;
 }) {
 
   const brl = useBrl();
@@ -707,6 +718,7 @@ function EntriesList({
                         label={showCard ? cardName(e.cardId) : null}
                         onEdit={() => setEditing(e)}
                         onRemove={(scope) => onRemove(e, scope)}
+                        onClonePlanned={() => onClonePlanned(e)}
                       />
                     </li>
                   ))}
@@ -738,18 +750,21 @@ function EntriesList({
 }
 
 function EntryRow({
-  entry, label, onEdit, onRemove,
+  entry, label, onEdit, onRemove, onClonePlanned,
 }: {
   entry: CardEntry;
   label: string | null;
   onEdit: () => void;
   onRemove: (scope: "one" | "future" | "all") => void;
+  onClonePlanned: () => void;
 }) {
   const brl = useBrl();
   const previsto = entry.status === "previsto";
   const dateLabel = previsto ? null : cardEntryDateLabel(entry);
   return (
-    <SwipeRow onSwipeLeft={onEdit}>
+    <SwipeRow onSwipeLeft={onEdit}
+      {...(plannedCardEntryCopy(entry) ? { onSwipeRight: onClonePlanned } : {})}
+      swipeRightIcon={<CopyPlus className="h-4 w-4" />} swipeRightLabel="Criar cópia prevista">
       <div className="flex min-h-10 items-center gap-2.5 px-3 py-1">
         <button
           type="button"
@@ -776,6 +791,11 @@ function EntryRow({
             </div>
           )}
         </button>
+        {plannedCardEntryCopy(entry) && <Button type="button" variant="ghost" size="icon"
+          className="size-7 shrink-0 text-muted-foreground" onClick={onClonePlanned}
+          aria-label={`Criar cópia prevista de ${entry.description}`} title="Criar cópia prevista">
+          <CopyPlus className="h-3.5 w-3.5" />
+        </Button>}
         <button
           type="button"
           onClick={onEdit}

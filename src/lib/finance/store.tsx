@@ -244,7 +244,7 @@ interface FinanceActions {
   addScenario: (s: Omit<Scenario, "id" | "enabled">) => void;
   toggleScenario: (id: string) => void;
   removeScenario: (id: string) => void;
-  addCardEntry: (e: Omit<CardEntry, "id">) => void;
+  addCardEntry: (e: Omit<CardEntry, "id">) => string | undefined;
   updateCardEntry: (id: string, patch: Partial<CardEntry>) => void;
   updateCardEntryScope: (
     id: string,
@@ -662,17 +662,19 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
         // Estornos importados do CSV entram negativos e descontam da categoria.
         const isRefund = amount < 0 && !!e.groupId?.startsWith("csv:");
         if (!Number.isFinite(amount) || amount === 0 || (amount < 0 && !isRefund)) return;
+        const id = uid();
         mutate((s) => ({
           ...s,
           cardEntries: [...s.cardEntries, {
             ...e,
             amount,
-            id: uid(),
+            id,
             createdAt: new Date().toISOString(),
             // A partir de agora, só o valor manual da fatura altera o total.
             ...(e.description !== MANUAL_USED_LABEL ? { offTotal: true } : {}),
           }],
         }));
+        return id;
       },
       updateCardEntry: (id, patch) =>
         mutate((s) => ({

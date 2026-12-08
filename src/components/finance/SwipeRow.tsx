@@ -15,6 +15,8 @@ export function SwipeRow({
   children,
   onSwipeRight,
   onSwipeLeft,
+  swipeRightIcon,
+  swipeRightLabel,
   done = false,
 }: {
   actions?: ReactNode;
@@ -22,6 +24,8 @@ export function SwipeRow({
   onSwipeRight?: () => void;
   /** Quando definido, o arraste para a esquerda dispara esta ação em vez de revelar botões. */
   onSwipeLeft?: () => void;
+  swipeRightIcon?: ReactNode;
+  swipeRightLabel?: string;
   done?: boolean;
 }) {
   const [offset, setOffset] = useState(0);
@@ -117,14 +121,15 @@ export function SwipeRow({
     <li className="swipe-row group relative overflow-hidden" data-swipe-phase={phase} data-swipe-armed={armed}>
       {onSwipeRight && (
         <div
-          className={`swipe-complete-track absolute inset-y-0 left-0 flex items-center justify-center ${done ? "text-home-accent" : "text-income"}`}
+          className={`swipe-complete-track absolute inset-y-0 left-0 flex items-center justify-center ${offset > 0 || phase === "confirming" ? "opacity-100" : "opacity-0"} ${done ? "text-home-accent" : "text-income"}`}
           style={{ width: COMPLETE_WIDTH }}
           aria-hidden
+          title={swipeRightLabel}
         >
           <span
             className={`swipe-complete-icon relative h-9 w-9 grid place-items-center rounded-full ${armed ? (done ? "bg-home-accent text-home-accent-foreground" : "bg-income text-background") : "bg-card text-muted-foreground"}`}
           >
-            {done ? <Undo2 className="h-4 w-4" /> : <Check className="h-4 w-4" />}
+            {swipeRightIcon ?? (done ? <Undo2 className="h-4 w-4" /> : <Check className="h-4 w-4" />)}
           </span>
         </div>
       )}

@@ -99,6 +99,10 @@ export function removeTransactionsWithUndo(
   });
 }
 
+export function undoCardEntryCreation(id: string, remove: (ids: string[]) => void) {
+  showUndoToast({ onUndo: () => remove([id]), duration: 7000 });
+}
+
 export function removeCardEntriesWithUndo(
   items: CardEntry[],
   remove: (ids: string[]) => void,

@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Faturas: swipe à direita cria cópia individual prevista da compra categorizada, aumentando planejamento sem duplicar uso; soma, gesto, desfazer e releitura da nuvem verificados em espaço de teste separado.
+
 - [x] Faturas: isolar o total já usado por categoria em cada aba individual de cartão (incluindo o cartão principal e o subtotal "sem planejamento"), mantendo o abatimento compartilhado apenas no restante/progresso das categorias com orçamento.
 
 - [x] Inicial: histórico à vista ao lado das transferências, datas/horas de cadastro e confirmação e filtros de busca, tipo, status, conta, categoria e período; 115 testes passaram. Criação de despesa/receita efetuada, despesa pendente, confirmação por toque e releitura após recarregar verificadas em sessão local isolada no celular/computador; sincronização autenticada não verificada (conta de teste não autorizada). Datas financeiras e registros antigos preservados.
