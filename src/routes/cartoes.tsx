@@ -606,7 +606,9 @@ function EntriesList({
 }) {
 
   const brl = useBrl();
+  const finance = useFinance();
   const [editing, setEditing] = useState<CardEntry | null>(null);
+  const [budgetCat, setBudgetCat] = useState<string | null>(null);
   const [openGroups, setOpenGroups] = usePersistedState<Record<string, boolean>>(
     "ora.cardEntryGroupsOpen",
     {},
@@ -669,6 +671,18 @@ function EntriesList({
                 className={`press group flex min-h-10 w-full items-center gap-2.5 px-3 py-1 text-left ${g.planned > 0 ? "" : "opacity-60"}`}
               >
                 <span
+                  role={g.key !== "uncategorized" && primaryCardId ? "button" : undefined}
+                  tabIndex={g.key !== "uncategorized" && primaryCardId ? 0 : undefined}
+                  aria-label={g.key !== "uncategorized" ? `Alterar orçamento de ${g.title}` : undefined}
+                  onClick={(ev) => {
+                    if (g.key === "uncategorized" || !primaryCardId) return;
+                    ev.stopPropagation();
+                    setBudgetCat(g.key);
+                  }}
+                  onKeyDown={(ev) => {
+                    if (g.key === "uncategorized" || !primaryCardId) return;
+                    if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); ev.stopPropagation(); setBudgetCat(g.key); }
+                  }}
                   data-neutral={color === "var(--foreground)" || undefined}
                   className="invoice-used-value inline-flex h-7 w-[92px] shrink-0 items-center justify-center rounded-full text-sm font-semibold tabular-nums text-foreground ring-1 ring-foreground/10"
                   style={{ "--invoice-color": color } as CSSProperties}
@@ -736,6 +750,30 @@ function EntriesList({
         })}
       </section>
       <InstallmentsCard entries={entries} categories={categories} month={month} onEdit={setEditing} />
+      <CategoryBudgetSheet
+        categoryId={budgetCat}
+        month={month}
+        primaryCardId={primaryCardId}
+        monthEntries={allMonthEntries}
+        categories={categories}
+        onClose={() => setBudgetCat(null)}
+        onSave={(catId, amount) => {
+          const budgets = allMonthEntries.filter((e) => e.categoryId === catId && isCardBudget(e, categories));
+          const [first, ...rest] = budgets;
+          if (first) {
+            const others = rest.reduce((s, b) => s + b.amount, 0);
+            finance.updateCardEntry(first.id, { amount: Math.max(0, Math.round((amount - others) * 100) / 100) });
+          } else if (primaryCardId && amount > 0) {
+            const cat = categories.find((c) => c.id === catId);
+            finance.addCardEntry({
+              cardId: primaryCardId, month, categoryId: catId, description: cat?.name ?? "Orçamento",
+              amount, status: "previsto", plannedKind: "budget",
+            });
+          }
+          toast.success("Orçamento atualizado");
+          setBudgetCat(null);
+        }}
+      />
       <CardEntryEditSheet
         entry={editing}
         entries={allEntries}
@@ -746,6 +784,63 @@ function EntriesList({
         onClose={() => setEditing(null)}
       />
     </>
+  );
+}
+
+function CategoryBudgetSheet({
+  categoryId, month, primaryCardId, monthEntries, categories, onClose, onSave,
+}: {
+  categoryId: string | null;
+  month: string;
+  primaryCardId?: string;
+  monthEntries: CardEntry[];
+  categories: Category[];
+  onClose: () => void;
+  onSave: (categoryId: string, amount: number) => void;
+}) {
+  const brl = useBrl();
+  const [digits, setDigits] = useState("");
+  const items = useMemo(
+    () => (categoryId ? monthEntries.filter((e) => e.categoryId === categoryId && e.status === "previsto") : []),
+    [categoryId, monthEntries],
+  );
+  const composition = cardPlanningComposition(items, categories);
+  useEffect(() => {
+    if (categoryId) setDigits(composition.budget > 0 ? String(numberToCents(composition.budget)) : "");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [categoryId]);
+  const cat = categories.find((c) => c.id === categoryId);
+  const amount = centsToNumber(digits);
+  return (
+    <Sheet open={!!categoryId && !!primaryCardId} onOpenChange={(o) => { if (!o) onClose(); }}>
+      <SheetContent side="bottom" className="rounded-t-3xl">
+        <SheetHeader>
+          <SheetTitle>Orçamento · {cat?.name ?? ""}</SheetTitle>
+        </SheetHeader>
+        <p className="mt-1 text-[11px] capitalize text-muted-foreground">{monthLabelRel(month)}</p>
+        <input
+          inputMode="numeric"
+          autoFocus
+          value={digits ? maskCents(digits) : ""}
+          onFocus={() => setDigits("")}
+          onChange={(e) => setDigits(onlyDigits(e.target.value))}
+          placeholder="Valor do orçamento (R$ 0,00)"
+          className="mt-4 w-full rounded-2xl border bg-background px-4 py-3 text-lg tabular-nums outline-none focus:ring-2 focus:ring-ring"
+        />
+        <div className="mt-2 space-y-0.5 text-[10px] tabular-nums text-muted-foreground/70">
+          <div>itens individuais previstos · {brl(composition.individual)}</div>
+          <div>total planejado · {brl(amount + composition.individual)}</div>
+        </div>
+        <button
+          type="button"
+          disabled={!categoryId || (composition.budget <= 0 && amount <= 0)}
+          onClick={() => categoryId && onSave(categoryId, amount)}
+          className="press mt-4 w-full rounded-full bg-foreground px-4 py-2.5 text-sm font-medium text-background disabled:opacity-40"
+        >
+          {composition.budget > 0 ? "salvar orçamento" : "incluir orçamento"}
+        </button>
+      </SheetContent>
+    </Sheet>
   );
 }
 
