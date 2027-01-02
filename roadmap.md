@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Faturas: editar/incluir orçamento tocando na caixa da categoria, preservando itens individuais e outros meses; inclusão, redução de orçamento composto e persistência local verificadas em celular/computador; 122 testes financeiros passaram. Sincronização com Lovable Cloud não exercitada.
+
 - [x] Faturas: swipe à direita cria cópia individual prevista da compra categorizada, aumentando planejamento sem duplicar uso; soma, gesto, desfazer e releitura da nuvem verificados em espaço de teste separado.
 
 - [x] Faturas: isolar o total já usado por categoria em cada aba individual de cartão (incluindo o cartão principal e o subtotal "sem planejamento"), mantendo o abatimento compartilhado apenas no restante/progresso das categorias com orçamento.

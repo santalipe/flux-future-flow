@@ -139,3 +139,13 @@ export function invoiceCategoryGroups({
   // Planejadas primeiro, depois as sem planejamento (separadas por uma linha sutil).
   return list.sort((a, b) => Number(b.planned > 0) - Number(a.planned > 0) || b.total - a.total || a.title.localeCompare(b.title));
 }
+/** Ajusta somente orçamentos do mês, preservando itens individuais e demais meses. */
+export function categoryBudgetAmounts(entries: readonly CardEntry[], categories: readonly Pick<Category, "id" | "name">[], month: string, categoryId: string, amount: number) {
+  let remaining = Math.max(0, Math.round(amount * 100));
+  const budgets = entries.filter((e) => e.month === month && e.categoryId === categoryId && isCardBudget(e, categories));
+  return budgets.map((entry, index) => {
+    const cents = index === budgets.length - 1 ? remaining : Math.min(remaining, Math.max(0, Math.round(entry.amount * 100)));
+    remaining -= cents;
+    return { id: entry.id, amount: cents / 100 };
+  });
+}

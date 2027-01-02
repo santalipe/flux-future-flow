@@ -34,7 +34,7 @@ import { CardCategoryTrendChart } from "@/components/finance/CardCategoryTrendCh
 import { PurchasesCard } from "@/components/finance/PurchasesCard";
 import { InvoiceMonthsList } from "@/components/finance/InvoiceMonthsList";
 import type { CardEntry, Category } from "@/lib/finance/types";
-import { cardPlanningComposition, invoiceCategoryGroups, isCardBudget } from "@/lib/finance/card-planning";
+import { categoryBudgetAmounts, cardPlanningComposition, invoiceCategoryGroups, isCardBudget } from "@/lib/finance/card-planning";
 import { cardEntryDateLabel } from "@/lib/finance/csv-import";
 
 export const Route = createFileRoute("/cartoes")({
@@ -664,31 +664,23 @@ function EntriesList({
                   </div>
                 </>
               )}
-              <button
-                type="button"
-                onClick={() => setOpenGroups((p) => ({ ...p, [g.key]: !open }))}
-                aria-expanded={open}
-                className={`press group flex min-h-10 w-full items-center gap-2.5 px-3 py-1 text-left ${g.planned > 0 ? "" : "opacity-60"}`}
+              <div
+                className={`group flex min-h-10 w-full items-center gap-2.5 px-3 py-1 text-left ${g.planned > 0 ? "" : "opacity-60"}`}
               >
-                <span
-                  role={g.key !== "uncategorized" && primaryCardId ? "button" : undefined}
-                  tabIndex={g.key !== "uncategorized" && primaryCardId ? 0 : undefined}
-                  aria-label={g.key !== "uncategorized" ? `Alterar orçamento de ${g.title}` : undefined}
-                  onClick={(ev) => {
-                    if (g.key === "uncategorized" || !primaryCardId) return;
-                    ev.stopPropagation();
-                    setBudgetCat(g.key);
-                  }}
-                  onKeyDown={(ev) => {
-                    if (g.key === "uncategorized" || !primaryCardId) return;
-                    if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); ev.stopPropagation(); setBudgetCat(g.key); }
-                  }}
+                <button
+                  type="button"
+                  disabled={g.key === "uncategorized" || !primaryCardId}
+                  aria-label={g.key !== "uncategorized" ? `Alterar orçamento de ${g.title}` : "Sem categoria"}
+                  onClick={() => setBudgetCat(g.key)}
                   data-neutral={color === "var(--foreground)" || undefined}
                   className="invoice-used-value inline-flex h-7 w-[92px] shrink-0 items-center justify-center rounded-full text-sm font-semibold tabular-nums text-foreground ring-1 ring-foreground/10"
                   style={{ "--invoice-color": color } as CSSProperties}
                 >
                   <MoneyWithCents value={g.planned > 0 ? g.planned : g.used} brlFn={brl} />
-                </span>
+                </button>
+                <button type="button" aria-expanded={open}
+                  onClick={() => setOpenGroups((p) => ({ ...p, [g.key]: !open }))}
+                  className="press flex min-w-0 flex-1 items-center gap-2.5 text-left">
                 <span className="flex min-w-0 flex-1 flex-col gap-1.5">
                   <span className="flex min-w-0 items-baseline gap-1.5 leading-none">
                     <LongPressText text={g.title} className="min-w-0 flex-1 text-[11px] font-medium text-foreground/80" />
@@ -710,7 +702,8 @@ function EntriesList({
                   </span>
                 </span>
                 <span className="shrink-0 text-right"><RemainingCents value={g.remaining} /></span>
-              </button>
+                </button>
+              </div>
               <div className={`grid transition-[grid-template-rows,opacity] duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
               <div className="min-h-0 overflow-hidden" inert={!open || undefined}>
               {g.planned > 0 && (() => {
@@ -758,11 +751,9 @@ function EntriesList({
         categories={categories}
         onClose={() => setBudgetCat(null)}
         onSave={(catId, amount) => {
-          const budgets = allMonthEntries.filter((e) => e.categoryId === catId && isCardBudget(e, categories));
-          const [first, ...rest] = budgets;
-          if (first) {
-            const others = rest.reduce((s, b) => s + b.amount, 0);
-            finance.updateCardEntry(first.id, { amount: Math.max(0, Math.round((amount - others) * 100) / 100) });
+          const updates = categoryBudgetAmounts(allMonthEntries, categories, month, catId, amount);
+          if (updates.length) {
+            for (const update of updates) finance.updateCardEntry(update.id, { amount: update.amount });
           } else if (primaryCardId && amount > 0) {
             const cat = categories.find((c) => c.id === catId);
             finance.addCardEntry({
@@ -817,16 +808,18 @@ function CategoryBudgetSheet({
         <SheetHeader>
           <SheetTitle>Orçamento · {cat?.name ?? ""}</SheetTitle>
         </SheetHeader>
-        <p className="mt-1 text-[11px] capitalize text-muted-foreground">{monthLabelRel(month)}</p>
+        <p className="mt-1 text-[11px] capitalize text-muted-foreground">{monthLabelRel(Number(month.slice(5)) - 1, Number(month.slice(0, 4)))}</p>
         <input
           inputMode="numeric"
           autoFocus
           value={digits ? maskCents(digits) : ""}
-          onFocus={() => setDigits("")}
+          aria-label="Valor do orçamento"
+          onFocus={(e) => e.target.select()}
           onChange={(e) => setDigits(onlyDigits(e.target.value))}
           placeholder="Valor do orçamento (R$ 0,00)"
           className="mt-4 w-full rounded-2xl border bg-background px-4 py-3 text-lg tabular-nums outline-none focus:ring-2 focus:ring-ring"
         />
+        <p className="mt-2 text-[11px] text-muted-foreground">Só neste mês. Compartilhado entre cartões, além dos itens individuais.</p>
         <div className="mt-2 space-y-0.5 text-[10px] tabular-nums text-muted-foreground/70">
           <div>itens individuais previstos · {brl(composition.individual)}</div>
           <div>total planejado · {brl(amount + composition.individual)}</div>

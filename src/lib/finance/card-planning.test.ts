@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { cardPlanningComposition, invoiceCategoryGroups, isCardBudget } from "./card-planning";
+import { categoryBudgetAmounts, cardPlanningComposition, invoiceCategoryGroups, isCardBudget } from "./card-planning";
 import { cardSummary } from "./cards";
 import type { CardEntry, Category, FinanceState } from "./types";
 
@@ -116,5 +116,22 @@ describe("agrupamento por categoria na tela de faturas", () => {
     assert.equal(all.find((g) => g.key === "food")?.used, 700);
     assert.equal(all.find((g) => g.key === "food")?.remaining, 800);
     assert.equal(all.find((g) => g.key === "travel")?.used, 700);
+  });
+});
+describe("edição direta do orçamento", () => {
+  it("altera somente orçamentos do mês sem mudar despesas individuais, usadas ou outros meses", () => {
+    const data = [...entries, { ...entries[0]!, id: "feb", month: "2027-02" }];
+    const before = JSON.stringify(data);
+    assert.deepEqual(categoryBudgetAmounts(data, cats, "2027-01", "food", 1250.99), [{ id: "budget", amount: 1250.99 }]);
+    assert.equal(JSON.stringify(data), before);
+    assert.deepEqual(categoryBudgetAmounts(data, cats, "2027-01", "subs", 100), []);
+  });
+  it("permite reduzir, zerar e aumentar um orçamento composto de vários registros com centavos", () => {
+    const data = [entries[0]!, { ...entries[0]!, id: "second", amount: 200 }];
+    for (const amount of [0, 50.99, 1400.25]) {
+      const updates = categoryBudgetAmounts(data, cats, "2027-01", "food", amount);
+      assert.equal(Math.round(updates.reduce((sum, e) => sum + e.amount, 0) * 100), Math.round(amount * 100));
+      assert.ok(updates.every((e) => e.amount >= 0));
+    }
   });
 });
